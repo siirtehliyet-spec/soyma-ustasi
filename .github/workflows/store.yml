@@ -2,7 +2,7 @@ name: App Store ekran goruntuleri
 on: { workflow_dispatch: {}, push: { branches: [main], paths: ['store/screenshots/**', '.github/workflows/store.yml'] } }
 jobs:
   upload:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

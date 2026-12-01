@@ -2,7 +2,7 @@ name: iOS
 on: { workflow_dispatch: {}, push: { branches: [main], paths: ['www/**', 'assets/**', 'capacitor.config.json', 'package.json', '.github/workflows/ios.yml'] } }
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
