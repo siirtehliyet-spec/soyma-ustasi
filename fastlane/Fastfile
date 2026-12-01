@@ -14,6 +14,20 @@ platform :ios do
       key_filepath: ENV["ASC_KEY_PATH"],
       in_house: false
     )
+    # Onceki basarisiz CI denemelerinin actigi (son 1 gunde olusturulmus) dagitim sertifikalarini iptal et.
+    # Daha eski sertifikalara (orn. Lider SRC) dokunulmaz.
+    begin
+      limit = Time.now + 364 * 24 * 3600
+      Spaceship::ConnectAPI::Certificate.all(filter: { certificateType: "DISTRIBUTION,IOS_DISTRIBUTION" }).each do |c|
+        exp = (Time.parse(c.expiration_date) rescue nil)
+        if exp && exp > limit
+          UI.message("CI sertifikasi iptal: #{c.id} #{c.name} #{c.expiration_date}")
+          c.delete!
+        end
+      end
+    rescue => e
+      UI.important("Sertifika temizligi atlandi: #{e}")
+    end
     get_certificates(api_key: key, development: false, keychain_path: kc, keychain_password: "")
     sh("security find-identity -v -p codesigning #{kc} || true")
     get_provisioning_profile(api_key: key, app_identifier: app_id, force: true)
