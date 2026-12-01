@@ -23,18 +23,18 @@ jobs:
         run: |
           set -o pipefail
           which fastlane || sudo gem install fastlane --no-document
-          fastlane deliver \
-            --api_key_path "$RUNNER_TEMP/asc.json" \
-            --app_identifier com.hozancelepkolu.soymaustasi \
-            --platform ios \
-            --app_version 1.0 \
-            --screenshots_path store/screenshots \
-            --overwrite_screenshots true \
-            --skip_binary_upload true \
-            --skip_metadata true \
-            --skip_app_version_update true \
-            --submit_for_review false \
-            --run_precheck_before_submit false \
-            --force true 2>&1 | grep -v -E '^\s*\* |Improvements|^\s*$' | tail -120
+          fastlane run upload_to_app_store \
+            api_key_path:"$RUNNER_TEMP/asc.json" \
+            app_identifier:com.hozancelepkolu.soymaustasi \
+            platform:ios \
+            app_version:1.0 \
+            screenshots_path:store/screenshots \
+            overwrite_screenshots:true \
+            skip_binary_upload:true \
+            skip_metadata:true \
+            skip_app_version_update:true \
+            submit_for_review:false \
+            run_precheck_before_submit:false \
+            force:true 2>&1 | grep -v -E '^\s*\* |Improvements|^\s*$' | tail -150
       - if: always()
         run: rm -f "$RUNNER_TEMP/asc.json"
