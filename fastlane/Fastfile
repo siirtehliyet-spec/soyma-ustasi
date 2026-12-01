@@ -11,7 +11,7 @@ platform :ios do
       key_filepath: ENV["ASC_KEY_PATH"],
       in_house: false
     )
-    get_certificates(api_key: key, type: "distribution")
+    get_certificates(api_key: key, development: false)
     get_provisioning_profile(api_key: key, app_identifier: app_id, force: true)
     profile = lane_context[SharedValues::SIGH_NAME]
     update_code_signing_settings(
