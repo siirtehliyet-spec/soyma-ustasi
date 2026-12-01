@@ -1,0 +1,85 @@
+name: Ehliyet iOS
+on: { workflow_dispatch: {}, push: { branches: [main], paths: ['ehliyet/**', '.github/workflows/ehliyet.yml'] } }
+jobs:
+  build:
+    runs-on: macos-26-intel
+    defaults: { run: { working-directory: ehliyet } }
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~6147314671
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx cap add ios
+      - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#004225' --splashBackgroundColor '#004225' --splashBackgroundColorDark '#004225'
+      - run: npx cap sync ios
+
+      - name: Info.plist (AdMob, izin metni, diller, dikey ekran)
+        run: |
+          P=ios/App/App/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" "$P" || $PB -c "Set :ITSAppUsesNonExemptEncryption false" "$P"
+          $PB -c "Set :CFBundleDisplayName Ehliyet Sorular" "$P" || $PB -c "Add :CFBundleDisplayName string Ehliyet Sorular" "$P"
+          $PB -c "Set :CFBundleDevelopmentRegion tr" "$P" || true
+          $PB -c "Delete :CFBundleLocalizations" "$P" || true
+          $PB -c "Add :CFBundleLocalizations array" "$P"
+          i=0; for l in tr; do $PB -c "Add :CFBundleLocalizations:$i string $l" "$P"; i=$((i+1)); done
+          $PB -c "Add :GADApplicationIdentifier string $ADMOB_APP_ID" "$P" || $PB -c "Set :GADApplicationIdentifier $ADMOB_APP_ID" "$P"
+          $PB -c "Add :NSUserTrackingUsageDescription string Bu tanımlayıcı, sana daha uygun reklamlar göstermek için kullanılır." "$P" || true
+          $PB -c "Delete :UISupportedInterfaceOrientations" "$P" || true
+          $PB -c "Add :UISupportedInterfaceOrientations array" "$P"
+          $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$P"
+          $PB -c "Add :UIRequiresFullScreen bool true" "$P" || true
+          $PB -c "Delete :UISupportedInterfaceOrientations~ipad" "$P" || true
+          $PB -c "Add :UISupportedInterfaceOrientations~ipad array" "$P"
+          i=0; for o in Portrait PortraitUpsideDown LandscapeLeft LandscapeRight; do $PB -c "Add :UISupportedInterfaceOrientations~ipad:$i string UIInterfaceOrientation$o" "$P"; i=$((i+1)); done
+          $PB -c "Delete :SKAdNetworkItems" "$P" || true
+          $PB -c "Add :SKAdNetworkItems array" "$P"
+          i=0
+          for id in cstr6suwn9 4fzdc2evr5 2fnua5tdw4 ydx93a7ass p78axxw29g v72qych5uu ludvb6z3bs cp8zw746q7 3sh42y64q3 c6k4g5qg8m s39g8k73mm 3qy4746246 hs6bdukanm mlmmfzh3r3 v4nxqhlyqp wzmmz9fp6w su67r6k2v3 yclnxrl5pm t38b2kh725 7ug5zh24hu gta9lk7p23 vutu7akeur y5ghdn5j9k v9wttpbfk9 n38lu8286q 47vhws6wlr kbd757ywx3 9t245vhmpl a2p9lx4jpn 22mmun2rn5 44jx6755aq k674qkevps 4468km3ulz 2u9pt9hc89 8s468mfl3y klf5c3l5u5 ppxm28t8ap kbmxgpxpgc uw77j35x4d 578prtvx9j 4dzt52r2t5 tl55sbb4fm c3frkrj4fj e5fvkxwrpn 8c4e2ghe7u 3rd42ekr43 97r2b46745 3qcr597p9d; do
+            $PB -c "Add :SKAdNetworkItems:$i dict" "$P"
+            $PB -c "Add :SKAdNetworkItems:$i:SKAdNetworkIdentifier string $id.skadnetwork" "$P"
+            i=$((i+1))
+          done
+          plutil -lint "$P"
+
+      - name: Imzasiz simulator derlemesi (Apple anahtarlari eklenmemisse)
+        if: env.ASC_KEY_ID == '' || env.APPLE_TEAM_ID == ''
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY=1,2 build | tail -20
+
+      - name: Imzali derle ve TestFlight'a yukle (fastlane)
+        if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          FASTLANE_DISABLE_COLORS: "1"
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -eo pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          openssl pkey -in "$KEY" -noout
+          export ASC_KEY_PATH="$KEY"
+          export APP_VERSION=$(node -p "require('./package.json').version")
+          fastlane ios release 2>&1 | grep -v -E '^\s*\* |Improvements' | tail -200
+          echo "Yuklendi: Ehliyet $APP_VERSION ($BUILD_NUMBER)"
+
+      - name: Derleme hatalari (varsa)
+        if: failure()
+        run: |
+          grep -h -E "error:|❌|Code Signing Error|requires a provisioning profile|No profiles for" ~/Library/Logs/gym/*.log 2>/dev/null | sort -u | head -40 || true
+
+      - name: Anahtar dosyasini temizle
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
