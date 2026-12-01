@@ -79,7 +79,7 @@ box-shadow:0 14px 0 -4px #8a5426,0 22px 30px #0004,inset 0 2px 0 #ffffff55}
 .btn[hidden]{display:none}.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
 .wide{width:100%}
 /* diyaloglar */
-.ov{position:fixed;inset:0;background:#1a120bb8;display:none;place-items:center;padding:16px;z-index:5}
+.ov{position:fixed;inset:0;background:#1a120bb8;display:none;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
 .ov.on{display:grid}
 .dlg{background:var(--card);border-radius:28px;padding:22px;width:min(100%,500px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 20px 50px #0007}
 .dlg h2{font:800 30px/1.05 "Baloo 2";margin:0 0 4px}
@@ -100,7 +100,7 @@ box-shadow:0 14px 0 -4px #8a5426,0 22px 30px #0004,inset 0 2px 0 #ffffff55}
 .it .btn{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}
 .ad{background:#111;color:#fff}.ad .dlg{background:#222;color:#fff}.ad .dlg p{color:#bbb}
 .adbox{aspect-ratio:16/9;border-radius:16px;background:repeating-linear-gradient(45deg,#2c2c2c 0 14px,#333 14px 28px);display:grid;place-items:center;font:800 40px "Baloo 2";margin-bottom:12px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#2b1d12;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;transition:.25s;z-index:9;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;background:#2b1d12;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;transition:.25s;z-index:9;pointer-events:none;white-space:nowrap}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:0}
 @media(max-width:420px){h1{font-size:25px}.tool .n{font-size:12px}.tool svg{width:36px;height:36px}.levels{gap:6px}.lv{font-size:19px;border-radius:14px}.hero{grid-template-columns:minmax(0,1fr) 100px}.hero canvas{width:100px;height:100px}}
