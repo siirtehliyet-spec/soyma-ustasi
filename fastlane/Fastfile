@@ -34,6 +34,9 @@ platform :ios do
     profile = lane_context[SharedValues::SIGH_NAME]
     uuid = lane_context[SharedValues::SIGH_UUID]
     ppath = lane_context[SharedValues::SIGH_PROFILE_PATH]
+    team = sh("security cms -D -i '#{ppath}' > /tmp/pp.plist && /usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /tmp/pp.plist").strip
+    UI.message("Profil ekip kimligi: #{team}")
+    UI.important("APPLE_TEAM_ID secret profil ile eslesmiyor, profildeki kullanilacak") if team != ENV["APPLE_TEAM_ID"]
     # Xcode 16+ profilleri bu klasorde arar
     newdir = File.expand_path("~/Library/Developer/Xcode/UserData/Provisioning Profiles")
     olddir = File.expand_path("~/Library/MobileDevice/Provisioning Profiles")
@@ -46,7 +49,7 @@ platform :ios do
       use_automatic_signing: false,
       path: "ios/App/App.xcodeproj",
       targets: ["App"],
-      team_id: ENV["APPLE_TEAM_ID"],
+      team_id: team,
       code_sign_identity: "Apple Distribution",
       profile_name: profile,
       profile_uuid: uuid,
@@ -59,7 +62,7 @@ platform :ios do
       export_method: "app-store",
       output_directory: "build",
       output_name: "SoymaUstasi.ipa",
-      xcargs: "MARKETING_VERSION=#{ENV['APP_VERSION']} CURRENT_PROJECT_VERSION=#{ENV['BUILD_NUMBER']} TARGETED_DEVICE_FAMILY=1",
+      xcargs: "DEVELOPMENT_TEAM=#{team} MARKETING_VERSION=#{ENV['APP_VERSION']} CURRENT_PROJECT_VERSION=#{ENV['BUILD_NUMBER']} TARGETED_DEVICE_FAMILY=1",
       export_options: { provisioningProfiles: { app_id => profile } }
     )
     upload_to_testflight(
