@@ -1,5 +1,5 @@
 name: iOS
-on: { workflow_dispatch: {}, push: { branches: [main], paths: ['www/**', 'assets/**', 'capacitor.config.json', 'package.json', '.github/workflows/ios.yml'] } }
+on: { workflow_dispatch: {}, push: { branches: [main], paths: ['www/**', 'assets/**', 'capacitor.config.json', 'package.json', 'fastlane/**', '.github/workflows/ios.yml'] } }
 jobs:
   build:
     runs-on: macos-26-intel
@@ -73,41 +73,23 @@ jobs:
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY=1 build | tail -20
 
-      - name: Imzali derle ve TestFlight'a yukle
+      - name: Imzali derle ve TestFlight'a yukle (fastlane)
         if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          FASTLANE_DISABLE_COLORS: "1"
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -eo pipefail
           KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
           BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
           { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"
-          if ! openssl pkey -in "$KEY" -noout 2>/dev/null; then
-            echo "::error::ASC_KEY_P8 gecersiz. GitHub secret'ina AuthKey_${ASC_KEY_ID}.p8 dosyasinin TAM icerigini yapistirin."
-            exit 1
-          fi
-          VERSION=$(node -p "require('./package.json').version")
-          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" TARGETED_DEVICE_FAMILY=1 \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            archive | tail -30
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PL
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict></plist>
-          PL
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/out" \
-            "${AUTH[@]}" | tail -30
-          echo "Yuklendi: Soyma Ustasi $VERSION (${{ github.run_number }}). App Store Connect > TestFlight'ta birkac dakika icinde gorunur."
+          openssl pkey -in "$KEY" -noout
+          export ASC_KEY_PATH="$KEY"
+          export APP_VERSION=$(node -p "require('./package.json').version")
+          fastlane ios release 2>&1 | grep -v -E '^\s*\* |Improvements' | tail -200
+          echo "Yuklendi: Soyma Ustasi $APP_VERSION ($BUILD_NUMBER)"
 
       - name: Anahtar dosyasini temizle
         if: always()
