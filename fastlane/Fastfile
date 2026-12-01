@@ -32,6 +32,16 @@ platform :ios do
     sh("security find-identity -v -p codesigning #{kc} || true")
     get_provisioning_profile(api_key: key, app_identifier: app_id, force: true)
     profile = lane_context[SharedValues::SIGH_NAME]
+    uuid = lane_context[SharedValues::SIGH_UUID]
+    ppath = lane_context[SharedValues::SIGH_PROFILE_PATH]
+    # Xcode 16+ profilleri bu klasorde arar
+    newdir = File.expand_path("~/Library/Developer/Xcode/UserData/Provisioning Profiles")
+    olddir = File.expand_path("~/Library/MobileDevice/Provisioning Profiles")
+    [newdir, olddir].each do |d|
+      FileUtils.mkdir_p(d)
+      FileUtils.cp(ppath, File.join(d, "#{uuid}.mobileprovision"))
+    end
+    UI.message("Profil: #{profile} (#{uuid})")
     update_code_signing_settings(
       use_automatic_signing: false,
       path: "ios/App/App.xcodeproj",
@@ -39,6 +49,7 @@ platform :ios do
       team_id: ENV["APPLE_TEAM_ID"],
       code_sign_identity: "Apple Distribution",
       profile_name: profile,
+      profile_uuid: uuid,
       bundle_identifier: app_id
     )
     build_app(
