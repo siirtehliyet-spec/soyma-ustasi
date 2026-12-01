@@ -184,7 +184,7 @@ app.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!
  case"quit2":var o2=document.querySelector(".ov");if(o2)o2.remove();T=null;go("home");break;
  case"remind":S.remind=!S.remind;save();if(S.remind){S.askedN=0;askRemind();}remind();render();break;
  case"goal":var gs=[10,20,30,50];S.goal=gs[(gs.indexOf(S.goal)+1)%gs.length];save();render();break;
- case"privacy":openUrl("https://siirtehliyet-spec.github.io/ehliyet-site/privacy.html");break;
+ case"privacy":openUrl("https://siirtehliyet-spec.github.io/soyma-ustasi-site/ehliyet/privacy.html");break;
  case"insta":openUrl("https://instagram.com/lidersurucukursu56");break;
  case"reset":sheet('<h3 style="margin-top:0">İstatistikler sıfırlansın mı?</h3><p class="muted">Denemeler, yanlışlar ve seri silinir.</p><div style="display:grid;gap:10px"><button class="btn b-red" data-act="reset2">Sıfırla</button><button class="btn b-ln" data-act="close">Vazgeç</button></div>');break;
  case"reset2":var r2=S.remind;S={hist:[],wrong:[],st:{},day:{},goal:20,remind:r2,n:0,askedN:1};save();document.querySelector(".ov").remove();toast("Sıfırlandı");render();break;
