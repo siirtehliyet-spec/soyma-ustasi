@@ -1,0 +1,7 @@
+{
+  "appId": "com.hozancelepkolu.soymaustasi",
+  "appName": "Soyma Ustası",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchShowDuration": 700, "backgroundColor": "#c98745" } }
+}

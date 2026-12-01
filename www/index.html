@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Soyma Ustası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak, oyunbaz bir mutfak oyunu
+   IDEA: kesme tahtası üzerinde gerçek soyma; bahçeden pazara ilerleyen bölüm haritası
+   PICTURE: tahtanın ortasında soyulan meyve, kıvrılıp tahtada biriken kabuklar
+   COLOUR and TYPE: krem fayans + ahşap + domates kırmızısı vurgu; Baloo 2 başlık, Nunito metin
+   LAYOUT: tek sütun oyun kasası: üst bar, tahta, ilerleme, araç çekmecesi; harita ayrı ekran */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ece0,#1b1714);--tile:light-dark(#e8dfcf,#24201c);
+--ink:light-dark(#2b1d12,#f6eadb);--mute:light-dark(#7a6450,#b9a58f);
+--card:light-dark(#fffaf2,#2c2620);--line:light-dark(#e2d4bf,#3d342b);--soft:light-dark(#f7efe2,#231e19);
+--red:#e2412f;--red2:#b72a1c;--gold:#f2b416;--green:#2f9e5a;--green2:#1f7a41}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:56px 56px;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:580px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.scr{display:none;flex-direction:column;gap:12px}.scr.on{display:flex}
+header{display:flex;align-items:center;gap:8px}
+h1{font:800 30px/1.05 "Baloo 2",sans-serif;margin:0;flex:1;letter-spacing:-.5px}
+h1 span{color:var(--red)}h1 b{font-weight:inherit;margin-right:.25em}h1 b+span{margin-left:0}
+.lvl{flex:1;font:800 22px/1.1 "Baloo 2";margin:0}
+.lvl small{display:block;font:700 13px Nunito;color:var(--mute)}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;min-height:44px;font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;flex:none;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.board{position:relative;border-radius:34px;padding:18px;
+background:repeating-linear-gradient(97deg,#0000 0 18px,#00000010 18px 20px,#0000 20px 41px,#ffffff14 41px 43px),linear-gradient(160deg,#dda26a,#c27f42 60%,#b06e33);
+box-shadow:0 14px 0 -4px #8a5426,0 22px 30px #0004,inset 0 2px 0 #ffffff55}
+.board::before{content:"";position:absolute;top:12px;right:26px;width:34px;height:14px;border-radius:9px;background:#7a4a20;box-shadow:inset 0 3px 4px #0006}
+.fig{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tag{position:absolute;left:12px;top:10px;background:#fffaf2e6;color:#2b1d12;border-radius:12px;padding:3px 10px;font-weight:800;font-size:14px;pointer-events:none}
+.queue{position:absolute;right:12px;bottom:10px;display:flex;gap:6px;pointer-events:none}
+.queue i{width:12px;height:12px;border-radius:50%;background:#fffaf2aa;border:2px solid #7a4a20}
+.queue i.d{background:var(--green);border-color:var(--green2)}.queue i.c{background:var(--gold)}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.bar{height:22px;border-radius:999px;background:var(--card);border:2px solid var(--line);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--green),#7fd36b);border-radius:999px;transition:width .15s}
+.bar b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800}
+.time{font:800 20px "Baloo 2";font-variant-numeric:tabular-nums;min-width:76px;text-align:right;white-space:nowrap}
+.time.warn{color:var(--red)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px}
+.tool{border-radius:16px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px;border:2px solid transparent}
+.tool svg{width:42px;height:42px}
+.tool .n{font-weight:800;font-size:13px;line-height:1.1;text-align:center}
+.tool .s{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap}
+.tool[aria-pressed=true]{background:light-dark(#fde7d9,#3d2a20);border-color:var(--red)}
+.tool.lock svg{opacity:.4;filter:grayscale(1)}
+/* harita */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px 18px}
+.hero p{margin:4px 0 0;color:var(--mute);font-weight:700}
+.hero canvas{width:140px;height:140px}
+.world{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:14px}
+.world h2{font:800 22px/1.1 "Baloo 2";margin:0}.world h2 small{font:700 13px Nunito;color:var(--mute);margin-left:6px}
+.wh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.wh span{font-weight:800;color:var(--gold);white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lv{aspect-ratio:1;border-radius:18px;background:var(--soft);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 22px/1 "Baloo 2";gap:2px}
+.lv small{font:800 11px Nunito;color:var(--gold);letter-spacing:1px;min-height:13px}
+.lv.cur{background:var(--red);color:#fff;border-color:var(--red2);box-shadow:0 4px 0 var(--red2)}
+.lv.cur small{color:#fff}
+.lv[disabled]{opacity:.45;cursor:not-allowed}
+.soon{opacity:.6;text-align:center;padding:18px}
+.soon h2{margin-bottom:4px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 20px;border-radius:16px;font-weight:800;background:var(--line);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.p{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2)}
+.btn.g{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green2)}
+.btn[hidden]{display:none}.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.wide{width:100%}
+/* diyaloglar */
+.ov{position:fixed;inset:0;background:#1a120bb8;display:none;place-items:center;padding:16px;z-index:5}
+.ov.on{display:grid}
+.dlg{background:var(--card);border-radius:28px;padding:22px;width:min(100%,500px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 20px 50px #0007}
+.dlg h2{font:800 30px/1.05 "Baloo 2";margin:0 0 4px}
+.dlg p{margin:0 0 12px;color:var(--mute);font-weight:700}
+.stars{display:flex;justify-content:center;gap:8px;margin:6px 0 10px}
+.stars svg{width:54px;height:54px;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) forwards}
+.stars svg:nth-child(2){animation-delay:.18s}.stars svg:nth-child(3){animation-delay:.36s}
+@keyframes pop{to{transform:scale(1)}}
+.lines{display:grid;gap:4px;margin:0 auto 14px;max-width:300px;font-weight:700}
+.lines div{display:flex;justify-content:space-between;gap:10px}
+.lines div b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lines .t{border-top:2px solid var(--line);padding-top:6px;font-size:18px}
+.shop{display:grid;gap:10px;text-align:left}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:10px 12px}
+.it svg{width:52px;height:52px}
+.it b{display:block;font-size:16px}.it small{color:var(--mute);font-weight:700;font-size:13px}
+.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--green)}
+.it .btn{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}
+.ad{background:#111;color:#fff}.ad .dlg{background:#222;color:#fff}.ad .dlg p{color:#bbb}
+.adbox{aspect-ratio:16/9;border-radius:16px;background:repeating-linear-gradient(45deg,#2c2c2c 0 14px,#333 14px 28px);display:grid;place-items:center;font:800 40px "Baloo 2";margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#2b1d12;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;transition:.25s;z-index:9;pointer-events:none;white-space:nowrap}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:0}
+@media(max-width:420px){h1{font-size:25px}.tool .n{font-size:12px}.tool svg{width:36px;height:36px}.levels{gap:6px}.lv{font-size:19px;border-radius:14px}.hero{grid-template-columns:minmax(0,1fr) 100px}.hero canvas{width:100px;height:100px}}
+@media(prefers-reduced-motion:reduce){.stars svg{animation:none;transform:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <!-- HARİTA -->
+ <section class="scr on" id="mapS">
+  <header>
+   <h1><b data-i="t1">Soyma</b><span data-i="t2">Ustası</span></h1>
+   <div class="pill" data-it="coins"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f2b416"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c98a00" stroke-width="2"/></svg><span class="coins">0</span></div>
+   <button class="ib snd" data-ia="snd"></button>
+  </header>
+  <div class="hero"><div><b style="font:800 22px/1.1 'Baloo 2'" data-i="heroT"></b><p data-i="heroP"></p><div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn p" id="playBtn" data-i="play"></button><button class="btn" id="shopBtn" data-i="shop"></button></div></div><canvas id="heroCv" width="280" height="280"></canvas></div>
+  <div id="worlds"></div>
+ </section>
+ <!-- OYUN -->
+ <section class="scr" id="playS">
+  <header>
+   <button class="ib" id="backBtn" data-ia="toMap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <p class="lvl" id="lvlName">Bahçe · 1<small id="lvlSub"></small></p>
+   <div class="pill"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f2b416"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c98a00" stroke-width="2"/></svg><span class="coins">0</span></div>
+   <button class="ib snd" data-ia="snd"></button>
+  </header>
+  <div class="board"><div class="fig"><canvas id="cv"></canvas><div class="tag" id="fname"></div><div class="queue" id="queue"></div></div></div>
+  <div class="hud"><div class="bar"><i id="prog"></i><b id="pct">%0</b></div><div class="time" id="time">0,0 sn</div></div>
+  <div class="tools" id="tools"></div>
+ </section>
+ <p class="note" id="note" data-i="note"></p>
+</div>
+
+<div class="ov" id="winO"><div class="dlg"><h2 id="wT">Bölüm tamam!</h2><div class="stars" id="stars"></div><div class="lines" id="wLines"></div><div class="row" style="margin-bottom:10px"><button class="btn g wide" id="dblBtn" data-i="dbl"></button></div><div class="row"><button class="btn" id="againBtn" data-i="again"></button><button class="btn p" id="nextBtn"></button></div></div></div>
+<div class="ov" id="failO"><div class="dlg"><h2 data-i="up0"></h2><p id="failP"></p><div class="row" style="margin-bottom:10px"><button class="btn g wide" id="moreBtn" data-i="more"></button></div><div class="row"><button class="btn" id="mapBtn2" data-i="map"></button><button class="btn p" id="retryBtn" data-i="retry"></button></div></div></div>
+<div class="ov" id="shopO"><div class="dlg"><h2 data-i="shop"></h2><p data-i="shopP"></p><div class="shop" id="shop"></div><div class="row" style="margin-top:14px"><button class="btn" id="shopClose" data-i="close"></button></div></div></div>
+<div class="ov ad" id="adO"><div class="dlg"><div class="adbox" id="adN">5</div><h2 id="adT"></h2><p data-i="adP"></p><button class="btn" id="adSkip" disabled data-i="close"></button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// ---------- Diller ----------
+const I18N={
+tr:{t1:'Soyma',t2:'Ustası',heroT:'Bıçağını bile, tahtan hazır.',heroP:'Meyveleri soy, yıldız topla, altınla aletlerini geliştir.',play:'Oyna',shop:'Atölye',w0:'Bahçe',w0s:'Süre yok, rahat soy',w1:'Pazar',w1s:'Süre sınırı var',w2:'Narenciye',w2s:'Portakal, mandalina, nar… Yakında',lvA:'{0} bölüm {1}',f1:'1 meyve',fN:'{0} meyve',two:'iki yüz',lim:'süre {0} sn',front:'ön',back:'arka',pct:'%{0} soyuldu',s:'sn',lv:'Sv',
+ tools:{soyacak:'Soyacak',bicak:'Bıçak',genis:'Geniş',elektrik:'Elektrikli'},fr:{elma:'Elma',muz:'Muz',havuc:'Havuç',armut:'Armut',salatalik:'Salatalık',patates:'Patates',kabak:'Kabak',patlican:'Patlıcan',seftali:'Şeftali',kivi:'Kivi'},
+ shopP:'Aletini al, keskinleştir, genişlet',wid:'Genişlik {0}',pow:'Güç %{0}',up:'Geliştir {0}',buy:'Al {0}',max:'En üst',close:'Kapat',need:'{0} altın daha lazım',lvUp:'{0} seviye {1}!',got:'{0} alındı!',done:'{0} · {1} tamam!',time:'Süre',peeled:'Soyulan',stars:'{0} yıldız',perf:'Kusursuz şerit ×{0}',tot:'Toplam',gold:'altın',dbl:'▶ Reklam izle · 2 kat altın',again:'Tekrar',next:'Sonraki bölüm',toMap:'Haritaya dön',up0:'Süre doldu!',failP:'%{0} soyuldu. Biraz daha hızlı olmalısın.',more:'▶ Reklam izle · +15 sn',map:'Harita',retry:'Tekrar dene',adR:'Ödüllü reklam',adI:'Reklam arası',adP:'Test görünümü — uygulamada burada AdMob reklamı çıkar',noAd:'Reklam şu an yok, sonra dene',off:'Reklam için internet gerekli',dbld:'Altın ikiye katlandı!',p15:'+15 saniye!',perfPop:'Kusursuz şerit! +15',note:'Oynanabilir sürüm · Reklamlar burada test görünümündedir',snd:'Ses',coins:'Altın'},
+en:{t1:'Soyma',t2:'Ustası',heroT:'Sharpen your blade, the board is ready.',heroP:'Peel fruit, collect stars and upgrade your tools with gold.',play:'Play',shop:'Workshop',w0:'Garden',w0s:'No timer, peel at your pace',w1:'Market',w1s:'Beat the clock',w2:'Citrus',w2s:'Orange, tangerine, pomegranate… Coming soon',lvA:'{0} level {1}',f1:'1 fruit',fN:'{0} fruits',two:'two sides',lim:'{0} s limit',front:'front',back:'back',pct:'{0}% peeled',s:'s',lv:'Lv',
+ tools:{soyacak:'Peeler',bicak:'Knife',genis:'Wide',elektrik:'Electric'},fr:{elma:'Apple',muz:'Banana',havuc:'Carrot',armut:'Pear',salatalik:'Cucumber',patates:'Potato',kabak:'Zucchini',patlican:'Eggplant',seftali:'Peach',kivi:'Kiwi'},
+ shopP:'Buy, sharpen and widen your tools',wid:'Width {0}',pow:'Power {0}%',up:'Upgrade {0}',buy:'Buy {0}',max:'Maxed',close:'Close',need:'Need {0} more gold',lvUp:'{0} level {1}!',got:'{0} unlocked!',done:'{0} · {1} complete!',time:'Time',peeled:'Peeled',stars:'{0} stars',perf:'Perfect strip ×{0}',tot:'Total',gold:'gold',dbl:'▶ Watch ad · 2× gold',again:'Replay',next:'Next level',toMap:'Back to map',up0:"Time's up!",failP:'{0}% peeled. Try to be a little faster.',more:'▶ Watch ad · +15 s',map:'Map',retry:'Try again',adR:'Rewarded ad',adI:'Ad break',adP:'Test view — the app shows an AdMob ad here',noAd:'No ad right now, try later',off:'Ads need an internet connection',dbld:'Gold doubled!',p15:'+15 seconds!',perfPop:'Perfect strip! +15',note:'Playable build · Ads are shown as a test view here',snd:'Sound',coins:'Gold'},
+es:{t1:'Soyma',t2:'Ustası',heroT:'Afila tu cuchillo, la tabla está lista.',heroP:'Pela frutas, gana estrellas y mejora tus herramientas con oro.',play:'Jugar',shop:'Taller',w0:'Huerto',w0s:'Sin tiempo, pela tranquilo',w1:'Mercado',w1s:'Contra reloj',w2:'Cítricos',w2s:'Naranja, mandarina, granada… Próximamente',lvA:'{0} nivel {1}',f1:'1 fruta',fN:'{0} frutas',two:'dos caras',lim:'límite {0} s',front:'frente',back:'reverso',pct:'{0}% pelado',s:'s',lv:'Nv',
+ tools:{soyacak:'Pelador',bicak:'Cuchillo',genis:'Ancho',elektrik:'Eléctrico'},fr:{elma:'Manzana',muz:'Plátano',havuc:'Zanahoria',armut:'Pera',salatalik:'Pepino',patates:'Patata',kabak:'Calabacín',patlican:'Berenjena',seftali:'Melocotón',kivi:'Kiwi'},
+ shopP:'Compra, afila y ensancha tus herramientas',wid:'Ancho {0}',pow:'Fuerza {0}%',up:'Mejorar {0}',buy:'Comprar {0}',max:'Máximo',close:'Cerrar',need:'Te faltan {0} de oro',lvUp:'¡{0} nivel {1}!',got:'¡{0} desbloqueado!',done:'¡{0} · {1} completado!',time:'Tiempo',peeled:'Pelado',stars:'{0} estrellas',perf:'Tira perfecta ×{0}',tot:'Total',gold:'oro',dbl:'▶ Ver anuncio · oro ×2',again:'Repetir',next:'Siguiente nivel',toMap:'Volver al mapa',up0:'¡Se acabó el tiempo!',failP:'{0}% pelado. Intenta ir un poco más rápido.',more:'▶ Ver anuncio · +15 s',map:'Mapa',retry:'Reintentar',adR:'Anuncio con premio',adI:'Pausa publicitaria',adP:'Vista de prueba — en la app aquí aparece un anuncio de AdMob',noAd:'No hay anuncios ahora, prueba luego',off:'Los anuncios necesitan internet',dbld:'¡Oro duplicado!',p15:'¡+15 segundos!',perfPop:'¡Tira perfecta! +15',note:'Versión jugable · Los anuncios se muestran como prueba',snd:'Sonido',coins:'Oro'},
+pt:{t1:'Soyma',t2:'Ustası',heroT:'Afie sua faca, a tábua está pronta.',heroP:'Descasque frutas, ganhe estrelas e melhore suas ferramentas com ouro.',play:'Jogar',shop:'Oficina',w0:'Horta',w0s:'Sem tempo, descasque com calma',w1:'Feira',w1s:'Contra o relógio',w2:'Cítricos',w2s:'Laranja, tangerina, romã… Em breve',lvA:'{0} fase {1}',f1:'1 fruta',fN:'{0} frutas',two:'dois lados',lim:'limite {0} s',front:'frente',back:'verso',pct:'{0}% descascado',s:'s',lv:'Nv',
+ tools:{soyacak:'Descascador',bicak:'Faca',genis:'Largo',elektrik:'Elétrico'},fr:{elma:'Maçã',muz:'Banana',havuc:'Cenoura',armut:'Pera',salatalik:'Pepino',patates:'Batata',kabak:'Abobrinha',patlican:'Berinjela',seftali:'Pêssego',kivi:'Kiwi'},
+ shopP:'Compre, afie e amplie suas ferramentas',wid:'Largura {0}',pow:'Força {0}%',up:'Melhorar {0}',buy:'Comprar {0}',max:'Máximo',close:'Fechar',need:'Faltam {0} de ouro',lvUp:'{0} nível {1}!',got:'{0} desbloqueado!',done:'{0} · {1} concluída!',time:'Tempo',peeled:'Descascado',stars:'{0} estrelas',perf:'Tira perfeita ×{0}',tot:'Total',gold:'ouro',dbl:'▶ Ver anúncio · ouro ×2',again:'Repetir',next:'Próxima fase',toMap:'Voltar ao mapa',up0:'Acabou o tempo!',failP:'{0}% descascado. Tente ser um pouco mais rápido.',more:'▶ Ver anúncio · +15 s',map:'Mapa',retry:'Tentar de novo',adR:'Anúncio premiado',adI:'Intervalo',adP:'Visualização de teste — no app aparece um anúncio AdMob aqui',noAd:'Sem anúncio agora, tente depois',off:'Anúncios precisam de internet',dbld:'Ouro dobrado!',p15:'+15 segundos!',perfPop:'Tira perfeita! +15',note:'Versão jogável · Anúncios aparecem como teste aqui',snd:'Som',coins:'Ouro'},
+de:{t1:'Soyma',t2:'Ustası',heroT:'Messer schärfen, das Brett ist bereit.',heroP:'Schäle Obst, sammle Sterne und verbessere deine Werkzeuge mit Gold.',play:'Spielen',shop:'Werkstatt',w0:'Garten',w0s:'Ohne Zeitlimit, ganz entspannt',w1:'Markt',w1s:'Gegen die Zeit',w2:'Zitrus',w2s:'Orange, Mandarine, Granatapfel… Bald',lvA:'{0} Level {1}',f1:'1 Frucht',fN:'{0} Früchte',two:'zwei Seiten',lim:'Limit {0} s',front:'vorne',back:'hinten',pct:'{0} % geschält',s:'s',lv:'St',
+ tools:{soyacak:'Schäler',bicak:'Messer',genis:'Breit',elektrik:'Elektrisch'},fr:{elma:'Apfel',muz:'Banane',havuc:'Karotte',armut:'Birne',salatalik:'Gurke',patates:'Kartoffel',kabak:'Zucchini',patlican:'Aubergine',seftali:'Pfirsich',kivi:'Kiwi'},
+ shopP:'Kaufen, schärfen, verbreitern',wid:'Breite {0}',pow:'Kraft {0} %',up:'Verbessern {0}',buy:'Kaufen {0}',max:'Maximal',close:'Schließen',need:'Noch {0} Gold nötig',lvUp:'{0} Stufe {1}!',got:'{0} freigeschaltet!',done:'{0} · {1} geschafft!',time:'Zeit',peeled:'Geschält',stars:'{0} Sterne',perf:'Perfekter Streifen ×{0}',tot:'Gesamt',gold:'Gold',dbl:'▶ Werbung ansehen · 2× Gold',again:'Nochmal',next:'Nächstes Level',toMap:'Zur Karte',up0:'Zeit abgelaufen!',failP:'{0} % geschält. Versuch es etwas schneller.',more:'▶ Werbung ansehen · +15 s',map:'Karte',retry:'Nochmal versuchen',adR:'Prämien-Werbung',adI:'Werbepause',adP:'Testansicht — in der App erscheint hier eine AdMob-Anzeige',noAd:'Gerade keine Werbung, später erneut',off:'Werbung braucht Internet',dbld:'Gold verdoppelt!',p15:'+15 Sekunden!',perfPop:'Perfekter Streifen! +15',note:'Spielbare Version · Werbung hier nur als Test',snd:'Ton',coins:'Gold'},
+ru:{t1:'Soyma',t2:'Ustası',heroT:'Наточи нож — доска готова.',heroP:'Чисти фрукты, собирай звёзды и улучшай инструменты за золото.',play:'Играть',shop:'Мастерская',w0:'Сад',w0s:'Без таймера, чисти спокойно',w1:'Рынок',w1s:'На время',w2:'Цитрусы',w2s:'Апельсин, мандарин, гранат… Скоро',lvA:'{0}, уровень {1}',f1:'1 фрукт',fN:'фруктов: {0}',two:'две стороны',lim:'лимит {0} с',front:'лицо',back:'оборот',pct:'Очищено {0}%',s:'с',lv:'Ур',
+ tools:{soyacak:'Овощечистка',bicak:'Нож',genis:'Широкая',elektrik:'Электро'},fr:{elma:'Яблоко',muz:'Банан',havuc:'Морковь',armut:'Груша',salatalik:'Огурец',patates:'Картофель',kabak:'Кабачок',patlican:'Баклажан',seftali:'Персик',kivi:'Киви'},
+ shopP:'Покупай, точи и расширяй инструменты',wid:'Ширина {0}',pow:'Сила {0}%',up:'Улучшить {0}',buy:'Купить {0}',max:'Максимум',close:'Закрыть',need:'Нужно ещё {0} золота',lvUp:'{0}: уровень {1}!',got:'{0} открыт!',done:'{0} · {1} пройден!',time:'Время',peeled:'Очищено',stars:'Звёзд: {0}',perf:'Идеальная лента ×{0}',tot:'Итого',gold:'золота',dbl:'▶ Реклама · золото ×2',again:'Ещё раз',next:'Следующий уровень',toMap:'К карте',up0:'Время вышло!',failP:'Очищено {0}%. Попробуй чуть быстрее.',more:'▶ Реклама · +15 с',map:'Карта',retry:'Ещё попытка',adR:'Реклама с наградой',adI:'Рекламная пауза',adP:'Тестовый вид — в приложении здесь будет реклама AdMob',noAd:'Сейчас рекламы нет, попробуй позже',off:'Для рекламы нужен интернет',dbld:'Золото удвоено!',p15:'+15 секунд!',perfPop:'Идеальная лента! +15',note:'Играбельная версия · Реклама здесь показана как тест',snd:'Звук',coins:'Золото'}
+};
+let LANG='en';{let o=null;try{o=localStorage.getItem('soyma_lang')}catch(e){}const c=[o,...(navigator.languages||[navigator.language||'en'])].filter(Boolean).map(x=>String(x).slice(0,2).toLowerCase());LANG=c.find(x=>I18N[x])||'en'}
+document.documentElement.lang=LANG;
+const D=I18N[LANG];
+const t=(k,...a)=>String(D[k]!=null?D[k]:I18N.en[k]).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const num=v=>LANG==='en'?v.toFixed(1):v.toFixed(1).replace('.',',');
+
+const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);
+const L=400;
+// ---------- AdMob (Soyma Ustası · iOS) ----------
+const ADS={appId:'ca-app-pub-9944945984155251~2607349901',inter:'ca-app-pub-9944945984155251/7807258584',reward:'ca-app-pub-9944945984155251/3014544012'};
+// Uygulamada @capacitor-community/admob eklentisi varsa gerçek reklam, yoksa (tarayıcı) test görünümü.
+// Reklamlar internet varken önceden yüklenir; internet yokken oyun reklamsız devam eder, ödül butonları gizlenir.
+const AM=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+const AD={ready:{inter:false,reward:false},busy:{}};
+const online=()=>navigator.onLine!==false;
+function prep(kind){if(!AM||AD.ready[kind]||AD.busy[kind]||!online())return;AD.busy[kind]=1;
+ (kind==='reward'?AM.prepareRewardVideoAd({adId:ADS.reward}):AM.prepareInterstitial({adId:ADS.inter}))
+ .then(()=>{AD.ready[kind]=true}).catch(()=>{}).finally(()=>{AD.busy[kind]=0;adBtns()})}
+function adInit(){if(!AM)return;Promise.resolve(AM.initialize?AM.initialize({}):0)
+ .then(()=>AM.trackingAuthorizationStatus?AM.trackingAuthorizationStatus():{status:'authorized'})
+ .then(r=>r&&r.status==='notDetermined'&&AM.requestTrackingAuthorization?AM.requestTrackingAuthorization():0)
+ .catch(()=>{}).finally(()=>{prep('inter');prep('reward')})}
+const rewardOK=()=>online()&&(!AM||AD.ready.reward);
+function adBtns(){const ok=rewardOK();for(const id of ['dblBtn','moreBtn']){const b=document.getElementById(id);if(b)b.hidden=!ok}}
+addEventListener('online',()=>{prep('inter');prep('reward');adBtns()});addEventListener('offline',adBtns);
+function showAd(kind,done){
+ if(!online()){if(kind==='reward')toast(t('off'));done(kind!=='reward');return}
+ if(AM){if(!AD.ready[kind]){if(kind==='reward')toast(t('noAd'));prep(kind);done(kind!=='reward');return}
+  AD.ready[kind]=false;(kind==='reward'?AM.showRewardVideoAd():AM.showInterstitial())
+  .then(()=>done(true)).catch(()=>{if(kind==='reward')toast(t('noAd'));done(kind!=='reward')}).finally(()=>setTimeout(()=>prep(kind),500));return}
+ let n=kind==='reward'?5:3;$('adT').textContent=t(kind==='reward'?'adR':'adI');$('adN').textContent=n;$('adSkip').disabled=true;$('adO').classList.add('on');
+ const it=setInterval(()=>{n--;$('adN').textContent=Math.max(n,0);if(n<=0){clearInterval(it);$('adSkip').disabled=false}},1000);
+ $('adSkip').onclick=()=>{$('adO').classList.remove('on');done(true)}}
+// ---------- Meyve & sebzeler ----------
+const F={
+ elma:{name:'Elma',soft:1,par:7,coin:8,snd:[2300,6],
+  d:'M200,128C230,100 318,104 326,196C333,276 280,334 236,330C220,329 210,322 200,322C190,322 180,329 164,330C120,334 67,276 74,196C82,104 170,100 200,128Z',
+  pc:['#f0503a','#a5141a'],fc:['#fbf3d6','#ead7a0'],
+  pd(c,r){for(let i=0;i<70;i++){c.fillStyle='rgba(255,230,180,.55)';c.beginPath();c.arc(70+r()*260,110+r()*220,1.3,0,7);c.fill()}c.strokeStyle='rgba(255,210,120,.35)';c.lineWidth=3;for(let i=0;i<14;i++){c.beginPath();const x=90+r()*220;c.moveTo(x,130);c.quadraticCurveTo(x+20,220,x,320);c.stroke()}},
+  fd(c){c.strokeStyle='rgba(180,140,60,.35)';c.lineWidth=2;c.beginPath();c.ellipse(200,222,34,58,0,0,7);c.stroke();c.fillStyle='#5a3416';for(const[x,y]of[[192,215],[208,215],[200,236]]){c.beginPath();c.ellipse(x,y,4,7,0,0,7);c.fill()}},
+  ex(c){c.strokeStyle='#6b3f1d';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(200,132);c.quadraticCurveTo(198,108,210,88);c.stroke();leaf(c,208,104,64,-.5)}},
+ muz:{name:'Muz',soft:1.15,par:6,coin:8,snd:[1700,4],
+  d:'M92,150C140,250 260,282 334,214C346,204 356,214 346,228C282,326 118,306 70,168C66,152 84,140 92,150Z',
+  pc:['#ffe45c','#e9b416'],fc:['#fff6d2','#f3e1a2'],
+  pd(c,r){c.strokeStyle='rgba(150,110,0,.35)';c.lineWidth=3;c.beginPath();c.moveTo(85,158);c.bezierCurveTo(150,270,270,290,340,222);c.stroke();for(let i=0;i<26;i++){c.fillStyle='rgba(110,70,10,.5)';c.beginPath();const t=r();c.arc(100+t*220,190+Math.sin(t*3)*40+r()*30,1.5+r()*3,0,7);c.fill()}c.fillStyle='#5a3b12';c.beginPath();c.arc(343,219,8,0,7);c.fill()},
+  fd(c){c.strokeStyle='rgba(200,170,90,.35)';c.lineWidth=2;c.beginPath();c.moveTo(95,170);c.bezierCurveTo(160,265,265,285,335,225);c.stroke()},
+  ex(c){c.fillStyle='#6b7d2a';c.beginPath();c.moveTo(70,166);c.lineTo(50,128);c.lineTo(68,120);c.lineTo(92,152);c.closePath();c.fill();c.fillStyle='#3d4a14';c.fillRect(46,118,24,12)}},
+ havuc:{name:'Havuç',soft:.9,par:7,coin:9,snd:[1200,3],
+  d:'M148,122C148,104 252,104 252,122C252,200 216,300 204,350C201,360 199,360 196,350C184,300 148,200 148,122Z',
+  pc:['#d9692a','#9a420f'],fc:['#ffab52','#ff8a1f'],
+  pd(c,r){c.strokeStyle='rgba(90,35,5,.5)';c.lineWidth=2.4;c.lineCap='round';for(let y=140;y<340;y+=14+r()*8){const w=52*(1-(y-120)/240)+6;c.beginPath();c.moveTo(200-w*(.2+r()*.5),y);c.quadraticCurveTo(200,y+4,200+w*(.1+r()*.5),y);c.stroke()}},
+  fd(c){c.fillStyle='#ffc06e';c.beginPath();c.ellipse(200,200,14,90,0,0,7);c.fill()},
+  ex(c){c.fillStyle='#3fae4f';for(const[a,l]of[[-.5,70],[-.15,86],[.2,80],[.55,64]]){c.save();c.translate(200,112);c.rotate(a);c.beginPath();c.moveTo(-6,0);c.quadraticCurveTo(-18,-l*.6,0,-l);c.quadraticCurveTo(18,-l*.6,6,0);c.fill();c.restore()}}},
+ armut:{name:'Armut',soft:1,par:7,coin:9,snd:[2000,5],
+  d:'M200,92C222,92 232,120 236,150C240,180 300,205 300,262C300,320 255,340 200,340C145,340 100,320 100,262C100,205 160,180 164,150C168,120 178,92 200,92Z',
+  pc:['#d4e05a','#8aa42a'],fc:['#fbf6dc','#ece2b0'],
+  pd(c,r){for(let i=0;i<110;i++){c.fillStyle='rgba(120,90,20,.35)';c.beginPath();c.arc(100+r()*200,100+r()*240,1+r()*1.3,0,7);c.fill()}c.fillStyle='rgba(220,90,40,.25)';c.beginPath();c.ellipse(250,250,40,60,.3,0,7);c.fill()},
+  fd(c){c.strokeStyle='rgba(180,150,70,.35)';c.lineWidth=2;c.beginPath();c.ellipse(200,268,26,40,0,0,7);c.stroke();c.fillStyle='#5a3416';c.beginPath();c.ellipse(195,266,3.5,6,0,0,7);c.ellipse(205,266,3.5,6,0,0,7);c.fill()},
+  ex(c){c.strokeStyle='#6b3f1d';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(200,96);c.quadraticCurveTo(196,76,206,62);c.stroke();leaf(c,204,74,52,-.3)}},
+ salatalik:{name:'Salatalık',soft:.95,par:8,coin:10,snd:[2600,7],
+  d:'M70,192C70,166 92,160 122,158L292,150C322,149 336,166 336,186C336,206 322,220 292,222L122,232C92,234 70,218 70,192Z',
+  pc:['#3f9a40','#1f5e22'],fc:['#d8efb2','#bde08a'],
+  pd(c,r){c.strokeStyle='rgba(170,220,120,.35)';c.lineWidth=5;for(let i=0;i<4;i++){c.beginPath();c.moveTo(80,172+i*12);c.lineTo(330,164+i*12);c.stroke()}for(let i=0;i<60;i++){c.fillStyle='rgba(20,60,20,.45)';c.beginPath();c.arc(80+r()*250,158+r()*70,1.5+r()*1.5,0,7);c.fill()}},
+  fd(c){c.fillStyle='#eaf7d2';c.beginPath();c.ellipse(203,191,120,14,-.03,0,7);c.fill();c.fillStyle='#c6dd9a';for(let x=100;x<310;x+=16){c.beginPath();c.ellipse(x,193-(x-200)*.03,4,2.4,0,0,7);c.fill()}},
+  ex(c){c.fillStyle='#2b5a1a';c.beginPath();c.arc(336,186,6,0,7);c.fill()}},
+ patates:{name:'Patates',soft:.75,par:9,coin:11,snd:[1500,3],
+  d:'M110,200C104,140 200,108 272,130C332,148 338,232 302,282C262,332 150,322 120,272C108,252 112,226 110,200Z',
+  pc:['#c9955f','#8f5e2f'],fc:['#fbedb7','#efd78a'],
+  pd(c,r){for(let i=0;i<90;i++){c.fillStyle='rgba(90,55,20,.35)';c.beginPath();c.arc(110+r()*220,120+r()*200,1+r()*3,0,7);c.fill()}for(let i=0;i<7;i++){const x=130+r()*180,y=140+r()*160;c.fillStyle='#6b4420';c.beginPath();c.ellipse(x,y,5,3,r()*3,0,7);c.fill()}},
+  fd(){},ex(){}},
+ kabak:{name:'Kabak',soft:.95,par:9,coin:11,snd:[2400,6],
+  d:'M66,200C66,170 92,160 125,160L295,154C328,153 344,172 344,196C344,220 326,236 295,236L125,242C92,244 66,230 66,200Z',
+  pc:['#7cc04f','#3e7f2a'],fc:['#f3f7d9','#e2ebb5'],
+  pd(c,r){for(let i=0;i<200;i++){c.fillStyle=r()<.5?'rgba(230,250,190,.45)':'rgba(30,80,20,.3)';c.beginPath();c.arc(70+r()*270,158+r()*84,1+r()*1.6,0,7);c.fill()}c.strokeStyle='rgba(210,240,170,.4)';c.lineWidth=3;for(let i=0;i<3;i++){c.beginPath();c.moveTo(80,182+i*18);c.lineTo(336,176+i*18);c.stroke()}},
+  fd(c){c.fillStyle='#e7efc0';c.beginPath();c.ellipse(205,198,118,18,-.02,0,7);c.fill();c.fillStyle='#d2dd9a';for(let x=100;x<320;x+=15){c.beginPath();c.ellipse(x,200-(x-205)*.02,3.6,2.2,0,0,7);c.fill()}},
+  ex(c){c.fillStyle='#5b6b2a';c.beginPath();c.moveTo(66,190);c.lineTo(40,186);c.lineTo(40,212);c.lineTo(66,210);c.closePath();c.fill()}},
+ patlican:{name:'Patlıcan',soft:1.05,par:8,coin:11,snd:[2800,8],
+  d:'M140,150C175,120 225,130 250,170C285,220 320,270 300,310C278,350 200,345 165,310C125,270 110,190 140,150Z',
+  pc:['#7a3fa0','#2e0d40'],fc:['#f4eed2','#e4dab0'],
+  pd(c,r){c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.ellipse(190,215,14,58,-.6,0,7);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.ellipse(250,290,10,24,-.9,0,7);c.fill()},
+  fd(c){c.fillStyle='rgba(140,110,50,.5)';const r=rng(3);for(let i=0;i<60;i++){c.beginPath();c.arc(170+r()*110,200+r()*110,1.6,0,7);c.fill()}},
+  ex(c){c.fillStyle='#4a7d2a';c.save();c.translate(150,152);c.rotate(-.7);for(let i=0;i<5;i++){c.rotate(Math.PI*2/5);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(14,10,34,4);c.quadraticCurveTo(14,-4,0,0);c.fill()}c.fillStyle='#5e8f33';c.fillRect(-6,-36,12,36);c.restore()}},
+ seftali:{name:'Şeftali',soft:1.1,par:7,coin:10,snd:[1900,5],
+  d:'M200,105C270,100 320,160 318,225C316,295 262,335 200,335C138,335 84,295 82,225C80,160 130,100 200,105Z',
+  pc:['#ffb36b','#d9404a'],fc:['#ffd58a','#ffae45'],
+  pd(c,r){for(let i=0;i<500;i++){c.fillStyle='rgba(255,240,220,.18)';c.fillRect(82+r()*236,104+r()*232,1.2,1.2)}c.strokeStyle='rgba(150,40,40,.35)';c.lineWidth=4;c.beginPath();c.moveTo(200,110);c.bezierCurveTo(170,170,175,260,205,330);c.stroke()},
+  fd(c){c.fillStyle='#9a4f2a';c.beginPath();c.ellipse(200,222,34,46,0,0,7);c.fill();c.strokeStyle='#7a3a1a';c.lineWidth=2;for(let i=0;i<6;i++){c.beginPath();c.moveTo(178,192+i*10);c.lineTo(222,196+i*10);c.stroke()}},
+  ex(c){c.strokeStyle='#6b3f1d';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(200,108);c.lineTo(204,92);c.stroke();leaf(c,204,96,56,-.2)}},
+ kivi:{name:'Kivi',soft:.8,par:8,coin:12,snd:[1600,4],
+  d:'M200,120C285,120 315,175 315,225C315,285 270,320 200,320C130,320 85,285 85,225C85,175 115,120 200,120Z',
+  pc:['#9a7448','#5e4223'],fc:['#a6d84a','#6fb52c'],
+  pd(c,r){c.lineWidth=1.2;for(let i=0;i<900;i++){const x=85+r()*230,y=120+r()*200,a=r()*6.3;c.strokeStyle=r()<.5?'rgba(60,40,15,.45)':'rgba(200,170,120,.35)';c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*4,y+Math.sin(a)*4);c.stroke()}},
+  fd(c){c.fillStyle='#f1f7d8';c.beginPath();c.ellipse(200,220,30,38,0,0,7);c.fill();c.fillStyle='#1d1a12';for(let i=0;i<28;i++){const a=i/28*6.283;c.beginPath();c.ellipse(200+Math.cos(a)*46,220+Math.sin(a)*54,2.2,4,a+1.57,0,7);c.fill()}c.strokeStyle='rgba(240,250,210,.5)';c.lineWidth=2;for(let i=0;i<20;i++){const a=i/20*6.283;c.beginPath();c.moveTo(200+Math.cos(a)*32,220+Math.sin(a)*40);c.lineTo(200+Math.cos(a)*100,220+Math.sin(a)*92);c.stroke()}},
+  ex(){}}
+};
+for(const k in F){F[k].id=k;F[k].p=new Path2D(F[k].d)}
+function leaf(c,x,y,l,a){c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#3fae4f';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(l*.5,-l*.45,l,0);c.quadraticCurveTo(l*.5,l*.35,0,0);c.fill();c.strokeStyle='#2c8a3a';c.lineWidth=2;c.beginPath();c.moveTo(4,0);c.lineTo(l*.85,0);c.stroke();c.restore()}
+// ---------- Dünyalar & bölümler ----------
+const W=[
+ {name:'Bahçe',sub:'Süre yok, rahat soy',timed:false,lv:[['elma'],['muz'],['havuc'],['armut'],['salatalik'],['elma','muz'],['havuc','armut'],['salatalik','elma'],['armut','muz','havuc'],['elma','armut','salatalik']]},
+ {name:'Pazar',sub:'Süre sınırı var',timed:true,lv:[['patates'],['kabak'],['seftali'],['patlican'],['kivi'],['patates','seftali'],['kabak','patlican'],['kivi','patates'],['seftali','kabak','kivi'],['patlican','patates','kivi']]}
+];
+const LV=[];W.forEach((w,wi)=>w.lv.forEach((fr,i)=>LV.push({w:wi,n:i+1,fr,two:wi>0||i>=3,timed:w.timed})));
+// ---------- Aletler ----------
+const T=[
+ {id:'soyacak',name:'Soyacak',w:24,pw:.9,price:0,ic:'<path d="M10 40 L24 24" stroke="#7a4a20" stroke-width="7" stroke-linecap="round"/><path d="M24 24 L16 8 M24 24 L40 14" stroke="#9aa6b2" stroke-width="4" stroke-linecap="round"/><path d="M16 8 L40 14" stroke="#cfd8e0" stroke-width="3"/>'},
+ {id:'bicak',name:'Bıçak',w:14,pw:1,price:0,ic:'<path d="M6 42 L18 30" stroke="#2b1d12" stroke-width="8" stroke-linecap="round"/><path d="M18 30 L42 6 Q44 14 24 34 Z" fill="#cfd8e0" stroke="#8b97a3" stroke-width="2"/>'},
+ {id:'genis',name:'Geniş',w:38,pw:.72,price:150,ic:'<path d="M24 44 V26" stroke="#e2412f" stroke-width="7" stroke-linecap="round"/><rect x="6" y="10" width="36" height="14" rx="4" fill="none" stroke="#9aa6b2" stroke-width="4"/><path d="M10 17 H38" stroke="#cfd8e0" stroke-width="3"/>'},
+ {id:'elektrik',name:'Elektrikli',w:50,pw:1,price:400,ic:'<rect x="8" y="16" width="26" height="24" rx="8" fill="#2f9e5a"/><path d="M34 22 L44 14 M34 34 L44 42" stroke="#9aa6b2" stroke-width="4" stroke-linecap="round"/><path d="M19 20 L15 29 H22 L18 37" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>'}
+];
+const MAXLV=5;
+const tw=t=>t.w*(1+.12*((S.tools[t.id]||1)-1)),tp=t=>Math.min(1,t.pw*(1+.08*((S.tools[t.id]||1)-1)));
+const upCost=t=>Math.round(((t.price||100)*.5+40)*(S.tools[t.id]||1));
+// ---------- Kayıt ----------
+let S={coins:0,tools:{soyacak:1,bicak:1},stars:{},muted:false,adGap:0};
+try{const s=JSON.parse(localStorage.getItem('soyma2')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('soyma2',JSON.stringify(S))}catch(e){}};
+// ---------- Tuval ----------
+const cv=$('cv'),cx=cv.getContext('2d'),hc=document.createElement('canvas').getContext('2d');
+const pk=document.createElement('canvas');pk.width=pk.height=800;const pc=pk.getContext('2d');
+const mk=document.createElement('canvas');mk.width=mk.height=100;const mc=mk.getContext('2d',{willReadFrequently:true});
+let G=null,tool=T[0],inside=[],last=null,parts=[],pops=[],anim=null,dpr=1,raf=0;
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
+function paintPeel(c,f,seed){c.save();c.clip(f.p);const g=c.createRadialGradient(150,150,20,200,215,220);g.addColorStop(0,f.pc[0]);g.addColorStop(1,f.pc[1]);c.fillStyle=g;c.fillRect(0,0,L,L);f.pd(c,rng(seed));c.restore()}
+function drawFruit(c,f,peelImg){
+ c.save();c.clip(f.p);const g=c.createRadialGradient(170,170,10,200,215,200);g.addColorStop(0,f.fc[0]);g.addColorStop(1,f.fc[1]);c.fillStyle=g;c.fillRect(0,0,L,L);f.fd(c);c.restore();
+ if(peelImg)c.drawImage(peelImg,0,0,L,L);else paintPeel(c,f,7);
+ c.save();c.clip(f.p);const h=c.createRadialGradient(140,140,5,180,190,230);h.addColorStop(0,'rgba(255,255,255,.38)');h.addColorStop(.35,'rgba(255,255,255,0)');h.addColorStop(1,'rgba(60,20,0,.28)');c.fillStyle=h;c.fillRect(0,0,L,L);c.restore();f.ex(c)}
+const cur=()=>F[G.lv.fr[G.fi]];
+function startLevel(i){
+ const lv=LV[i];G={i,lv,fi:0,side:0,sides:lv.two?2:1,done:0,pct:0,t0:0,el:0,started:false,limit:0,state:'enter',bonus:0,perfect:0,extra:0,par:0,coins:0};
+ G.par=lv.fr.reduce((a,k)=>a+F[k].par*G.sides,0);G.limit=lv.timed?Math.round(G.par*1.9):0;
+ parts=[];pops=[];show('playS');$('lvlName').firstChild.textContent=t('w'+lv.w)+' · '+lv.n;
+ $('lvlSub').textContent=(lv.fr.length>1?t('fN',lv.fr.length):t('f1'))+(lv.two?' · '+t('two'):'')+(lv.timed?' · '+t('lim',G.limit):'');
+ loadFruit(true);ui();}
+function loadFruit(drop){const f=cur();
+ pc.setTransform(2,0,0,2,0,0);pc.clearRect(0,0,L,L);paintPeel(pc,f,7+G.fi*13+G.side*101);
+ mc.setTransform(.25,0,0,.25,0,0);mc.clearRect(0,0,L,L);mc.fillStyle='#000';mc.fill(f.p);
+ const d=mc.getImageData(0,0,100,100).data;inside=[];for(let k=3;k<d.length;k+=4)if(d[k]>128)inside.push(k);mc.setTransform(1,0,0,1,0,0);
+ G.pct=0;$('fname').textContent=D.fr[f.id]+(G.sides>1?' · '+t(G.side?'back':'front'):'');
+ if(drop){G.state='enter';anim={k:'enter',t:0}}queue();ui()}
+function queue(){let h='';const n=G.lv.fr.length*G.sides;for(let j=0;j<n;j++)h+=`<i class="${j<G.done?'d':j===G.done?'c':''}"></i>`;$('queue').innerHTML=n>1?h:''}
+function measure(){if(!G)return;mc.clearRect(0,0,100,100);mc.drawImage(pk,0,0,100,100);const d=mc.getImageData(0,0,100,100).data;let left=0;for(const k of inside)if(d[k]>70)left++;G.pct=1-left/inside.length;
+ if(G.pct>=.97&&G.state==='play')sideDone();ui()}
+function sideDone(){pc.clearRect(0,0,L,L);G.pct=1;G.done++;burst(200,220,12);
+ if(G.side===0&&G.sides===2){G.state='flip';anim={k:'flip',t:0};return}
+ if(G.fi<G.lv.fr.length-1){G.state='out';anim={k:'out',t:0};return}
+ win()}
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,r.width*dpr);cv.height=Math.max(1,r.height*dpr)}
+new ResizeObserver(resize).observe(cv);
+function draw(){if(!G)return;const f=cur(),s=cv.width/L;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(s,0,0,s,0,0);
+ let sx=1,oy=0,al=1;
+ if(anim){const t=anim.t;if(anim.k==='flip')sx=Math.max(.04,Math.abs(Math.cos(Math.PI*t)));if(anim.k==='enter')oy=-420*Math.pow(1-t,3);if(anim.k==='out'){oy=-30*Math.sin(t*Math.PI)+420*t*t;al=1-t}}
+ cx.fillStyle='rgba(60,30,5,.22)';cx.beginPath();cx.ellipse(200,350,130*sx,18,0,0,7);cx.fill();
+ for(const p of parts)if(p.st)strip(p);
+ cx.save();cx.globalAlpha=al;cx.translate(200,oy);cx.scale(sx,1);cx.translate(-200,0);drawFruit(cx,f,pk);cx.restore();
+ for(const p of parts)if(!p.st)strip(p);
+ for(const p of pops){cx.save();cx.globalAlpha=Math.min(1,p.l/25);cx.font='800 26px "Baloo 2",sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#2b1d12';cx.strokeText(p.t,p.x,p.y);cx.fillStyle=p.c;cx.fillText(p.t,p.x,p.y);cx.restore()}
+ if(last&&G.state==='play'){cx.save();cx.globalAlpha=.55;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(last.x,last.y,tw(tool)/2,0,7);cx.stroke();cx.restore()}}
+function strip(p){cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=p.st?.95:Math.min(1,p.l/30);cx.strokeStyle=p.c;cx.lineWidth=p.w;cx.lineCap='round';cx.beginPath();cx.arc(0,0,p.s,0,p.a);cx.stroke();if(p.c2){cx.strokeStyle=p.c2;cx.lineWidth=p.w*.35;cx.beginPath();cx.arc(0,0,p.s-p.w*.3,0,p.a);cx.stroke()}cx.restore()}
+function step(){
+ for(const p of parts){if(p.st)continue;p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;if(p.pile&&p.y>=p.fy){p.y=p.fy;p.st=1}}
+ parts=parts.filter(p=>p.st||(p.l>0&&p.y<460));const st=parts.filter(p=>p.st);if(st.length>140)parts.splice(parts.indexOf(st[0]),1);
+ for(const p of pops){p.y-=.8;p.l--}pops=pops.filter(p=>p.l>0);
+ if(G){
+  if(anim){anim.t+=anim.k==='flip'?.045:.05;
+   if(anim.k==='flip'&&anim.t>=.5&&!anim.sw){anim.sw=1;G.side=1;loadFruit(false)}
+   if(anim.t>=1){const k=anim.k;anim=null;if(k==='out'){G.fi++;G.side=0;loadFruit(true)}else G.state='play'}}
+  if(G.started&&['play','flip','out','enter'].includes(G.state)){G.el=(performance.now()-G.t0)/1000+0;const rem=G.limit?G.limit+G.extra-G.el:0;
+   $('time').textContent=sec(G.limit?Math.max(0,rem):G.el);$('time').classList.toggle('warn',!!G.limit&&rem<5);
+   if(G.limit&&rem<=0&&G.state==='play')fail()}}
+ draw();raf=requestAnimationFrame(step)}
+// ---------- Soyma ----------
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*L,y:(e.clientY-r.top)/r.height*L}};
+let down=false,lastM=0,dist=0,strokeStart=0,strokeLen=0,doneStart=0;
+function peel(a,b){const f=cur();const al=Math.min(1,tp(tool)*f.soft),w=tw(tool);
+ pc.save();pc.globalCompositeOperation='destination-out';pc.strokeStyle=`rgba(0,0,0,${al})`;pc.lineWidth=w;pc.lineCap='round';pc.beginPath();pc.moveTo(a.x,a.y);pc.lineTo(b.x,b.y);pc.stroke();pc.restore();
+ const len=Math.hypot(b.x-a.x,b.y-a.y);dist+=len;
+ if(hc.isPointInPath(f.p,b.x,b.y)){strokeLen+=len;if(dist>14){dist=0;
+  parts.push({x:b.x,y:b.y,vx:(b.x-a.x)*.12+(Math.random()-.5)*2,vy:-2-Math.random()*2,r:Math.random()*6,vr:(Math.random()-.5)*.25,s:6+w*.2,a:2.6+Math.random()*2.2,w:Math.max(3,w*.24),c:f.pc[Math.random()<.5?0:1],c2:f.fc[0],l:120,pile:1,fy:356+Math.random()*30});scrape(f)}}
+ const n=performance.now();if(n-lastM>110){lastM=n;measure()}}
+cv.addEventListener('pointerdown',e=>{if(!G||G.state!=='play')return;cv.setPointerCapture(e.pointerId);down=true;last=pos(e);if(!G.started){G.started=true;G.t0=performance.now()}measure();strokeStart=G.pct;doneStart=G.done;strokeLen=0;peel(last,last)});
+cv.addEventListener('pointermove',e=>{const p=pos(e);if(down&&G&&G.state==='play')peel(last,p);last=p});
+const up=()=>{if(!down)return;down=false;const d0=G.done;measure();
+ const gain=(G.done>doneStart?1:G.pct)-strokeStart;
+ if(gain>=.22&&strokeLen>260){G.perfect++;G.bonus+=15;pops.push({t:t('perfPop'),x:200,y:110,l:70,c:'#f2b416'});chime(2)}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!down)last=null});
+function burst(x,y,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*12,vy:-5-Math.random()*6,r:0,vr:.3,s:3,a:6.3,w:4,c:['#f2b416','#e2412f','#2f9e5a','#fff'][i%4],l:70})}
+// ---------- Ses ----------
+let ac,lastS=0;
+function actx(){if(S.muted)return null;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac}
+function scrape(f){const a=actx();if(!a)return;const t=a.currentTime;if(t-lastS<.055)return;lastS=t;
+ const b=a.createBuffer(1,a.sampleRate*.05|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f.snd[0]*(.8+Math.random()*.4);fl.Q.value=f.snd[1];const g=a.createGain();g.gain.value=.22;s.connect(fl).connect(g).connect(a.destination);s.start();
+ try{navigator.vibrate&&navigator.vibrate(4)}catch(e){}}
+function chime(k){const a=actx();if(!a)return;(k===2?[784,1047]:k===0?[392,330,262]:[523,659,784,1047]).forEach((fq,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=fq;const t=a.currentTime+i*.09;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.45)})}
+// ---------- Bitiş ----------
+const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?'#f2b416':'#d9cbb5'}" stroke="${on?'#c98a00':'#bfae95'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const sec=v=>num(v)+' '+t('s');
+function win(){G.state='won';const lv=G.lv,el=G.el,st=el<=G.par?3:el<=G.par*1.6?2:1;
+ const base=lv.fr.reduce((a,k)=>a+F[k].coin,0)*G.sides,sb=st*10;G.coins=base+sb+G.bonus;S.coins+=G.coins;
+ const key=G.i;S.stars[key]=Math.max(S.stars[key]||0,st);save();chime(1);burst(200,200,36);
+ setTimeout(()=>{$('wT').textContent=t('done',t('w'+lv.w),lv.n);$('stars').innerHTML=[1,2,3].map(n=>star(n<=st)).join('');
+  $('wLines').innerHTML=`<div><span>${t('time')}</span><b>${sec(el)}</b></div><div><span>${t('peeled')}</span><b>+${base}</b></div><div><span>${t('stars',st)}</span><b>+${sb}</b></div>${G.perfect?`<div><span>${t('perf',G.perfect)}</span><b>+${G.bonus}</b></div>`:''}<div class="t"><span>${t('tot')}</span><b id="tot">+${G.coins} ${t('gold')}</b></div>`;
+  $('dblBtn').disabled=false;$('dblBtn').style.display='';adBtns();$('nextBtn').textContent=t(G.i<LV.length-1?'next':'toMap');$('winO').classList.add('on');ui()},800)}
+function fail(){G.state='fail';G.pauseAt=performance.now();chime(0);$('failP').textContent=t('failP',Math.floor(((G.done+G.pct)/(G.lv.fr.length*G.sides))*100));$('moreBtn').disabled=G.extra>0;adBtns();$('failO').classList.add('on')}
+$('dblBtn').onclick=()=>{$('dblBtn').disabled=true;showAd('reward',ok=>{if(!ok)return;S.coins+=G.coins;save();$('tot').textContent='+'+G.coins*2+' '+t('gold');$('dblBtn').style.display='none';toast(t('dbld'));ui()})};
+function afterLevel(go){S.adGap=(S.adGap||0)+1;save();if(G.i>=4&&S.adGap>=3){S.adGap=0;save();showAd('inter',()=>go())}else go()}
+$('againBtn').onclick=()=>{$('winO').classList.remove('on');const i=G.i;afterLevel(()=>startLevel(i))};
+$('nextBtn').onclick=()=>{$('winO').classList.remove('on');const i=G.i;afterLevel(()=>i<LV.length-1?startLevel(i+1):openMap())};
+$('retryBtn').onclick=()=>{$('failO').classList.remove('on');startLevel(G.i)};
+$('mapBtn2').onclick=()=>{$('failO').classList.remove('on');openMap()};
+$('moreBtn').onclick=()=>{showAd('reward',ok=>{if(!ok)return;$('failO').classList.remove('on');G.extra+=15;G.t0+=performance.now()-G.pauseAt;G.state='play';toast(t('p15'))})};
+// ---------- Arayüz ----------
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+const unlocked=i=>i===0||(S.stars[i-1]||0)>0;
+function ui(){$$('.coins').forEach(e=>e.textContent=S.coins);
+ $$('.snd').forEach(b=>b.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`);
+ if(G){const tot=G.lv.fr.length*G.sides,p=Math.min(1,(G.done+(G.state==='play'?G.pct:0))/tot);$('prog').style.width=(p*100).toFixed(0)+'%';$('pct').textContent=t('pct',Math.floor(p*100));queue()}
+ if(!S.tools[tool.id])tool=T[0];
+ $('tools').innerHTML=T.map(t=>{const lv=S.tools[t.id];return`<button class="tool${lv?'':' lock'}" data-t="${t.id}" aria-pressed="${t===tool}"><svg viewBox="0 0 48 48" fill="none">${t.ic}</svg><span class="n">${D.tools[t.id]}</span><span class="s">${lv?D.lv+' '+lv:'🔒 '+t.price}</span></button>`}).join('')}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;const t=T.find(x=>x.id===b.dataset.t);if(!S.tools[t.id]){openShop();return}tool=t;ui()});
+$$('.snd').forEach(b=>b.onclick=()=>{S.muted=!S.muted;save();ui()});
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1700)}
+function openMap(){G=null;show('mapS');const next=LV.findIndex((l,i)=>unlocked(i)&&!S.stars[i]);
+ $('worlds').innerHTML=W.map((w,wi)=>{const ids=LV.map((l,i)=>i).filter(i=>LV[i].w===wi),got=ids.reduce((a,i)=>a+(S.stars[i]||0),0);
+  return`<div class="world" style="margin-bottom:12px"><div class="wh"><h2>${wi+1}. ${t('w'+wi)}<small>${t('w'+wi+'s')}</small></h2><span>★ ${got}/${ids.length*3}</span></div><div class="levels">${ids.map(i=>`<button class="lv${i===next?' cur':''}" data-i="${i}" ${unlocked(i)?'':'disabled'} aria-label="${t('lvA',t('w'+wi),LV[i].n)}">${LV[i].n}<small>${'★'.repeat(S.stars[i]||0)}</small></button>`).join('')}</div></div>`}).join('')+
+  `<div class="world soon"><h2 style="font:800 22px 'Baloo 2'">3. ${t('w2')}</h2><p style="margin:0;color:var(--mute);font-weight:700">${t('w2s')}</p></div>`;ui()}
+$('worlds').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||b.disabled)return;startLevel(+b.dataset.i)});
+$('playBtn').onclick=()=>{let i=LV.findIndex((l,j)=>unlocked(j)&&!S.stars[j]);if(i<0)i=0;startLevel(i)};
+$('backBtn').onclick=openMap;
+function openShop(){$('shop').innerHTML=T.map(T0=>{const lv=S.tools[T0.id]||0,own=lv>0,max=lv>=MAXLV,cost=own?upCost(T0):T0.price;
+ return`<div class="it"><svg viewBox="0 0 48 48" fill="none">${T0.ic}</svg><div><b>${D.tools[T0.id]}</b><small>${t('wid',Math.round(own?tw(T0):T0.w))} · ${t('pow',Math.round((own?tp(T0):T0.pw)*100))}</small><div class="pips">${[1,2,3,4,5].map(n=>`<i class="${n<=lv?'on':''}"></i>`).join('')}</div></div>
+ <button class="btn ${own?'':'p'}" data-u="${T0.id}" ${max?'disabled':''}>${max?t('max'):own?t('up',cost):t('buy',cost)}</button></div>`}).join('');$('shopO').classList.add('on')}
+$('shop').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const T0=T.find(x=>x.id===b.dataset.u),lv=S.tools[T0.id]||0,cost=lv?upCost(T0):T0.price;
+ if(S.coins<cost){toast(t('need',cost-S.coins));return}S.coins-=cost;S.tools[T0.id]=lv+1;save();toast(lv?t('lvUp',D.tools[T0.id],lv+1):t('got',D.tools[T0.id]));chime(2);if(!lv)tool=T0;openShop();ui()});
+$('shopBtn').onclick=openShop;$('shopClose').onclick=()=>$('shopO').classList.remove('on');
+addEventListener('keydown',e=>{if(e.key==='Escape')$('shopO').classList.remove('on')});
+// kahraman görseli
+{const h=$('heroCv').getContext('2d');h.scale(.7,.7);drawFruit(h,F.elma);}
+$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ia]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ia)));$$('[data-it]').forEach(e=>e.title=t(e.dataset.it));
+document.title='Soyma Ustası';if(AM)$('note').hidden=true;
+resize();openMap();adInit();raf=requestAnimationFrame(step);
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>
