@@ -55,6 +55,23 @@ jobs:
           done
           plutil -lint "$P"
 
+      - name: Yerel belge tarayici eklentisi (VisionKit)
+        run: |
+          cp native/*.swift ios/App/App/
+          ruby -e '
+            require "xcodeproj"
+            pr = Xcodeproj::Project.open("ios/App/App.xcodeproj")
+            t = pr.targets.find { |x| x.name == "App" }
+            g = pr.main_group.find_subpath("App", false)
+            %w[DocScannerPlugin.swift MainViewController.swift].each do |f|
+              next if g.files.any? { |x| x.path == f }
+              ref = g.new_reference(f)
+              t.source_build_phase.add_file_reference(ref)
+            end
+            pr.save'
+          SB=ios/App/App/Base.lproj/Main.storyboard
+          sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' "$SB"
+          grep -o 'customClass="[A-Za-z]*"' "$SB"
       - name: Imzasiz simulator derlemesi (Apple anahtarlari eklenmemisse)
         if: env.ASC_KEY_ID == '' || env.APPLE_TEAM_ID == ''
         run: |

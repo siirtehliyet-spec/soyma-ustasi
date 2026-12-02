@@ -40,8 +40,8 @@ svg.ic{width:24px;height:24px}
 .pg.sel{outline:3px solid var(--c);outline-offset:-1px}
 .pg .tick{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;display:none;align-items:center;justify-content:center;font-size:13px}
 .pg.sel .tick{display:flex}
-.pg .ctl{position:absolute;top:4px;left:4px;display:flex;gap:4px}
-.pg .ctl button{width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:13px}
+.pg .ctl{position:absolute;top:4px;left:4px;right:4px;display:flex;gap:3px;flex-wrap:wrap}
+.pg .ctl button{width:22px;height:22px;border-radius:7px;font-size:12px;background:rgba(0,0,0,.55);color:#fff;font-size:13px}
 .opt{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:1.5px solid var(--ln);border-radius:14px;padding:13px 14px;margin-bottom:8px;text-align:left}
 .opt.on{border-color:var(--c)}.opt small{color:var(--tx2)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:7px 14px;border-radius:20px;border:1px solid var(--ln);background:var(--card);font-size:14px}.chip.on{background:var(--c);color:#fff;border-color:var(--c)}

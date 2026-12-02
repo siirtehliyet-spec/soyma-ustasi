@@ -3,6 +3,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = './lib/pdf.worker.min.mjs';
 const { PDFDocument, degrees, rgb, StandardFonts } = window.PDFLib;
 const CAP = window.Capacitor && window.Capacitor.Plugins || {};
 const app = document.getElementById('app');
+const DS = window.Capacitor && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin('DocScanner') : null;
+let DS_OK = false; if (DS && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) DS.isAvailable().then(r => { DS_OK = !!(r && r.available); }).catch(() => {});
 
 /* ---------- tema: haftanın 7 rengi ---------- */
 const DAYS = [
@@ -128,21 +130,89 @@ V.home = () => `<div class="hd"><small>${greet()}</small><h1>PDF Ustası</h1><di
  <p class="muted" style="text-align:center;margin:22px 0 6px">Dosyaların telefonundan çıkmaz. Tüm işlemler cihazında yapılır.</p></div>${tabs('home')}`;
 function li(go, i, t, s) { return `<button class="li" data-go="${go}">${ic(i)}<span class="t">${t}<small>${s}</small></span>${ic('chev', 'chev')}</button>`; }
 
+
+/* ---------- otomatik kenar bulma + perspektif düzeltme ---------- */
+async function loadBitmap(file) { const b = await createImageBitmap(file, { imageOrientation: 'from-image' }); const max = 2600, s = Math.min(1, max / Math.max(b.width, b.height));
+ const c = document.createElement('canvas'); c.width = Math.round(b.width * s); c.height = Math.round(b.height * s); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return c; }
+function detectQuad(src) {
+ const W = 320, H = Math.round(src.height * W / src.width); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0, W, H);
+ const d = x.getImageData(0, 0, W, H).data; const g = new Float32Array(W * H); for (let i = 0; i < W * H; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+ // Otsu eşiği
+ const hist = new Array(256).fill(0); g.forEach(v => hist[v | 0]++); let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i]; let sB = 0, wB = 0, best = 0, th = 128;
+ for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = W * H - wB; if (!wF) break; sB += i * hist[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) ** 2; if (v > best) { best = v; th = i; } }
+ // en büyük parlak bölge (kağıt)
+ const lab = new Int32Array(W * H).fill(-1); let bestN = 0, bestId = -1, id = 0; const st = [];
+ for (let i = 0; i < W * H; i++) { if (lab[i] !== -1 || g[i] <= th) continue; let n = 0; st.push(i); lab[i] = id; while (st.length) { const k = st.pop(); n++; const px = k % W, py = (k / W) | 0;
+   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = px + dx, ny = py + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (lab[j] === -1 && g[j] > th) { lab[j] = id; st.push(j); } } }
+  if (n > bestN) { bestN = n; bestId = id; } id++; }
+ if (bestN < W * H * .12) return null;
+ // köşeler: x+y ve x-y uç noktaları
+ let tl = [W, H], tr = [0, H], br = [0, 0], bl = [W, 0], a = Infinity, b2 = -Infinity, c2 = -Infinity, e = Infinity;
+ for (let i = 0; i < W * H; i++) { if (lab[i] !== bestId) continue; const px = i % W, py = (i / W) | 0; const s1 = px + py, s2 = px - py;
+  if (s1 < a) { a = s1; tl = [px, py]; } if (s1 > b2) { b2 = s1; br = [px, py]; } if (s2 > c2) { c2 = s2; tr = [px, py]; } if (s2 < e) { e = s2; bl = [px, py]; } }
+ const q = [tl, tr, br, bl].map(([px, py]) => [px / W, py / H]);
+ const area = Math.abs((q[0][0] * q[1][1] - q[1][0] * q[0][1]) + (q[1][0] * q[2][1] - q[2][0] * q[1][1]) + (q[2][0] * q[3][1] - q[3][0] * q[2][1]) + (q[3][0] * q[0][1] - q[0][0] * q[3][1])) / 2;
+ return area > .1 && area < .985 ? q : null;
+}
+function solveH(src, dst) { // dst->src homografi (8 bilinmeyen)
+ const A = [], B = []; for (let i = 0; i < 4; i++) { const [x, y] = dst[i], [u, v] = src[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); }
+ for (let i = 0; i < 8; i++) { let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]];
+  for (let r = 0; r < 8; r++) { if (r === i) continue; const f = A[r][i] / A[i][i]; for (let k = i; k < 8; k++) A[r][k] -= f * A[i][k]; B[r] -= f * B[i]; } }
+ return B.map((b, i) => b / A[i][i]).concat(1);
+}
+function warp(src, q) {
+ const P = q.map(([x, y]) => [x * src.width, y * src.height]); const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+ let w = Math.max(dist(P[0], P[1]), dist(P[3], P[2])), h = Math.max(dist(P[0], P[3]), dist(P[1], P[2])); const s = Math.min(1, 2200 / Math.max(w, h)); w = Math.round(w * s); h = Math.round(h * s);
+ const Hm = solveH(P, [[0, 0], [w, 0], [w, h], [0, h]]); const si = src.getContext('2d').getImageData(0, 0, src.width, src.height).data, SW = src.width, SH = src.height;
+ const o = document.createElement('canvas'); o.width = w; o.height = h; const ox = o.getContext('2d'); const od = ox.createImageData(w, h); const D = od.data;
+ for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const z = Hm[6] * x + Hm[7] * y + 1; const u = (Hm[0] * x + Hm[1] * y + Hm[2]) / z, v = (Hm[3] * x + Hm[4] * y + Hm[5]) / z;
+  const ui = u | 0, vi = v | 0; const k = (y * w + x) * 4; if (ui < 0 || vi < 0 || ui >= SW - 1 || vi >= SH - 1) { D[k] = D[k + 1] = D[k + 2] = 255; D[k + 3] = 255; continue; }
+  const fx = u - ui, fy = v - vi, a0 = (vi * SW + ui) * 4, a1 = a0 + 4, a2 = a0 + SW * 4, a3 = a2 + 4;
+  for (let ch = 0; ch < 3; ch++) D[k + ch] = (si[a0 + ch] * (1 - fx) + si[a1 + ch] * fx) * (1 - fy) + (si[a2 + ch] * (1 - fx) + si[a3 + ch] * fx) * fy; D[k + 3] = 255; }
+ ox.putImageData(od, 0, 0); return o;
+}
+function cropEditor(src) {
+ return new Promise(res => {
+  let q = detectQuad(src); const auto = !!q; if (!q) q = [[.06, .06], [.94, .06], [.94, .94], [.06, .94]];
+  const o = sheet(`<div class="row" style="align-items:center;margin-bottom:8px"><b style="flex:3">${auto ? 'Kağıt bulundu' : 'Kenarları ayarla'}</b><button class="chip" data-a="full">Tümü</button></div>
+   <p class="muted" style="margin:0 0 8px">${auto ? 'Köşeler otomatik bulundu. Gerekirse noktaları sürükleyerek düzelt.' : 'Kağıt otomatik bulunamadı. Dört köşeyi kağıdın köşelerine sürükle.'}</p>
+   <div id="cw" style="position:relative;touch-action:none"><canvas id="cc" style="width:100%;display:block;border-radius:8px"></canvas><svg id="cs" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"></svg></div>
+   <div class="row" style="margin-top:12px"><button class="btn ln" data-a="skip">Kırpmadan ekle</button><button class="btn" data-a="ok">Düzelt ve ekle</button></div>`, async a => {
+    if (a === 'full') { q = [[0, 0], [1, 0], [1, 1], [0, 1]]; drawQ(); return false; }
+    if (a === 'skip') { res(src); return true; } if (a === 'ok') { busy('Düzeltiliyor…'); await sleep(20); const r = warp(src, q); busy(); res(r); return true; } return true; });
+  o.addEventListener('click', e => { if (e.target === o) res(null); });
+  const cc = o.querySelector('#cc'); const pv = 900 / Math.max(src.width, src.height); cc.width = src.width * pv; cc.height = src.height * pv; cc.getContext('2d').drawImage(src, 0, 0, cc.width, cc.height);
+  const svg = o.querySelector('#cs'); svg.setAttribute('viewBox', `0 0 ${cc.width} ${cc.height}`); svg.setAttribute('preserveAspectRatio', 'none');
+  function drawQ() { const p = q.map(([x, y]) => [x * cc.width, y * cc.height]); const col = getComputedStyle(document.documentElement).getPropertyValue('--c');
+   svg.innerHTML = `<polygon points="${p.map(v => v.join(',')).join(' ')}" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="5"/><polygon points="${p.map(v => v.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>` + p.map((v, i) => `<circle cx="${v[0]}" cy="${v[1]}" r="22" fill="${col}" stroke="#fff" stroke-width="5" data-i="${i}"/>`).join(''); }
+  drawQ(); let drag = -1;
+  const loc = e => { const r = cc.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  svg.addEventListener('pointerdown', e => { const [x, y] = loc(e); let bi = 0, bd = 9; q.forEach(([qx, qy], i) => { const dd = Math.hypot(qx - x, qy - y); if (dd < bd) { bd = dd; bi = i; } }); if (bd < .2) { drag = bi; svg.setPointerCapture(e.pointerId); } });
+  svg.addEventListener('pointermove', e => { if (drag < 0) return; q[drag] = loc(e); drawQ(); });
+  svg.addEventListener('pointerup', () => drag = -1);
+ });
+}
+
 /* ---------- Resimden PDF / Tarama ---------- */
 V.img2pdf = () => imgTool('Resimden PDF', false);
 V.scan = () => imgTool('Belge tara', true);
 let IMGS = [];
 function imgTool(title, scan) {
- const items = IMGS.map((m, i) => `<div class="pg"><img src="${m.url}" style="${m.f ? 'filter:grayscale(1) contrast(1.6) brightness(1.1)' : ''}"><div class="ctl"><button data-a="L" data-i="${i}">‹</button><button data-a="R" data-i="${i}">›</button><button data-a="D" data-i="${i}">✕</button></div><div class="n">${i + 1}</div></div>`).join('');
+ const items = IMGS.map((m, i) => `<div class="pg"><img src="${m.url}" style="${m.f ? 'filter:grayscale(1) contrast(1.6) brightness(1.1)' : ''}"><div class="ctl"><button data-a="L" data-i="${i}">‹</button><button data-a="R" data-i="${i}">›</button><button data-a="crop" data-i="${i}">✂</button><button data-a="D" data-i="${i}">✕</button></div><div class="n">${i + 1}</div></div>`).join('');
  return nav(title) + `<div class="wrap fade">${IMGS.length ? `<div class="pages">${items}<button class="pg" data-a="add" style="color:var(--tx2);font-size:30px">+</button></div>` :
- `<div class="empty">${ic(scan ? 'scan' : 'img')}<p>${scan ? 'Belgenin fotoğrafını çek. Birden fazla sayfa ekleyebilirsin.' : 'Galeriden fotoğraf seç. Sırasını oklarla değiştirebilirsin.'}</p></div>`}
+ `<div class="empty">${ic(scan ? 'scan' : 'img')}<p>${scan ? 'Belgenin fotoğrafını çek. Kağıt otomatik bulunur, kenarlar kırpılır ve eğrilik düzeltilir.' : 'Galeriden fotoğraf seç. Sırasını oklarla değiştirebilirsin.'}</p></div>`}
  <div class="card"><div class="row" style="align-items:center"><span>Net belge filtresi<br><small class="muted">Siyah-beyaz, yüksek kontrast</small></span><button class="sw ${P.f ?? scan ? 'on' : ''}" data-a="flt" style="flex:none"></button></div>
  <div class="lab" style="margin-top:14px">Sayfa boyutu</div><div class="chips">${['A4', 'Resim boyutu'].map(s => `<button class="chip ${(P.ps || 'A4') === s ? 'on' : ''}" data-a="ps" data-v="${s}">${s}</button>`).join('')}</div></div>
- <div style="display:grid;gap:10px"><button class="btn ln" data-a="add">${scan ? 'Fotoğraf çek' : 'Fotoğraf seç'}</button><button class="btn" data-a="make" ${IMGS.length ? '' : 'disabled'}>PDF oluştur (${IMGS.length} sayfa)</button></div></div>`;
+ <div style="display:grid;gap:10px"><button class="btn ln" data-a="add">${scan ? 'Belge tara' : 'Fotoğraf seç'}</button><button class="btn" data-a="make" ${IMGS.length ? '' : 'disabled'}>PDF oluştur (${IMGS.length} sayfa)</button></div></div>`;
 }
 async function imgAct(a, b) {
  const scan = cur === 'scan';
- if (a === 'add') { const fs = await pick('image/*', !scan, scan); for (const f of fs) IMGS.push({ f: P.f ?? scan, file: f, url: URL.createObjectURL(f) }); render(); }
+ if (a === 'add') {
+  if (scan && DS_OK) { try { const r = await DS.scan(); for (const b of (r.pages || [])) { const bl = await (await fetch('data:image/jpeg;base64,' + b)).blob(); IMGS.push({ f: !!P.f, file: bl, url: URL.createObjectURL(bl) }); } render(); return; } catch (e) { /* yedek yola geç */ } }
+  const fs = await pick('image/*', !scan, scan);
+  for (const f of fs) { if (scan) { const src = await loadBitmap(f); const out = await cropEditor(src); if (!out) continue; const bl = await toBlob(out, 'image/jpeg', .9); IMGS.push({ f: P.f ?? true, file: bl, url: URL.createObjectURL(bl) }); } else IMGS.push({ f: P.f ?? false, file: f, url: URL.createObjectURL(f) }); }
+  render(); }
+ if (a === 'crop') { const m = IMGS[+b.dataset.i]; const src = await loadBitmap(m.file); const out = await cropEditor(src); if (out) { const bl = await toBlob(out, 'image/jpeg', .9); URL.revokeObjectURL(m.url); m.file = bl; m.url = URL.createObjectURL(bl); render(); } }
  if (a === 'L' || a === 'R') { const i = +b.dataset.i, j = a === 'L' ? i - 1 : i + 1; if (j >= 0 && j < IMGS.length) { [IMGS[i], IMGS[j]] = [IMGS[j], IMGS[i]]; render(); } }
  if (a === 'D') { IMGS.splice(+b.dataset.i, 1); render(); }
  if (a === 'flt') { P.f = !(P.f ?? scan); IMGS.forEach(m => m.f = P.f); render(); }
