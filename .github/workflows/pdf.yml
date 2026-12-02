@@ -20,6 +20,11 @@ jobs:
       - run: npx cap add ios
       - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#004225' --splashBackgroundColor '#F7F4EC' --splashBackgroundColorDark '#0D0D0C'
       - run: npx cap sync ios
+      - name: iOS 15 minimum
+        run: |
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          [ -f ios/App/Podfile ] && sed -i '' "s/platform :ios, '1[0-4]\.0'/platform :ios, '15.0'/" ios/App/Podfile || true
+          grep -m2 IPHONEOS_DEPLOYMENT_TARGET ios/App/App.xcodeproj/project.pbxproj
 
       - name: Info.plist (AdMob, izin metni, diller, dikey ekran)
         run: |
