@@ -140,7 +140,7 @@ const BAYS={
  mslalom:{n:1,v:'moto',rect:[192,4,248,22],sh:[104,-88],t:'SLALOM'},
  msekiz:{n:2,v:'moto',rect:[254,4,292,36],sh:[133,-60],t:'SEKİZ'},
  mcizgi:{n:3,v:'moto',rect:[192,26,248,40],sh:[112,-55],t:'20 M ÇİZGİ'},
- mdonus:{n:4,v:'moto',rect:[258,42,294,108],sh:[122,-9],t:'DAR DÖNÜŞ'},
+ mdonus:{n:4,v:'moto',rect:[261,64,282,100],sh:[122,-9],t:'DAR DÖNÜŞ'},
  mfren:{n:5,v:'moto',rect:[190,46,254,62],sh:[99,-55],t:'HIZLANMA · FREN'}
 };
 function bayBegin(id){const b=BAYS[id];BLVL=id;BUILD=new THREE.Group();BUILD.position.set(b.sh[0],0,b.sh[1]);world.add(BUILD);b.g=BUILD}
@@ -658,7 +658,7 @@ function mirror(){if(!V)return;V.mirT=state.t;mirUntil=performance.now()+2600;to
 function bigMsg(t,ms){const b=$('big');b.textContent=t;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),ms||1200)}
 
 function openBrief(id){const L=LVM[id];state.lvl=L;state.veh=L.veh;
- const prep=PREP[L.veh];prepSel={};
+ const prep=PREP[L.veh];prepSel=state.full&&state.full.prep?Object.assign({},state.full.prep):{};
  const full=state.full?`<span class="tag">Tam sınav ${state.full.i+1}/${state.full.list.length}</span>`:'';
  const steps=(L.tips||[]).map(t=>`<li><span>${t}</span></li>`).join('');
  const errs=(L.errs||[]).map(([c,t])=>`<li><span class="dot ${c}"></span><span>${t}</span></li>`).join('');
@@ -666,7 +666,7 @@ function openBrief(id){const L=LVM[id];state.lvl=L;state.veh=L.veh;
   <h2 style="margin-top:10px">${L.name}</h2><p>${L.ist}</p><h3>Hocanın püf noktaları</h3><ol class="steps">${steps}</ol></div>
   <div><h3 style="margin-top:4px">Değerlendirme</h3><ul class="errs">${errs}</ul>
   <p style="margin-top:10px;font-size:13px;color:#b7c0cc">Sınav kuralı: 1 kırmızı, 2 sarı veya 5 mavi hata başarısızlıktır.${state.play==='egitim'?' Eğitim modunda kırmızı hatada hoca durdurur ve nedenini anlatır.':''}</p>
-  ${L.quiz?'':`<h3>Araca binince</h3><div class="chips" id="prep">${prep.map(p=>`<button class="chip" data-p="${p[0]}">${p[1]}</button>`).join('')}</div>`}
+  ${L.quiz?'':`<h3>Araca binince</h3><div class="chips" id="prep">${prep.map(p=>`<button class="chip${prepSel[p[0]]?' on':''}" data-p="${p[0]}">${p[1]}</button>`).join('')}</div>`}
   <div class="brow"><button class="btn pr" id="bStart">${L.quiz?'Sorulara başla':'Motoru çalıştır'}</button><button class="btn" id="bBack">Menü</button></div></div>`;
  show('brief');
  const pc=$('prep');if(pc)pc.onclick=e=>{const p=e.target.dataset.p;if(!p)return;prepSel[p]=!prepSel[p];e.target.classList.toggle('on',prepSel[p]);auInit()};
@@ -675,7 +675,7 @@ function openBrief(id){const L=LVM[id];state.lvl=L;state.veh=L.veh;
 function setShift(id){const b=BAYS[id];SX=b?b.sh[0]:0;SZ=b?b.sh[1]:0}
 function placeForPreview(L){state.veh=L.veh;setShift(L.id);V=makeV(L.start[0],L.start[1],L.start[2]);physics(0);carObj.car.visible=L.veh==='car';carObj.moto.visible=L.veh==='moto';syncVeh(0);state.mode='brief'}
 function show(id){for(const s of ['menu','brief','res','quiz','set','hud'])$(s).classList.toggle('on',s===id)}
-function startLevel(){const L=state.lvl;state.veh=L.veh;setShift(L.id);setTimeout(showGuides,0);$('hud').classList.remove('qz');
+function startLevel(){const L=state.lvl;state.veh=L.veh;setShift(L.id);if(state.full&&!L.quiz)state.full.prep=Object.assign({},prepSel);setTimeout(showGuides,0);$('hud').classList.remove('qz');
  if(!state.full||state.full.i===0||!E)E=newErrors();
  V=makeV(L.start[0],L.start[1],L.start[2],{gear:L.veh==='moto'?'D':(L.gear||'D'),hb:L.veh==='car',sigUsed:{}});
  L.si=0;L.so=0;L.lineOn=false;L.mv=0;L.moves=0;L.ld=0;L.sigDone=false;L.dirSeg=0;L.footT=0;L.footF=false;L.exitChk=0;L.chk=0;L.hbT=0;
@@ -772,7 +772,7 @@ function updGuideVis(){showGuides();const L=state.lvl,s=curStep();const edu=stat
 
 /* =================== KAMERA =================== */
 const camT=new THREE.Vector3(),camL=new THREE.Vector3();let camInit=false;
-function camUpdate(dt){if(state.mode==='menu'){const t=performance.now()/1000*.04;cam.position.set(146+Math.cos(t)*150,72,56+Math.sin(t)*110);cam.lookAt(146,0,56);return}
+function camUpdate(dt){if(state.mode==='menu'){if(state.over){cam.position.set(146,150,175);cam.lookAt(146,0,58);return}const t=performance.now()/1000*.04;cam.position.set(146+Math.cos(t)*150,72,56+Math.sin(t)*110);cam.lookAt(146,0,56);return}
  if(state.mode==='quiz'){quizCam(dt);return}
  if(cam.view&&cam.view.enabled)cam.clearViewOffset();
  if(!V)return;const L=state.lvl,f=fwd(V.a),moto=state.veh==='moto';let p,l;
