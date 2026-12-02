@@ -18,7 +18,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm install
       - run: npx cap add ios
-      - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#004225' --splashBackgroundColor '#004225' --splashBackgroundColorDark '#004225'
+      - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#004225' --splashBackgroundColor '#002814' --splashBackgroundColorDark '#002814'
       - run: npx cap sync ios
 
       - name: Info.plist (AdMob, izin metni, diller, dikey ekran)

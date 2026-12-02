@@ -83,7 +83,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .muted{color:var(--tx2);font-size:14px}
 /* iPad */
-@media (min-width:768px){
+@media (min-width:640px){
  #app{padding-left:240px;padding-bottom:20px}
  .tabs{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;padding:calc(var(--sat) + 24px) 14px 20px;gap:4px;background:var(--g);border:0}
  .tabs:before{content:"Ehliyet Çıkmış Sorular";color:#fff;font-weight:700;font-size:19px;line-height:1.2;padding:0 10px 18px}
