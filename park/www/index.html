@@ -49,6 +49,7 @@ button{font:inherit;color:inherit}
 .card .t{font:800 19px/1.05 "Barlow Condensed";color:#fff}
 .card .d{font-size:12.5px;color:var(--mut);line-height:1.3}
 .card .st{margin-top:auto;color:var(--yel);letter-spacing:2px;font-size:14px}.card .st i{font-style:normal;color:#ffffff30}
+.card{position:relative}.card .no{position:absolute;top:8px;right:9px;min-width:22px;height:22px;border-radius:7px;background:var(--yel);color:#111;font:800 14px/22px "Barlow Condensed";text-align:center}
 .card.full{background:linear-gradient(135deg,#0b57c6,#083b8a);border-color:#3b82f6}
 .mfoot{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .mfoot .note{font-size:12px;color:var(--mut)}
@@ -75,6 +76,7 @@ button{font:inherit;color:inherit}
 /* ---------- oyun HUD ---------- */
 #hud{pointer-events:none}
 #hud .pe{pointer-events:auto}
+#hud.qz .toast{left:26%;max-width:44vw}
 #hud.qz .bot,#hud.qz .mid,#hud.qz .spd,#hud.qz #camBtn{display:none}
 .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
 .ttl{padding:6px 12px;display:flex;align-items:center;gap:10px}
@@ -130,7 +132,6 @@ button{font:inherit;color:inherit}
 .rot{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:#0b0f14f2;z-index:50;padding:24px}
 .rot.on{display:grid}
 .rot h2{font-size:30px;margin:12px 0 4px}
-@media (max-height:430px){.pb{width:64px;height:64px}.pd.gas{height:100px;width:62px}.pd.brk{height:72px;width:84px}.sb{height:42px;min-width:52px}.hoca{top:60px}.panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:760px) and (orientation:portrait){.qwrap{width:94vw;margin:auto}.mwrap{grid-template-columns:minmax(0,1fr);overflow:auto}.panel{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.card,.toast,.big{transition:none}.sb.sg.on{animation:none}}
 .load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0f14;z-index:60;transition:opacity .4s}
@@ -150,6 +151,73 @@ button{font:inherit;color:inherit}
 .bigst{font-size:42px;letter-spacing:6px;color:var(--yel)}.bigst i{font-style:normal;color:#ffffff28}
 .setg{display:grid;gap:12px;width:min(560px,94vw);padding:22px}
 .setg label{font:700 13px Barlow;color:var(--mut);display:block;margin-bottom:6px}
+/* ---------- kısa yatay ekran (telefon) ---------- */
+@media (max-height:500px){
+ html,body{font-size:13px}
+ .top{gap:6px;padding-top:max(6px,env(safe-area-inset-top))}
+ .ib{width:36px;height:36px;border-radius:10px}.ib svg{width:18px;height:18px}
+ .ttl{padding:4px 9px;gap:6px}.ttl .nm{font-size:16px}.ttl .md{font-size:9.5px;padding:1px 5px}
+ .mid{padding:4px 7px;gap:4px}.ec{font-size:12px;padding:2px 5px}.tm{font-size:12px}
+ .top>.glass:nth-of-type(3){padding:4px 9px!important;gap:6px!important}
+ .gear{font-size:17px;padding:2px 7px}.spd{font-size:20px;min-width:54px}
+ .hoca{top:48px;width:min(300px,34vw);padding:7px 9px;grid-template-columns:28px minmax(0,1fr);gap:7px;border-radius:14px}
+ .hoca .av{width:28px;height:28px;border-radius:9px;font-size:14px}
+ .hoca .hs{font-size:10px}.hoca .ht{font-size:12.5px;line-height:1.3}.hoca .hx{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .meter{top:48px;padding:5px 9px;font-size:11px;border-radius:12px}.meter b{font-size:17px}
+ .mirror{top:46px;width:min(26vw,230px);border-width:3px}
+ .toast{top:16%;font-size:13px;padding:7px 12px}
+ .big{font-size:clamp(44px,9vw,90px)}
+ .bot{gap:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .steer{gap:6px}
+ .wheel{width:min(15vw,34vh);height:min(15vw,34vh)}
+ .sval{font-size:10.5px}
+ .pb{width:54px;height:54px;border-radius:16px}.pb svg{width:26px;height:26px}
+ .cmid{flex-wrap:nowrap;gap:4px;padding:4px;border-radius:14px;background:rgba(8,11,15,.55);border:1px solid var(--line)}
+ .sb{min-width:0;height:34px;padding:0 8px;font-size:11.5px;border-radius:10px}
+ .pedals{gap:6px}
+ .gsel{padding:3px;gap:3px;border-radius:12px}.gsel button{width:36px;height:min(30px,8.5vh);font-size:15px;border-radius:8px}
+ .pd{font-size:12px;padding-bottom:6px;border-radius:13px}
+ .pd.brk{width:70px;height:min(64px,19vh)}.pd.gas{width:54px;height:min(92px,27vh)}
+ .panel{max-height:calc(100dvh - 12px);width:min(980px,96vw);grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px 14px;gap:12px;border-radius:14px}
+ .panel h2{font-size:24px}.panel h3{font-size:14px;margin:8px 0 4px}.panel p{font-size:12.5px;line-height:1.35}
+ .steps{gap:4px}.steps li{font-size:12.5px;grid-template-columns:20px minmax(0,1fr);gap:6px}.steps li::before{width:19px;height:19px;font-size:12px;border-radius:5px}
+ .errs{font-size:12px;gap:3px}
+ .chip{min-height:36px;padding:0 10px;font-size:12.5px}
+ .brow{margin-top:8px;gap:8px}.btn{min-height:38px;font-size:14px;padding:0 14px;border-radius:11px}
+ .form{font-size:12px}.form li{padding:3px 0}.bigst{font-size:30px}
+ #quiz{align-items:stretch}
+ .qwrap{width:min(460px,50vw);max-height:calc(100dvh - 12px);margin:6px max(8px,env(safe-area-inset-right)) 6px auto;overflow:auto;padding:12px 14px;gap:8px;border-radius:14px}
+ .qwrap h2{font-size:19px;line-height:1.15}.qwrap p{font-size:12.5px;margin:0}
+ .qopts{gap:5px}.qopts button{min-height:36px;padding:6px 10px;font-size:13px;border-radius:10px}
+ .qexp{font-size:12px}
+ .setg{max-height:calc(100dvh - 12px);overflow:auto;padding:14px;gap:8px}.setg h2{font-size:22px!important}
+ .seg button{min-height:34px;padding:0 10px;font-size:12.5px}
+ /* menü */
+ .mwrap{gap:14px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .brand{gap:8px}.logo img{width:54px}.logo h1{font-size:34px}.logo small{font-size:12px}.brand p{font-size:12.5px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px}
+ .card{min-height:0;padding:8px 9px;gap:3px;border-radius:12px}.card .ic{width:30px;height:30px;border-radius:8px}.card .ic svg{width:19px;height:19px}
+ .card{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;align-items:center}.card .ic{grid-row:span 2}.card .d,.card .st{grid-column:2}
+ .card .t{font-size:15.5px}.card .d{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card .st{font-size:11px}
+ .mright{gap:7px;padding:0}.tabs{gap:6px}
+ .card .no{top:3px;left:3px;right:auto;min-width:17px;height:17px;font-size:11.5px;line-height:17px;border-radius:5px}
+ .card .ic{margin-left:4px}
+ .logo{gap:9px}.logo h1{font-size:30px}
+ #hud.qz .toast{left:28%;max-width:44vw}
+ .mwrap{grid-template-columns:minmax(0,.62fr) minmax(0,1.6fr)}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+ .mfoot{display:none}
+ .panel .brow{position:sticky;bottom:-12px;margin-bottom:-12px;padding:8px 0 10px;background:linear-gradient(transparent,rgba(14,18,24,.96) 30%);z-index:2}
+}
+@media (max-height:360px){
+ .brand p,.kurs{display:none}
+ .hoca .hx{display:none}
+ .panel h2{font-size:21px}
+ .card .d{display:none}
+ .pb{width:46px;height:46px}
+ .sb{height:30px;padding:0 6px;font-size:10.5px}
+ .ttl .md{display:none}
+}
 </style>
 </head>
 <body>
@@ -218,7 +286,7 @@ button{font:inherit;color:inherit}
    <div class="pb" id="bR" aria-label="Sağa"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
   </div>
   <div class="cmid pe" id="cmid">
-   <button class="sb sg" id="sgL">◀ Sinyal</button>
+   <button class="sb sg" id="sgL" aria-label="Sol sinyal">◀ Sinyal</button>
    <button class="sb" id="hzd">Dörtlü</button>
    <button class="sb sg" id="sgR">Sinyal ▶</button>
    <button class="sb" id="mrB">Ayna</button>
