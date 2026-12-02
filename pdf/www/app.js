@@ -104,7 +104,7 @@ const toBlob = (c, t, q) => new Promise(r => c.toBlob(b => r(b), t, q));
 async function canvasBytes(c, t, q) { return new Uint8Array(await (await toBlob(c, t || 'image/jpeg', q || .85)).arrayBuffer()); }
 
 /* ---------- reklam (AdMob) ---------- */
-const AD = { banner: 'ca-app-pub-3940256099942544/2934735716', inter: 'ca-app-pub-3940256099942544/4411468910', ...(window.PDFU_AD || {}) };
+const AD = { banner: 'ca-app-pub-9944945984155251/3603846159', inter: 'ca-app-pub-9944945984155251/4852726523' };
 const AM = CAP.AdMob; let adOK = false, interReady = false, uses = 0;
 async function adInit() { if (!AM) return; try { const st = AM.trackingAuthorizationStatus && await AM.trackingAuthorizationStatus(); if (st && st.status === 'notDetermined' && AM.requestTrackingAuthorization) await AM.requestTrackingAuthorization(); await AM.initialize({ maxAdContentRating: 'General' }); adOK = true; prep(); banner(true); } catch (e) {} }
 function prep() { if (adOK) AM.prepareInterstitial({ adId: AD.inter }).then(() => interReady = true).catch(() => {}); }

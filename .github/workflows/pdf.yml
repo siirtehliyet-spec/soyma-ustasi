@@ -1,5 +1,5 @@
 name: PDF Ustasi iOS
-on: { workflow_dispatch: {} }
+on: { workflow_dispatch: {}, push: { branches: [main], paths: ['pdf/**', '.github/workflows/pdf.yml'] } }
 jobs:
   build:
     runs-on: macos-26-intel
@@ -9,7 +9,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~1169254508
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -18,7 +18,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm install
       - run: npx cap add ios
-      - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#004225' --splashBackgroundColor '#F7F4EC' --splashBackgroundColorDark '#F7F4EC'
+      - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#004225' --splashBackgroundColor '#F7F4EC' --splashBackgroundColorDark '#0D0D0C'
       - run: npx cap sync ios
 
       - name: Info.plist (AdMob, izin metni, diller, dikey ekran)

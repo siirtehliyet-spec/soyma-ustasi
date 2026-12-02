@@ -1,0 +1,40 @@
+name: PDF Ustasi App Store bilgileri
+on: { workflow_dispatch: {} }
+jobs:
+  upload:
+    runs-on: macos-26-intel
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: API anahtari
+        run: |
+          BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
+          KEY=$(printf -- '-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----\n' "$(printf '%s' "$BODY" | fold -w 64)")
+          python3 -c 'import json,os,sys; json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":sys.stdin.read(),"in_house":False}, open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))' <<< "$KEY"
+      - name: Ekran goruntulerini yukle (fastlane deliver)
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          FASTLANE_DISABLE_COLORS: "1"
+          FASTLANE_HIDE_TIMESTAMP: "1"
+        run: |
+          set -o pipefail
+          which fastlane || sudo gem install fastlane --no-document
+          fastlane run upload_to_app_store \
+            api_key_path:"$RUNNER_TEMP/asc.json" \
+            app_identifier:com.hozancelepkolu.pdfustasi \
+            platform:ios \
+            app_version:1.0 \
+            screenshots_path:pdf/store/screenshots metadata_path:pdf/store/metadata \
+            overwrite_screenshots:true \
+            skip_binary_upload:true \
+            skip_metadata:false \
+            skip_app_version_update:true \
+            submit_for_review:false \
+            run_precheck_before_submit:false \
+            force:true 2>&1 | grep -v -E '^\s*\* |Improvements|^\s*$' | tail -150
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/asc.json"
