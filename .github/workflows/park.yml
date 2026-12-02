@@ -1,0 +1,83 @@
+name: Park Ustasi iOS
+on: { workflow_dispatch: {}, push: { branches: [main], paths: ['park/**', '.github/workflows/park.yml'] } }
+jobs:
+  build:
+    runs-on: macos-26-intel
+    defaults: { run: { working-directory: park } }
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx cap add ios
+      - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#0B3D93' --splashBackgroundColor '#0B0F14' --splashBackgroundColorDark '#0B0F14'
+      - run: npx cap sync ios
+      - name: iOS 15 minimum
+        run: |
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          [ -f ios/App/Podfile ] && sed -i '' "s/platform :ios, '1[0-4]\.0'/platform :ios, '15.0'/" ios/App/Podfile || true
+          grep -m2 IPHONEOS_DEPLOYMENT_TARGET ios/App/App.xcodeproj/project.pbxproj
+
+      - name: Info.plist (yatay ekran, dil)
+        run: |
+          P=ios/App/App/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" "$P" || $PB -c "Set :ITSAppUsesNonExemptEncryption false" "$P"
+          $PB -c "Set :CFBundleDisplayName Park Ustası" "$P" || $PB -c "Add :CFBundleDisplayName string Park Ustası" "$P"
+          $PB -c "Set :CFBundleDevelopmentRegion tr" "$P" || true
+          $PB -c "Delete :CFBundleLocalizations" "$P" || true
+          $PB -c "Add :CFBundleLocalizations array" "$P"
+          $PB -c "Add :CFBundleLocalizations:0 string tr" "$P"
+          $PB -c "Delete :UISupportedInterfaceOrientations" "$P" || true
+          $PB -c "Add :UISupportedInterfaceOrientations array" "$P"
+          $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeRight" "$P"
+          $PB -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft" "$P"
+          $PB -c "Delete :UISupportedInterfaceOrientations~ipad" "$P" || true
+          $PB -c "Add :UISupportedInterfaceOrientations~ipad array" "$P"
+          $PB -c "Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationLandscapeRight" "$P"
+          $PB -c "Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationLandscapeLeft" "$P"
+          $PB -c "Add :UIRequiresFullScreen bool true" "$P" || true
+          $PB -c "Add :UIStatusBarHidden bool true" "$P" || true
+          $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$P" || true
+          plutil -lint "$P"
+
+      - name: Imzasiz simulator derlemesi (Apple anahtarlari eklenmemisse)
+        if: env.ASC_KEY_ID == '' || env.APPLE_TEAM_ID == ''
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY=1,2 build | tail -20
+
+      - name: Imzali derle ve TestFlight'a yukle (fastlane)
+        if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          FASTLANE_DISABLE_COLORS: "1"
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -eo pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          openssl pkey -in "$KEY" -noout
+          export ASC_KEY_PATH="$KEY"
+          export APP_VERSION=$(node -p "require('./package.json').version")
+          fastlane ios release 2>&1 | grep -v -E '^\s*\* |Improvements' | tail -200
+          echo "Yuklendi: Park Ustasi $APP_VERSION ($BUILD_NUMBER)"
+
+      - name: Derleme hatalari (varsa)
+        if: failure()
+        run: |
+          grep -h -E "error:|❌|Code Signing Error|requires a provisioning profile|No profiles for" ~/Library/Logs/gym/*.log 2>/dev/null | sort -u | head -40 || true
+
+      - name: Anahtar dosyasini temizle
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

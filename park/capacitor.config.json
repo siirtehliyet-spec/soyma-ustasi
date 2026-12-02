@@ -1,0 +1,3 @@
+{"appId":"com.hozancelepkolu.parkustasi","appName":"Park Ustası","webDir":"www",
+ "ios":{"contentInset":"never","scrollEnabled":false},
+ "plugins":{"SplashScreen":{"launchShowDuration":700,"backgroundColor":"#0B0F14","showSpinner":false}}}

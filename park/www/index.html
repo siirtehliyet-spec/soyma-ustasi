@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Park Ustası 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proud driving-school game, calm instructor tone, short Turkish lines
+   IDEA: the exam ground seen like the course videos: drone view, painted lines, cones, instructor beside you
+   PICTURE: full-screen live 3D sınav alanı behind every screen
+   COLOUR and TYPE: sign blue #0b57c6, road yellow #ffc21a, Lider red #e3262e on dark glass; Barlow Condensed + Barlow
+   LAYOUT: landscape game HUD: info top, instructor left, steering bottom-left, pedals bottom-right */
+:root{--blue:#0b57c6;--yel:#ffc21a;--red:#e3262e;--grn:#22c55e;--ink:#f4f6f8;--mut:#b7c0cc;--glass:rgba(14,18,24,.72);--line:rgba(255,255,255,.14);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
+button{font:inherit;color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none}.scr.on{display:block}
+.glass{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
+.btn{border:0;border-radius:14px;min-height:46px;padding:0 20px;font-weight:700;font-size:16px;cursor:pointer;background:rgba(255,255,255,.12)}
+.btn.pr{background:var(--red)}.btn.bl{background:var(--blue)}.btn.yl{background:var(--yel);color:#1a1a1a}
+.btn:focus-visible,.card:focus-visible,.seg button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+/* ---------- menü ---------- */
+#menu{background:linear-gradient(90deg,rgba(8,12,18,.88) 0,rgba(8,12,18,.55) 46%,rgba(8,12,18,.2) 100%)}
+.mwrap{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(14px,3vw,40px);padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.brand{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.logo{display:flex;align-items:center;gap:14px}
+.logo img{width:clamp(64px,9vw,104px);height:auto;filter:drop-shadow(0 10px 20px #0008)}
+.logo h1{margin:0;font-size:clamp(34px,5.4vw,64px);line-height:.95;font-weight:800}
+.logo h1 b{color:var(--yel)}
+.logo small{display:block;font:600 clamp(13px,1.5vw,17px) Barlow,sans-serif;color:var(--mut);letter-spacing:.02em}
+.brand p{margin:0;max-width:44ch;color:#d9dee6;font-size:clamp(14px,1.5vw,17px)}
+.kurs{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.kurs b{color:#fff;font-weight:700}
+.kurs i{display:inline-block;width:30px;height:30px;border-radius:8px;background:var(--red);color:#fff;font:800 15px "Barlow Condensed";font-style:normal;display:grid;place-items:center}
+.mright{display:flex;flex-direction:column;gap:10px;min-height:0;padding:6px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.4);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;border-radius:10px;min-height:40px;padding:0 14px;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg button.on{background:#fff;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:min-content;align-content:start;gap:10px;overflow:auto;padding:2px 4px 6px 2px;min-height:0;flex:1}
+.card{text-align:left;border:1px solid var(--line);background:rgba(16,21,28,.78);border-radius:16px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:118px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:rgba(255,194,26,.6)}
+.card .ic{width:40px;height:40px;border-radius:11px;background:#1d2530;display:grid;place-items:center}
+.card .ic svg{width:26px;height:26px}
+.card .t{font:800 19px/1.05 "Barlow Condensed";color:#fff}
+.card .d{font-size:12.5px;color:var(--mut);line-height:1.3}
+.card .st{margin-top:auto;color:var(--yel);letter-spacing:2px;font-size:14px}.card .st i{font-style:normal;color:#ffffff30}
+.card.full{background:linear-gradient(135deg,#0b57c6,#083b8a);border-color:#3b82f6}
+.mfoot{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mfoot .note{font-size:12px;color:var(--mut)}
+/* ---------- brifing ---------- */
+#brief,#res,#set,#quiz{display:none;align-items:center;justify-content:center;background:rgba(6,9,13,.55)}
+#brief.on,#res.on,#set.on,#quiz.on{display:flex}
+.panel{width:min(980px,94vw);max-height:92vh;overflow:auto;padding:clamp(14px,2.4vw,26px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(12px,2vw,26px)}
+.panel h2{margin:0 0 4px;font-size:clamp(28px,3.6vw,40px);line-height:1;font-weight:800}
+.panel h3{margin:14px 0 6px;font-size:17px;font-weight:800;color:var(--yel)}
+.panel p{margin:0 0 6px;color:#d6dbe2}
+.steps{margin:0;padding-left:0;list-style:none;counter-reset:s;display:grid;gap:7px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.35}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:7px;background:var(--yel);color:#111;font:800 14px "Barlow Condensed";display:grid;place-items:center}
+.errs{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
+.errs li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:start}
+.dot{width:11px;height:11px;border-radius:50%;margin-top:4px}.dot.r{background:#ff4d4f}.dot.y{background:var(--yel)}.dot.b{background:#5aa9ff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;border-radius:12px;border:2px solid #ffffff38;background:transparent;font-weight:700;padding:0 14px;cursor:pointer}
+.chip.on{background:var(--grn);border-color:var(--grn);color:#062}
+.chip.on{color:#03210f}
+.brow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tag{display:inline-block;font:700 12px Barlow;padding:3px 9px;border-radius:99px;background:#ffffff18;color:#fff;margin-right:6px}
+.tag.ed{background:var(--blue)}.tag.sv{background:var(--red)}
+/* ---------- oyun HUD ---------- */
+#hud{pointer-events:none}
+#hud .pe{pointer-events:auto}
+#hud.qz .bot,#hud.qz .mid,#hud.qz .spd,#hud.qz #camBtn{display:none}
+.top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+.ttl{padding:6px 12px;display:flex;align-items:center;gap:10px}
+.ttl .nm{font:800 20px/1 "Barlow Condensed"}
+.ttl .md{font:700 11px Barlow;padding:2px 7px;border-radius:6px;background:var(--blue)}
+.ttl .md.sv{background:var(--red)}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px)}
+.ib svg{width:22px;height:22px}
+.mid{margin:0 auto;display:flex;gap:6px;align-items:center;padding:6px 10px}
+.ec{font:800 14px "Barlow Condensed";padding:3px 8px;border-radius:8px;background:#0006}
+.ec.r{color:#ff6b6d}.ec.y{color:var(--yel)}.ec.b{color:#7cc0ff}
+.spd{font:800 26px/1 "Barlow Condensed";min-width:72px;text-align:right}.spd small{font:600 11px Barlow;color:var(--mut);margin-left:3px}
+.tm{font:700 14px Barlow;color:var(--mut);font-variant-numeric:tabular-nums}
+.gear{font:800 22px/1 "Barlow Condensed";padding:4px 10px;border-radius:9px;background:#ffffff14}
+.gear.R{background:#ff4d4f;color:#fff}
+.hoca{position:absolute;left:max(10px,env(safe-area-inset-left));top:70px;width:min(340px,38vw);padding:10px 12px;display:none;gap:10px;grid-template-columns:40px minmax(0,1fr)}
+.hoca.on{display:grid}
+.hoca .av{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#ffc21a,#ff8a00);display:grid;place-items:center;font:800 18px "Barlow Condensed";color:#1a1a1a}
+.hoca .hs{font:700 11px Barlow;color:var(--yel);letter-spacing:.02em}
+.hoca .ht{font:600 15px/1.35 Barlow;color:#fff}
+.hoca .hx{font:500 12.5px/1.35 Barlow;color:var(--mut);margin-top:3px}
+.meter{position:absolute;right:max(10px,env(safe-area-inset-right));top:70px;padding:8px 12px;font:700 13px Barlow;display:none;text-align:right}
+.meter.on{display:block}.meter b{font:800 22px "Barlow Condensed";display:block}
+.toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);padding:10px 16px;border-radius:14px;font:700 16px Barlow;opacity:0;transition:opacity .2s,transform .2s;max-width:min(560px,80vw);text-align:center;pointer-events:none;color:#111}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast.r{background:#ff4d4f;color:#fff}.toast.y{background:var(--yel)}.toast.b{background:#7cc0ff}.toast.i{background:#f1f5f9}.toast.g{background:var(--grn)}
+.big{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);font:800 clamp(60px,11vw,130px)/1 "Barlow Condensed";color:#fff;background:var(--red);padding:6px 36px;border-radius:24px;opacity:0;transition:opacity .1s,transform .15s;box-shadow:0 20px 60px #e3262e80}
+.big.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.mirror{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(34vw,340px);aspect-ratio:3/1;border-radius:40px/24px;border:5px solid #1b1e22;box-shadow:0 8px 24px #0009;display:none;pointer-events:none}
+.mirror.on{display:block}
+.bot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.steer{display:flex;gap:10px;align-items:flex-end}
+.pb{width:76px;height:76px;border-radius:22px;border:1px solid var(--line);background:rgba(20,25,32,.75);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);box-shadow:inset 0 -5px 0 #0006;touch-action:none}
+.pb svg{width:34px;height:34px}
+.pb.on{transform:translateY(3px);box-shadow:inset 0 -1px 0 #0006;background:rgba(40,48,60,.9)}
+.wheel{width:clamp(130px,17vw,170px);height:clamp(130px,17vw,170px);touch-action:none;cursor:grab;display:none}
+.wheel.on{display:block}.wheel svg{width:100%;height:100%;filter:drop-shadow(0 8px 14px #000a)}
+.sval{font:700 12px Barlow;color:var(--mut);text-align:center;margin-top:2px}
+.cmid{display:flex;gap:7px;align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.sb{min-width:58px;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(20,25,32,.75);font:700 13px Barlow;cursor:pointer;padding:0 10px;backdrop-filter:blur(8px);display:grid;place-items:center}
+.sb.on{background:var(--yel);color:#111;border-color:var(--yel)}
+.sb.hb.on{background:var(--red);color:#fff;border-color:var(--red)}
+.sb.sg.on{animation:bl .8s steps(2) infinite}
+@keyframes bl{50%{background:#7a5b05;color:#fff}}
+.pedals{display:flex;gap:10px;align-items:flex-end}
+.gsel{display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:16px;background:rgba(10,13,18,.8);border:1px solid var(--line)}
+.gsel button{width:46px;height:38px;border-radius:10px;border:0;background:transparent;font:800 19px "Barlow Condensed";color:var(--mut);cursor:pointer}
+.gsel button.on{background:#fff;color:#111}.gsel button.on.R{background:#ff4d4f;color:#fff}
+.pd{border:0;border-radius:16px;cursor:pointer;display:grid;place-items:end center;padding-bottom:10px;font:800 15px "Barlow Condensed";letter-spacing:.04em;touch-action:none;box-shadow:inset 0 -6px 0 #0006}
+.pd.brk{width:96px;height:86px;background:linear-gradient(#5b6470,#39404a)}
+.pd.gas{width:70px;height:120px;background:linear-gradient(#6b7480,#434a55)}
+.pd.on{transform:translateY(4px);box-shadow:inset 0 -2px 0 #0006;filter:brightness(1.25)}
+.pd svg{width:100%;height:100%}
+.rot{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:#0b0f14f2;z-index:50;padding:24px}
+.rot.on{display:grid}
+.rot h2{font-size:30px;margin:12px 0 4px}
+@media (max-height:430px){.pb{width:64px;height:64px}.pd.gas{height:100px;width:62px}.pd.brk{height:72px;width:84px}.sb{height:42px;min-width:52px}.hoca{top:60px}.panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:760px) and (orientation:portrait){.qwrap{width:94vw;margin:auto}.mwrap{grid-template-columns:minmax(0,1fr);overflow:auto}.panel{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.card,.toast,.big{transition:none}.sb.sg.on{animation:none}}
+.load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0f14;z-index:60;transition:opacity .4s}
+.load.off{opacity:0;pointer-events:none}
+.load .in{display:grid;gap:14px;justify-items:center}
+.load img{width:96px}
+.bar{width:220px;height:6px;border-radius:9px;background:#ffffff1a;overflow:hidden}.bar i{display:block;height:100%;width:30%;background:var(--yel);border-radius:9px;transition:width .3s}
+.qwrap{width:min(540px,52vw);margin-left:auto;margin-right:max(16px,env(safe-area-inset-right));padding:clamp(14px,2.4vw,24px);display:grid;gap:12px}
+.qwrap h2{margin:0;font-size:30px}
+.qopts{display:grid;gap:8px}
+.qopts button{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:14px;min-height:50px;padding:10px 14px;font:600 15.5px Barlow;cursor:pointer}
+.qopts button.ok{background:#14532d;border-color:var(--grn)}.qopts button.no{background:#5b1214;border-color:#ff4d4f}
+.qexp{font-size:14px;color:#d6dbe2;min-height:20px}
+.form{display:grid;gap:4px;font-size:14px;margin:0;padding:0;list-style:none}
+.form li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid var(--line)}
+.form li span:last-child{color:var(--mut);font-size:12px;white-space:nowrap}
+.bigst{font-size:42px;letter-spacing:6px;color:var(--yel)}.bigst i{font-style:normal;color:#ffffff28}
+.setg{display:grid;gap:12px;width:min(560px,94vw);padding:22px}
+.setg label{font:700 13px Barlow;color:var(--mut);display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="load" id="load"><div class="in"><img src="logo.svg" alt=""><div class="cd" style="font-size:28px;font-weight:800">Park <span style="color:var(--yel)">Ustası</span> 3D</div><div class="bar"><i id="lbar"></i></div><div id="lmsg" style="color:var(--mut);font-size:13px">Sınav alanı hazırlanıyor…</div></div></div>
+
+<div class="rot" id="rot"><div><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#ffc21a" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 12a9 9 0 0 1 4-7.5M21 12a9 9 0 0 1-4 7.5"/></svg><h2>Telefonu yan çevir</h2><p style="color:#b7c0cc">Park Ustası yatay ekranda oynanır.</p><button class="btn" id="rotok">Yine de devam et</button></div></div>
+
+<!-- MENÜ -->
+<div class="scr on" id="menu">
+ <div class="mwrap">
+  <div class="brand">
+   <div class="logo"><img src="logo.svg" alt="Park Ustası logosu"><h1>Park <b>Ustası</b><small>Direksiyon Sınavı 3D</small></h1></div>
+   <p>Gerçek sınav parkurlarında, hocanın püf noktalarıyla adım adım öğren. Sonra sınav modunda komisyonun değerlendirme formuyla kendini dene.</p>
+   <div class="kurs"><i>L</i><span>Eğitim içeriği: <b>Lider Sürücü Kursu · Siirt</b></span></div>
+  </div>
+  <div class="mright">
+   <div class="tabs">
+    <div class="seg" id="vehSeg"><button data-v="car" class="on">Otomobil (B)</button><button data-v="moto">Motosiklet (A2)</button></div>
+    <div class="seg" id="modeSeg"><button data-v="egitim" class="on">Eğitim modu</button><button data-v="sinav">Sınav modu</button></div>
+    <button class="ib pe" id="setBtn" aria-label="Ayarlar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+   </div>
+   <div class="grid" id="cards"></div>
+   <div class="mfoot"><span class="note" id="mnote">Eğitim modunda hoca her adımı söyler, yardım çizgileri açıktır.</span><span class="note">Ön izleme · taslak sürüm</span></div>
+  </div>
+ </div>
+</div>
+
+<!-- BRİFİNG -->
+<div class="scr" id="brief"><div class="panel glass" id="briefIn"></div></div>
+<!-- SONUÇ -->
+<div class="scr" id="res"><div class="panel glass" id="resIn"></div></div>
+<!-- QUIZ -->
+<div class="scr" id="quiz"><div class="qwrap glass" id="quizIn"></div></div>
+<!-- AYARLAR -->
+<div class="scr" id="set"><div class="setg glass">
+ <h2 style="margin:0;font-size:30px">Ayarlar</h2>
+ <div><label>Direksiyon kontrolü</label><div class="seg" id="sCtl"><button data-v="wheel">Direksiyon simidi</button><button data-v="btn">Ok tuşları</button></div></div>
+ <div><label>Başlangıç kamerası</label><div class="seg" id="sCam"><button data-v="chase">Arkadan</button><button data-v="drone">Drone</button><button data-v="drv">Sürücü</button></div></div>
+ <div><label>Grafik kalitesi</label><div class="seg" id="sGfx"><button data-v="h">Yüksek</button><button data-v="m">Orta</button><button data-v="l">Düşük</button></div></div>
+ <div><label>Ses</label><div class="seg" id="sSnd"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+ <div><label>Hoca sesi (sesli anlatım)</label><div class="seg" id="sVoice"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+ <div><label>Eğitim modunda yardım çizgileri</label><div class="seg" id="sGuide"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+ <div class="brow"><button class="btn yl" id="setClose">Tamam</button></div>
+</div></div>
+
+<!-- OYUN HUD -->
+<div class="scr" id="hud">
+ <canvas class="mirror" id="mir"></canvas>
+ <div class="top">
+  <button class="ib pe" id="pauseBtn" aria-label="Menü"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <div class="ttl glass"><span class="nm" id="hName">Paralel park</span><span class="md" id="hMode">EĞİTİM</span></div>
+  <div class="mid glass"><span class="ec r" id="eR">K 0/1</span><span class="ec y" id="eY">S 0/2</span><span class="ec b" id="eB">M 0/5</span><span class="tm" id="hTime">0:00</span></div>
+  <div class="glass" style="display:flex;align-items:center;gap:10px;padding:6px 12px"><span class="gear" id="hGear">D</span><span class="spd" id="hSpd">0<small>km/s</small></span></div>
+  <button class="ib pe" id="camBtn" aria-label="Kamera"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ </div>
+ <div class="hoca glass" id="hoca"><div class="av">H</div><div><div class="hs" id="hStep">ADIM 1/6</div><div class="ht" id="hText">—</div><div class="hx" id="hExtra"></div></div></div>
+ <div class="meter glass" id="meter"></div>
+ <div class="toast" id="toast"></div>
+ <div class="big" id="big">DUR!</div>
+ <div class="bot">
+  <div class="steer pe">
+   <div><div class="wheel" id="wheel"><svg viewBox="0 0 100 100"><defs><radialGradient id="wg" cx=".5" cy=".4"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#15181c"/></radialGradient></defs><g id="wrot"><circle cx="50" cy="50" r="44" fill="none" stroke="#0d0f12" stroke-width="12"/><circle cx="50" cy="50" r="44" fill="none" stroke="#2b3038" stroke-width="8"/><path d="M9 54 Q30 50 38 56 M91 54 Q70 50 62 56 M50 66 V92" stroke="#2b3038" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="50" cy="55" r="15" fill="url(#wg)"/><text x="50" y="60" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="800" font-size="13" fill="#ffc21a">L</text><rect x="46" y="4" width="8" height="10" rx="2" fill="#ffc21a"/></g></svg></div><div class="sval" id="sval">Düz</div></div>
+   <div class="pb" id="bL" aria-label="Sola"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+   <div class="pb" id="bR" aria-label="Sağa"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+  <div class="cmid pe" id="cmid">
+   <button class="sb sg" id="sgL">◀ Sinyal</button>
+   <button class="sb" id="hzd">Dörtlü</button>
+   <button class="sb sg" id="sgR">Sinyal ▶</button>
+   <button class="sb" id="mrB">Ayna</button>
+   <button class="sb hb" id="hbB">El freni</button>
+   <button class="sb" id="hornB">Korna</button>
+  </div>
+  <div class="pedals pe">
+   <div class="gsel" id="gsel"><button data-g="D">D</button><button data-g="N">N</button><button data-g="R" class="R">R</button></div>
+   <button class="pd brk" id="pBrk">FREN</button>
+   <button class="pd gas" id="pGas">GAZ</button>
+  </div>
+ </div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
