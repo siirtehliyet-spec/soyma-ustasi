@@ -195,7 +195,25 @@ function buildWorld(){
  for(let z=0;z<=118;z+=8){tree(-15-rnd()*3,z,.9+rnd()*.5,'p');tree(311+rnd()*3,z,.9+rnd()*.5,rnd()<.6?'p':'r');if(z<84||z>106)tree(180+rnd()*2,z,.8+rnd()*.4,'p')}
  // binalar
  const bm=new THREE.MeshStandardMaterial({map:TX.build,roughness:.85});
- [[-42,20,14,24,26],[-46,70,16,30,18],[-40,112,12,21,22],[340,14,16,33,20],[345,66,14,27,16],[336,108,18,36,22],[40,-44,20,24,18],[110,-50,24,30,14],[190,-44,18,27,20],[260,-48,22,30,16],[30,168,22,33,20],[140,170,26,39,18],[250,166,20,27,18]].forEach(([x,z,w,h,d])=>{const m=bm.clone();m.map=TX.build.clone();m.map.needsUpdate=true;m.map.repeat.set(w/8,h/12);const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;add(b);box(w+.6,.6,d+.6,M('#9a8f7c'),x,h+.3,z)});
+ const BLD=[[-42,20,14,24,26],[-46,70,16,30,18],[-40,112,12,21,22],[340,14,16,33,20],[345,66,14,27,16],[336,108,18,36,22],[40,-44,20,24,18],[110,-50,24,30,14],[190,-44,18,27,20],[260,-48,22,30,16],[30,168,22,33,20],[140,170,26,39,18],[250,166,20,27,18]];BLD.forEach(([x,z,w,h,d])=>{const m=bm.clone();m.map=TX.build.clone();m.map.needsUpdate=true;m.map.repeat.set(w/8,h/12);const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;add(b);box(w+.6,.6,d+.6,M('#9a8f7c'),x,h+.3,z)});
+ // reklam panoları (binaların cephesinde)
+ {const AD=[
+  (g,W,H,img)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#e3262e';g.fillRect(0,0,W,22);g.fillStyle='#0b57c6';g.fillRect(0,H-22,W,22);if(img)g.drawImage(img,34,52,236,236);fitT(g,'LİDER EĞİTİM HİZMETLERİ','#0b57c6',800,92,300,128,W-330);fitT(g,'LTD. ŞTİ.','#e3262e',800,74,300,206,W-330);fitT(g,"2000'den beri · 26 yıl tecrübe",'#333',600,40,300,268,W-330)},
+  (g,W,H,img)=>{g.fillStyle='#0b57c6';g.fillRect(0,0,W,H);g.fillStyle='#ffc21a';g.fillRect(0,H-70,W,70);fitT(g,'LİDER SÜRÜCÜ KURSU','#fff',800,100,40,92,W-80);fitT(g,'A1 · A1 OTOMATİK · A2 · B · B OTOMATİK · ENGELLİ','#cfe0ff',700,40,40,170,W-80);fitT(g,'KAYIT: 0535 642 51 52','#111',800,54,40,H-35,W-80)},
+  (g,W,H,img)=>{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#e3262e');gr.addColorStop(1,'#9e1219');g.fillStyle=gr;g.fillRect(0,0,W,H);fitT(g,'TRAFİK KURALLARINA SAYGI','#fff',800,84,40,88,W-80);fitT(g,'İNSANLIĞA SAYGIDIR','#ffc21a',800,84,40,180,W-80);fitT(g,'Lider Eğitim Hizmetleri Ltd. Şti.','#ffe3e3',600,40,40,262,W-80)},
+  (g,W,H,img)=>{g.fillStyle='#ffc21a';g.fillRect(0,0,W,H);if(img)g.drawImage(img,W-262,48,230,230);fitT(g,"EHLİYETİNİ LİDER'DE AL!",'#111',800,90,40,100,W-330);fitT(g,'Tel: 0484 223 11 40 · 0544 673 56 56','#0b57c6',700,42,40,182,W-330);fitT(g,'@lidersurucukursu56','#e3262e',800,48,40,254,W-330)}];
+  const fitT=(g,t,c,w,fs,x,y,mw)=>{g.fillStyle=c;g.textAlign='left';g.textBaseline='middle';g.font=w+' '+fs+'px "Barlow Condensed",Arial';const m=g.measureText(t).width;if(m>mw){fs*=mw/m;g.font=w+' '+fs+'px "Barlow Condensed",Arial'}g.fillText(t,x,y)};
+  const mats=AD.map(()=>new THREE.MeshStandardMaterial({color:'#fff',roughness:.55,emissive:'#ffffff',emissiveIntensity:.12}));
+  const paint=img=>AD.forEach((f,i)=>{const c=document.createElement('canvas');c.width=1024;c.height=320;f(c.getContext('2d'),1024,320,img);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;mats[i].map=t;mats[i].emissiveMap=t;mats[i].needsUpdate=true});
+  paint(null);const im=new Image();im.onload=()=>paint(im);im.src='logo.svg';
+  const frame=M('#23272d',{metalness:.5,roughness:.5});let k=0;
+  for(const [x,z,w,h,d] of BLD){let fx,fz,ry,fw;if(x<0){fx=x+w/2+.25;fz=z;ry=PI/2;fw=d}else if(x>300){fx=x-w/2-.25;fz=z;ry=-PI/2;fw=d}else if(z<0){fx=x;fz=z+d/2+.25;ry=0;fw=w}else{fx=x;fz=z-d/2-.25;ry=PI;fw=w}
+   const bw=fw*.86,bh=bw/3.2,y=Math.min(h-bh/2-1.5,Math.max(bh/2+3,h*.62));
+   const g=new THREE.Group();g.position.set(fx,y,fz);g.rotation.y=ry;
+   const p=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),mats[k++%mats.length]);p.position.z=.12;g.add(p);
+   const fr=new THREE.Mesh(new THREE.BoxGeometry(bw+.5,bh+.5,.2),frame);g.add(fr);
+   for(const sx of [-.33,0,.33]){const l=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.6),M('#3a3f45',{emissive:'#fff4c0',emissiveIntensity:.6}));l.position.set(sx*bw,bh/2+.35,.45);g.add(l)}
+   add(g)}}
  // dağlar (Siirt tepeleri)
  for(let i=0;i<28;i++){const a=i/28*TAU+rnd()*.2,r=600+rnd()*280;const h=60+rnd()*130,w=200+rnd()*200;const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,7,1),M(['#b39a72','#a48a63','#c2a97c','#9b8560'][i%4],{flatShading:true,roughness:1}));m.position.set(146+Math.cos(a)*r,h/2-4,56+Math.sin(a)*r);m.rotation.y=rnd()*TAU;add(m)}
  // aydınlatma direkleri
@@ -818,7 +836,7 @@ function updGuideVis(){showGuides();const L=state.lvl,s=curStep();const edu=stat
 
 /* =================== KAMERA =================== */
 const camT=new THREE.Vector3(),camL=new THREE.Vector3();let camInit=false;
-function camUpdate(dt){if(state.mode==='menu'){if(state.over){cam.position.set(146,150,175);cam.lookAt(146,0,58);return}const t=performance.now()/1000*.04;const ox=146+Math.cos(t)*150,oz=56+Math.sin(t)*110;let k=state.intro?Math.min(1,(performance.now()-state.intro)/2600):0;if(!state.intro)k=0;const e=1-Math.pow(1-k,3);
+function camUpdate(dt){if(state.mode==='menu'){if(state.over){const o=state.camOv||[146,150,175,146,0,58];cam.position.set(o[0],o[1],o[2]);cam.lookAt(o[3],o[4],o[5]);return}const t=performance.now()/1000*.04;const ox=146+Math.cos(t)*150,oz=56+Math.sin(t)*110;let k=state.intro?Math.min(1,(performance.now()-state.intro)/2600):0;if(!state.intro)k=0;const e=1-Math.pow(1-k,3);
  if(k<1){const sx=45,sy=4,sz=36;cam.position.set(sx+(ox-sx)*e,sy+(72-sy)*e,sz+(oz-sz)*e);cam.lookAt(70+(146-70)*e,1-e,30+(56-30)*e)}else{cam.position.set(ox,72,oz);cam.lookAt(146,0,56)}return}
  if(state.mode==='quiz'){quizCam(dt);return}
  if(cam.view&&cam.view.enabled)cam.clearViewOffset();
