@@ -1,5 +1,8 @@
 name: Park Ustasi App Store bilgileri
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["park/store/**", ".github/workflows/park-store.yml"]
 jobs:
   upload:
     runs-on: macos-26-intel
