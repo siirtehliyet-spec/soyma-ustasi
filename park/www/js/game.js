@@ -880,7 +880,7 @@ function openBrief(id){const L=LVM[id];state.lvl=L;state.veh=L.veh;
  placeForPreview(L)}
 function setShift(id){const b=BAYS[id];SX=b?b.sh[0]:0;SZ=b?b.sh[1]:0}
 function placeForPreview(L){state.veh=L.veh;setShift(L.id);V=makeV(L.start[0],L.start[1],L.start[2]);physics(0);carObj.car.visible=L.veh==='car';carObj.moto.visible=L.veh==='moto';syncVeh(0);state.mode='brief'}
-function show(id){for(const s of ['menu','brief','res','quiz','set','hud','gar'])$(s).classList.toggle('on',s===id)}
+function show(id){setTimeout(()=>AD.sync(),0);for(const s of ['menu','brief','res','quiz','set','hud','gar'])$(s).classList.toggle('on',s===id)}
 function startLevel(){state.hoodOpen=state.trunkOpen=false;ORB.yaw=0;ORB.pitch=0;ORB.zoom=1;const L=state.lvl;state.veh=L.veh;$('hud').classList.toggle('moto',L.veh==='moto');setShift(L.id);if(!L.quiz)setTimeout(SFX2.start,120);if(state.full&&!L.quiz)state.full.prep=Object.assign({},prepSel);setTimeout(showGuides,0);$('hud').classList.remove('qz');
  if(!state.full||state.full.i===0||!E)E=newErrors();
  V=makeV(L.start[0],L.start[1],L.start[2],{gear:L.veh==='moto'?'D':(L.gear||'D'),hb:L.veh==='car',sigUsed:{}});
@@ -901,10 +901,10 @@ function startLevel(){state.hoodOpen=state.trunkOpen=false;ORB.yaw=0;ORB.pitch=0
 function snap(){return {x:V.x,z:V.z,a:V.a,rx:V.rx,rz:V.rz,st:V.st,gear:V.gear}}
 function eduStop(key){state.run=false;const ex=EXPL[key]||['',''];speak(ex[0]+'. '+ex[1]);
  $('resIn').innerHTML=`<div><span class="tag sv">KIRMIZI HATA</span><h2 style="margin-top:10px">${ex[0]}</h2><p>Sınavda bu hata sınavı bitirirdi.</p><h3>Hoca diyor ki</h3><p>${ex[1]}</p></div>
- <div><h3>Ne yapmak istersin?</h3><div class="brow" style="flex-direction:column;align-items:stretch"><button class="btn yl" id="rCont">Son güvenli konumdan devam et</button><button class="btn" id="rRe">Parkuru baştan başlat</button><button class="btn" id="rMenu">Menü</button></div></div>`;
+ <div><h3>Ne yapmak istersin?</h3><div class="brow" style="flex-direction:column;align-items:stretch"><button class="btn yl" id="rCont">Son güvenli konumdan devam et</button><button class="btn" id="rRe">Parkuru baştan başlat</button><button class="btn" id="rMenu">Menü</button></div><button class="igl pe" onclick="PU.ig()"><span class="igi"></span>Daha fazla püf noktası için <b>@lidersurucukursu56</b>'yı takip et</button></div>`;
  show('res');$('rCont').onclick=()=>{const s=V.snap;Object.assign(V,s,{v:0});E.r=E.r.filter(e=>e.key!==key);delete E.keys[key];updErr();state.run=true;show('hud');last=performance.now()};
  $('rRe').onclick=()=>openBrief(state.lvl.id);$('rMenu').onclick=()=>toMenu()}
-function finish(pass){if(!state.run&&state.mode!=='play')return;state.run=false;state.mode='result';const L=state.lvl;
+function finish(pass){if(!state.run&&state.mode!=='play')return;state.run=false;state.mode='result';setTimeout(AD.levelDone,0);const L=state.lvl;
  if(pass)SFX.ok();else SFX2.fail();
  if(state.full&&pass&&state.full.i<state.full.list.length-1){state.full.i++;toast('Bölüm tamam! Sıradaki: '+LVM[state.full.list[state.full.i]].name,'g');setTimeout(()=>openBrief(state.full.list[state.full.i]),900);return}
  const n=E.r.length+E.y.length+E.b.length,pen=E.y.length*2+E.b.length;let st=pass?(pen===0?3:pen<=2?2:1):0;
@@ -1049,8 +1049,21 @@ seg('sCtl',SET.ctl,v=>{SET.ctl=v;LS.set('pu3ctl',v);setCtl()});seg('sCam',SET.ca
 seg('sTod',TOD,v=>{LS.set('pu3tod',v);toast('Yeni ışık için oyun yeniden yükleniyor…','i');setTimeout(()=>location.reload(),700)});seg('sGfx',SET.gfx,v=>{SET.gfx=v;LS.set('pu3gfx',v);resize();setupPost();toast('Gölge ayarı için sayfayı yenile','i')});seg('sSnd',SET.snd,v=>{SET.snd=v;AU.on=v==='1';LS.set('pu3snd',v);if(AU.master)AU.master.gain.value=AU.on?.5:0});seg('sSens',SET.sens,v=>{SET.sens=v;LS.set('pu3sens',v)});seg('sGuide',SET.guide,v=>{SET.guide=v;LS.set('pu3guide',v)});seg('sVoice',SET.voice,v=>{SET.voice=v;LS.set('pu3voice',v);if(v==='1')speak('Hoca sesi açık')});
 function setCtl(){const w=SET.ctl==='wheel';$('wheel').classList.toggle('on',w);$('bL').style.display=w?'none':'';$('bR').style.display=w?'none':''}
 
+/* =================== INSTAGRAM + REKLAM =================== */
+const IG='https://www.instagram.com/lidersurucukursu56/';
+function openIG(){const C=window.Capacitor,Br=C&&C.Plugins&&C.Plugins.Browser;try{LS.set('pu3ig','1')}catch(e){}if(Br)Br.open({url:IG}).catch(()=>window.open(IG,'_blank'));else window.open(IG,'_blank')}
+const AD=(()=>{const C=window.Capacitor,AM=C&&C.Plugins&&C.Plugins.AdMob;const plat=C&&C.getPlatform?C.getPlatform():'web';
+ const IDS={ios:{banner:'ca-app-pub-9944945984155251/1458290890',inter:'ca-app-pub-9944945984155251/7037920638'},android:{banner:'ca-app-pub-9944945984155251/4411757298',inter:'ca-app-pub-9944945984155251/1785593953'}}[plat];
+ let ok=false,ready=false,done=0,last=0,bOn=false;const t0=Date.now();
+ async function init(){if(!AM||!IDS)return;try{const st=AM.trackingAuthorizationStatus&&await AM.trackingAuthorizationStatus();if(st&&st.status==='notDetermined'&&AM.requestTrackingAuthorization)await AM.requestTrackingAuthorization();await AM.initialize({maxAdContentRating:'General'});ok=true;prep();sync()}catch(e){}}
+ function prep(){if(ok)AM.prepareInterstitial({adId:IDS.inter}).then(()=>ready=true).catch(()=>{})}
+ function banner(on){if(!ok)return;if(on&&!bOn){bOn=true;document.body.classList.add('adb');AM.showBanner({adId:IDS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0}).catch(()=>{bOn=false;document.body.classList.remove('adb')})}else if(!on&&bOn){bOn=false;document.body.classList.remove('adb');AM.hideBanner().catch(()=>{})}}
+ function sync(){banner(state.mode==='menu'||state.mode==='garage')}
+ // parkur bitince: her 3 parkurda bir, en az 2 dk arayla, ilk 3 dk hiç
+ function levelDone(){done++;const now=Date.now();if(!ok||!ready||done%3||now-t0<180000||now-last<120000)return;last=now;ready=false;setTimeout(()=>AM.showInterstitial().catch(()=>{}).then(()=>setTimeout(prep,1500)),900)}
+ return {init,sync,levelDone}})();
 /* =================== GİRİŞLER =================== */
-$('garBtn').onclick=()=>openGarage();
+$('garBtn').onclick=()=>openGarage();$('igBtn').onclick=openIG;
 $('garBody').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;SET.body=b.dataset.b;LS.set('pu3body',SET.body);rebuildCar();renderGar()};
 $('garCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;SET.color=b.dataset.c;LS.set('pu3color',SET.color);rebuildCar();renderGar()};
 $('garOk').onclick=()=>{toMenu()};
@@ -1115,10 +1128,10 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
 /* =================== BAŞLAT =================== */
 const BOOT0=performance.now();
 function boot(){try{prog(.15,'Dokular hazırlanıyor…');makeTextures();makeMats();prog(.35,'Gökyüzü ve ışık…');scene.environment=makeEnv();
- prog(.55,'Sınav alanı kuruluyor…');buildWorld();prog(.8,'Araçlar hazırlanıyor…');initScene();resize();setupPost();loadReal();loadReal2();buildCards();setCtl();
+ prog(.55,'Sınav alanı kuruluyor…');buildWorld();prog(.8,'Araçlar hazırlanıyor…');initScene();resize();setupPost();loadReal();loadReal2();setTimeout(AD.init,1500);buildCards();setCtl();
  setShift('paralel');V=makeV(41.5,15.25,-PI/2);syncVeh(0);prog(1,'Hazır');requestAnimationFrame(loop);const t0=performance.now();setTimeout(()=>{$('load').classList.add('ready')},Math.max(0,2300-(performance.now()-BOOT0)));
  $('lgo').onclick=()=>{auInit();SFX2.start();setTimeout(SFX2.whoosh,350);state.intro=performance.now();$('load').classList.add('off')}}
  catch(e){lmsg.textContent='Hata: '+e.message;console.error(e)}}
-window.PU={get stopm(){return STOPM.map(m=>[m.visible,m.userData.lvl,m.userData.st])},get buf(){return Object.keys(BUF)},get idle(){return !!AU.idle},scene,rinfo(){return R.info.render},qc(){quizCam(.1);return [cam.position.toArray(),camT.toArray()]},cam,get car(){return carObj.car},sim(sec){const dt=1/60;for(let i=0;i<sec*60&&state.run;i++){kbSteer(dt);state.t+=dt;levelTick(dt)}return {x:V.x,z:V.z,a:V.a*180/PI,v:V.v,si:state.lvl.si,r:E.r.map(e=>e.key),y:E.y.map(e=>e.key),b:E.b.map(e=>e.key),run:state.run,mode:state.mode}},state,IN,get V(){return V},get E(){return E},LV,LVM,openBrief,startLevel,setGear,setHb,setSig,setHz,mirror,finish,toMenu};
+window.PU={ig:openIG,get stopm(){return STOPM.map(m=>[m.visible,m.userData.lvl,m.userData.st])},get buf(){return Object.keys(BUF)},get idle(){return !!AU.idle},scene,rinfo(){return R.info.render},qc(){quizCam(.1);return [cam.position.toArray(),camT.toArray()]},cam,get car(){return carObj.car},sim(sec){const dt=1/60;for(let i=0;i<sec*60&&state.run;i++){kbSteer(dt);state.t+=dt;levelTick(dt)}return {x:V.x,z:V.z,a:V.a*180/PI,v:V.v,si:state.lvl.si,r:E.r.map(e=>e.key),y:E.y.map(e=>e.key),b:E.b.map(e=>e.key),run:state.run,mode:state.mode}},state,IN,get V(){return V},get E(){return E},LV,LVM,openBrief,startLevel,setGear,setHb,setSig,setHz,mirror,finish,toMenu};
 {const fl=document.fonts?Promise.all(['400 15px Barlow','600 15px Barlow','700 15px Barlow','700 40px "Barlow Condensed"','800 40px "Barlow Condensed"'].map(f=>document.fonts.load(f).catch(()=>0))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,1800))]).then(()=>setTimeout(boot,30))}
 })();
