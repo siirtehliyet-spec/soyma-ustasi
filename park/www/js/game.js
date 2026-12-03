@@ -454,7 +454,7 @@ function axes(a){return {u1:[Math.cos(a),Math.sin(a)],u2:[-Math.sin(a),Math.cos(
 function vObb(v){const S=spec();const ax=axes(v.a);return {cx:v.x,cz:v.z,hx:S.HX,hz:S.HZ,u1:ax.u1,u2:ax.u2}}
 function obb(o){const ax=axes(o.rot||0);return {cx:o.cx,cz:o.cz,hx:o.hx,hz:o.hz,u1:ax.u1,u2:ax.u2}}
 function satHit(A,B){const dx=B.cx-A.cx,dz=B.cz-A.cz;for(const L of [A.u1,A.u2,B.u1,B.u2]){const d=Math.abs(dx*L[0]+dz*L[1]);const ra=A.hx*Math.abs(A.u1[0]*L[0]+A.u1[1]*L[1])+A.hz*Math.abs(A.u2[0]*L[0]+A.u2[1]*L[1]);const rb=B.hx*Math.abs(B.u1[0]*L[0]+B.u1[1]*L[1])+B.hz*Math.abs(B.u2[0]*L[0]+B.u2[1]*L[1]);if(d>ra+rb)return false}return true}
-function circHit(A,c){const dx=c.x-A.cx,dz=c.z-A.cz;const lx=dx*A.u1[0]+dz*A.u1[1],lz=dx*A.u2[0]+dz*A.u2[1];const qx=clamp(lx,-A.hx,A.hx),qz=clamp(lz,-A.hz,A.hz);return (lx-qx)**2+(lz-qz)**2<c.r*c.r}
+function circHit(A,c){const dx=c.x-A.cx,dz=c.z-A.cz;const lx=dx*A.u1[0]+dz*A.u1[1],lz=dx*A.u2[0]+dz*A.u2[1];const qx=clamp(lx,-A.hx,A.hx),qz=clamp(lz,-A.hz,A.hz);const r=c.r-.04;return (lx-qx)**2+(lz-qz)**2<r*r}
 function segHit(A,s){const tr=(x,z)=>{const dx=x-A.cx,dz=z-A.cz;return [dx*A.u1[0]+dz*A.u1[1],dx*A.u2[0]+dz*A.u2[1]]};const p=tr(s.x1,s.z1),q=tr(s.x2,s.z2);const ex=A.hx+s.w/2,ez=A.hz+s.w/2;
  let t0=0,t1=1;const dx=q[0]-p[0],dz=q[1]-p[1];for(const [pp,qq] of [[-dx,p[0]+ex],[dx,ex-p[0]],[-dz,p[1]+ez],[dz,ez-p[1]]]){if(pp===0){if(qq<0)return false}else{const r=qq/pp;if(pp<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return true}
 function corners(v,m){const S=spec();m=m||0;const ax=axes(v.a);const o=[];for(const [lx,lz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const X=lx*(S.HX+m),Z=lz*(S.HZ+m);o.push([v.x+X*ax.u1[0]+Z*ax.u2[0],v.z+X*ax.u1[1]+Z*ax.u2[1]])}return o}
@@ -572,7 +572,7 @@ const LV=[
    {t:'Geri vites al ve direksiyonu tam sağa kır.',x:'Direksiyon simidini sağa 1,5 tur çevir.',ok:()=>V.gear==='R'&&V.st>.9},
    {t:'Yavaşça geri gel; sol aynada arkadaki 2 dubayı görünce dur.',x:'Sol aynada arka iki duba (kaldırım ve yol tarafı) görününce araç ~45° olmuştur.',ref:[45.4,16.9],mirror:'L',ok:()=>stopped()&&dev(-PI/2)>=33},
    {t:'Direksiyonu düzelt.',x:'1,5 tur sola çevirip tekerleri düzle.',ok:()=>Math.abs(V.st)<.12},
-   {t:'Düz geri gel; sağdaki ön duba sağ kapı koluna hizalanınca dur.',x:'Sarı DÜZ izini takip et; mesafe göstergesi 0’a yaklaşınca dur.',ref:[37.6,16.9],ok:L=>stopped()&&V.odo-L.so>.3&&Math.abs(parPred())<.28},
+   {t:'Düz geri gel; sağdaki ön duba sağ kapı koluna hizalanınca dur.',x:'Sarı DÜZ izini takip et; mesafe göstergesi 0’a yaklaşınca dur.',ref:[37.6,16.9],ok:L=>stopped()&&V.odo-L.so>.3&&Math.abs(parPred())<.45},
    {t:'Direksiyonu tam sola kır; araç kaldırıma paralel olana kadar geri gel.',x:'Sağ aynadan kaldırımı izle; kaldırım aynada düz çizgi olunca dur.',mirror:1,ok:()=>V.st<-.85&&dev(-PI/2)<6&&stopped()},
    {t:'Dur, direksiyonu düzelt ve el frenini çek.',ok:()=>stopped()&&Math.abs(V.st)<.15&&V.hb&&allIn(V,[37.95,13.9,45.05,16.6]),stop:1,
     done:()=>{const cz=Math.min(...corners(V).map(p=>p[1]))-14;if(cz>.5)err('y','kaldirim_uzak',true)}}]},
@@ -609,8 +609,8 @@ const LV=[
   errs:[['y','Geç fren (1 saniyeden geç)'],['y','Aracı savurmak, şeritten çıkmak'],['b','30 km/sa hıza ulaşmamak']],
   setup(L){L.tx=78+rnd()*22;L.trig=0;L.react=-1},
   tick(L){if(!L.trig&&((kmh()>=28&&V.x>L.tx)||V.x>108)){if(kmh()<26)err('b','hiz_az',true);L.trig=state.t;bigMsg('DUR!',1600);SFX.big()}
-   if(L.trig&&L.react<0&&IN.brk){L.react=state.t-L.trig;if(L.react>1.2)err('y','gec_fren',true)}
-   if(L.trig&&stopped()&&!L.chk){L.chk=1;if(dev(PI/2)>9)err('y','savrulma',true)}},
+   if(L.trig&&L.react<0&&IN.brk){L.react=state.t-L.trig;if(L.react>1.5)err('y','gec_fren',true)}
+   if(L.trig&&stopped()&&!L.chk){L.chk=1;if(dev(PI/2)>12)err('y','savrulma',true)}},
   meter(L){return 'Hız<b style="color:'+(kmh()>=27?'#22c55e':'#fff')+'">'+(kmh()|0)+' km/sa</b>'+(L.react>=0?'Tepki '+L.react.toFixed(2)+' sn':'Hedef 30 km/sa')},
   steps:[
    {t:'Sola sinyal ver, el frenini indir ve şeritte hızlan.',ok:()=>kmh()>10},
@@ -648,7 +648,7 @@ const LV=[
   ist:'20 metrelik sarı şeridin üzerinden iki tekerleği de şeritten çıkarmadan ve ayağını yere koymadan geçmen istenir.',
   tips:['Şeride düz ve ortadan gir.','Bakışını şeridin sonuna ver, ön tekere bakma.','Düşük ve sabit hız; dengeyi arka frenle ayarla.'],errs:MOTO_ERRS,
   setup(L){L.off=false},
-  tick(L){if(V.x>100&&V.x<120){const f=fwd(V.a);const pts=[[V.rx,V.rz],[V.rx+f[0]*1.4,V.rz+f[1]*1.4]];const off=pts.some(p=>p[0]>100&&p[0]<120&&Math.abs(p[1]-88)>.3);if(off&&!L.off)err('y','serit',false);L.off=off}},
+  tick(L){if(V.x>100&&V.x<120){const f=fwd(V.a);const pts=[[V.rx,V.rz],[V.rx+f[0]*1.4,V.rz+f[1]*1.4]];const off=pts.some(p=>p[0]>100&&p[0]<120&&Math.abs(p[1]-88)>.42);if(off&&!L.off)err('y','serit',false);L.off=off}},
   steps:[{t:'Sarı şeridin başına düz gel ve şeride gir.',ok:()=>V.x>100},{t:'İki teker de sarı şeritte kalsın, yavaş ve dengeli ilerle.',ok:()=>V.x>121},{t:'Dur.',ok:()=>stopped(),stop:1}]},
  {id:'mfren',veh:'moto',name:'Hızlanma ve ani fren',icon:'anifren',d:'30 m’de hızlan, fren bölgesinde dur.',start:[98,109.5,PI/2],focus:[124,109.5,22],area:[[94,108,152,111]],
   ist:'30 metre içinde hızlanıp sarı FREN çizgisinden sonra kırmızı çizgiyi geçmeden düz bir şekilde durman istenir.',
@@ -775,21 +775,21 @@ function levelTick(dt){const L=state.lvl,S=spec();
  if(hit||ch){SFX2.cone();window.__hit=hit?['obst',hit.cx,hit.cz,hit.kind]:['circ',ch.x,ch.z];Object.assign(V,prev);V.v=0;if(ch&&!ch.down){ch.down=1;const m=ch.mesh;const f=fwd(V.a);m.rotation.z=(V.x<ch.x?-1:1)*1.3;m.rotation.x=.3;m.position.y+=.12}err('r','carpma',true);return}
  if(!state.run)return;
  // alan
- if(L.area){const cs=corners(V);const out=cs.some(p=>!L.area.some(r=>p[0]>=r[0]-.08&&p[0]<=r[2]+.08&&p[1]>=r[1]-.08&&p[1]<=r[3]+.08));if(out){err('r','cizgi_asma',true);return}}
+ if(L.area){const cs=corners(V);const out=cs.some(p=>!L.area.some(r=>p[0]>=r[0]-.6&&p[0]<=r[2]+.6&&p[1]>=r[1]-.6&&p[1]<=r[3]+.6));if(out){err('r','cizgi_asma',true);return}}
  // çizgiler
- let on=false;for(const s of LINES){if(s.lvl!==L.id)continue;if(segHit(A,s)){on=true;window.__lhit=[s,V.x,V.z,V.a];break}}if(on&&!L.lineOn){SFX2.line();err('y','cizgi',false)}L.lineOn=on;if(!state.run)return;
+ let on=false;const As=Object.assign({},A,{hx:A.hx-.07,hz:A.hz-.07});for(const s of LINES){if(s.lvl!==L.id)continue;if(segHit(As,s)){on=true;window.__lhit=[s,V.x,V.z,V.a];break}}L.lineT=on?(L.lineT||0)+dt:0;if(!on)L.lineOff=(L.lineOff||0)+dt;else if(L.lineT>.45&&!L.lineOn){if((L.lineOff===undefined||L.lineOff>1.2)){SFX2.line();err('y','cizgi',false)}L.lineOn=true;L.lineOff=0}if(!on&&L.lineOff>.3)L.lineOn=false;if(!state.run)return;
  // el freni + gaz
- if(V.hb&&IN.gas&&state.veh==='car'){L.hbT+=dt;if(L.hbT>1)err('b','hb_gaz',true)}else L.hbT=0;
+ if(V.hb&&IN.gas&&state.veh==='car'){L.hbT+=dt;if(L.hbT>2)err('b','hb_gaz',true)}else L.hbT=0;
  // geri + ayna
- if(state.veh==='car'){if(V.v<-.05&&V.gear==='R'&&!V.revOn){V.revOn=1;if(state.t-V.mirT>5){err('b','aynasiz_geri',false);if(!state.run)return}}if(V.v>.2)V.revOn=0}
+ if(state.veh==='car'){if(V.v<-.05&&V.gear==='R'&&!V.revOn){V.revOn=1;V.revOdo=V.odo}if(V.revOn===1&&V.odo-V.revOdo>.6){V.revOn=2;if(state.t-V.mirT>12){if(state.play==='egitim'){if(!L.mirHint){L.mirHint=1;toast('İpucu: geri gitmeden önce Ayna tuşuyla aynalara bak','i')}}else{err('b','aynasiz_geri',false);if(!state.run)return}}}if(V.v>.2)V.revOn=0}
  // sinyal kuralı
  if(L.sig&&!L.sigDone){const g=L.sig;let trig=false;if(g.when==='move')trig=Math.abs(V.v)>.12;else if(g.when==='turn')trig=dev(L.start[2])>25;else if(g.when==='enter')trig=corners(V).some(p=>inRect(p,g.rect));if(trig){L.sigDone=true;if(!V.sigUsed[g.dir])err(g.sev,g.key,true);if(!state.run)return}}
  // hamle (paralel)
  if(L.maxMoves&&V.gear==='R'&&!L.mStart&&V.v<-.1)L.mStart=1;
- if(L.maxMoves&&L.mStart&&Math.abs(V.v)>.15){const d=Math.sign(V.v);if(d!==L.ld){L.ld=d;L.moves++;if(L.moves>L.maxMoves)err('y','hamle',true)}}
+ if(L.maxMoves&&L.mStart&&Math.abs(V.v)>.1){const d=Math.sign(V.v);if(d!==L.ld){if(L.pd!==d){L.pd=d;L.pdo=V.odo}if(V.odo-L.pdo>.3){L.ld=d;L.moves++;if(L.moves>L.maxMoves)err('y','hamle',true)}}else L.pd=d}
  if(!state.run)return;
  // motosiklet: ayak
- if(state.veh==='moto'){if(Math.abs(V.v)>.8)V.moved=true;const s=curStep();if(V.moved&&kmh()<.8&&!(s&&s.stop)){L.footT+=dt;if(L.footT>1.6&&!L.footF){L.footF=true;err('y','ayak',false)}}else{L.footT=0;if(kmh()>4)L.footF=false}}
+ if(state.veh==='moto'){if(Math.abs(V.v)>.8)V.moved=true;const s=curStep();if(V.moved&&kmh()<.8&&!(s&&s.stop)){L.footT+=dt;if(L.footT>2.2&&!L.footF){L.footF=true;err('y','ayak',false)}}else{L.footT=0;if(kmh()>4)L.footF=false}}
  if(!state.run)return;
  if(L.tick)L.tick(L,dt);if(!state.run)return;
  // adımlar
