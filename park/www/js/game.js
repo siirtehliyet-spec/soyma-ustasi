@@ -591,7 +591,12 @@ let trVoice=null;function pickVoice(){try{const vs=speechSynthesis.getVoices();c
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 const TTS=(()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.TextToSpeech||null}catch(e){return null}})();
 function ttsClean(t){return String(t).replace(/<[^>]+>/g,'').replace(/~\s*/g,'yaklaşık ').replace(/(\d+)\s*°/g,'$1 derece').replace(/(\d+)\s*[–-]\s*(\d+)/g,'$1 ile $2').replace(/(\d+)\s*cm\b/g,'$1 santim').replace(/(\d+)\s*m\b/g,'$1 metre').replace(/→/g,', ').replace(/\s+/g,' ').trim()}
-let spkT=0;function speak(t){if(SET.voice!=='1'||!AU.on)return;t=ttsClean(t);if(!t)return;
+const VOH=t=>{let x=5381;for(const c of t)x=((x*33)^c.codePointAt(0))>>>0;return x.toString(16)};let VOSET=null,voSrc=null;const VOBUF={};
+fetch('snd/v/list.json').then(r=>r.ok?r.json():[]).then(a=>{VOSET=new Set(a)}).catch(()=>{VOSET=new Set()});
+function voStop(){try{if(voSrc){voSrc.stop();voSrc=null}}catch(e){}try{TTS&&TTS.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function voPlay(h){const go=b=>{voStop();if(!AU.ctx)return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();g.gain.value=1.15;s.buffer=b;s.connect(g);g.connect(AU.master||AU.ctx.destination);s.start();voSrc=s};
+ if(VOBUF[h])return go(VOBUF[h]);fetch('snd/v/'+h+'.mp3').then(r=>r.arrayBuffer()).then(ab=>AU.ctx.decodeAudioData(ab)).then(b=>{VOBUF[h]=b;go(b)}).catch(()=>{})}
+let spkT=0;function speak(t){if(SET.voice!=='1'||!AU.on)return;t=ttsClean(t);if(!t)return;{const h=VOH(t);if(VOSET&&VOSET.has(h)&&AU.ctx){voPlay(h);return}}
  if(TTS){try{TTS.stop().catch(()=>{}).finally(()=>TTS.speak({text:t,lang:'tr-TR',rate:1.0,pitch:1.0,volume:1.0,category:'playback'}).catch(()=>{}))}catch(e){}return}
  try{if(!window.speechSynthesis)return;const ss=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trVoice)u.voice=trVoice;u.rate=.98;u.pitch=1;ss.speak(u)};clearTimeout(spkT);if(ss.speaking||ss.pending){ss.cancel();spkT=setTimeout(go,120)}else go()}catch(e){}}
 /* =================== DURUM =================== */
