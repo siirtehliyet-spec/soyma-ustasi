@@ -7,7 +7,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const adiff=(a,b)=>{let d=(a-b)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d};
 const rnd=(()=>{let s=1234567;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}})();
-const TOD=(()=>{try{return localStorage.getItem('pu3tod')||'o'}catch(e){return 'o'}})();
+const TOD=(()=>{try{return localStorage.getItem('pu3tod2')||'a'}catch(e){return 'a'}})();
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const SET={body:LS.get('pu3body','r'),color:LS.get('pu3color','#a30c14'),sens:LS.get('pu3sens','n'),voice:LS.get('pu3voice','1'),ctl:LS.get('pu3ctl','wheel'),cam:LS.get('pu3cam','chase'),gfx:LS.get('pu3gfx','h'),snd:LS.get('pu3snd','1'),guide:LS.get('pu3guide','1')};
 const lbar=$('lbar'),lmsg=$('lmsg');
@@ -996,7 +996,7 @@ function camUpdate(dt){if(state.mode==='garage'){garT+=dt;const c=carObj.car;c.p
  if(state.mode==='quiz'){quizCam(dt);return}
  if(cam.view&&cam.view.enabled)cam.clearViewOffset();
  if(!V)return;const L=state.lvl,f=fwd(V.a),moto=state.veh==='moto';let p,l;
- const m=state.camMode;{const c=carObj.car,dv=m==='drv'&&!moto;if(c.roofM){c.roofM.visible=!dv;c.sign.visible=!dv}if(dv&&!c.cockpit){const k=new THREE.Group(),dm=new THREE.MeshBasicMaterial({color:'#121316'}),tr=new THREE.MeshBasicMaterial({color:'#1d2024'});const bx=(w,h,d,x,y,z,m,rx)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||dm);o.position.set(x,y,z);if(rx)o.rotation.x=rx;k.add(o);return o};bx(1.56,.2,.6,0,.86,-.8,null,-.12);bx(1.5,.04,.22,0,.95,-.58,tr);
+ const m=state.camMode;{const nn=m==='drv'?.08:.25;if(cam.near!==nn){cam.near=nn;cam.updateProjectionMatrix()}}{const c=carObj.car,dv=m==='drv'&&!moto;if(c.roofM){c.roofM.visible=!dv;c.sign.visible=!dv}if(dv&&!c.cockpit){const k=new THREE.Group(),dm=new THREE.MeshBasicMaterial({color:'#121316'}),tr=new THREE.MeshBasicMaterial({color:'#1d2024'});const bx=(w,h,d,x,y,z,m,rx)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||dm);o.position.set(x,y,z);if(rx)o.rotation.x=rx;k.add(o);return o};bx(1.56,.2,.6,0,.86,-.8,null,-.12);bx(1.5,.04,.22,0,.95,-.58,tr);
  for(const sx of [-1,1]){const pl=bx(.07,.62,.09,sx*.7,1.28,-.72,dm,-.62);pl.rotation.z=-sx*.1;bx(.06,.5,.7,sx*.8,.88,-.05,tr);const mh=bx(.06,.13,.22,sx*.95,1.06,-.62,dm);mh.rotation.y=sx*.35;const mg=new THREE.Mesh(new THREE.PlaneGeometry(.18,.1),new THREE.MeshStandardMaterial({color:'#9fb4c8',metalness:.9,roughness:.08}));mg.position.set(sx*.95+sx*.035,1.06,-.6);mg.rotation.y=sx*(PI/2+.35);k.add(mg)}
  const rv=bx(.26,.07,.03,0,1.36,-.62,tr);k.visible=false;c.add(k);c.cockpit=k}if(c.cockpit)c.cockpit.visible=dv;if(c.decals)for(const d of c.decals)d.visible=!dv;if(c.__ds!==dv){c.__ds=dv;c.traverse(o=>{if(!o.isMesh)return;for(const mt of (Array.isArray(o.material)?o.material:[o.material])){if(!mt)continue;if(mt.__side===undefined)mt.__side=mt.side;mt.side=dv?THREE.DoubleSide:mt.__side;mt.needsUpdate=true}})}}
  if(m==='drone'){const fx=lerp(L.focus[0],V.x,.45),fz=lerp(L.focus[1],V.z,.45),h=L.focus[2]*ORB.zoom;p=new THREE.Vector3(fx+Math.sin(ORB.yaw)*h*.5,h,fz+Math.cos(ORB.yaw)*h*.5);l=new THREE.Vector3(fx,0,fz)}
@@ -1060,7 +1060,7 @@ seg('modeSeg','egitim',v=>{state.play=v;$('mnote').textContent=v==='egitim'?'Eğ
 $('setBtn').onclick=()=>show('set');$('setClose').onclick=()=>{show(state.mode==='menu'?'menu':'menu');if(state.mode!=='menu')toMenu()};
 seg('sCtl',SET.ctl,v=>{SET.ctl=v;LS.set('pu3ctl',v);setCtl()});seg('sCam',SET.cam,v=>{SET.cam=v;state.camMode=v;LS.set('pu3cam',v)});
 [['sSfxV','pu3sfxv','45'],['sVoxV','pu3voxv','100']].forEach(([id,k,d])=>{const el=$(id);if(!el)return;el.value=LS.get(k,d);const lab=$(id+'L');const upd=()=>{if(lab)lab.textContent=el.value+'%'};upd();el.addEventListener('input',()=>{LS.set(k,el.value);upd();applyVol()});el.addEventListener('change',()=>{if(id==='sSfxV')play('horn',.5);else speak('Hoca sesi açık')})});
-seg('sTod',TOD,v=>{LS.set('pu3tod',v);toast('Yeni ışık için oyun yeniden yükleniyor…','i');setTimeout(()=>location.reload(),700)});seg('sGfx',SET.gfx,v=>{SET.gfx=v;LS.set('pu3gfx',v);resize();setupPost();toast('Gölge ayarı için sayfayı yenile','i')});seg('sSnd',SET.snd,v=>{SET.snd=v;AU.on=v==='1';LS.set('pu3snd',v);if(AU.master)AU.master.gain.value=AU.on?.5:0});seg('sSens',SET.sens,v=>{SET.sens=v;LS.set('pu3sens',v)});seg('sGuide',SET.guide,v=>{SET.guide=v;LS.set('pu3guide',v)});seg('sVoice',SET.voice,v=>{SET.voice=v;LS.set('pu3voice',v);if(v==='1')speak('Hoca sesi açık')});
+seg('sTod',TOD,v=>{LS.set('pu3tod2',v);toast('Yeni ışık için oyun yeniden yükleniyor…','i');setTimeout(()=>location.reload(),700)});seg('sGfx',SET.gfx,v=>{SET.gfx=v;LS.set('pu3gfx',v);resize();setupPost();toast('Gölge ayarı için sayfayı yenile','i')});seg('sSnd',SET.snd,v=>{SET.snd=v;AU.on=v==='1';LS.set('pu3snd',v);if(AU.master)AU.master.gain.value=AU.on?.5:0});seg('sSens',SET.sens,v=>{SET.sens=v;LS.set('pu3sens',v)});seg('sGuide',SET.guide,v=>{SET.guide=v;LS.set('pu3guide',v)});seg('sVoice',SET.voice,v=>{SET.voice=v;LS.set('pu3voice',v);if(v==='1')speak('Hoca sesi açık')});
 function setCtl(){const w=SET.ctl==='wheel';$('wheel').classList.toggle('on',w);$('bL').style.display=w?'none':'';$('bR').style.display=w?'none':''}
 
 /* =================== INSTAGRAM + REKLAM =================== */
