@@ -3,6 +3,7 @@ on:
   workflow_dispatch: {}
   push:
     paths: ["park/store/**", ".github/workflows/park-store.yml"]
+permissions: { contents: write }
 jobs:
   upload:
     runs-on: macos-26-intel
@@ -34,10 +35,18 @@ jobs:
             screenshots_path:park/store/screenshots metadata_path:park/store/metadata \
             overwrite_screenshots:true \
             skip_binary_upload:true \
-            skip_metadata:false \
+            skip_metadata:true \
             skip_app_version_update:true \
             submit_for_review:false \
             run_precheck_before_submit:false \
-            force:true 2>&1 | grep -v -E '^\s*\* |Improvements|^\s*$' | tail -150
+            force:true 2>&1 | grep -v -E '^\s*\* |Improvements|^\s*$' | tee $RUNNER_TEMP/log.txt | tail -150
       - if: always()
         run: rm -f "$RUNNER_TEMP/asc.json"
+      - if: always()
+        run: |
+          tail -200 "$RUNNER_TEMP/log.txt" | grep -v -i -E 'key|issuer|token' > /tmp/store-log.txt || true
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git fetch origin logs:logs 2>/dev/null && git checkout logs || git checkout --orphan logs
+          git rm -rq --cached . 2>/dev/null || true
+          cp /tmp/store-log.txt park-store-log.txt
+          git add park-store-log.txt && git commit -qm "park store log [skip ci]" && git push -q origin logs || true
