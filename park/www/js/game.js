@@ -23,7 +23,7 @@ const cam=new THREE.PerspectiveCamera(52,16/9,.25,2200);
 const mcam=new THREE.PerspectiveCamera(60,3,.3,300);
 const mRT=new THREE.WebGLRenderTarget(512,200);mRT.texture.encoding=THREE.sRGBEncoding;mRT.texture.wrapS=THREE.RepeatWrapping;mRT.texture.repeat.x=-1;mRT.texture.offset.x=1;
 const mScene=new THREE.Scene(),oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);mScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mRT.texture,toneMapped:false,depthTest:false})));
-function pr(){return Math.min(window.devicePixelRatio||1,SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?1.6:2):SET.gfx==='m'?1.25:1)}
+function pr(){return Math.min(window.devicePixelRatio||1,SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?1.35:2):SET.gfx==='m'?1.25:1)}
 let COMP=null,BLOOM=null,SSAO=null;const COARSE=matchMedia('(pointer:coarse)').matches;
 const FinalShader={uniforms:{tDiffuse:{value:null},vig:{value:.26},sat:{value:1.16},con:{value:1.07},warm:{value:TOD==='a'?new THREE.Vector3(1.07,.99,.9):TOD==='w'?new THREE.Vector3(.98,1,1.03):new THREE.Vector3(1.02,1.0,.97)}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -971,7 +971,7 @@ function renderMirror(){const car=state.run&&state.veh==='car'&&V;const btn=perf
   if(sd===0){mcam.fov=44;const s=local(V,0,-.2);mcam.position.set(s[0]+SX,V.y+1.35,s[1]+SZ);mcam.lookAt(V.x-f[0]*14+SX,V.y+.75,V.z-f[1]*14+SZ);carObj.car.visible=false}
   else{mcam.fov=36;const rc=carObj.car&&carObj.car.real;const s=rc?local(V,sd*.9,-1.6):local(V,sd*1.16,-1.45),t=local(V,sd*4.4,10);mcam.position.set(s[0]+SX,V.y+1.0,s[1]+SZ);mcam.lookAt(t[0]+SX,V.y-.45,t[1]+SZ)}
   mcam.aspect=r.width/r.height;mcam.updateProjectionMatrix();
-  const H=innerHeight,q=Math.min(pr(),1),pw=Math.round(r.width*q),ph=Math.round(r.height*q);if(mRT.width!==pw||mRT.height!==ph)mRT.setSize(pw,ph);
+  const H=innerHeight,q=COARSE?.7:Math.min(pr(),1),pw=Math.round(r.width*q),ph=Math.round(r.height*q);if(mRT.width!==pw||mRT.height!==ph)mRT.setSize(pw,ph);
   R.setRenderTarget(mRT);R.render(scene,mcam);R.setRenderTarget(null);carObj.car.visible=true;
   R.setScissorTest(true);R.setScissor(r.left,H-r.bottom,r.width,r.height);R.setViewport(r.left,H-r.bottom,r.width,r.height);R.render(mScene,oCam);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight)}}finally{R.shadowMap.autoUpdate=true}}
 
