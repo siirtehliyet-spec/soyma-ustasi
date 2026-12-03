@@ -7,14 +7,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hd{background:var(--g);color:#fff;padding:calc(var(--sat) + 18px) 20px 22px;position:relative;overflow:hidden}
 .hd h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.4px;line-height:1.1}
 .hd p{margin:4px 0 0;opacity:.75;font-size:14px}
-.hd .deco{position:absolute;right:-10px;top:calc(var(--sat) + 8px);display:flex;gap:10px;opacity:.9}
+.hd .deco{position:absolute;right:calc(18px + var(--sar,0px));top:calc(var(--sat) + 14px);display:flex;gap:8px;align-items:center;opacity:.9}
 .sign{width:38px;height:38px;border-radius:50%;border:5px solid var(--r);background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
-.tri{width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:34px solid var(--r);position:relative}
+.tri{width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:31px solid var(--r);position:relative}
 .tri:after{content:"!";position:absolute;left:-4px;top:10px;color:#fff;font-weight:800;font-size:16px}
 .nav{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 14px 12px;background:var(--g);color:#fff;position:sticky;top:0;z-index:5}
 .nav h2{flex:1;margin:0;font-size:17px;font-weight:600;text-align:center}
 .nav .bk{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
 .nav .sp{width:36px}
+.nav .bk svg{width:22px;height:22px;display:block;flex:none}
+button svg{width:22px;height:22px;flex:none}
 .wrap{padding:14px 16px;max-width:1100px;margin:0 auto}
 .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;border:.5px solid var(--ln)}
 .hero{background:var(--k);color:#fff;border:0}
