@@ -303,6 +303,7 @@ button{font:inherit;color:inherit}
  <div><label>Grafik kalitesi</label><div class="seg" id="sGfx"><button data-v="h">Yüksek</button><button data-v="m">Orta</button><button data-v="l">Düşük</button></div></div>
  <div><label>Ses</label><div class="seg" id="sSnd"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
  <div><label>Hoca sesi (sesli anlatım)</label><div class="seg" id="sVoice"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+ <div><label>Saat ve hava</label><div class="seg" id="sTod"><button data-v="o">Öğle güneşi</button><button data-v="a">Akşam</button><button data-v="w">Yağmur sonrası</button></div></div>
  <div><label>Direksiyon hassasiyeti</label><div class="seg" id="sSens"><button data-v="d">Hassas (yavaş)</button><button data-v="n">Normal</button><button data-v="y">Hızlı</button></div></div>
  <div><label>Eğitim modunda yardım çizgileri</label><div class="seg" id="sGuide"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
  <div class="brow"><button class="btn yl" id="setClose">Tamam</button></div>
@@ -347,6 +348,16 @@ button{font:inherit;color:inherit}
 </div>
 
 <script src="js/three.min.js"></script>
+<script src="js/pp/CopyShader.js"></script>
+<script src="js/pp/LuminosityHighPassShader.js"></script>
+<script src="js/pp/SSAOShader.js"></script>
+<script src="js/pp/FXAAShader.js"></script>
+<script src="js/pp/SimplexNoise.js"></script>
+<script src="js/pp/EffectComposer.js"></script>
+<script src="js/pp/RenderPass.js"></script>
+<script src="js/pp/ShaderPass.js"></script>
+<script src="js/pp/UnrealBloomPass.js"></script>
+<script src="js/pp/SSAOPass.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
