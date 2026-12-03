@@ -657,10 +657,10 @@ const LV=[
   tick(L){if(!L.m&&V.x>128){L.m=1;if(kmh()<25)err('b','hiz_az',true);bigMsg('FREN!',1000)}if(V.x+1.05>140.2)err('y','fren_cizgi',true)},
   meter(){return 'Hız<b>'+(kmh()|0)+' km/sa</b>'},
   steps:[{t:'Hızlan: sarı FREN çizgisine 30 km/sa ile gel.',ok:()=>V.x>128},{t:'Ani fren yap, kırmızı çizgiyi geçmeden dur.',ok:()=>stopped()&&V.x>128,stop:1}]},
- {id:'mdonus',veh:'moto',name:'Dar alanda dönüş',icon:'udonus',d:'6,5 m alanda tek seferde geri dön.',start:[151,101,0],focus:[149.2,91,17],area:[[146,82,152.5,104]],sig:{when:'turn',dir:-1,sev:'r',key:'manevra_sinyal'},
-  ist:'6,5 metre genişliğindeki alanda ayağını yere koymadan ve çizgilere basmadan tek seferde geri dönmen istenir.',
-  tips:['Sola sinyal ver, sağ şeritten gir.','Dönüşe alanın sağından başla, geniş kavis çiz.','Bakışını dönüş yönüne ver; gazı sabit tut.'],errs:MOTO_ERRS,
-  steps:[{t:'Sola sinyal ver ve sağ şeritten alana gir.',ok:()=>V.sigUsed[-1]&&V.z<93},{t:'Tek seferde, ayağını yere koymadan geri dön.',ok:()=>dev(PI)<20&&V.x<149.6},{t:'Sol şeritten çık ve dur.',ok:()=>V.z>97&&stopped(),stop:1}]}
+ {id:'mdonus',veh:'moto',name:'Dar alanda dönüş',icon:'udonus',d:'6,5 m alanda tek seferde geri dön.',start:[151,101,0],focus:[149.2,91,17],area:[[146,82,152.5,104]],
+  ist:'6,5 metre genişliğindeki dar alanda ayağını yere koymadan ve çizgilere basmadan tek seferde geri dönmen istenir. Motosiklet parkurunda sinyal kullanılmaz.',
+  tips:['Alana sağ kenardan, yavaş ve dengeli gir.','Dönüşe alanın sağından başla, geniş kavis çiz.','Bakışını dönüş yönüne (çıkışa) ver; gazı sabit tut, debriyajla hızı ayarla.','Parkurda sinyal kullanılmaz; ayağını yere koyma.'],errs:MOTO_ERRS,
+  steps:[{t:'Alanın sağ kenarından yavaşça gir.',x:'Sinyal gerekmez. Dönüşe yer kalsın diye sağda kal.',ok:()=>V.z<93},{t:'Tek seferde, ayağını yere koymadan geri dön.',ok:()=>dev(PI)<20&&V.x<149.6},{t:'Sol şeritten çık ve dur.',ok:()=>V.z>97&&stopped(),stop:1}]}
 ];
 const ORDER=['aracbilgi','rampa','lpark','paralel','udonus','geri25','anifren','mslalom','msekiz','mcizgi','mdonus','mfren'];LV.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 const LVM={};LV.forEach(l=>LVM[l.id]=l);
@@ -721,7 +721,7 @@ function openBrief(id){const L=LVM[id];state.lvl=L;state.veh=L.veh;
 function setShift(id){const b=BAYS[id];SX=b?b.sh[0]:0;SZ=b?b.sh[1]:0}
 function placeForPreview(L){state.veh=L.veh;setShift(L.id);V=makeV(L.start[0],L.start[1],L.start[2]);physics(0);carObj.car.visible=L.veh==='car';carObj.moto.visible=L.veh==='moto';syncVeh(0);state.mode='brief'}
 function show(id){for(const s of ['menu','brief','res','quiz','set','hud'])$(s).classList.toggle('on',s===id)}
-function startLevel(){const L=state.lvl;state.veh=L.veh;setShift(L.id);if(!L.quiz)setTimeout(SFX2.start,120);if(state.full&&!L.quiz)state.full.prep=Object.assign({},prepSel);setTimeout(showGuides,0);$('hud').classList.remove('qz');
+function startLevel(){const L=state.lvl;state.veh=L.veh;$('hud').classList.toggle('moto',L.veh==='moto');setShift(L.id);if(!L.quiz)setTimeout(SFX2.start,120);if(state.full&&!L.quiz)state.full.prep=Object.assign({},prepSel);setTimeout(showGuides,0);$('hud').classList.remove('qz');
  if(!state.full||state.full.i===0||!E)E=newErrors();
  V=makeV(L.start[0],L.start[1],L.start[2],{gear:L.veh==='moto'?'D':(L.gear||'D'),hb:L.veh==='car',sigUsed:{}});
  L.si=0;L.so=0;L.lineOn=false;L.mv=0;L.moves=0;L.ld=0;L.sigDone=false;L.dirSeg=0;L.footT=0;L.footF=false;L.exitChk=0;L.chk=0;L.hbT=0;
@@ -940,5 +940,5 @@ function boot(){try{prog(.15,'Dokular hazırlanıyor…');makeTextures();makeMat
  $('lgo').onclick=()=>{auInit();SFX2.start();setTimeout(SFX2.whoosh,350);state.intro=performance.now();$('load').classList.add('off')}}
  catch(e){lmsg.textContent='Hata: '+e.message;console.error(e)}}
 window.PU={scene,rinfo(){return R.info.render},qc(){quizCam(.1);return [cam.position.toArray(),camT.toArray()]},cam,get car(){return carObj.car},sim(sec){const dt=1/60;for(let i=0;i<sec*60&&state.run;i++){kbSteer(dt);state.t+=dt;levelTick(dt)}return {x:V.x,z:V.z,a:V.a*180/PI,v:V.v,si:state.lvl.si,r:E.r.map(e=>e.key),y:E.y.map(e=>e.key),b:E.b.map(e=>e.key),run:state.run,mode:state.mode}},state,IN,get V(){return V},get E(){return E},LV,LVM,openBrief,startLevel,setGear,setHb,setSig,setHz,mirror,finish,toMenu};
-setTimeout(boot,30);
+{const fl=document.fonts?Promise.all(['400 15px Barlow','600 15px Barlow','700 15px Barlow','700 40px "Barlow Condensed"','800 40px "Barlow Condensed"'].map(f=>document.fonts.load(f).catch(()=>0))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,1800))]).then(()=>setTimeout(boot,30))}
 })();
