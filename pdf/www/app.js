@@ -209,22 +209,23 @@ function cropEditor(src) {
 
 /* ---------- sayfa düzenleyici: döndür, filtre, parlaklık, kırp ---------- */
 const FLT = [['org', 'Orijinal', ''], ['net', 'Net belge', 'grayscale(1) contrast(1.7) brightness(1.12)'], ['gri', 'Gri', 'grayscale(1) contrast(1.1)'], ['canli', 'Canlı renk', 'saturate(1.35) contrast(1.15) brightness(1.05)']];
-function pageEditor(file, startFlt) {
+function pageEditor(file, startFlt, orig) {
  return new Promise(async res => {
-  let src = await loadBitmap(file, 2400), flt = startFlt || 'org', br = 100, ct = 100;
+  let isDoc = null, src = await loadBitmap(file, 2400), flt = startFlt || 'org', br = 100, ct = 100;
   const cssF = () => `${(FLT.find(f => f[0] === flt) || FLT[0])[2]} brightness(${br / 100}) contrast(${ct / 100})`;
   const o = sheet(`<div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:3">Sayfayı düzenle</b><button class="chip" data-a="x">Vazgeç</button></div>
    <div style="background:#2a2a2a;border-radius:12px;padding:10px;display:flex;justify-content:center"><canvas id="pc" style="max-width:100%;max-height:46vh;display:block"></canvas></div>
-   <div class="tools" style="margin-top:10px"><button data-a="rl">↺<span>Sola</span></button><button data-a="rr">↻<span>Sağa</span></button><button data-a="r180">⇅<span>Ters çevir</span></button><button data-a="crop">✂<span>Kırp</span></button></div>
+   <div class="tools" style="margin-top:10px"><button data-a="rl">↺<span>Sola</span></button><button data-a="rr">↻<span>Sağa</span></button><button data-a="r180">⇅<span>Ters çevir</span></button><button data-a="crop">✂<span>Kırp</span></button>${orig ? '<button data-a="orig">⟲<span>Orijinal</span></button>' : ''}</div>
    <div class="chips" id="fl" style="margin-bottom:12px">${FLT.map(f => `<button class="chip ${f[0] === flt ? 'on' : ''}" data-a="f" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
    <div class="fld"><label>Parlaklık</label><input type="range" id="br" min="60" max="160" value="100" style="padding:0;border:0;background:none"></div>
    <div class="fld"><label>Kontrast</label><input type="range" id="ct" min="60" max="200" value="100" style="padding:0;border:0;background:none"></div>
    <button class="btn" data-a="ok">Kaydet</button>`, async (a, ov, b) => {
     if (a === 'x') { res(null); return true; }
     if (a === 'rl') { src = rot90(rot90(rot90(src))); paint(); return false; } if (a === 'rr') { src = rot90(src); paint(); return false; } if (a === 'r180') { src = rot90(rot90(src)); paint(); return false; }
-    if (a === 'crop') { const c2 = await cropEditor(src); if (c2) { src = c2; paint(); } return false; }
+    if (a === 'crop') { const c2 = await cropEditor(src); if (c2) { src = c2; isDoc = true; paint(); } return false; }
+    if (a === 'orig') { src = await loadBitmap(orig, 2400); isDoc = false; paint(); return false; }
     if (a === 'f') { flt = b.dataset.v; ov.querySelectorAll('#fl .chip').forEach(c => c.classList.toggle('on', c.dataset.v === flt)); paint(); return false; }
-    if (a === 'ok') { busy('Kaydediliyor…'); await sleep(20); const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.filter = cssF(); x.drawImage(src, 0, 0); const bl = await toBlob(c, 'image/jpeg', .9); busy(); res(bl); return true; }
+    if (a === 'ok') { busy('Kaydediliyor…'); await sleep(20); const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.filter = cssF(); x.drawImage(src, 0, 0); const bl = await toBlob(c, 'image/jpeg', .9); busy(); res(bl ? { bl, isDoc } : null); return true; }
     return false; });
   o.addEventListener('click', e => { if (e.target === o) res(null); });
   const pc = o.querySelector('#pc');
@@ -243,22 +244,30 @@ function imgTool(title, scan) {
  return nav(title) + `<div class="wrap fade">${IMGS.length ? `<div class="pages">${items}<button class="pg" data-a="add" style="color:var(--tx2);font-size:30px">+</button></div>` :
  `<div class="empty">${ic(scan ? 'scan' : 'img')}<p>${scan ? 'Belgenin fotoğrafını çek. Kağıt otomatik bulunur, kenarlar kırpılır ve eğrilik düzeltilir.' : 'Galeriden fotoğraf seç. Sırasını oklarla değiştirebilir, sayfaya dokunarak döndürüp düzenleyebilirsin.'}</p></div>`}
  <div class="card"><div class="row" style="align-items:center"><span>Net belge filtresi<br><small class="muted">Siyah-beyaz, yüksek kontrast</small></span><button class="sw ${P.f ?? scan ? 'on' : ''}" data-a="flt" style="flex:none"></button></div>
+ ${scan ? '' : `<div class="row" style="align-items:center;margin-top:14px"><span>Kağıdı otomatik bul<br><small class="muted">Belge fotoğraflarını kırpar, düzeltir, A4'e oturtur</small></span><button class="sw ${(P.ac ?? true) ? 'on' : ''}" data-a="ac" style="flex:none"></button></div>`}
  <div class="lab" style="margin-top:14px">Sayfa boyutu</div><div class="chips">${['A4', 'Resim boyutu'].map(s => `<button class="chip ${(P.ps || 'A4') === s ? 'on' : ''}" data-a="ps" data-v="${s}">${s}</button>`).join('')}</div></div>
  <div style="display:grid;gap:10px"><button class="btn ln" data-a="add">${scan ? 'Belge tara' : 'Fotoğraf seç'}</button><button class="btn" data-a="make" ${IMGS.length ? '' : 'disabled'}>PDF oluştur (${IMGS.length} sayfa)</button></div></div>`;
 }
 async function imgAct(a, b) {
  const scan = cur === 'scan';
  if (a === 'add') {
-  if (scan && DS_OK) { try { const r = await DS.scan(); for (const b of (r.pages || [])) { const bl = await (await fetch('data:image/jpeg;base64,' + b)).blob(); IMGS.push({ f: !!P.f, file: bl, url: URL.createObjectURL(bl) }); } render(); return; } catch (e) { /* yedek yola geç */ } }
+  if (scan && DS_OK) { try { const r = await DS.scan(); for (const b of (r.pages || [])) { const bl = await (await fetch('data:image/jpeg;base64,' + b)).blob(); IMGS.push({ f: P.f ?? true, doc: true, file: bl, url: URL.createObjectURL(bl) }); } render(); return; } catch (e) { /* yedek yola geç */ } }
   const fs = await pick('image/*', !scan, scan);
-  for (const f of fs) { if (scan) { const src = await loadBitmap(f); const out = await cropEditor(src); if (!out) continue; const bl = await toBlob(out, 'image/jpeg', .9); IMGS.push({ f: P.f ?? true, file: bl, url: URL.createObjectURL(bl) }); } else IMGS.push({ f: P.f ?? false, file: f, url: URL.createObjectURL(f) }); }
-  render(); }
- if (a === 'ped') { const m = IMGS[+b.dataset.i]; const out = await pageEditor(m.file, m.f ? 'net' : 'org'); if (out) { URL.revokeObjectURL(m.url); m.file = out; m.f = false; m.url = URL.createObjectURL(out); render(); } }
- if (a === 'crop') { const m = IMGS[+b.dataset.i]; const src = await loadBitmap(m.file); const out = await cropEditor(src); if (out) { const bl = await toBlob(out, 'image/jpeg', .9); URL.revokeObjectURL(m.url); m.file = bl; m.url = URL.createObjectURL(bl); render(); } }
+  if (!scan && (P.ac ?? true) && fs.length) busy('Sayfalar bulunuyor…');
+  for (const f of fs) { if (scan) { const src = await loadBitmap(f); const out = await cropEditor(src); if (!out) continue; const bl = await toBlob(out, 'image/jpeg', .9); IMGS.push({ f: P.f ?? true, doc: true, file: bl, url: URL.createObjectURL(bl) }); }
+   else { let item = { f: P.f ?? false, file: f, orig: f, url: URL.createObjectURL(f) };
+    if (P.ac ?? true) { try { await sleep(10); const src = await loadBitmap(f, 2400); const q = detectQuad(src); const full = q && q.every(([x, y], i) => Math.hypot(x - [0, 1, 1, 0][i], y - [0, 0, 1, 1][i]) < .04);
+     if (q && !full) { const bl = await toBlob(warp(src, q), 'image/jpeg', .9); URL.revokeObjectURL(item.url); item = { f: P.f ?? false, doc: true, file: bl, orig: f, url: URL.createObjectURL(bl) }; } } catch (e) { } }
+    IMGS.push(item); } }
+  busy(); render(); }
+ if (a === 'ped') { const m = IMGS[+b.dataset.i]; const out = await pageEditor(m.file, m.f ? 'net' : 'org', m.orig); if (out) { URL.revokeObjectURL(m.url); m.file = out.bl; if (out.isDoc !== null) m.doc = out.isDoc; m.f = false; m.url = URL.createObjectURL(out.bl); render(); } }
+
+ if (a === 'crop') { const m = IMGS[+b.dataset.i]; const src = await loadBitmap(m.file); const out = await cropEditor(src); if (out) { const bl = await toBlob(out, 'image/jpeg', .9); URL.revokeObjectURL(m.url); m.file = bl; m.doc = true; m.url = URL.createObjectURL(bl); render(); } }
  if (a === 'L' || a === 'R') { const i = +b.dataset.i, j = a === 'L' ? i - 1 : i + 1; if (j >= 0 && j < IMGS.length) { [IMGS[i], IMGS[j]] = [IMGS[j], IMGS[i]]; render(); } }
  if (a === 'D') { IMGS.splice(+b.dataset.i, 1); render(); }
  if (a === 'flt') { P.f = !(P.f ?? scan); IMGS.forEach(m => m.f = P.f); render(); }
  if (a === 'ps') { P.ps = b.dataset.v; render(); }
+ if (a === 'ac') { P.ac = !(P.ac ?? true); render(); }
  if (a === 'make') {
   busy('PDF oluşturuluyor…'); await sleep(30);
   const pdf = await PDFDocument.create();
@@ -266,7 +275,8 @@ async function imgAct(a, b) {
    let bmp; try { bmp = await loadBitmap(m.file, 2200); } catch (e) { continue; }
    const w = bmp.width, h = bmp.height; const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); if (m.f) x.filter = 'grayscale(1) contrast(1.6) brightness(1.1)'; x.drawImage(bmp, 0, 0, w, h);
    const jpg = await pdf.embedJpg(await canvasBytes(c, 'image/jpeg', .82));
-   if ((P.ps || 'A4') === 'A4') { const W = 595.28, H = 841.89, s = Math.min((W - 40) / w, (H - 40) / h); const pg = pdf.addPage([W, H]); pg.drawImage(jpg, { x: (W - w * s) / 2, y: (H - h * s) / 2, width: w * s, height: h * s }); }
+   if ((P.ps || 'A4') === 'A4' && m.doc && w / h > .42 && w / h < 2.4) { const land = w / h > 1.15, W = land ? 841.89 : 595.28, H = land ? 595.28 : 841.89; const pg = pdf.addPage([W, H]); pg.drawImage(jpg, { x: 0, y: 0, width: W, height: H }); }
+   else if ((P.ps || 'A4') === 'A4') { const W = 595.28, H = 841.89, s = Math.min((W - 40) / w, (H - 40) / h); const pg = pdf.addPage([W, H]); pg.drawImage(jpg, { x: (W - w * s) / 2, y: (H - h * s) / 2, width: w * s, height: h * s }); }
    else { const s = 72 / 150; const pg = pdf.addPage([w * s, h * s]); pg.drawImage(jpg, { x: 0, y: 0, width: w * s, height: h * s }); }
   }
   const out = await pdf.save(); IMGS = []; await done(out, (scan ? 'Tarama_' : 'Resimler_') + stamp() + '.pdf'); render();
