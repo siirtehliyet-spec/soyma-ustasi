@@ -831,13 +831,18 @@ function camUpdate(dt){if(state.mode==='menu'){if(state.over){cam.position.set(1
  p.x+=SX;p.z+=SZ;l.x+=SX;l.z+=SZ;
  if(!camInit||cam.position.distanceTo(p)>40){camT.copy(p);camL.copy(l);camInit=true}
  const k=1-Math.exp(-dt*4);camT.lerp(p,k);camL.lerp(l,k);cam.position.copy(camT);cam.lookAt(camL)}
-function renderMirror(){const show=!!(state.run&&state.veh==='car'&&(performance.now()<mirUntil||(state.play==='egitim'&&curStep()&&curStep().mirror)));const el=$('mir');el.classList.toggle('on',show);if(!show)return;
- const r=el.getBoundingClientRect();if(r.width<10)return;const f=fwd(V.a);mcam.aspect=r.width/r.height;mcam.updateProjectionMatrix();
- const cm=state.play==='egitim'&&curStep()&&curStep().mirror;const side=cm===1||cm==='L';const sl=cm==='L'?-1:1;const car=carObj.car;
- if(side){const s=local(V,sl*1.0,-1.6),t=local(V,sl*4.2,12);mcam.position.set(s[0]+SX,V.y+1.02,s[1]+SZ);mcam.lookAt(t[0]+SX,V.y+.2,t[1]+SZ)}
- else{const s=local(V,0,-.2);mcam.position.set(s[0]+SX,V.y+1.35,s[1]+SZ);mcam.lookAt(V.x-f[0]*14+SX,V.y+.6,V.z-f[1]*14+SZ);car.visible=false}
- el.classList.toggle('side',!!side);el.classList.toggle('left',cm==='L');
- const H=innerHeight;const pw=Math.round(r.width*pr()),ph=Math.round(r.height*pr());if(mRT.width!==pw||mRT.height!==ph)mRT.setSize(pw,ph);R.setRenderTarget(mRT);R.render(scene,mcam);R.setRenderTarget(null);car.visible=true;R.setScissorTest(true);R.setScissor(r.left,H-r.bottom,r.width,r.height);R.setViewport(r.left,H-r.bottom,r.width,r.height);R.render(mScene,oCam);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight)}
+const MIRS=[['mirL',-1],['mir',0],['mirR',1]];
+function renderMirror(){const car=state.run&&state.veh==='car'&&V;const btn=performance.now()<mirUntil;const st=car&&state.play==='egitim'&&curStep()?curStep().mirror:null;
+ const sideOn=!!(car&&(V.gear==='R'||btn||st));const rearOn=!!(car&&(btn||V.gear==='R'||st===2));
+ const hl=st==='L'?-1:st===1?1:st===2?0:null;
+ for(const [id,sd] of MIRS){const el=$(id);const on=sd===0?rearOn:sideOn;el.classList.toggle('on',on);el.classList.toggle('hl',on&&hl===sd);if(!on)continue;
+  const b=el.getBoundingClientRect();if(b.width<10)continue;const r={left:b.left+el.clientLeft,top:b.top+el.clientTop,width:el.clientWidth,height:el.clientHeight};r.bottom=r.top+r.height;const f=fwd(V.a);
+  if(sd===0){mcam.fov=44;const s=local(V,0,-.2);mcam.position.set(s[0]+SX,V.y+1.35,s[1]+SZ);mcam.lookAt(V.x-f[0]*14+SX,V.y+.75,V.z-f[1]*14+SZ);carObj.car.visible=false}
+  else{mcam.fov=36;const s=local(V,sd*1.16,-1.45),t=local(V,sd*4.4,10);mcam.position.set(s[0]+SX,V.y+1.0,s[1]+SZ);mcam.lookAt(t[0]+SX,V.y-.45,t[1]+SZ)}
+  mcam.aspect=r.width/r.height;mcam.updateProjectionMatrix();
+  const H=innerHeight,q=Math.min(pr(),1.25),pw=Math.round(r.width*q),ph=Math.round(r.height*q);if(mRT.width!==pw||mRT.height!==ph)mRT.setSize(pw,ph);
+  R.setRenderTarget(mRT);R.render(scene,mcam);R.setRenderTarget(null);carObj.car.visible=true;
+  R.setScissorTest(true);R.setScissor(r.left,H-r.bottom,r.width,r.height);R.setViewport(r.left,H-r.bottom,r.width,r.height);R.render(mScene,oCam);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight)}}
 
 /* =================== ARAÇ BİLGİSİ (QUIZ) =================== */
 const QB=[

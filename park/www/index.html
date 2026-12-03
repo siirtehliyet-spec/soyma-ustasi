@@ -104,7 +104,7 @@ button{font:inherit;color:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}.toast.r{background:#ff4d4f;color:#fff}.toast.y{background:var(--yel)}.toast.b{background:#7cc0ff}.toast.i{background:#f1f5f9}.toast.g{background:var(--grn)}
 .big{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);font:800 clamp(60px,11vw,130px)/1 "Barlow Condensed";color:#fff;background:var(--red);padding:6px 36px;border-radius:24px;opacity:0;transition:opacity .1s,transform .15s;box-shadow:0 20px 60px #e3262e80}
 .big.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.mirror{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(34vw,340px);aspect-ratio:3/1;border-radius:40px/24px;border:5px solid #1b1e22;box-shadow:0 8px 24px #0009;display:none;pointer-events:none}
+.mirror{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(34vw,340px);aspect-ratio:3/1;border-radius:10px;border:5px solid #1b1e22;box-shadow:0 8px 24px #0009;display:none;pointer-events:none}
 .mirror.on{display:block}
 .bot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .steer{display:flex;gap:10px;align-items:flex-end}
@@ -235,10 +235,12 @@ button{font:inherit;color:inherit}
  .sb{height:30px;padding:0 6px;font-size:10.5px}
  .ttl .md{display:none}
 }
-.mirror.side{left:auto;right:max(12px,env(safe-area-inset-right));top:42%;transform:translateY(-50%);aspect-ratio:2.2/1;border-radius:22px 22px 30px 14px;width:min(30vw,250px)}
-.mirror.side::after{content:'SAĞ AYNA';position:absolute;left:8px;bottom:5px;font:800 10px/1 'Barlow Condensed',Arial;color:#fff;background:#0008;padding:2px 5px;border-radius:4px}
-.mirror.side.left{right:auto;left:50%;top:46px;transform:translateX(-50%);border-radius:22px 22px 14px 30px}
-.mirror.side.left::after{content:'SOL AYNA'}
+.mirror b{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font:800 10px/1 'Barlow Condensed',Arial;letter-spacing:.06em;color:#fff;background:#000a;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.mirror.sm{top:52%;transform:translateY(-50%);width:min(21vw,200px);aspect-ratio:2.3/1;border-radius:8px;border-width:4px}
+#mirL{left:max(10px,env(safe-area-inset-left))}
+#mirR{left:auto;right:max(10px,env(safe-area-inset-right))}
+.mirror.hl{border-color:var(--yel);box-shadow:0 0 0 3px #ffc21a66,0 8px 24px #0009;animation:mhl 1.2s ease-in-out infinite}
+@keyframes mhl{50%{box-shadow:0 0 0 7px #ffc21a22,0 8px 24px #0009}}
 </style>
 </head>
 <body>
@@ -300,7 +302,9 @@ button{font:inherit;color:inherit}
 
 <!-- OYUN HUD -->
 <div class="scr" id="hud">
- <canvas class="mirror" id="mir"></canvas>
+ <div class="mirror" id="mir"><b>İÇ AYNA</b></div>
+ <div class="mirror sm" id="mirL"><b>SOL AYNA</b></div>
+ <div class="mirror sm" id="mirR"><b>SAĞ AYNA</b></div>
  <div class="top">
   <button class="ib pe" id="pauseBtn" aria-label="Menü"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
   <div class="ttl glass"><span class="nm" id="hName">Paralel park</span><span class="md" id="hMode">EĞİTİM</span></div>
