@@ -20,9 +20,9 @@ R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.
 R.shadowMap.enabled=SET.gfx!=='l';R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(52,16/9,.25,700);let SKYM=null;
-const mcam=new THREE.PerspectiveCamera(60,3,.3,300);
-const mRT=new THREE.WebGLRenderTarget(512,200);mRT.texture.encoding=THREE.sRGBEncoding;mRT.texture.wrapS=THREE.RepeatWrapping;mRT.texture.repeat.x=-1;mRT.texture.offset.x=1;
-const mScene=new THREE.Scene(),oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);mScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mRT.texture,toneMapped:false,depthTest:false})));
+const mcam=new THREE.PerspectiveCamera(60,3,.3,700);
+const mkMRT=()=>{const t=(R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget)?new THREE.WebGLMultisampleRenderTarget(512,200):new THREE.WebGLRenderTarget(512,200);t.texture.encoding=THREE.sRGBEncoding;t.texture.wrapS=THREE.RepeatWrapping;t.texture.repeat.x=-1;t.texture.offset.x=1;t.texture.generateMipmaps=false;t.texture.minFilter=THREE.LinearFilter;return t};const mRT=mkMRT(),MRTS={};
+let mQuad;const mScene=new THREE.Scene(),oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);mScene.add(mQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mRT.texture,toneMapped:false,depthTest:false})));
 function pr(){return Math.min(window.devicePixelRatio||1,SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?1.35:2):SET.gfx==='m'?1.25:1)}
 let COMP=null,BLOOM=null,SSAO=null;const COARSE=matchMedia('(pointer:coarse)').matches;
 const FinalShader={uniforms:{tDiffuse:{value:null},vig:{value:.26},sat:{value:1.16},con:{value:1.07},warm:{value:TOD==='a'?new THREE.Vector3(1.07,.99,.9):TOD==='w'?new THREE.Vector3(.98,1,1.03):new THREE.Vector3(1.02,1.0,.97)}},
@@ -749,8 +749,8 @@ const LV=[
    {t:'Yavaşça geri gel; sol aynada arkadaki 2 dubayı görünce dur.',x:'Sol aynada arka iki duba (kaldırım ve yol tarafı) görününce araç ~45° olmuştur.',ref:[46,16.9],mirror:'L',ok:()=>stopped()&&dev(-PI/2)>=39},
    {t:'Direksiyonu düzelt.',x:'1,5 tur sola çevirip tekerleri düzle.',ok:()=>Math.abs(V.st)<.12},
    {t:'Düz geri gel; sağdaki ön duba sağ kapı koluna hizalanınca dur.',x:'Sarı DÜZ izini takip et; mesafe göstergesi 0’a yaklaşınca dur.',ref:[37.6,16.9],ok:L=>stopped()&&V.odo-L.so>.3&&Math.abs(parPred())<.27},
-   {t:'Direksiyonu tam sola kır; araç kaldırıma paralel olana kadar geri gel.',x:'Sağ aynadan kaldırımı izle; kaldırım aynada düz çizgi olunca dur.',mirror:1,ok:()=>V.st<-.85&&dev(-PI/2)<6&&stopped()},
-   {t:'Dur, direksiyonu düzelt ve el frenini çek.',ok:()=>stopped()&&Math.abs(V.st)<.15&&V.hb&&allIn(V,[37.95,13.9,45.65,16.6]),stop:1,
+   {t:'Direksiyonu tam sola kır; araç kaldırıma paralel olana kadar geri gel.',x:'Sağ aynadan kaldırımı izle; kaldırım aynada düz çizgi olunca dur.',mirror:1,ok:()=>dev(-PI/2)<6&&stopped()&&allIn(V,[37.95,13.9,45.65,16.6])},
+   {t:'Dur, direksiyonu düzelt ve el frenini çek.',reach:()=>stopped()&&dev(-PI/2)<6&&allIn(V,[37.95,13.9,45.65,16.6]),ok:()=>stopped()&&Math.abs(V.st)<.15&&V.hb&&allIn(V,[37.95,13.9,45.65,16.6]),stop:1,
     done:()=>{const cz=Math.min(...corners(V).map(p=>p[1]))-14;if(cz>.65)err('y','kaldirim_uzak',true)}}]},
  {id:'lpark',veh:'car',name:'L park',icon:'lpark',d:'Yoldan dik cebe geri geri gir, kontrollü çık (6 adım).',start:[68,18.9,PI/2],focus:[81,21,19],area:[[64,15,100,21],[78,21,81.4,27.5]],sig:{when:'enter',dir:1,sev:'r',key:'manevra_sinyal',rect:[78,21.4,81.4,27.5]},
   ist:'Yol üzerinden ileri çıkıp, geri geri dik cebe girmen, durup vitese takman ve kontrollü şekilde sağa çıkman istenir. L parkta yalnızca iki düzeltme hakkın var.',
@@ -759,13 +759,13 @@ const LV=[
   setup(L){L.gc=0;L.lastG=V.gear;L.track=false},
   tick(L){if(L.si>=1)L.track=true;if(V.gear!==L.lastG){if(L.track)L.gc++;L.lastG=V.gear;if(L.gc-2>2)err('r','duzeltme',true)}
    if(L.si===5&&!L.exitChk&&V.z<21.2&&V.v>.2){L.exitChk=1;if(!V.sigSince5)err('y','kalkis_sinyal',true)}},
-  meter(L){const g=27.5-(V.z+2.04);return (V.z>21?'Arka mesafe<b>'+(Math.max(0,g)*100|0)+' cm</b>':'')+'Düzeltme '+Math.max(0,L.gc-2)+'/2'},
+  meter(L){const g=27.5-(V.z+CAR.HZ);return (V.z>21?'Arka mesafe<b>'+(Math.max(0,g)*100|0)+' cm</b>':'')+'Düzeltme '+Math.max(0,L.gc-2)+'/2'},
   steps:[
    {t:'İleri çık: sağdaki mavi 1 numaralı duba omzunla aynı hizaya gelince dur.',x:'Yerdeki kırmızı DUR şeridi arka tamponun cebi ~1 m geçtiği yerdir.',ghost:[84.6,18.9,PI/2],ref:[81.4,21],ok:()=>stopped()&&V.x>83.2&&V.x<86.4},
    {t:'Sağa sinyal ver, geri vitese tak ve direksiyonu tam sağa kır.',ok:()=>V.sigUsed[1]&&V.gear==='R'&&V.st>.9},
    {t:'Ayna takibi: sağ aynada 2 numaralı dubayı ve cebin köşesini izleyerek geri gel.',x:'Yerdeki mavi teker izlerini takip et; araç cebe dik olana kadar direksiyon tam sağda kalsın.',mirror:1,ref:[81.4,21],ok:()=>dev(0)<14},
-   {t:'Direksiyonu düzelt, düz geri gir; arka tampon yeşil şeride gelince dur.',x:'Yeşil şerit çizgiye 30–50 cm mesafedir. 3 numaralı duba hizası da aynı yerdir.',ghost:[79.7,25.1,0],ok:()=>{const g=27.5-(V.z+2.04);return stopped()&&Math.abs(V.st)<.25&&allIn(V,[77.95,20.9,81.45,27.55])&&g>.12&&g<.85}},
-   {t:'Dur & vites: el frenini çek, vitesi D’ye al.',x:'Manuel araçta 1. vites.',ok:()=>V.hb&&V.gear==='D',stop:1,done:L=>{V.sigSince5=V.sig===1?1:0}},
+   {t:'Direksiyonu düzelt, düz geri gir; arka tampon yeşil şeride gelince dur.',x:'Yeşil şerit çizgiye 30–50 cm mesafedir. 3 numaralı duba hizası da aynı yerdir.',ghost:[79.7,25.1,0],ok:()=>{const g=27.5-(V.z+CAR.HZ);return stopped()&&Math.abs(V.st)<.25&&allIn(V,[77.95,20.9,81.45,27.55])&&g>.12&&g<.85}},
+   {t:'Dur & vites: el frenini çek, vitesi D’ye al.',reach:()=>{const g=27.5-(V.z+CAR.HZ);return stopped()&&dev(0)<8&&allIn(V,[77.95,20.9,81.45,27.55])&&g>.05&&g<.95},x:'Manuel araçta 1. vites.',ok:()=>V.hb&&V.gear==='D',stop:1,done:L=>{V.sigSince5=V.sig===1?1:0}},
    {t:'Kontrollü çıkış: sağa sinyal ver, el frenini indir, ileri çık ve sağa dön.',ok:()=>V.x>94&&dev(PI/2)<26}]},
  {id:'udonus',veh:'car',name:'Dar alanda U dönüşü',icon:'udonus',d:'8 × 9 m alanda en fazla 3 hamlede geri dön.',start:[114,36,0],focus:[112,18,21],area:[[108,10,116,40]],sig:{when:'turn',dir:-1,sev:'r',key:'manevra_sinyal'},
   ist:'8 metre genişliğindeki alanda, çizgilere basmadan ve dubalara çarpmadan en fazla üç hamlede geri dönmen istenir.',
@@ -970,6 +970,7 @@ function levelTick(dt){const L=state.lvl,S=spec();
  if(L.tick)L.tick(L,dt);if(!state.run)return;
  // adımlar
  let guard=0;while(L.si<L.steps.length&&L.steps[L.si].ok(L)&&guard++<5){const s=L.steps[L.si];if(s.done)s.done(L);if(!state.run)return;L.si++;L.so=V.odo;SFX.step();updHoca()}
+ for(let j=L.steps.length-1;j>L.si;j--){const s2=L.steps[j];if(s2.reach&&s2.reach(L)){L.si=j;L.so=V.odo;SFX.step();updHoca();toast('Araç yerinde ✓ Son adıma geçildi','i');break}}
  if(L.si>=L.steps.length)return finish(true);
  // güvenli konum
  L.snT=(L.snT||0)+dt;if(L.snT>.5){L.snT=0;V.snap=snap()}
@@ -1021,8 +1022,8 @@ function renderMirror(){const car=state.run&&state.veh==='car'&&V;const btn=perf
   if(sd===0){mcam.fov=44;const s=local(V,0,-.2);mcam.position.set(s[0]+SX,V.y+1.35,s[1]+SZ);mcam.lookAt(V.x-f[0]*14+SX,V.y+.75,V.z-f[1]*14+SZ);carObj.car.visible=false}
   else{mcam.fov=36;const rc=carObj.car&&carObj.car.real;const s=rc?local(V,sd*.9,-1.6):local(V,sd*1.16,-1.45),t=local(V,sd*4.4,10);mcam.position.set(s[0]+SX,V.y+1.0,s[1]+SZ);mcam.lookAt(t[0]+SX,V.y-.45,t[1]+SZ)}
   mcam.aspect=r.width/r.height;mcam.updateProjectionMatrix();
-  const H=innerHeight,q=COARSE?.7:Math.min(pr(),1),pw=Math.round(r.width*q),ph=Math.round(r.height*q);if(mRT.width!==pw||mRT.height!==ph)mRT.setSize(pw,ph);
-  R.setRenderTarget(mRT);R.render(scene,mcam);R.setRenderTarget(null);carObj.car.visible=true;
+  const H=innerHeight,q=Math.max(1,pr()),pw=Math.round(r.width*q),ph=Math.round(r.height*q);const rt=MRTS[id]||(MRTS[id]=mkMRT());if(rt.width!==pw||rt.height!==ph)rt.setSize(pw,ph);mQuad.material.map=rt.texture;
+  R.setRenderTarget(rt);if(SKYM)SKYM.position.copy(mcam.position);R.render(scene,mcam);if(SKYM)SKYM.position.copy(cam.position);R.setRenderTarget(null);carObj.car.visible=true;
   R.setScissorTest(true);R.setScissor(r.left,H-r.bottom,r.width,r.height);R.setViewport(r.left,H-r.bottom,r.width,r.height);R.render(mScene,oCam);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight)}}finally{R.shadowMap.autoUpdate=true;if(ck)ck.visible=ckv}}
 
 /* =================== ARAÇ BİLGİSİ (QUIZ) =================== */
