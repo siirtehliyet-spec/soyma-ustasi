@@ -28,7 +28,8 @@ public class PdfToolsPlugin: CAPPlugin, CAPBridgedPlugin, WKNavigationDelegate {
         CAPPluginMethod(name: "stopSpeak", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "office", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ai", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "translate", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "translate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readUrl", returnType: CAPPluginReturnPromise)
     ]
 
     private let synth = AVSpeechSynthesizer()
@@ -64,6 +65,19 @@ public class PdfToolsPlugin: CAPPlugin, CAPBridgedPlugin, WKNavigationDelegate {
         if #available(iOS 26.0, *) { tr = true }
         #endif
         call.resolve(["ai": ai, "aiReason": aiReason, "translate": tr])
+    }
+
+    // MARK: "Birlikte aç" ile gelen dosyayı oku (güvenlik kapsamlı URL)
+    @objc func readUrl(_ call: CAPPluginCall) {
+        guard let s = call.getString("url"), let u = URL(string: s) else { call.reject("adres yok"); return }
+        let ok = u.startAccessingSecurityScopedResource()
+        defer { if ok { u.stopAccessingSecurityScopedResource() } }
+        var err: NSError?
+        var out: Data?
+        NSFileCoordinator().coordinate(readingItemAt: u, options: [], error: &err) { url in out = try? Data(contentsOf: url) }
+        if out == nil { out = try? Data(contentsOf: u) }
+        guard let d = out else { call.reject("okunamadı"); return }
+        call.resolve(["data": d.base64EncodedString(), "name": u.lastPathComponent])
     }
 
     // MARK: yazdır
