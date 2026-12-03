@@ -239,6 +239,11 @@ async function toolsFor(bytes, name) {
  const [g, p] = map[a]; go(g, p);
 }
 
+function mergeDrag() { document.querySelectorAll('.mr .dh').forEach(h => h.addEventListener('pointerdown', e => { e.preventDefault(); const row = h.closest('.mr'); const from = +row.dataset.i; const rows = [...document.querySelectorAll('.mr')]; let to = from; row.style.opacity = '.5';
+ const mv = ev => { ev.preventDefault(); rows.forEach(r => r.style.boxShadow = ''); const t = rows.find(r => { const b = r.getBoundingClientRect(); return ev.clientY >= b.top && ev.clientY <= b.bottom; }); if (t) { to = +t.dataset.i; if (t !== row) t.style.boxShadow = `inset 0 ${to > from ? -3 : 3}px 0 var(--ct)`; } };
+ const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (to !== from) { const [d] = DOCS.splice(from, 1); DOCS.splice(to, 0, d); } render(); };
+ addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); })); }
+
 /* ---------- tek PDF ile çalışan araçlar ---------- */
 async function pickPdf(multiple) { return pick('application/pdf', multiple); }
 let ONE = null;
@@ -510,7 +515,7 @@ async function imgAct(a, b) {
 
 /* ---------- birleştir ---------- */
 let DOCS = []; // merge
-V.merge = () => nav('PDF birleştir') + `<div class="wrap fade">${DOCS.length ? `<div class="list">${DOCS.map((d, i) => `<div class="li"><span style="width:26px;color:var(--tx2)">${i + 1}</span><span class="t">${esc(d.name)}<small>${d.pages} sayfa · ${kb(d.size)}</small></span><button data-a="up" data-i="${i}" style="padding:6px">↑</button><button data-a="dn" data-i="${i}" style="padding:6px">↓</button><button data-a="rm" data-i="${i}" style="padding:6px;color:var(--r)">✕</button></div>`).join('')}</div>` : `<div class="empty">${ic('merge')}<p>Birleştirmek istediğin PDF dosyalarını seç.</p></div>`}
+V.merge = () => nav('PDF birleştir') + `<div class="wrap fade">${DOCS.length ? `<div class="list">${DOCS.map((d, i) => `<div class="li mr" data-i="${i}"><span class="dh" style="width:30px;color:var(--tx2);touch-action:none;font-size:20px;cursor:grab" aria-label="Sürükle">≡</span><span class="t">${esc(d.name)}<small>${d.pages} sayfa · ${kb(d.size)}</small></span><button data-a="up" data-i="${i}" style="padding:6px">↑</button><button data-a="dn" data-i="${i}" style="padding:6px">↓</button><button data-a="rm" data-i="${i}" style="padding:6px;color:var(--r)">✕</button></div>`).join('')}</div>` : `<div class="empty">${ic('merge')}<p>Birleştirmek istediğin PDF dosyalarını seç.</p></div>`}
  <div style="display:grid;gap:10px;margin-top:14px"><button class="btn ln" data-a="add">PDF ekle</button><button class="btn" data-a="go" ${DOCS.length > 1 ? '' : 'disabled'}>Birleştir</button></div></div>`;
 async function mergeAct(a, b) {
  const i = +b.dataset.i;
@@ -1214,7 +1219,7 @@ const ACT = { home: homeAct, view: viewAct, img2pdf: imgAct, scan: imgAct, merge
  tpls: (a, b) => { if (a === 'g') { P.g = b.dataset.v; render(); } } };
 async function render() { theme(); FILES = await dbAll(); if (cur !== 'view') document.body.classList.remove('full');
  app.innerHTML = (V[cur] || V.home)();
- if ((cur === 'edit' || cur === 'sign') && ONE && ED) drawStage(); if (cur === 'view') viewMount(); if (cur === 'pages' && PG) pgDrag(); if (cur === 'compress') V.compress.mount();
+ if ((cur === 'edit' || cur === 'sign') && ONE && ED) drawStage(); if (cur === 'view') viewMount(); if (cur === 'pages' && PG) pgDrag(); if (cur === 'compress') V.compress.mount(); if (cur === 'merge') mergeDrag();
  if (cur === 'home') { const h = $('#hs'); if (h) h.addEventListener('input', homeSearch); }
  if (cur === 'files') { const q = $('#fq'); if (q) q.addEventListener('change', () => { P.fq = q.value; render(); }), q.addEventListener('keydown', e => { if (e.key === 'Enter') { P.fq = q.value; render(); } }); }
  banner(['home', 'tpls', 'files'].includes(cur)); }
