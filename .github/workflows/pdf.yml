@@ -47,6 +47,14 @@ jobs:
           $PB -c "Add :NSPhotoLibraryAddUsageDescription string PDF sayfalarından oluşan resimleri kaydetmek için kullanılır." "$P" || true
           $PB -c "Add :UIFileSharingEnabled bool true" "$P" || true
           $PB -c "Add :LSSupportsOpeningDocumentsInPlace bool true" "$P" || true
+          $PB -c "Delete :CFBundleDocumentTypes" "$P" || true
+          $PB -c "Add :CFBundleDocumentTypes array" "$P"
+          $PB -c "Add :CFBundleDocumentTypes:0 dict" "$P"
+          $PB -c "Add :CFBundleDocumentTypes:0:CFBundleTypeName string PDF" "$P"
+          $PB -c "Add :CFBundleDocumentTypes:0:CFBundleTypeRole string Editor" "$P"
+          $PB -c "Add :CFBundleDocumentTypes:0:LSHandlerRank string Alternate" "$P"
+          $PB -c "Add :CFBundleDocumentTypes:0:LSItemContentTypes array" "$P"
+          $PB -c "Add :CFBundleDocumentTypes:0:LSItemContentTypes:0 string com.adobe.pdf" "$P"
           $PB -c "Delete :UISupportedInterfaceOrientations~ipad" "$P" || true
           $PB -c "Add :UISupportedInterfaceOrientations~ipad array" "$P"
           i=0; for o in Portrait PortraitUpsideDown LandscapeLeft LandscapeRight; do $PB -c "Add :UISupportedInterfaceOrientations~ipad:$i string UIInterfaceOrientation$o" "$P"; i=$((i+1)); done
@@ -68,7 +76,7 @@ jobs:
             pr = Xcodeproj::Project.open("ios/App/App.xcodeproj")
             t = pr.targets.find { |x| x.name == "App" }
             g = pr.main_group.find_subpath("App", false)
-            %w[DocScannerPlugin.swift MainViewController.swift].each do |f|
+            Dir.glob("native/*.swift").map { |x| File.basename(x) }.each do |f|
               next if g.files.any? { |x| x.path == f }
               ref = g.new_reference(f)
               t.source_build_phase.add_file_reference(ref)
@@ -100,7 +108,7 @@ jobs:
           export ASC_KEY_PATH="$KEY"
           export APP_VERSION=$(node -p "require('./package.json').version")
           fastlane ios release 2>&1 | grep -v -E '^\s*\* |Improvements' | tail -200
-          echo "Yuklendi: Ehliyet $APP_VERSION ($BUILD_NUMBER)"
+          echo "Yuklendi: PDF $APP_VERSION ($BUILD_NUMBER)"
 
       - name: Derleme hatalari (varsa)
         if: failure()
