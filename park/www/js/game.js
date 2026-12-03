@@ -417,8 +417,9 @@ function makeCar(color,player,bt){bt=bt||'h';
  // ön: LED farlar + gündüz şeridi + ızgara + tampon
  const hl=new THREE.MeshStandardMaterial({color:'#e9eef2',emissive:'#fff8e6',emissiveIntensity:.6,metalness:.4,roughness:.08});
  const drl=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:1.6});
- for(const sx of [-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.46,.1,.08),hl);h.position.set(sx*.56,.79,-1.98);h.rotation.set(-.35,sx*.12,0);g.add(h);const hs=new THREE.Mesh(new THREE.BoxGeometry(.48,.13,.04),dark);hs.position.set(sx*.56,.78,-1.96);hs.rotation.set(-.35,sx*.12,0);g.add(hs);
-  const d=new THREE.Mesh(new THREE.BoxGeometry(.4,.018,.03),drl);d.position.set(sx*.58,.735,-2.04);d.rotation.y=sx*.12;g.add(d)}
+ const hous=new THREE.MeshPhysicalMaterial({color:'#1a1d22',metalness:.4,roughness:.12,clearcoat:1});
+ for(const sx of [-1,1]){const hs=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.03),hous);hs.position.set(sx*.55,.735,-2.065);hs.rotation.set(-.6,sx*.14,0);g.add(hs);for(const k of [0,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,16),hl);h.rotation.x=PI/2-.6;h.position.set(sx*(.44+k*.13),.74,-2.085+k*.012);g.add(h)}
+  const d=new THREE.Mesh(new THREE.BoxGeometry(.44,.016,.03),drl);d.position.set(sx*.55,.68,-2.095);d.rotation.y=sx*.14;g.add(d)}
  const grille=new THREE.Mesh(new THREE.BoxGeometry(1.0,.22,.05),M('#0d0e10',{roughness:.4,metalness:.4}));grille.position.set(0,.55,-2.1);g.add(grille);
  for(let i=0;i<5;i++){const gl=new THREE.Mesh(new THREE.BoxGeometry(.96,.012,.02),M('#3a3e44',{metalness:.8,roughness:.3}));gl.position.set(0,.47+i*.04,-2.13);g.add(gl)}
  const lower=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,.06),dark);lower.position.set(0,.33,-2.1);g.add(lower);
@@ -438,8 +439,8 @@ function makeCar(color,player,bt){bt=bt||'h';
  // kapı çizgileri + kollar
  for(const sx of [-1,1]){for(const z of [-.88,.26,1.3]){const l=new THREE.Mesh(new THREE.BoxGeometry(.012,.6,.01),dark);l.position.set(sx*.902,.68,z);g.add(l)}for(const z of [-.36,.76]){const h=new THREE.Mesh(new THREE.BoxGeometry(.03,.035,.17),chrome);h.position.set(sx*.905,.88,z);g.add(h)}}
  if(bt==='u'){const keep=new Set(g.children.filter(o=>o.isGroup&&o.children.some(k=>k.isGroup)));for(const o of g.children)if(!g.wheels.some(w=>w.parent===o))o.position.y+=.12;
-  for(const sx of [-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,1.5),chrome);r.position.set(sx*.6,1.66,.55);g.add(r);const cl=new THREE.Mesh(new THREE.BoxGeometry(.06,.22,4.0),dark);cl.position.set(sx*.88,.42,0);g.add(cl)}const sk2=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,.1),chrome);sk2.position.set(0,.36,-2.12);g.add(sk2)}
- if(bt==='p'){const gr=new THREE.Mesh(new THREE.BoxGeometry(1.15,.3,.05),M('#08090a',{metalness:.7,roughness:.25}));gr.position.set(0,.55,-2.115);g.add(gr);const fr=new THREE.Mesh(new THREE.TorusGeometry(.6,.012,4,4),chrome);fr.scale.set(1,.28,1);fr.rotation.z=PI/4;fr.position.set(0,.55,-2.14);g.add(fr)}
+  for(const sx of [-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,1.5),chrome);r.position.set(sx*.6,1.66,.55);g.add(r);for(const z of [-1.29,1.3]){const ac=new THREE.Mesh(new THREE.TorusGeometry(.47,.06,6,20,PI),dark);ac.rotation.y=PI/2;ac.position.set(sx*.87,.36,z);g.add(ac)}}for(const w of g.wheels){w.scale.setScalar(1.07);w.parent.position.y=.35}const sk2=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,.1),chrome);sk2.position.set(0,.36,-2.12);g.add(sk2)}
+ if(bt==='p'){const gr=new THREE.Mesh(new THREE.BoxGeometry(1.15,.3,.05),M('#08090a',{metalness:.7,roughness:.25}));gr.position.set(0,.55,-2.115);g.add(gr);const fr=new THREE.Mesh(new THREE.BoxGeometry(1.19,.02,.03),chrome);fr.position.set(0,.71,-2.12);g.add(fr);const fr2=fr.clone();fr2.position.y=.39;g.add(fr2)}
  // plakalar
  const pt=plateTex(player?'56 LS 027':'56 '+['AB','KC','DT','EF'][(rnd()*4)|0]+' '+(100+(rnd()*800|0)));const pm=new THREE.MeshStandardMaterial({map:pt,roughness:.4});
  const pf=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),pm);pf.position.set(0,.47,-2.145);pf.rotation.y=PI;g.add(pf);const pb=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),pm);pb.position.set(0,.62,2.125);g.add(pb);
@@ -913,7 +914,7 @@ function updGuideVis(){showGuides();const L=state.lvl,s=curStep();const edu=stat
 
 /* =================== KAMERA =================== */
 const camT=new THREE.Vector3(),camL=new THREE.Vector3();let camInit=false;
-function camUpdate(dt){if(state.mode==='garage'){garT+=dt;const c=carObj.car;c.position.set(GPOS[0],0,GPOS[2]);c.rotation.set(0,garT*.25,0);const a=garT*.12+.6,r=6.4*ORB.zoom;cam.position.set(GPOS[0]+Math.cos(a+ORB.yaw)*r,1.6+ORB.pitch*3,GPOS[2]+Math.sin(a+ORB.yaw)*r);cam.lookAt(GPOS[0],.7,GPOS[2]);cam.setViewOffset(innerWidth,innerHeight,innerWidth*.2,0,innerWidth,innerHeight);return}
+function camUpdate(dt){if(state.mode==='garage'){garT+=dt;const c=carObj.car;c.position.set(GPOS[0],0,GPOS[2]);const fix=state.garA!==undefined;c.rotation.set(0,fix?0:garT*.25,0);const a=fix?state.garA:garT*.12+.6,r=(fix?state.garR||6:6.4)*ORB.zoom;cam.position.set(GPOS[0]+Math.cos(a+ORB.yaw)*r,(fix?state.garH||1.6:1.6)+ORB.pitch*3,GPOS[2]+Math.sin(a+ORB.yaw)*r);cam.lookAt(GPOS[0],.7,GPOS[2]);if(!fix)cam.setViewOffset(innerWidth,innerHeight,innerWidth*.2,0,innerWidth,innerHeight);else if(cam.view&&cam.view.enabled)cam.clearViewOffset();return}
  if(cam.view&&cam.view.enabled)cam.clearViewOffset();
  if(state.mode==='menu'){if(state.over){const o=state.camOv||[146,150,175,146,0,58];cam.position.set(o[0],o[1],o[2]);cam.lookAt(o[3],o[4],o[5]);return}const t=performance.now()/1000*.04;const ox=146+Math.cos(t)*150,oz=56+Math.sin(t)*110;let k=state.intro?Math.min(1,(performance.now()-state.intro)/2600):0;if(!state.intro)k=0;const e=1-Math.pow(1-k,3);
  if(k<1){const sx=45,sy=4,sz=36;cam.position.set(sx+(ox-sx)*e,sy+(72-sy)*e,sz+(oz-sz)*e);cam.lookAt(70+(146-70)*e,1-e,30+(56-30)*e)}else{cam.position.set(ox,72,oz);cam.lookAt(146,0,56)}return}
