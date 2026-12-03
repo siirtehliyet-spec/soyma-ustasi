@@ -18,8 +18,8 @@ const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-per
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;
 R.shadowMap.enabled=SET.gfx!=='l';R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(52,16/9,.1,2500);
-const mcam=new THREE.PerspectiveCamera(60,3,.1,300);
+const cam=new THREE.PerspectiveCamera(52,16/9,.25,2200);
+const mcam=new THREE.PerspectiveCamera(60,3,.3,300);
 const mRT=new THREE.WebGLRenderTarget(512,200);mRT.texture.encoding=THREE.sRGBEncoding;mRT.texture.wrapS=THREE.RepeatWrapping;mRT.texture.repeat.x=-1;mRT.texture.offset.x=1;
 const mScene=new THREE.Scene(),oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);mScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mRT.texture,toneMapped:false,depthTest:false})));
 function pr(){return Math.min(window.devicePixelRatio||1,SET.gfx==='h'?2:SET.gfx==='m'?1.25:1)}
@@ -181,7 +181,7 @@ function buildWorld(){
  const pad=new THREE.Mesh(new THREE.PlaneGeometry(178,124),MAT.asph);pad.rotation.x=-PI/2;pad.position.set(86,0,58);pad.receiveShadow=true;add(pad);
  const pm2=MAT.asph.clone();pm2.map=TX.asph.clone();pm2.map.needsUpdate=true;pm2.map.repeat.set(13,14);const pad2=new THREE.Mesh(new THREE.PlaneGeometry(114,120),pm2);pad2.rotation.x=-PI/2;pad2.position.set(242,0,56);pad2.receiveShadow=true;add(pad2);
  // bağlantı yolu
- const road=new THREE.Mesh(new THREE.PlaneGeometry(12,8),MAT.asph);road.rotation.x=-PI/2;road.position.set(180.5,.001,95);road.receiveShadow=true;add(road);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(12,8),MAT.asph);road.rotation.x=-PI/2;road.position.set(180.5,.006,95);road.material=MAT.asph.clone();road.material.polygonOffset=true;road.material.polygonOffsetFactor=-1;road.receiveShadow=true;add(road);
  // çevre bordürü + çit
  const fm=new THREE.MeshStandardMaterial({color:'#8a9199',metalness:.6,roughness:.4});
  for(const [x1,z1,x2,z2] of [[-4,-4,176,-3.4],[-4,120,176,120.6],[-4,-4,-3.4,120.6],[175.4,-4,176,90],[175.4,100,176,120.6],[184,-4,300,-3.4],[184,116,300,116.6],[184,-4,184.6,90],[184,100,184.6,116.6],[299.4,-4,300,116.6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,.18,z2-z1),MAT.conc);m.position.set((x1+x2)/2,.09,(z1+z2)/2);m.receiveShadow=true;add(m)}
@@ -852,15 +852,15 @@ function camUpdate(dt){if(state.mode==='menu'){if(state.over){const o=state.camO
 const MIRS=[['mirL',-1],['mir',0],['mirR',1]];
 function renderMirror(){const car=state.run&&state.veh==='car'&&V;const btn=performance.now()<mirUntil;const st=car&&state.play==='egitim'&&curStep()?curStep().mirror:null;
  const sideOn=!!(car&&(V.gear==='R'||btn||st));const rearOn=!!(car&&(btn||V.gear==='R'||st===2));
- const hl=st==='L'?-1:st===1?1:st===2?0:null;
+ const hl=st==='L'?-1:st===1?1:st===2?0:null;R.shadowMap.autoUpdate=false;try{
  for(const [id,sd] of MIRS){const el=$(id);const on=sd===0?rearOn:sideOn;el.classList.toggle('on',on);el.classList.toggle('hl',on&&hl===sd);if(!on)continue;
   const b=el.getBoundingClientRect();if(b.width<10)continue;const r={left:b.left+el.clientLeft,top:b.top+el.clientTop,width:el.clientWidth,height:el.clientHeight};r.bottom=r.top+r.height;const f=fwd(V.a);
   if(sd===0){mcam.fov=44;const s=local(V,0,-.2);mcam.position.set(s[0]+SX,V.y+1.35,s[1]+SZ);mcam.lookAt(V.x-f[0]*14+SX,V.y+.75,V.z-f[1]*14+SZ);carObj.car.visible=false}
   else{mcam.fov=36;const s=local(V,sd*1.16,-1.45),t=local(V,sd*4.4,10);mcam.position.set(s[0]+SX,V.y+1.0,s[1]+SZ);mcam.lookAt(t[0]+SX,V.y-.45,t[1]+SZ)}
   mcam.aspect=r.width/r.height;mcam.updateProjectionMatrix();
-  const H=innerHeight,q=Math.min(pr(),1.25),pw=Math.round(r.width*q),ph=Math.round(r.height*q);if(mRT.width!==pw||mRT.height!==ph)mRT.setSize(pw,ph);
+  const H=innerHeight,q=Math.min(pr(),1),pw=Math.round(r.width*q),ph=Math.round(r.height*q);if(mRT.width!==pw||mRT.height!==ph)mRT.setSize(pw,ph);
   R.setRenderTarget(mRT);R.render(scene,mcam);R.setRenderTarget(null);carObj.car.visible=true;
-  R.setScissorTest(true);R.setScissor(r.left,H-r.bottom,r.width,r.height);R.setViewport(r.left,H-r.bottom,r.width,r.height);R.render(mScene,oCam);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight)}}
+  R.setScissorTest(true);R.setScissor(r.left,H-r.bottom,r.width,r.height);R.setViewport(r.left,H-r.bottom,r.width,r.height);R.render(mScene,oCam);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight)}}finally{R.shadowMap.autoUpdate=true}}
 
 /* =================== ARAÇ BİLGİSİ (QUIZ) =================== */
 const QB=[
@@ -946,7 +946,10 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
  if(state.run&&state.mode==='play'&&V){kbSteer(dt);const n=2;for(let i=0;i<n&&state.run;i++){state.t+=dt/n;levelTick(dt/n)}}
  else if(state.mode==='quiz'&&state.run)state.t+=dt;
  syncVeh(dt);updGuideVis();camUpdate(dt);hudTick();audioTick();
- const tgt=V&&state.mode!=='menu'?new THREE.Vector3(V.x+SX,0,V.z+SZ):new THREE.Vector3(146,0,56);sun.target.position.copy(tgt);sun.position.set(tgt.x+38,62,tgt.z+18);
+ const tgt=V&&state.mode!=='menu'?new THREE.Vector3(V.x+SX,0,V.z+SZ):new THREE.Vector3(146,0,56);
+ {const LZ=new THREE.Vector3(38,62,18).normalize(),LX=new THREE.Vector3(0,1,0).cross(LZ).normalize(),LY=LZ.clone().cross(LX);const ext=state.mode==='menu'?340:52,tx=ext/sun.shadow.mapSize.x;
+  const a=Math.round(tgt.dot(LX)/tx)*tx,b=Math.round(tgt.dot(LY)/tx)*tx,c=tgt.dot(LZ);tgt.copy(LX).multiplyScalar(a).addScaledVector(LY,b).addScaledVector(LZ,c)}
+ sun.target.position.copy(tgt);sun.position.copy(tgt).add(new THREE.Vector3(38,62,18));
  if(state.mode==='menu'){sun.shadow.camera.left=sun.shadow.camera.bottom=-170;sun.shadow.camera.right=sun.shadow.camera.top=170}else{sun.shadow.camera.left=sun.shadow.camera.bottom=-26;sun.shadow.camera.right=sun.shadow.camera.top=26}sun.shadow.camera.updateProjectionMatrix();
  R.render(scene,cam);renderMirror()}
 
