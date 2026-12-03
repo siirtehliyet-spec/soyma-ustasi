@@ -1,0 +1,23 @@
+name: Soyma Ustasi ses efektleri indir
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["sfx/urls.txt", ".github/workflows/soyma-sfx.yml"]
+permissions: { contents: write }
+jobs:
+  sfx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          set -e
+          mkdir -p sfx/mp3
+          while read -r n u; do [ -z "$n" ] && continue; curl -fsSL --retry 3 -o "sfx/mp3/$n.mp3" "$u"; done < sfx/urls.txt
+          ls -la sfx/mp3
+      - name: Commit
+        run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add sfx/mp3
+          git commit -qm "Soyma Ustası: ElevenLabs ses efektleri [skip ci]" || echo nothing
+          git pull -q --rebase && git push -q
