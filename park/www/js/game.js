@@ -329,7 +329,7 @@ function buildParkurlar(){
   GSTEP=[6];tracks([[40.3, 17.33], [40.42, 17.09], [40.64, 16.72], [40.94, 16.34], [41.39, 15.92], [41.83, 15.61], [42.45, 15.31]],'#22d3ee');guideText('TAM SOL',43.6,17.6,2.4,.8,PI,'#22d3ee',id);
   GSTEP=[5,6,7];guideZone(38.1,14.02,45,14.55,'#22c55e',id);guideText('TEKERLER BURAYA (30–50 cm)',41.5,14.95,3.6,.45,PI,'#22c55e',id);
   GSTEP=[1];stopMarker(37.6,16.9,'KELEBEK CAM HİZASI → DUR',id);
-  GSTEP=[3];stopMarker(45.4,16.9,'SOL AYNADA 2. DUBA → DUR',id,'#ff5a3c');
+  GSTEP=[3];stopMarker(45.4,14.35,'SOL AYNADA 2. DUBA → DUR',id,'#ff5a3c');
   GSTEP=[5];stopMarker(37.6,16.9,'DUBA KAPI KOLUNDA → DUR',id,'#ff5a3c');
   GSTEP=[6];stopMarker(41.5,14.3,'PARALEL OL → DUR',id,'#22c55e');GSTEP=null}
  bayEnd();
@@ -388,7 +388,28 @@ function buildParkurlar(){
 /* =================== ARAÇ MODELLERİ =================== */
 function plateTex(txt){return ctex(256,64,(g,W,H)=>{g.fillStyle='#f7f7f7';g.fillRect(0,0,W,H);g.fillStyle='#1747a6';g.fillRect(0,0,30,H);g.fillStyle='#fff';g.font='700 18px Arial';g.textAlign='center';g.fillText('TR',15,52);g.fillStyle='#111';g.font='800 42px "Barlow Condensed",Arial';g.textBaseline='middle';g.fillText(txt,W/2+14,H/2+3);g.strokeStyle='#111';g.lineWidth=3;g.strokeRect(1,1,W-2,H-2)},1,1)}
 let roofTex=null,sideTex=null;
-const REAL={scene:null};
+const REAL={scene:null},REAL2={scene:null};
+function loadReal2(){new THREE.GLTFLoader().load('models/car2.json',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);
+ // yönlendir + ölçekle: uzun eksen z, ön -z, boy 4.2 m
+ const root=new THREE.Group();root.add(sc);let b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3());if(sz.x>sz.z)sc.rotation.y=PI/2;root.updateMatrixWorld(true);
+ let hc=null;sc.traverse(m=>{if(m.isMesh&&m.material.name==='Material.106'){const c=new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());hc=c}});if(hc&&hc.z>0){sc.rotation.y+=PI;root.updateMatrixWorld(true)}
+ b=new THREE.Box3().setFromObject(root);sz=b.getSize(new THREE.Vector3());const k=4.2/sz.z;root.scale.setScalar(k);root.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(root);const c=b.getCenter(new THREE.Vector3());root.position.set(-c.x,-b.min.y,-c.z);root.updateMatrixWorld(true);
+ REAL2.scene=root;if(SET.body==='r2'){rebuildCar();if(state.mode==='garage')renderGar()}},undefined,()=>{})}
+function realify2(g,paint_,nPre){const pre=g.children.slice(0,nPre);for(const o of pre)g.remove(o);
+ if(g.hood)g.hood.children.forEach(o=>o.visible=false);if(g.trunk)g.trunk.children.forEach(o=>o.visible=false);if(g.dash)g.dash.visible=false;if(g.cluster)g.cluster.visible=false;
+ const root=REAL2.scene.clone(true);g.add(root);g.updateMatrixWorld(true);
+ const glass=new THREE.MeshPhysicalMaterial({color:'#0b1116',metalness:.2,roughness:.03,clearcoat:1,envMapIntensity:1.5,transparent:true,opacity:.7});
+ const wheelMs=[];root.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.receiveShadow=true;const mn=m.material.name;
+  if(mn==='2.009'){m.material=paint_.clone();g.paintM=m.material}else if(mn==='Material.105')m.material=g.tail;else if(mn==='Material.104')m.material=glass;
+  else if(mn==='Material.106')m.material=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#fff6dd',emissiveIntensity:.8});
+  let p=m;while(p&&p!==root){if(/^sedan_fl/.test(p.name||'')){wheelMs.push(m);break}p=p.parent}});
+ g.wheels=[];g.fwheels=[];const quads={};
+ for(const m of wheelMs){const c=new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());g.worldToLocal(c);const q=(c.z<0?'F':'R')+(c.x<0?'L':'R');(quads[q]=quads[q]||{ms:[],c:new THREE.Vector3(),n:0});quads[q].ms.push(m);quads[q].c.add(c);quads[q].n++}
+ for(const q in quads){const Q=quads[q];Q.c.divideScalar(Q.n);const piv=new THREE.Group();piv.position.copy(Q.c);g.add(piv);const sp=new THREE.Group();piv.add(sp);g.updateMatrixWorld(true);for(const m of Q.ms)sp.attach(m);g.wheels.push(sp);if(q[0]==='F')g.fwheels.push(piv)}
+ g.rev.color.set('#dcdcdc');let top=0,hw=0;root.traverse(m=>{if(m.isMesh&&m.material===g.paintM){const bb=new THREE.Box3().setFromObject(m);top=Math.max(top,bb.max.y);hw=Math.max(hw,bb.max.x)}});
+ if(g.sign){g.sign.position.set(0,top+.2,.1);g.signBase.position.set(0,top+.04,.1)}
+ if(g.decals)for(const d of g.decals){d.position.x=Math.sign(d.position.x)*(hw+.015);d.position.y=.75;d.position.z=0;d.scale.setScalar(.85)}
+ g.real=true}
 function loadReal(){if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load('models/car1.json',gl=>{REAL.scene=gl.scene;REAL.scene.updateMatrixWorld(true);if(SET.body==='r'){rebuildCar();if(state.mode==='garage')renderGar()}},undefined,()=>{})}
 function realify(g,paint_,player,nPre){
  // prosedürel gövdeyi kaldır
@@ -509,6 +530,7 @@ function makeCar(color,player,bt){bt=bt||'h';
  }
  if(bt==='mini')g.scale.set(1,1.03,.9);if(bt==='p')g.scale.set(1.02,.96,1.02);
  if(bt==='r'&&REAL.scene)realify(g,paint_,player,nPre);
+ if(bt==='r2'&&REAL2.scene)realify2(g,paint_,nPre);
  // gölge lekesi
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.2,4.6),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false,opacity:.55}));sh.rotation.x=-PI/2;sh.position.y=.02;g.add(sh);
  return g}
@@ -574,7 +596,7 @@ const IN={gas:0,brk:0,l:0,r:0,wheel:0};
 let V=null; // aktif araç durumu
 let E=null; // hatalar
 const carObj={car:null,moto:null};
-const BODIES=[['r','Sedan (gerçekçi)','Gerçek 3D model: jant, far, iç mekân detaylı'],['mini','Şehir (mini)','Kısa, çevik; dar alanda kolay'],['h','Hatchback','Sınav araçlarının çoğu bu sınıfta'],['u','Crossover','Yüksek oturuş, geniş görüş'],['p','Premium hatch','Alçak, sportif duruş'],['s','Sedan','Bagajlı, uzun arka']];
+const BODIES=[['r','Sedan (gerçekçi)','Gerçek 3D model: jant, far, iç mekân detaylı'],['r2','Spor coupe (gerçekçi)','Gerçek 3D model, hafif ve hızlı'],['mini','Şehir (mini)','Kısa, çevik; dar alanda kolay'],['h','Hatchback','Sınav araçlarının çoğu bu sınıfta'],['u','Crossover','Yüksek oturuş, geniş görüş'],['p','Premium hatch','Alçak, sportif duruş'],['s','Sedan','Bagajlı, uzun arka']];
 const COLORS=[['#a30c14','Lider kırmızı'],['#eceff1','Beyaz'],['#15171a','Siyah'],['#8d949b','Gümüş'],['#1f4fa3','Mavi'],['#d9661a','Turuncu']];
 function rebuildCar(){const o=carObj.car,vis=o?o.visible:true;if(o){scene.remove(o)}carObj.car=makeCar(SET.color,true,SET.body);carObj.car.visible=vis;scene.add(carObj.car);if(V)syncVeh(0)}
 const GPOS=[128,0,37];let garT=0;
@@ -1093,7 +1115,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
 /* =================== BAŞLAT =================== */
 const BOOT0=performance.now();
 function boot(){try{prog(.15,'Dokular hazırlanıyor…');makeTextures();makeMats();prog(.35,'Gökyüzü ve ışık…');scene.environment=makeEnv();
- prog(.55,'Sınav alanı kuruluyor…');buildWorld();prog(.8,'Araçlar hazırlanıyor…');initScene();resize();setupPost();loadReal();buildCards();setCtl();
+ prog(.55,'Sınav alanı kuruluyor…');buildWorld();prog(.8,'Araçlar hazırlanıyor…');initScene();resize();setupPost();loadReal();loadReal2();buildCards();setCtl();
  setShift('paralel');V=makeV(41.5,15.25,-PI/2);syncVeh(0);prog(1,'Hazır');requestAnimationFrame(loop);const t0=performance.now();setTimeout(()=>{$('load').classList.add('ready')},Math.max(0,2300-(performance.now()-BOOT0)));
  $('lgo').onclick=()=>{auInit();SFX2.start();setTimeout(SFX2.whoosh,350);state.intro=performance.now();$('load').classList.add('off')}}
  catch(e){lmsg.textContent='Hata: '+e.message;console.error(e)}}
