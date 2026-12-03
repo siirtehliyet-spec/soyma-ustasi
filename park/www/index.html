@@ -12,6 +12,16 @@
 @font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-SemiBold.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-ExtraBold.woff) format("woff");font-weight:800;font-style:normal;font-display:swap}
+.garb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;font:700 14px Barlow;color:#fff;background:rgba(255,255,255,.12);border-radius:12px;margin-left:auto}
+.garb+.ib{margin-left:8px!important}
+#gar{pointer-events:none}#gar .pe{pointer-events:auto}
+.garp{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(360px,44vw);max-height:calc(100dvh - 20px);overflow:auto;padding:16px;border-radius:18px;background:rgba(14,18,24,.82);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
+.garp h2{margin:0 0 6px;font-size:26px}.garp h3{margin:10px 0 6px;font:700 13px Barlow;color:#b7c0cc;text-transform:uppercase;letter-spacing:.06em}
+.gbody{display:grid;gap:6px}.gcard{display:grid;text-align:left;gap:2px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.gcard b{font:800 17px "Barlow Condensed"}.gcard small{color:#aab4c0;font-size:12px}.gcard.on{background:var(--blue);border-color:#6ea1ff}
+.gcol{display:flex;flex-wrap:wrap;gap:8px}.sw{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer}.sw.on{border-color:var(--yel);box-shadow:0 0 0 3px #ffc21a55}
+.gnote{font-size:12px;color:#9aa5b1;margin:10px 0 0}
+@media (max-height:500px){.gbody{grid-template-columns:1fr 1fr}.garp .brow{margin-top:6px}.garp{padding:10px 12px;width:min(340px,48vw)}.garp h2{font-size:20px}.gcard{padding:5px 8px}.gcard small{display:none}.sw{width:30px;height:30px}.gnote{display:none}.garb{min-height:34px;font-size:12.5px;padding:0 9px}}
 </style>
 <style>
 /* VOICE: proud driving-school game, calm instructor tone, short Turkish lines
@@ -281,6 +291,7 @@ button{font:inherit;color:inherit}
    <div class="tabs">
     <div class="seg" id="vehSeg"><button data-v="car" class="on">Otomobil (B)</button><button data-v="moto">Motosiklet (A2)</button></div>
     <div class="seg" id="modeSeg"><button data-v="egitim" class="on">Eğitim modu</button><button data-v="sinav">Sınav modu</button></div>
+    <button class="btn pe garb" id="garBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Araç seç</button>
     <button class="ib pe" id="setBtn" aria-label="Ayarlar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
    </div>
    <div class="grid" id="cards"></div>
@@ -310,6 +321,13 @@ button{font:inherit;color:inherit}
 </div></div>
 
 <!-- OYUN HUD -->
+<div class="scr" id="gar"><div class="garp glass pe">
+ <h2>Araç seç</h2>
+ <h3>Gövde tipi</h3><div class="gbody" id="garBody"></div>
+ <h3>Renk · <span id="garColName"></span></h3><div class="gcol" id="garCol"></div>
+ <p class="gnote">Tüm araçlar sınavda aynı ölçülerle değerlendirilir. Aracı çevirmek için ekranı sürükle.</p>
+ <div class="brow"><button class="btn yl" id="garOk">Tamam</button></div>
+</div></div>
 <div class="scr" id="hud">
  <div class="mirror" id="mir"><b>İÇ AYNA</b></div>
  <div class="mirror sm" id="mirL"><b>SOL AYNA</b></div>
