@@ -19,7 +19,7 @@ const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-per
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;
 R.shadowMap.enabled=SET.gfx!=='l';R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(52,16/9,.08,2200);
+const cam=new THREE.PerspectiveCamera(52,16/9,.25,700);let SKYM=null;
 const mcam=new THREE.PerspectiveCamera(60,3,.3,300);
 const mRT=new THREE.WebGLRenderTarget(512,200);mRT.texture.encoding=THREE.sRGBEncoding;mRT.texture.wrapS=THREE.RepeatWrapping;mRT.texture.repeat.x=-1;mRT.texture.offset.x=1;
 const mScene=new THREE.Scene(),oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);mScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mRT.texture,toneMapped:false,depthTest:false})));
@@ -67,7 +67,7 @@ function makeTextures(){
 /* =================== SKY / ENV =================== */
 const SUNV=TOD==='a'?new THREE.Vector3(-62,17,26):new THREE.Vector3(38,62,18);
 function makeSky(){
- const geo=new THREE.SphereGeometry(1600,32,16);
+ const geo=new THREE.SphereGeometry(560,32,16);
  const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(TOD==='a'?'#2c5a9e':TOD==='w'?'#7f95a8':'#3f86d6')},hor:{value:new THREE.Color(TOD==='a'?'#f4b27c':TOD==='w'?'#c9d0d4':'#d9e7ef')},sun:{value:SUNV.clone().normalize()}},
   vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sun;varying vec3 vP;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*ns(p);p*=2.03;a*=.5;}return v;}void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.55));float s=max(dot(vP,sun),0.);c+=vec3(1.,.9,.7)*pow(s,400.)*2.5+vec3(1.,.85,.6)*pow(s,12.)*.25;if(vP.y>0.){vec2 q=vP.xz/(vP.y+.12)*1.6;float cl=smoothstep(.52,.82,fb(q+vec2(3.,1.)));cl*=smoothstep(.02,.22,vP.y);c=mix(c,vec3(1.,1.,1.)*(.92+.08*s),cl*.85);}if(vP.y<0.)c=mix(hor,vec3(.62,.58,.5),min(-vP.y*6.,1.));gl_FragColor=vec4(c,1.);}'});
@@ -201,10 +201,10 @@ function bayDecor(){for(const id in BAYS){const b=BAYS[id],[x1,z1,x2,z2]=b.rect;
   const nm=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshStandardMaterial({map:nt,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-3}));nm.rotation.x=-PI/2;nm.position.set(x2-2,.015,z2-2);add(nm)}}
 function buildWorld(){
  scene.add(world);
- const sky=makeSky();scene.add(sky);
- scene.fog=new THREE.Fog('#cfdde6',420,1700);
+ const sky=makeSky();scene.add(sky);SKYM=sky;
+ scene.fog=new THREE.Fog('#cfdde6',300,620);
  // zemin: çim + iki sınav alanı
- const gr=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),MAT.grass);gr.rotation.x=-PI/2;gr.position.set(146,-.03,56);gr.receiveShadow=true;add(gr);
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(1100,1100),MAT.grass);gr.rotation.x=-PI/2;gr.position.set(146,-.03,56);gr.receiveShadow=true;add(gr);
  const pad=new THREE.Mesh(new THREE.PlaneGeometry(178,124),MAT.asph);pad.rotation.x=-PI/2;pad.position.set(86,0,58);pad.receiveShadow=true;add(pad);
  const pm2=MAT.asph.clone();pm2.map=TX.asph.clone();pm2.map.needsUpdate=true;pm2.map.repeat.set(13,14);const pad2=new THREE.Mesh(new THREE.PlaneGeometry(114,120),pm2);pad2.rotation.x=-PI/2;pad2.position.set(242,0,56);pad2.receiveShadow=true;add(pad2);
  // bağlantı yolu
@@ -291,8 +291,8 @@ function buildParkurlar(){
  solid(2,92,12,100,3.1,MAT.wall,'build');box(11,.25,9,M('#7d8790'),7,3.2,96);
  const win=M('#4b6a82',{metalness:.4,roughness:.15});box(7,1.3,.06,win,7,1.9,100.04);box(.06,1.3,5,win,12.04,1.9,96);
  const st=signTex([['SINAV KOMİSYONU','800 70px'],['DİREKSİYON SINAV ALANI','700 44px']],'#0b57c6','#fff',512,200);const sp=new THREE.Mesh(new THREE.PlaneGeometry(6,2.3),new THREE.MeshStandardMaterial({map:st,roughness:.5}));sp.position.set(7,4.6,100.2);add(sp);box(.15,1.4,.15,fm,4.5,3.9,100.1);box(.15,1.4,.15,fm,9.5,3.9,100.1);
- [[24,92,0,'#2f5fa8'],[28,92,0,'#9aa1a8'],[32,92,0,'#7a1e22'],[36,92,0,'#e8e8e6'],[40,92,0,'#2c2f33']].forEach(([x,z,a,c])=>{const car=makeCar(c,false);car.position.set(x,0,z);car.rotation.y=-a;add(mergeGroup(car))});
- [[48,96,-PI/2],[48,99.5,-PI/2]].forEach(([x,z,a])=>{const c=makeCar('#a30c14',true);c.position.set(x,0,z);c.rotation.y=-a;add(mergeGroup(c))});
+ [[24,92,0,'#2f5fa8'],[28,92,0,'#9aa1a8'],[32,92,0,'#7a1e22'],[36,92,0,'#e8e8e6'],[40,92,0,'#2c2f33']].forEach(([x,z,a,c])=>{const car=decorCar(c);car.position.set(x,0,z);car.rotation.y=-a;add(mergeGroup(car))});
+ [[48,96,-PI/2],[48,99.5,-PI/2]].forEach(([x,z,a])=>{const c=decorCar('#a30c14');c.position.set(x,0,z);c.rotation.y=-a;add(mergeGroup(c))});
  for(let i=0;i<=6;i++)paint(22+i*4,89.5,22+i*4,94.5,MAT.wht,null,false,.12);
  bayEnd();
  // ---- RAMPA ----
@@ -435,6 +435,10 @@ function realify(g,paint_,player,nPre){
  if(g.sign){g.sign.position.y=1.52;g.sign.position.z=.2;g.signBase.position.y=1.37;g.signBase.position.z=.2}
  if(g.decals)for(const d of g.decals){d.position.x=Math.sign(d.position.x)*.8;d.position.y=.62;d.position.z=-.1;d.scale.setScalar(.92)}
  g.real=true}
+function decorCar(color){const g=new THREE.Group(),pm=new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.5}),gm=new THREE.MeshStandardMaterial({color:'#1a2230',roughness:.15,metalness:.6}),tm=new THREE.MeshStandardMaterial({color:'#141414',roughness:.9});
+ const b=new THREE.Mesh(new THREE.BoxGeometry(1.72,.62,4.0),pm);b.position.y=.62;g.add(b);const c=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,2.1),gm);c.position.set(0,1.18,.15);g.add(c);const r=new THREE.Mesh(new THREE.BoxGeometry(1.48,.06,1.9),pm);r.position.set(0,1.45,.15);g.add(r);
+ const wg=new THREE.CylinderGeometry(.33,.33,.24,10);wg.rotateZ(PI/2);for(const [x,z] of [[-.8,-1.3],[.8,-1.3],[-.8,1.3],[.8,1.3]]){const w=new THREE.Mesh(wg,tm);w.position.set(x,.33,z);g.add(w)}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
 function makeCar(color,player,bt){bt=bt||'h';
  const g=new THREE.Group();
  const paint_=new THREE.MeshPhysicalMaterial({color,metalness:.05,roughness:.32,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.85});
@@ -652,6 +656,7 @@ function physics(dt){const S=spec(),v=V,moto=state.veh==='moto';
  const d=v.st*maxs;
  const f=fwd(v.a);v.rx+=f[0]*v.v*dt;v.rz+=f[1]*v.v*dt;v.a+=v.v/S.WB*Math.tan(d)*dt;
  const f2=fwd(v.a);v.x=v.rx+f2[0]*S.RO;v.z=v.rz+f2[1]*S.RO;
+ {const wx=v.x+SX,wz=v.z+SZ;if(wx<-24||wx>330||wz<-38||wz>158){v.rx-=f[0]*v.v*dt;v.rz-=f[1]*v.v*dt;v.x=v.rx+f2[0]*S.RO;v.z=v.rz+f2[1]*S.RO;v.v=0;if(!v.__bt||performance.now()-v.__bt>3000){v.__bt=performance.now();toast('Sınav alanının dışına çıkılamaz','i')}}}
  v.odo+=Math.abs(v.v)*dt;
  const fx=v.rx+f2[0]*S.WB,fz=v.rz+f2[1]*S.WB;const hr=hAt(v.rx,v.rz),hf=hAt(fx,fz);v.pitch=Math.atan2(hf-hr,S.WB);v.y=(hr+hf)/2;
  if(moto){const tl=v.v*v.v/9.81*Math.tan(d)/S.WB;v.lean=lerp(v.lean,clamp(-Math.atan(tl),-.6,.6),.15)}
@@ -1138,7 +1143,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
   const a=Math.round(tgt.dot(LX)/tx)*tx,b=Math.round(tgt.dot(LY)/tx)*tx,c=tgt.dot(LZ);tgt.copy(LX).multiplyScalar(a).addScaledVector(LY,b).addScaledVector(LZ,c)}
  sun.target.position.copy(tgt);sun.position.copy(tgt).add(SUNV.clone().normalize().multiplyScalar(80));
  if(state.mode==='menu'){sun.shadow.camera.left=sun.shadow.camera.bottom=-170;sun.shadow.camera.right=sun.shadow.camera.top=170;sun.shadow.normalBias=.35;sun.shadow.bias=-.0015}else{sun.shadow.camera.left=sun.shadow.camera.bottom=-26;sun.shadow.camera.right=sun.shadow.camera.top=26;sun.shadow.normalBias=.03;sun.shadow.bias=-.0004}sun.shadow.camera.updateProjectionMatrix();
- if(COMP&&!window.PU.noComp)COMP.render();else R.render(scene,cam);renderMirror()}
+ if(SKYM)SKYM.position.copy(cam.position);if(COMP&&!window.PU.noComp)COMP.render();else R.render(scene,cam);renderMirror()}
 
 /* =================== BAŞLAT =================== */
 const BOOT0=performance.now();
