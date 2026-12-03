@@ -146,7 +146,7 @@ button{font:inherit;color:inherit}
 @keyframes bl{50%{background:#7a5b05;color:#fff}}
 .pedals{display:flex;gap:10px;align-items:flex-end}
 .gsel{display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:16px;background:rgba(10,13,18,.8);border:1px solid var(--line)}
-.gsel button{width:46px;height:38px;border-radius:10px;border:0;background:transparent;font:800 19px "Barlow Condensed";color:var(--mut);cursor:pointer}
+.gsel button{touch-action:none;width:50px;height:42px;border-radius:10px;border:0;background:transparent;font:800 19px "Barlow Condensed";color:var(--mut);cursor:pointer}
 .gsel button.on{background:#fff;color:#111}.gsel button.on.R{background:#ff4d4f;color:#fff}
 .pd{border:0;border-radius:16px;cursor:pointer;display:grid;place-items:end center;padding-bottom:10px;font:800 15px "Barlow Condensed";letter-spacing:.04em;touch-action:none;box-shadow:inset 0 -6px 0 #0006}
 .pd.brk{width:96px;height:86px;background:linear-gradient(#5b6470,#39404a)}
@@ -216,7 +216,7 @@ button{font:inherit;color:inherit}
  .cmid{flex-wrap:nowrap;gap:4px;padding:4px;border-radius:14px;background:rgba(8,11,15,.55);border:1px solid var(--line)}
  .sb{min-width:0;height:34px;padding:0 8px;font-size:11.5px;border-radius:10px}
  .pedals{gap:6px}
- .gsel{padding:3px;gap:3px;border-radius:12px}.gsel button{width:36px;height:min(30px,8.5vh);font-size:15px;border-radius:8px}
+ .gsel{padding:3px;gap:3px;border-radius:12px}.gsel button{width:44px;height:min(38px,10.5vh);font-size:17px;border-radius:8px;touch-action:none}
  .pd{font-size:12px;padding-bottom:6px;border-radius:13px}
  .pd.brk{width:70px;height:min(64px,19vh)}.pd.gas{width:54px;height:min(92px,27vh)}
  .panel{max-height:calc(100dvh - 12px);width:min(980px,96vw);grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px 14px;gap:12px;border-radius:14px}
