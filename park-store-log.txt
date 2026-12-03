@@ -1,0 +1,57 @@
+[33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
+Sending anonymous analytics information
+Learn more at https://docs.fastlane.tools/#metrics
+No personal or sensitive data is sent.
+You can disable this by adding `opt_out_usage` at the top of your Fastfile
+---------------------------------
+--- Step: upload_to_app_store ---
+---------------------------------
++--------------------------------------------------------------------------+
+|                         deliver 2.238.0 Summary                          |
++--------------------------------------+-----------------------------------+
+| app_identifier                       | com.hozancelepkolu.parkustasi     |
+| platform                             | ios                               |
+| app_version                          | 1.0                               |
+| screenshots_path                     | park/store/screenshots            |
+| metadata_path                        | park/store/metadata               |
+| overwrite_screenshots                | true                              |
+| skip_binary_upload                   | true                              |
+| skip_metadata                        | true                              |
+| skip_app_version_update              | true                              |
+| submit_for_review                    | false                             |
+| run_precheck_before_submit           | false                             |
+| force                                | true                              |
+| edit_live                            | false                             |
+| use_live_version                     | false                             |
+| preview_frame_time_code              | 00:00:05:00                       |
+| overwrite_preview_videos             | false                             |
+| skip_screenshots                     | false                             |
+| screenshot_processing_timeout        | 3600                              |
+| sync_screenshots                     | false                             |
+| verify_only                          | false                             |
+| reject_if_possible                   | false                             |
+| version_check_wait_retry_limit       | 7                                 |
+| phased_release                       | false                             |
+| reset_ratings                        | false                             |
+| precheck_default_rule_level          | warn                              |
+| ignore_language_directory_validation | false                             |
+| precheck_include_in_app_purchases    | true                              |
++--------------------------------------+-----------------------------------+
+Will begin uploading snapshots for '1.0' on App Store Connect
+Starting with the upload of screenshots...
+Number of screenshots not deleted: 0
+Successfully deleted all screenshots
+Uploaded 'park/store/screenshots/tr/3_iphone65.png'... (2.710334 secs)
+Uploaded 'park/store/screenshots/tr/4_iphone65.png'... (2.790298 secs)
+Uploaded 'park/store/screenshots/tr/4_ipad13.png'... (2.800313 secs)
+Uploaded 'park/store/screenshots/tr/1_iphone65.png'... (2.879039 secs)
+Uploaded 'park/store/screenshots/tr/5_ipad13.png'... (2.932017 secs)
+Uploaded 'park/store/screenshots/tr/2_iphone65.png'... (2.932394 secs)
+Uploaded 'park/store/screenshots/tr/5_iphone65.png'... (3.007588 secs)
+Uploaded 'park/store/screenshots/tr/2_ipad13.png'... (3.015617 secs)
+Uploaded 'park/store/screenshots/tr/3_ipad13.png'... (3.167365 secs)
+Uploaded 'park/store/screenshots/tr/1_ipad13.png'... (3.963525 secs)
+Waiting for all the screenshots to finish being processed...
+Successfully uploaded all screenshots
+Sorting screenshots uploaded...
+Successfully uploaded screenshots to App Store Connect
