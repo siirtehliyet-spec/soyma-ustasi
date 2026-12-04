@@ -727,9 +727,11 @@ function propsBar(tool, s) {
 const selM = () => ED && ED.marks.find(m => m.id === ED.sel);
 function snap() { return ED.marks.map(m => ({ ...m, box: { ...m.box }, pts: m.pts && m.pts.map(p => [...p]) })); }
 function commit(pre) { ED.hist.push(pre || snap()); if (ED.hist.length > 60) ED.hist.shift(); ED.fut = []; saveDraftSoon(); }
+let drawTok = 0;
 async function drawStage() {
- const c = $('#pgc'); if (!c || !ONE || !ED) return; const p = ED.page;
- if (!ED.cache[p]) { const big = await renderPage(ONE.doc, p + 1, Math.min(1500, Math.max(900, innerWidth * 2.2))); ED.cache[p] = big; }
+ const c = $('#pgc'); if (!c || !ONE || !ED) return; const p = ED.page, E0 = ED, tok = ++drawTok;
+ if (!ED.cache[p]) { const big = await renderPage(ONE.doc, p + 1, Math.min(1500, Math.max(900, innerWidth * 2.2))); E0.cache[p] = big; }
+ if (tok !== drawTok || ED !== E0 || ED.page !== p || !c.isConnected) return;
  const big = ED.cache[p]; c.width = big.width; c.height = big.height; c.getContext('2d').drawImage(big, 0, 0);
  drawMarks(); bindStage();
 }
@@ -850,7 +852,9 @@ async function edSave() {
    const [x1, y1] = vp.convertToPdfPoint(m.box.x * vp.width, (m.box.y + m.box.h) * vp.height), [x2, y2] = vp.convertToPdfPoint((m.box.x + m.box.w) * vp.width, m.box.y * vp.height);
    pages[p].drawImage(png, { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1) }); }
  }
- const out = await d.save(); const name = ONE.name + '_duzenlendi.pdf'; delDraft(); ED.marks = []; ED.hist = []; ED.fut = []; ED.sel = null;
+ const out = await d.save(); const name = ONE.name.replace(/_duzenlendi$/, '') + '_duzenlendi.pdf'; clearTimeout(draftT); await delDraft(); const keepPage = ED.page, keepSt = ED.st;
+ // kaydedilen yeni hali ekrana getir: eski düzenleme ekranda kalmasın
+ await setOne(new Uint8Array(out), name); if (ONE) { ED = { of: ONE, page: Math.min(keepPage, ONE.n - 1), marks: [], sel: null, hist: [], fut: [], cache: {}, num: 1, st: keepSt }; }
  await done(out, name, red ? 'Karartılan alanların altındaki bilgiler kalıcı olarak silindi.' : ''); render();
 }
 /* taslak: otomatik kaydetme */
@@ -862,7 +866,8 @@ async function saveDraft() { if (!ED || !ONE) return; const k = draftKey(); if (
 async function delDraft() { try { const d = await db(); d.transaction('d', 'readwrite').objectStore('d').delete(draftKey()); } catch (e) {} }
 async function loadDraft() { try { const d = await db(); const r = await new Promise(res => { const q = d.transaction('d').objectStore('d').get(draftKey()); q.onsuccess = () => res(q.result); q.onerror = () => res(null); });
   if (!r || !r.ms || !r.ms.length || !ED) return; for (const m of r.ms) { if (m.src) { m.img = await new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); res(c); }; im.onerror = () => res(null); im.src = m.src; }); delete m.src; } m.id = MID++; }
-  ED.marks = r.ms.filter(m => !m.src); toast('Kaydedilmemiş düzenlemen geri yüklendi'); if (cur === 'edit' || cur === 'sign') render(); } catch (e) {} }
+  const E0 = ED; if (!await confirmBox('Yarım kalan düzenleme', 'Bu PDF’te kaydetmediğin bir düzenleme var. Geri yüklensin mi?', 'Geri yükle')) { await delDraft(); return; }
+  if (ED !== E0) return; ED.marks = r.ms.filter(m => !m.src); if (cur === 'edit' || cur === 'sign') render(); } catch (e) {} }
 
 /* ---------- imza ve kaşe kütüphanesi ---------- */
 function dataImg(src) { return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); res(c); }; im.onerror = () => res(null); im.src = src; }); }
