@@ -371,6 +371,8 @@ function buildParkurlar(){
  // ---- 25 m GERİ ----
  bayBegin('geri25');
  paint(28,75,94,75,MAT.wht,'geri25',true);paint(28,79,94,79,MAT.wht,'geri25',true);paint(47.95,75,47.95,79,MAT.yel,null,false,.22);decal('25 m',50.5,77,2.6,1.2,-PI/2,'#ffc21a');
+ paint(73.07,75,73.07,79,MAT.wht,null,false,.18);decal('BAŞLA',70.6,77,2.4,1,-PI/2,'#ffffff');
+ for(const x of [73.07,47.95])for(const z of [74.5,79.5])cone(x,z,'geri25');
  bayEnd();
  // ---- MOTOSİKLET ----
  bayBegin('mslalom');for(let i=0;i<6;i++)cone(104+i*5,100,'mslalom');{const p=[];for(let x=97;x<=133;x+=.25){const k=x<101.5?0:x>131.5?0:Math.sin((x-101.5)/5*PI)*1.45;const e=x<101.5?(x-97)/4.5:x>131.5?1-(x-131.5)/1.5:1;p.push([x,100-k*Math.min(1,Math.max(0,e))*(1)])}guidePath(p,'mslalom')}decal('SLALOM',100,103.6,3.6,1.1,0,'#ffffff');
@@ -646,6 +648,7 @@ function physics(dt){const S=spec(),v=V,moto=state.veh==='moto';
  if(!v.hb&&dir){if(IN.gas)acc+=dir*(dir>0?(moto?3.2:2.6):1.5);else if(!IN.brk&&!moto&&!(v.hold>0)){const tg=.75;if(dir*v.v<tg)acc+=dir*.4;else if(dir*v.v>tg+.2)acc-=dir*1.1}}
  acc+=-9.81*Math.sin(v.pitch);
  v.v+=acc*dt;
+ if(v.autoHold){if(IN.gas||v.gear==='R')v.autoHold=false;else v.v=0}
  const dec=(amt)=>{if(Math.abs(v.v)<=amt)v.v=0;else v.v-=Math.sign(v.v)*amt};
  dec((.22+.0006*v.v*v.v)*dt);
  if(IN.brk)dec((moto?7.5:8.5)*dt);
@@ -717,28 +720,28 @@ const ICON={
  cizgi:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc21a" stroke-width="2"><path d="M2 12h20" stroke-width="4"/></svg>',
  tam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>'
 };
-const CAR_ERRS=[['r','Dubaya, dikmeye, kaldırıma veya araca çarpmak'],['r','Çizgiyi tamamen aşmak, parkurdan çıkmak'],['r','Kemer takmadan çalıştırmak, manevrada sinyal vermemek'],['y','Çizgiye basmak, kalkışta sinyal vermemek'],['y','Ayna / koltuk ayarını yapmamak'],['b','Geri giderken aynaya bakmamak, el freni çekiliyken gaz']];
+const CAR_ERRS=[['r','Dubaya, dikmeye, kaldırıma veya araca çarpmak'],['r','Çizgiyi tamamen aşmak, parkurdan çıkmak'],['r','Kemer takmadan çalıştırmak, manevrada sinyal vermemek'],['y','Çizgiye basmak, kalkışta sinyal vermemek'],['y','Ayna / koltuk ayarını yapmamak'],['b','Geri giderken aynaya bakmamak']];
 const MOTO_ERRS=[['r','Dubaya çarpmak, alandan çıkmak, kasksız sürüş'],['y','Çizgiye basmak, ayağını yere koymak, dubayı atlamak'],['b','Hızı tutturamamak']];
 const LV=[
  {id:'aracbilgi',veh:'car',quiz:true,name:'Araç bilgisi',icon:'bilgi',d:'Sınavın ilk 5 dakikası: kaput, bagaj, göstergeler.',start:[18,84,.5],focus:[18,84,10],
   ist:'Komisyon sınavın ilk 5 dakikasında araç bilgisi sorar: kaputu açtırır, motor yağı ve soğutma suyu yerini, bagajda stepne, kriko, reflektör ve ilk yardım çantasını, lambaları ve göstergeleri sorar.',
   tips:['Kaputu açınca önce motor yağı kapağını (sarı) ve yağ çubuğunu göster.','Soğutma suyu şeffaf yedek depodadır; motor sıcakken kapağı açılmaz.','Bagajda stepne, kriko, reflektör ve ilk yardım çantası bulunur.','Lambaları sırayla yakıp söndür: park, kısa, uzun far, sinyaller, dörtlü.','Bu bölümdeki sorulardan 5’ini yanlış cevaplarsan başarısız sayılırsın.'],errs:[['b','Her yanlış cevap mavi hata (5 yanlış = başarısız)']]},
  {id:'rampa',veh:'car',name:'Rampa kalkışı',icon:'rampa',d:'%12 eğimde geri kaçırmadan kalk.',start:[11,40.5,0],gear:'N',focus:[11,32,24],area:[[8,12,14,58]],sig:{when:'move',dir:-1,sev:'y',key:'kalkis_sinyal'},
-  ist:'Araç yokuşta el freni çekili bekliyor. Sinyal verip geri kaçırmadan kalkman ve yukarıdaki DUR kutusunda durman istenir.',
-  tips:['Önce sola sinyal ver, aynadan kontrol et.','Ayağın frendeyken vitesi D’ye (manuelde 1’e) al.','Gaza hafifçe bas; araç öne doğru zorlanırken el frenini yavaşça indir.','Aracı 50 cm’den fazla geri kaçırmak kırmızı hatadır.','Düzlükte durunca el frenini çek.'],
-  errs:[['r','Aracı 50 cm’den fazla geri kaçırmak'],['y','Kalkışta sinyal vermemek'],['b','El freni çekiliyken gaz vermek']],
+  ist:'Araç yokuşta, ayağın frende bekliyor. Sinyal verip geri kaçırmadan kalkman ve yukarıdaki DUR kutusunda durman istenir.',
+  tips:['Önce sola sinyal ver, aynadan kontrol et.','Ayağın frendeyken vitesi D’ye (manuelde 1’e) al.','Ayağını frenden çekip hemen gaza geç; aracı geri kaçırma.','Aracı 50 cm’den fazla geri kaçırmak kırmızı hatadır.','DUR kutusunda dur, ayağın frende kalsın.'],
+  errs:[['r','Aracı 50 cm’den fazla geri kaçırmak'],['y','Kalkışta sinyal vermemek']],
   setup(L){L.rear0=V.z+2.04;L.maxRb=0},
   tick(L){const rb=(V.z+2.04)-L.rear0;L.maxRb=Math.max(L.maxRb,rb);if(rb>.5)err('r','geri_kacma',true)},
   meter(L){const rb=Math.max(0,(V.z+2.04)-L.rear0);return 'Geri kaçma<b style="color:'+(rb>.35?'#ff6b6d':'#fff')+'">'+(rb*100|0)+' cm</b>'},
   steps:[
    {t:'Sola sinyal ver.',x:'Kalkıştan önce sinyal + ayna kontrolü.',ok:()=>V.sigUsed[-1]},
    {t:'Fren pedalına bas ve vitesi D’ye al.',x:'Sağ alttaki vites kolundan D’ye dokun.',ok:()=>V.gear==='D'},
-   {t:'Gaza hafifçe bas, araç öne zorlanırken el frenini indir.',x:'GAZ’a basılı tutarken El freni düğmesine dokun.',ok:()=>!V.hb&&V.v>.3},
+   {t:'Ayağını frenden gaza al ve geri kaçırmadan kalk.',x:'GAZ pedalına basılı tut; araç öne doğru hareket etmeli.',ok:()=>V.v>.3},
    {t:'Rampayı çık ve sarı DUR kutusunda dur.',ok:()=>stopped()&&allIn(V,[8,15,14,23]),ghost:[11,19,0]},
-   {t:'El frenini çek.',ok:()=>V.hb,stop:1}]},
+   {t:'Ayağın frende, aracı sabit tut.',ok:()=>stopped()&&IN.brk,stop:1}]},
  {id:'paralel',veh:'car',name:'Paralel park',icon:'paralel',d:'4 duba arasına kaldırıma paralel park (8 adım).',start:[58,18.3,-PI/2],focus:[41,17,17],area:[[20,14,64,23.2]],sig:{when:'enter',dir:1,sev:'r',key:'manevra_sinyal',rect:[38,14,45,16.5]},maxMoves:2,
   ist:'Kaldırım kenarındaki dört dubayla çevrili cebe, en fazla iki hamlede, dubalara ve kaldırıma çarpmadan, kaldırıma 50 cm’den yakın park etmen istenir.',
-  tips:['Yanaş, sağ sinyal ver.','Ön dubayı kelebek camıyla hizala ve dur.','Geri vites al, direksiyonu tam sağa kır.','Geri gel; sol aynada arkadaki 2 dubayı görünce dur (~45°).','Direksiyonu düz yap.','Düz geri gel; sağdaki ön duba kapı koluna hizalanınca dur.','Tam sola kır; sağ aynadan kaldırıma bakarak paralel olana kadar geri gel.','Dur, direksiyonu düzelt, el frenini çek.'],
+  tips:['Yanaş, sağ sinyal ver.','Ön dubayı kelebek camıyla hizala ve dur.','Geri vites al, direksiyonu tam sağa kır.','Geri gel; sol aynada arkadaki 2 dubayı görünce dur (~45°).','Direksiyonu düz yap.','Düz geri gel; sağdaki ön duba kapı koluna hizalanınca dur.','Tam sola kır; sağ aynadan kaldırıma bakarak paralel olana kadar geri gel.','Dur, direksiyonu düzelt, ayağın frende kalsın.'],
   errs:[['r','Dubaya veya kaldırıma çarpmak'],['r','Park öncesi sağa sinyal vermemek'],['y','İki hamlede park edememek'],['y','Kaldırıma 50 cm’den uzak park etmek'],['b','Geri giderken aynaya bakmamak']],
   setup(L){L.F=[37.6,16.9];L.B=[46,16.9]},
   meter(L){const cz=Math.min(...corners(V).map(p=>p[1]))-14;const pp=L.si===5?'Durma noktasına<b>'+Math.max(0,parPred()/Math.max(.3,Math.sin(dev(-PI/2)*PI/180))).toFixed(1)+' m</b>':'';return pp+'Açı<b>'+(dev(-PI/2)|0)+'°</b>Kaldırıma<b>'+(cz<3?(Math.max(0,cz)*100|0)+' cm':'—')+'</b>Hamle '+L.moves+'/2'},
@@ -750,11 +753,11 @@ const LV=[
    {t:'Direksiyonu düzelt.',x:'1,5 tur sola çevirip tekerleri düzle.',ok:()=>Math.abs(V.st)<.12},
    {t:'Düz geri gel; sağdaki ön duba sağ kapı koluna hizalanınca dur.',x:'Sarı DÜZ izini takip et; mesafe göstergesi 0’a yaklaşınca dur.',ref:[37.6,16.9],ok:L=>stopped()&&V.odo-L.so>.3&&Math.abs(parPred())<.27},
    {t:'Direksiyonu tam sola kır; araç kaldırıma paralel olana kadar geri gel.',x:'Sağ aynadan kaldırımı izle; kaldırım aynada düz çizgi olunca dur.',mirror:1,ok:()=>dev(-PI/2)<6&&stopped()&&allIn(V,[37.95,13.9,45.65,16.6])},
-   {t:'Dur, direksiyonu düzelt ve el frenini çek.',reach:()=>stopped()&&dev(-PI/2)<6&&allIn(V,[37.95,13.9,45.65,16.6]),ok:()=>stopped()&&Math.abs(V.st)<.15&&V.hb&&allIn(V,[37.95,13.9,45.65,16.6]),stop:1,
+   {t:'Dur ve direksiyonu düzelt; ayağın frende kalsın.',reach:()=>stopped()&&dev(-PI/2)<6&&allIn(V,[37.95,13.9,45.65,16.6]),ok:()=>stopped()&&Math.abs(V.st)<.15&&allIn(V,[37.95,13.9,45.65,16.6]),stop:1,
     done:()=>{const cz=Math.min(...corners(V).map(p=>p[1]))-14;if(cz>.65)err('y','kaldirim_uzak',true)}}]},
  {id:'lpark',veh:'car',name:'L park',icon:'lpark',d:'Yoldan dik cebe geri geri gir, kontrollü çık (6 adım).',start:[68,18.9,PI/2],focus:[81,21,19],area:[[64,15,100,21],[78,21,81.4,27.5]],sig:{when:'enter',dir:1,sev:'r',key:'manevra_sinyal',rect:[78,21.4,81.4,27.5]},
   ist:'Yol üzerinden ileri çıkıp, geri geri dik cebe girmen, durup vitese takman ve kontrollü şekilde sağa çıkman istenir. L parkta yalnızca iki düzeltme hakkın var.',
-  tips:['İleri çık: aracın arkası cebi yaklaşık 1 m geçince dur.','Geri vites + kır: sağa sinyal ver, direksiyonu tam sağa kır.','Ayna takibi: sağ aynadan cebin köşesini izle.','Düz geri gir: direksiyonu düzelt, çizgiye 30-50 cm kala dur.','Dur & vites: el frenini çek, vitesi 1’e (D) al.','Kontrollü çıkış: sağa sinyal, ileri çık, sağa dön.'],
+  tips:['İleri çık: aracın arkası cebi yaklaşık 1 m geçince dur.','Geri vites + kır: sağa sinyal ver, direksiyonu tam sağa kır.','Ayna takibi: sağ aynadan cebin köşesini izle.','Düz geri gir: direksiyonu düzelt, çizgiye 30-50 cm kala dur.','Dur & vites: ayağın frende, vitesi 1’e (D) al.','Kontrollü çıkış: sağa sinyal, ileri çık, sağa dön.'],
   errs:[['r','Dubaya çarpmak, çizgiyi tamamen aşmak'],['r','Üçüncü düzeltmeyi yapmak'],['y','Çizgiye basmak'],['b','Geri giderken aynaya bakmamak']],
   setup(L){L.gc=0;L.lastG=V.gear;L.track=false},
   tick(L){if(L.si>=1)L.track=true;if(V.gear!==L.lastG){if(L.track)L.gc++;L.lastG=V.gear;if(L.gc-2>2)err('r','duzeltme',true)}
@@ -765,8 +768,8 @@ const LV=[
    {t:'Sağa sinyal ver, geri vitese tak ve direksiyonu tam sağa kır.',ok:()=>V.sigUsed[1]&&V.gear==='R'&&V.st>.9},
    {t:'Ayna takibi: sağ aynada 2 numaralı dubayı ve cebin köşesini izleyerek geri gel.',x:'Yerdeki mavi teker izlerini takip et; araç cebe dik olana kadar direksiyon tam sağda kalsın.',mirror:1,ref:[81.4,21],ok:()=>dev(0)<14},
    {t:'Direksiyonu düzelt, düz geri gir; arka tampon yeşil şeride gelince dur.',x:'Yeşil şerit çizgiye 30–50 cm mesafedir. 3 numaralı duba hizası da aynı yerdir.',ghost:[79.7,25.1,0],ok:()=>{const g=27.5-(V.z+CAR.HZ);return stopped()&&Math.abs(V.st)<.25&&allIn(V,[77.95,20.9,81.45,27.55])&&g>.12&&g<.85}},
-   {t:'Dur & vites: el frenini çek, vitesi D’ye al.',reach:()=>{const g=27.5-(V.z+CAR.HZ);return stopped()&&dev(0)<8&&allIn(V,[77.95,20.9,81.45,27.55])&&g>.05&&g<.95},x:'Manuel araçta 1. vites.',ok:()=>V.hb&&V.gear==='D',stop:1,done:L=>{V.sigSince5=V.sig===1?1:0}},
-   {t:'Kontrollü çıkış: sağa sinyal ver, el frenini indir, ileri çık ve sağa dön.',ok:()=>V.x>94&&dev(PI/2)<26}]},
+   {t:'Dur & vites: ayağın frende, vitesi D’ye al.',reach:()=>{const g=27.5-(V.z+CAR.HZ);return stopped()&&dev(0)<8&&allIn(V,[77.95,20.9,81.45,27.55])&&g>.05&&g<.95},x:'Manuel araçta 1. vites.',ok:()=>stopped()&&V.gear==='D',stop:1,done:L=>{V.sigSince5=V.sig===1?1:0}},
+   {t:'Kontrollü çıkış: sağa sinyal ver, ileri çık ve sağa dön.',ok:()=>V.x>94&&dev(PI/2)<26}]},
  {id:'udonus',veh:'car',name:'Dar alanda U dönüşü',icon:'udonus',d:'8 × 9 m alanda en fazla 3 hamlede geri dön.',start:[114,36,0],focus:[112,18,21],area:[[108,10,116,40]],sig:{when:'turn',dir:-1,sev:'r',key:'manevra_sinyal'},
   ist:'8 metre genişliğindeki alanda, çizgilere basmadan ve dubalara çarpmadan en fazla üç hamlede geri dönmen istenir.',
   tips:['Sola sinyal ver, sağ şeritten alana gir.','1. hamle: tam sol, ilerle; çizgiye ~50 cm kala dur.','2. hamle: geri vites, tam sağ, geri gel; arka çizgiye ~50 cm kala dur.','3. hamle: ileri vites, tam sol, sol şeride çık ve düzelt.','Direksiyonu araç dururken değil, yavaş hareket ederken çevirmek lastikleri korur.'],
@@ -781,7 +784,7 @@ const LV=[
    {t:'3. hamle: ileri vites, direksiyonu tam sola kır, sol şeride çık ve düzelt.',ok:()=>allIn(V,[108,21,112.2,40])&&dev(PI)<16}]},
  {id:'anifren',veh:'car',name:'Ani fren',icon:'anifren',d:'30 km/sa hızda “DUR” komutuyla fren.',start:[30,65,PI/2],focus:[90,65,30],area:[[26,63,152,67]],sig:{when:'move',dir:-1,sev:'y',key:'kalkis_sinyal'},
   ist:'Şeritte yaklaşık 30 km/sa hıza çıkman, komisyon “DUR” dediğinde gecikmeden ve aracı savurmadan durman istenir.',
-  tips:['Sola sinyal ver, el frenini indir, hızlan.','Göstergeyi takip et: 30 km/sa.','“DUR” komutunda ayağını gazdan çek, frene tam bas.','Direksiyonu düz tut, aracı savurma.','Durunca el frenini çek.'],
+  tips:['Sola sinyal ver, hızlan.','Göstergeyi takip et: 30 km/sa.','“DUR” komutunda ayağını gazdan çek, frene tam bas.','Direksiyonu düz tut, aracı savurma.','Durunca ayağın frende kalsın.'],
   errs:[['y','Geç fren (1 saniyeden geç)'],['y','Aracı savurmak, şeritten çıkmak'],['b','30 km/sa hıza ulaşmamak']],
   setup(L){L.tx=78+rnd()*22;L.trig=0;L.react=-1},
   tick(L){if(!L.trig&&((kmh()>=28&&V.x>L.tx)||V.x>108)){if(kmh()<26)err('b','hiz_az',true);L.trig=state.t;bigMsg('DUR!',1600);SFX.big()}
@@ -789,20 +792,20 @@ const LV=[
    if(L.trig&&stopped()&&!L.chk){L.chk=1;if(dev(PI/2)>12)err('y','savrulma',true)}},
   meter(L){return 'Hız<b style="color:'+(kmh()>=27?'#22c55e':'#fff')+'">'+(kmh()|0)+' km/sa</b>'+(L.react>=0?'Tepki '+L.react.toFixed(2)+' sn':'Hedef 30 km/sa')},
   steps:[
-   {t:'Sola sinyal ver, el frenini indir ve şeritte hızlan.',ok:()=>kmh()>10},
+   {t:'Sola sinyal ver ve şeritte hızlan.',ok:()=>kmh()>10},
    {t:'30 km/sa hıza çık ve şeridini koru. “DUR” deyince ani fren yap!',ok:L=>L.trig&&stopped()},
-   {t:'El frenini çek.',ok:()=>V.hb,stop:1}]},
+   {t:'Ayağın frende, aracı sabit tut.',ok:()=>stopped()&&IN.brk,stop:1}]},
  {id:'geri25',veh:'car',name:'25 m geri gitme',icon:'geri',d:'Dörtlüler açık, şeritte düz geri git.',start:[75,77,PI/2],focus:[60,77,24],area:[[28,75,94,79]],
   ist:'Dörtlü ikaz ışıklarını yakıp, aynalardan kontrol ederek şeridinden çıkmadan 25 metre geri gitmen ve sarı çizgide durman istenir.',
-  tips:['Dörtlüleri yak.','Geri vitese tak; sol, sağ ve iç aynaya bak.','Direksiyonu düz tut; küçük düzeltmeler yap.','Hızı yürüme hızında tut, fren pedalıyla ayarla.','Sarı çizgide dur, el frenini çek, dörtlüleri kapat.'],
+  tips:['Dörtlüleri yak.','Geri vitese tak; sol, sağ ve iç aynaya bak.','Direksiyonu düz tut; küçük düzeltmeler yap.','Hızı yürüme hızında tut, fren pedalıyla ayarla.','Sarı çizgide dur, ayağın frende kalsın, dörtlüleri kapat.'],
   errs:[['y','Dörtlüleri yakmamak'],['y','Çizgiye basmak'],['r','Şeritten tamamen çıkmak'],['b','Durma noktasını 1 m’den fazla kaçırmak']],
   tick(L){if(V.v<-.05&&!V.hz)err('y','dortlu',true)},
-  meter(){const r=V.x-2.04-47.95;return 'Kalan<b>'+(Math.abs(r)<.05?'0':r.toFixed(1))+' m</b>'},
+  meter(){const r=V.x-CAR.HZ-47.95;return 'Kalan<b>'+(Math.abs(r)<.05?'0':r.toFixed(1))+' m</b>'},
   steps:[
    {t:'Dörtlüleri yak.',ok:()=>V.hz},
    {t:'Geri vitese tak ve aynalardan kontrol et.',x:'Ayna düğmesine dokun.',ok:()=>V.gear==='R'&&state.t-V.mirT<8},
-   {t:'El frenini indir, direksiyonu düz tutarak 25 m geri git; sarı çizgide dur.',mirror:1,ok:()=>stopped()&&V.odo>14&&Math.abs(V.x-2.04-47.95)<3,done:()=>{if(Math.abs(V.x-2.04-47.95)>1)err('b','durma_noktasi',true)}},
-   {t:'El frenini çek ve dörtlüleri kapat.',ok:()=>V.hb&&!V.hz,stop:1}]},
+   {t:'Direksiyonu düz tutarak 25 m geri git; arka tampon sarı çizgiye gelince frene basıp dur.',mirror:1,ok:()=>stopped()&&V.gear==='R'&&V.odo>12&&Math.abs(V.x-CAR.HZ-47.95)<3,done:()=>{if(Math.abs(V.x-CAR.HZ-47.95)>1)err('b','durma_noktasi',true)}},
+   {t:'Ayağın frende kalsın, dörtlüleri kapat.',x:'Dörtlü düğmesine tekrar dokun.',reach:()=>stopped()&&V.odo>12&&Math.abs(V.x-CAR.HZ-47.95)<3&&!V.hz,ok:()=>stopped()&&!V.hz,stop:1}]},
  // ---------- MOTOSİKLET ----------
  {id:'mslalom',veh:'moto',name:'Slalom',icon:'slalom',d:'6 duba arasında sağ-sol geçiş.',start:[98,100,PI/2],focus:[116,100,18],area:[[94,95,140,105]],
   ist:'Dubaların bir sağından bir solundan, dubalara çarpmadan ve ayağını yere koymadan geçmen istenir.',
@@ -899,7 +902,7 @@ function placeForPreview(L){state.veh=L.veh;setShift(L.id);V=makeV(L.start[0],L.
 function show(id){setTimeout(()=>AD.sync(),0);for(const s of ['menu','brief','res','quiz','set','hud','gar'])$(s).classList.toggle('on',s===id)}
 function startLevel(){state.hoodOpen=state.trunkOpen=false;ORB.yaw=0;ORB.pitch=0;ORB.zoom=1;const L=state.lvl;state.veh=L.veh;$('hud').classList.toggle('moto',L.veh==='moto');setShift(L.id);if(!L.quiz)setTimeout(SFX2.start,120);if(state.full&&!L.quiz)state.full.prep=Object.assign({},prepSel);setTimeout(showGuides,0);$('hud').classList.remove('qz');
  if(!state.full||state.full.i===0||!E)E=newErrors();
- V=makeV(L.start[0],L.start[1],L.start[2],{gear:L.veh==='moto'?'D':(L.gear||'D'),hb:L.veh==='car',sigUsed:{}});
+ V=makeV(L.start[0],L.start[1],L.start[2],{gear:L.veh==='moto'?'D':(L.gear||'D'),hb:false,autoHold:L.id==='rampa',sigUsed:{}});
  L.si=0;L.so=0;L.lineOn=false;L.mv=0;L.moves=0;L.ld=0;L.sigDone=false;L.dirSeg=0;L.footT=0;L.footF=false;L.exitChk=0;L.chk=0;L.hbT=0;
  if(L.setup)L.setup(L);
  state.t=0;state.run=true;state.mode='play';resize();
