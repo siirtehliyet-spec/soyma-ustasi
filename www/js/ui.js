@@ -73,7 +73,7 @@ function start(mode, id, lvIdx) {
  $('loading').classList.add('on'); closeSheet();
  setTimeout(() => {
   GM = { mode, id, lvIdx, score: GM && GM.mode === 'rival' && mode === 'rival' ? GM.score : 0, count: GM && GM.mode === 'rival' && mode === 'rival' ? GM.count : 0, rivalEnd: GM && GM.rivalEnd };
-  E.pause(false); const info = E.load(id, { tool: S.tool, thick: S.thick, auto: S.auto, sens: S.sens }); E.setAuto(S.auto); E.sensRot = S.rot;
+  E.pause(false); const info = E.load(id, { tool: S.tool, thick: S.thick, auto: false, sens: S.sens }); E.setAuto(!!E.TOOLS[S.tool].auto); E.sensRot = S.rot;
   const st = E.st; GM.par = Math.round(10 + 6.5 * st.need * st.total / (st.sizeK * st.sizeK)); E.target = mode === 'rival' ? .9 : .975;
   GM.fireMax = mode === 'perfect' ? .08 : 1; GM.limit = mode === 'time' || mode === 'master' ? Math.round(GM.par * 1.35) : 0; GM.t0 = performance.now(); GM.extra = 0;
   if (mode === 'rival' && !GM.rivalEnd) GM.rivalEnd = performance.now() + 90000;
@@ -84,7 +84,7 @@ function start(mode, id, lvIdx) {
 let timerI = 0;
 function hudSetup() { const st = E.st; $('cTime').hidden = !(GM.limit || GM.mode === 'rival'); $('cScore').hidden = GM.mode !== 'rival'; $('cTough').hidden = st.need < 2; $('cTough').textContent = '🛡 ' + t('tough', st.need);
  $('help').textContent = S.tut < 2 ? t(S.tut ? 'help2' : 'help') : GM.mode === 'perfect' ? t('fireMax', 8) : ''; $('help').style.display = $('help').textContent ? '' : 'none';
- $('thinBtn').classList.toggle('on', !S.thick); $('thickBtn').classList.toggle('on', S.thick); $('autoBtn').classList.toggle('on', S.auto);
+ $('thinBtn').classList.toggle('on', !S.thick); $('thickBtn').classList.toggle('on', S.thick); $('autoBtn').classList.remove('on');
  $('tools').innerHTML = TOOL_IDS.map(k => `<button class="tl glass ${S.tool === k ? 'on' : ''} ${S.owned.includes(k) ? '' : 'lock'}" data-tool="${k}">${TOOL_SVG[k]}${t('t_' + k)}</button>`).join(''); upd(E.result() || { pct: 0, fire: 0 }); }
 function tick() { if (!GM || E.paused) return; const now = performance.now();
  if (GM.mode === 'rival') { const left = Math.max(0, (GM.rivalEnd - now) / 1000); $('cTime').textContent = '⏱ ' + Math.ceil(left); $('cTime').classList.toggle('warn', left < 10); $('cScore').textContent = '★ ' + fmt(GM.score); if (left <= 0 && !GM.over) { GM.over = 1; rivalOver(); } return; }
@@ -132,9 +132,9 @@ function rivalOver() { E.pause(true); const sc = GM.score; const key = 'rival:';
  show('result'); $('retryB').onclick = () => { GM = null; start('rival', unlocked()[0]); }; $('homeB').onclick = home; }
 const masterList = () => PR.list.filter(p => p.d >= 4).map(p => p.id);
 /* ---------- HUD düğmeleri ---------- */
-$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; const k = b.dataset.tool; if (!S.owned.includes(k)) { toast(E.TOOLS[k].lvl > S.lvl ? t('needLv', E.TOOLS[k].lvl + 1) : t('buy', fmt(E.TOOLS[k].price))); return; } S.tool = k; save(); E.setTool(k); if (E.TOOLS[k].auto) { S.auto = true; E.setAuto(true); } play('cut', .5); hudSetup(); });
+$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; const k = b.dataset.tool; if (!S.owned.includes(k)) { toast(E.TOOLS[k].lvl > S.lvl ? t('needLv', E.TOOLS[k].lvl + 1) : t('buy', fmt(E.TOOLS[k].price))); return; } S.tool = k; save(); E.setTool(k); E.setAuto(!!E.TOOLS[k].auto); play('cut', .5); hudSetup(); });
 $('thinBtn').onclick = () => { S.thick = false; save(); E.setThick(false); hudSetup(); play('tap', .4); }; $('thickBtn').onclick = () => { S.thick = true; save(); E.setThick(true); hudSetup(); play('tap', .4); };
-$('autoBtn').onclick = () => { S.auto = !S.auto; save(); E.setAuto(S.auto); hudSetup(); play('tap', .4); };
+$('autoBtn').onclick = () => { E.flip(); play('tap', .4); hap && hap('tap'); };
 let hintT = 0; $('hintBtn').onclick = () => { E.hint(true); clearTimeout(hintT); hintT = setTimeout(() => E.hint(false), 2500); play('tap', .4); };
 $('pauseBtn').onclick = () => { E.pause(true); play('tap', .4); ovOpen(`<h2>${t('pause')}</h2><div class="btns" style="margin-top:14px"><button class="big g" id="rsB">${t('resume')}</button><button class="big w" id="rstB">${t('restart')}</button><button class="big w" id="qB">${t('quit')}</button></div>`);
  $('rsB').onclick = () => { ovClose(); E.pause(false); if (GM && GM.limit) GM.t0 += performance.now() - GM.pausedAt; }; $('rstB').onclick = () => { ovClose(); start(GM.mode, GM.id, GM.lvIdx); }; $('qB').onclick = () => { ovClose(); home(); }; if (GM) GM.pausedAt = performance.now(); };

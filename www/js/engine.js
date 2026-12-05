@@ -14,6 +14,9 @@ const E = G.ENGINE = { TOOLS, on: {}, st: null };
 let R, scene, cam, holder, mesh, deco, clock, envTex, board, plate, sparks, raycaster = new T.Raycaster(), ndc = new T.Vector2();
 let CUR = null; // geçerli ürün durumu
 const pieces = []; let ribbon = null; let quality = 2;
+const VIEW = { base: null, yaw: 0, tilt: 0 }; // döner tabla: sadece dikey eksende döner, ters dönmez
+function applyView() { if (!VIEW.base) return; const inn = holder.userData.inner; const ax = new T.Vector3(0, 1, 0).applyQuaternion(inn ? inn.quaternion : new T.Quaternion()).normalize(); // meyve kendi boy ekseninde döner, kadrajdan çıkmaz
+ const qs = new T.Quaternion().setFromAxisAngle(ax, VIEW.yaw), qy = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -.4), qx = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), VIEW.tilt); holder.quaternion.copy(qx).multiply(qy).multiply(VIEW.base).multiply(qs); }
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /* ---------- sahne ---------- */
@@ -29,14 +32,14 @@ function envMap() { const c = document.createElement('canvas'); c.width = 512; c
  const t = new T.CanvasTexture(c); t.mapping = T.EquirectangularReflectionMapping; t.encoding = T.sRGBEncoding; const pm = new T.PMREMGenerator(R); const e = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose(); return e; }
 E.init = function (cv, q) {
  quality = q || 2;
- R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
- R.setPixelRatio(Math.min(devicePixelRatio || 1, quality > 1 ? 2.5 : 1.6)); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+ R = new T.WebGLRenderer({ canvas: cv, antialias: quality > 1 && (devicePixelRatio || 1) < 2.5, alpha: false, powerPreference: 'high-performance' });
+ R.setPixelRatio(Math.min(devicePixelRatio || 1, quality > 1 ? 2 : 1.25)); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.physicallyCorrectLights = false;
  scene = new T.Scene(); scene.background = new T.Color(0xead9c2); scene.fog = new T.Fog(0xead9c2, 9, 22);
  cam = new T.PerspectiveCamera(36, 1, .05, 60); cam.position.set(0, 2.25, 4.6); cam.lookAt(0, 1.05, 0);
  envTex = envMap(); scene.environment = envTex;
  scene.add(new T.HemisphereLight(0xfff3e0, 0x6b4a2a, .55));
- const key = new T.DirectionalLight(0xfff1dc, 1.35); key.position.set(-2.5, 5, 3.2); key.castShadow = true; key.shadow.mapSize.set(quality > 1 ? 2048 : 1024, quality > 1 ? 2048 : 1024); const sc = key.shadow.camera; sc.left = sc.bottom = -3; sc.right = sc.top = 3; sc.near = .5; sc.far = 14; key.shadow.bias = -.0008; key.shadow.radius = 4; scene.add(key);
+ const key = new T.DirectionalLight(0xfff1dc, 1.35); key.position.set(-2.5, 5, 3.2); key.castShadow = true; key.shadow.mapSize.set(quality > 1 ? 1024 : 512, quality > 1 ? 1024 : 512); const sc = key.shadow.camera; sc.left = sc.bottom = -3; sc.right = sc.top = 3; sc.near = .5; sc.far = 14; key.shadow.bias = -.0008; key.shadow.radius = 4; scene.add(key);
  const rim = new T.DirectionalLight(0xdfe9ff, .5); rim.position.set(3, 2.5, -3); scene.add(rim);
  // tezgâh, arka duvar, kesme tahtası, tabak
  const counter = new T.Mesh(new T.PlaneGeometry(30, 14), new T.MeshStandardMaterial({ map: tex(woodCanvas(512, 512, [222, 205, 180], [205, 186, 158], 5), [3, 2]), roughness: .55 })); counter.rotation.x = -Math.PI / 2; counter.receiveShadow = true; scene.add(counter);
@@ -71,7 +74,8 @@ E.load = function (id, opt) {
  deco = PR.extras(D, mesh);
  const inner = new T.Group(); inner.add(mesh, deco);
  const bb = new T.Box3().setFromObject(mesh); const size = bb.getSize(new T.Vector3()); const gm = Math.cbrt(size.x * size.y * size.z); const fit = Math.min(1.5 / gm, 2.45 / size.y, 1.42 / Math.max(size.x, size.z));
- holder.add(inner); holder.scale.setScalar(fit); holder.quaternion.identity(); holder.rotation.set(.18, -.4, D.ax === 'h' ? -.55 : 0); holder.userData.inner = inner;
+ const fitK = cam.aspect < .6 ? (D.ax === 'h' ? .78 : .88) : 1; // dar telefon ekranında kadraja sığsın
+ holder.add(inner); holder.scale.setScalar(fit * fitK); holder.quaternion.identity(); holder.rotation.set(0, 0, D.ax === 'h' ? -.55 : 0); holder.userData.inner = inner; VIEW.base = holder.quaternion.clone(); VIEW.yaw = 0; VIEW.to = null; VIEW.tilt = .18; applyView();
  // alan ağırlıkları
  const W = new Float32Array(GW * GH); const pos = M.geo.attributes.position, uv = M.geo.attributes.uv, ix = M.geo.index.array; let total = 0; const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
  for (let i = 0; i < ix.length; i += 3) { a.fromBufferAttribute(pos, ix[i]); b.fromBufferAttribute(pos, ix[i + 1]); c.fromBufferAttribute(pos, ix[i + 2]); const ar = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2;
@@ -93,6 +97,7 @@ E.setThick = function (on) { if (!CUR) return; CUR.thick = on; E.setTool(CUR.too
 E.setAuto = on => { if (CUR) CUR.auto = on; };
 E.hint = on => { if (CUR) CUR.hintOn = on ? 1 : 0; };
 E.pause = p => { E.paused = p; };
+E.flip = () => { VIEW.to = (VIEW.to != null ? VIEW.to : VIEW.yaw) + Math.PI; }; // Döndür: meyveyi yavaşça arka yüzüne çevir
 
 /* ---------- soyma ---------- */
 const tmpA = new T.Vector3(), tmpB = new T.Vector3();
@@ -150,17 +155,21 @@ function ribbonAdd(B, w, A) {
  const du = (a22 * b1 - a12 * b2) / det, dv = (a11 * b2 - a12 * b1) / det;
  ribbon.pts.push({ lp: B.lp.clone(), n: B.n.clone(), side, u: B.u, v: B.v, du, dv }); ribbon.len += step; CUR.strip = ribbon.len * 10 / 1; // cm
  if (CUR.strip > CUR.bestStrip) CUR.bestStrip = CUR.strip;
- if (ribbon.pts.length > 90) { splitRibbon(45); }
+ if (ribbon.pts.length > 34) { splitRibbon(18); }
  ribbon.need = 1; }
 function ribbonGeo(pts, w, curl, freeze) {
  const n = pts.length; if (n < 2) return null; const P = new Float32Array(n * 2 * 3), U = new Float32Array(n * 2 * 2), I = [];
- const inn = holder.userData.inner; inn.updateMatrixWorld(); const iw = inn.getWorldPosition(new T.Vector3()); const down = inn.worldToLocal(iw.clone().add(new T.Vector3(0, -1, 0))).normalize();
+ const inn = holder.userData.inner; inn.updateMatrixWorld(); const iw = inn.getWorldPosition(new T.Vector3()); const down = inn.worldToLocal(iw.clone().add(new T.Vector3(0, -1, -.8))).normalize();
  let s = 0; for (let i = n - 1; i >= 0; i--) { const p = pts[i]; if (i < n - 1) s += p.lp.distanceTo(pts[i + 1].lp);
-  const lift = curl ? Math.min(.9, 1.6 * s * s) * curl : 0, droop = curl ? Math.min(1.4, .9 * s * s * s) : 0; const c = p.lp.clone().addScaledVector(p.n, .006 + lift).addScaledVector(down, droop);
+  const lift = curl ? Math.min(.18, .8 * s * s) * curl : 0, droop = curl ? Math.min(.55, .7 * s * s) : 0; const c = p.lp.clone().addScaledVector(p.n, .006 + lift).addScaledVector(down, droop);
   const tw = curl ? Math.sin(s * 3) * .25 * Math.min(1, s) : 0; const sd = p.side.clone().applyAxisAngle(p.n, 0).multiplyScalar(w / 2 * (1 - Math.min(.35, s * .15))); const sdTw = sd.clone().addScaledVector(p.n, tw * w);
   const L = c.clone().add(sdTw), Rr = c.clone().sub(sdTw); P.set([L.x, L.y, L.z], i * 6); P.set([Rr.x, Rr.y, Rr.z], i * 6 + 3); U.set([p.u + p.du, p.v + p.dv, p.u - p.du, p.v - p.dv], i * 4); }
  for (let i = 0; i < n - 1; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; I.push(a, b, c, b, d, c); }
- const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; }
+ const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+ // kabuğun dış yüzü (renkli) dışarı baksın: ters dönmüşse üçgen yönünü çevir
+ const nn = g.attributes.normal; let dot = 0; for (let i = 0; i < n; i++) dot += nn.getX(i * 2) * pts[i].n.x + nn.getY(i * 2) * pts[i].n.y + nn.getZ(i * 2) * pts[i].n.z;
+ if (dot < 0) { for (let i = 0; i < I.length; i += 3) { const t = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = t; } g.setIndex(I); g.computeVertexNormals(); }
+ return g; }
 function updateRibbon() { if (!ribbon || !ribbon.need) return; ribbon.need = 0; const g = ribbonGeo(ribbon.pts, ribbon.w, 1); if (!g) return; ribbon.a.geometry.dispose(); ribbon.a.geometry = g; ribbon.b.geometry = g; }
 function splitRibbon(k) { const old = ribbon.pts.slice(0, k); const keep = ribbon.pts.slice(k - 1); spawnPiece(old, ribbon.w, ribbon.a.material, ribbon.b.material); ribbon.pts = keep; ribbon.need = 1; }
 function dropRibbon(silent) { if (!ribbon) return; if (ribbon.pts.length > 1 && !silent) spawnPiece(ribbon.pts, ribbon.w, ribbon.a.material, ribbon.b.material); holder.userData.inner && holder.userData.inner.remove(ribbon.o); ribbon.a.geometry.dispose();
@@ -171,13 +180,13 @@ function spawnPiece(pts, w, ma, mb) { const g = ribbonGeo(pts, w, 1); if (!g) re
  const pv = new T.Group(); pv.position.copy(ctr); scene.add(pv); pv.attach(o);
  const toPlate = Math.random() < .55; const tgt = toPlate ? new T.Vector3(plate.position.x + (Math.random() - .5) * .5, 0, plate.position.z + (Math.random() - .5) * .4) : new T.Vector3((Math.random() - .5) * 2.4 - .2, 0, .4 + Math.random() * .7);
  pieces.push({ o: pv, v: new T.Vector3((tgt.x - ctr.x) * 1.1, 1.2 + Math.random(), (tgt.z - ctr.z) * 1.1), w: new T.Vector3((Math.random() - .5) * 6, (Math.random() - .5) * 6, (Math.random() - .5) * 6), floor: toPlate ? .09 : .16, rest: 0, born: performance.now() });
- if (pieces.length > 36) { const p = pieces.shift(); scene.remove(p.o); p.o.traverse(m => m.geometry && m.geometry.dispose()); }
+ if (pieces.length > 24) { const p = pieces.shift(); scene.remove(p.o); p.o.traverse(m => m.geometry && m.geometry.dispose()); }
  E.on.drop && E.on.drop(); }
 
 /* ---------- giriş: soyma ve döndürme ---------- */
 let mode = null, pid = null, lastXY = null, vel = { x: 0, y: 0 }, pinch = null; const touches = new Map();
 function pick(x, y) { const r = R.domElement.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); raycaster.setFromCamera(ndc, cam); const h = mesh ? raycaster.intersectObject(mesh, false)[0] : null; return h && h.uv ? hitInfo(h) : null; }
-function rotateBy(dx, dy) { const k = .0085 / (E.sensRot || 1) * (E.sensRot ? E.sensRot * E.sensRot : 1); const q1 = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), dx * k), q2 = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), dy * k); holder.quaternion.premultiply(q1).premultiply(q2); }
+function rotateBy(dx, dy) { const k = .006 * (E.sensRot || 1); VIEW.yaw += dx * k; VIEW.tilt = clamp(VIEW.tilt + dy * k * .5, -.35, .6); applyView(); }
 function bindInput(cv) {
  cv.addEventListener('pointerdown', e => { if (E.paused || !CUR || CUR.done) return; cv.setPointerCapture(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (touches.size >= 2) { if (mode === 'peel') endStroke(); mode = 'rot2'; const [a, b] = [...touches.values()]; pinch = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; return; }
@@ -188,8 +197,9 @@ function bindInput(cv) {
   if (e.pointerId !== pid) return;
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   for (const ev of (evs.length ? evs : [e])) {
-   if (mode === 'rot') { const dx = ev.clientX - lastXY.x, dy = ev.clientY - lastXY.y; rotateBy(dx, dy); vel = { x: dx, y: dy }; lastXY = { x: ev.clientX, y: ev.clientY }; }
-   else if (mode === 'peel') { const h = pick(ev.clientX, ev.clientY); if (!h) { endStroke(); mode = 'rot'; lastXY = { x: ev.clientX, y: ev.clientY }; break; }
+   if (mode === 'rot') { const dx = ev.clientX - lastXY.x, dy = ev.clientY - lastXY.y; rotateBy(dx, dy); lastXY = { x: ev.clientX, y: ev.clientY }; }
+   else if (mode === 'off') { const h = pick(ev.clientX, ev.clientY); if (h) { mode = 'peel'; stroke = { seen: new Set(), bad: 0 }; last = h; E.on.touch && E.on.touch(true); } }
+   else if (mode === 'peel') { const h = pick(ev.clientX, ev.clientY); if (!h) { endStroke(); mode = 'off'; break; }
     if (h.lp.distanceTo(last.lp) > .012 / (CUR.fit || 1)) { if (h.lp.distanceTo(last.lp) < .6) segment(last, h); last = h; } } } });
  const up = e => { touches.delete(e.pointerId); if (e.pointerId === pid) { if (mode === 'peel') endStroke(); mode = touches.size ? mode : null; pid = null; } if (!touches.size) mode = null; };
  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -213,11 +223,12 @@ E.result = () => CUR && { pct: CUR.peeled / CUR.total, fire: CUR.waste / CUR.tot
 let upT = 0;
 function loop() { const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
  if (CUR) {
-  if (!E.paused) { if (CUR.auto && !CUR.done) { const ax = new T.Vector3(0, 1, 0).applyQuaternion(holder.userData.inner.quaternion).applyQuaternion(holder.quaternion).normalize(); holder.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax, dt * (mode === 'peel' ? 1.1 : .45))); if (mode === 'peel') autoPeel(); }
-   else if (mode !== 'rot' && mode !== 'rot2' && (Math.abs(vel.x) + Math.abs(vel.y)) > .1) { rotateBy(vel.x, vel.y); vel.x *= .9; vel.y *= .9; } }
-  if (CUR.dirty) { upT += dt; if (upT > (quality > 1 ? .03 : .06) || CUR.dirty === 1) { CUR.colorT.needsUpdate = true; CUR.bumpT.needsUpdate = true; CUR.roughT.needsUpdate = true; CUR.hintT.needsUpdate = true; CUR.dirty = 0; upT = 0; } }
+  if (!E.paused) { if (CUR.auto && !CUR.done && mode === 'peel') { VIEW.yaw += dt * .9; applyView(); autoPeel(); }
+  }
+  if (VIEW.to != null) { const d = VIEW.to - VIEW.yaw; if (Math.abs(d) < .01) { VIEW.yaw = VIEW.to; VIEW.to = null; } else VIEW.yaw += d * Math.min(1, dt * 7); applyView(); }
+  if (CUR.dirty) { upT += dt; if (upT > (quality > 1 ? .05 : .09) || CUR.dirty === 1) { CUR.colorT.needsUpdate = true; CUR.bumpT.needsUpdate = true; CUR.roughT.needsUpdate = true; CUR.hintT.needsUpdate = true; CUR.dirty = 0; upT = 0; } }
   CUR.mat.emissiveIntensity = CUR.hintOn ? .25 + .2 * Math.sin(t * 6) : lerp(CUR.mat.emissiveIntensity, 0, .2);
-  if (CUR.done) { CUR.finAnim += dt; const k = CUR.finAnim; holder.position.y = 1.15 + Math.sin(Math.min(k, 1) * Math.PI) * .35; holder.rotateY(dt * (3 - Math.min(2.5, k * 2))); }
+  if (CUR.done) { CUR.finAnim += dt; const k = CUR.finAnim; holder.position.y = 1.15 + Math.sin(Math.min(k, 1) * Math.PI) * .35; VIEW.yaw += dt * Math.max(.4, 1.6 - k); applyView(); }
   else holder.position.y = 1.15 + Math.sin(t * 1.3) * .015;
  }
  updateRibbon();
