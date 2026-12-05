@@ -67,9 +67,9 @@ E.load = function (id, opt) {
  const bump = document.createElement('canvas'); bump.width = TW >> 1; bump.height = TH >> 1; const bx = bump.getContext('2d'); bx.drawImage(M.skin.b, 0, 0);
  const rough = document.createElement('canvas'); rough.width = 256; rough.height = 128; const rx = rough.getContext('2d'); const rv = Math.round(clamp(D.sk.rough, .05, 1) * 255); rx.fillStyle = `rgb(${rv},${rv},${rv})`; rx.fillRect(0, 0, 256, 128);
  const hint = document.createElement('canvas'); hint.width = GW; hint.height = GH; const hx = hint.getContext('2d'); hx.fillStyle = '#fff'; hx.fillRect(0, 0, GW, GH);
- const colorT = tex(color), bumpT = new T.CanvasTexture(bump), roughT = new T.CanvasTexture(rough), hintT = new T.CanvasTexture(hint);
+ const colorT = tex(color), bumpT = new T.CanvasTexture(bump); bumpT.anisotropy = 4; const _bt = bumpT, roughT = new T.CanvasTexture(rough), hintT = new T.CanvasTexture(hint);
  [bumpT, roughT, hintT].forEach(t => { t.wrapS = T.RepeatWrapping; }); colorT.wrapS = T.RepeatWrapping;
- const mat = new T.MeshStandardMaterial({ map: colorT, bumpMap: bumpT, bumpScale: .012, roughnessMap: roughT, roughness: 1, metalness: 0, emissive: 0xffc928, emissiveMap: hintT, emissiveIntensity: 0, envMapIntensity: .9 });
+ const mat = new T.MeshStandardMaterial({ map: colorT, bumpMap: bumpT, bumpScale: .008, roughnessMap: roughT, roughness: 1, metalness: 0, emissive: 0xffc928, emissiveMap: hintT, emissiveIntensity: 0, envMapIntensity: .9 });
  mesh = new T.Mesh(M.geo, mat); mesh.castShadow = true; mesh.receiveShadow = true;
  deco = PR.extras(D, mesh);
  const inner = new T.Group(); inner.add(mesh, deco);
@@ -130,8 +130,10 @@ function segment(A, B) {
   for (const off of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo((ua + off) * su, A.v * sv); ctx.lineTo((ub + off) * su, B.v * sv); ctx.stroke(); } ctx.restore(); };
  if (cells && (newSkin > 0 || onPeeled)) {
   const pat = layerFlesh ? C.fleshPat : (C.underPat || C.fleshPat); pat.setTransform && pat.setTransform(new DOMMatrix([su / TW, 0, 0, sv / TH, 0, 0]));
-  if (newSkin > 0) { drawStroke(C.cx, TW, TH, pat, w, 1); const bp = C.bx.createPattern(layerFlesh ? C.M.flesh.b : (C.M.under ? C.M.under.b : C.M.flesh.b), 'repeat'); bp.setTransform && bp.setTransform(new DOMMatrix([su / C.bump.width, 0, 0, sv / C.bump.height, 0, 0])); drawStroke(C.bx, C.bump.width, C.bump.height, bp, w, 1); drawStroke(C.bx, C.bump.width, C.bump.height, '#000', w, layerFlesh ? .22 : .12); drawStroke(C.rx, 256, 128, layerFlesh ? (C.D.fl.pat === 'juicy' || C.D.fl.pat === 'jelly' ? '#2a2a2a' : '#555') : '#999', w, 1); }
-  if (onPeeled > cells * .6) { drawStroke(C.cx, TW, TH, 'rgba(90,50,20,1)', w * .7, .07, 'multiply'); drawStroke(C.bx, C.bump.width, C.bump.height, '#000', w * .6, .08); }
+  // yumuşak kenar: önce geniş-şeffaf, sonra dar-tam fırça → basamaklı/çizgili kenar kalmaz
+  const soft = (ctx, W2, H2, st) => { drawStroke(ctx, W2, H2, st, w * 1.18, .35); drawStroke(ctx, W2, H2, st, w * 1.04, .6); drawStroke(ctx, W2, H2, st, w * .9, 1); };
+  if (newSkin > 0) { soft(C.cx, TW, TH, pat); const bp = C.bx.createPattern(layerFlesh ? C.M.flesh.b : (C.M.under ? C.M.under.b : C.M.flesh.b), 'repeat'); bp.setTransform && bp.setTransform(new DOMMatrix([su / C.bump.width, 0, 0, sv / C.bump.height, 0, 0])); soft(C.bx, C.bump.width, C.bump.height, bp); drawStroke(C.bx, C.bump.width, C.bump.height, '#000', w * .8, layerFlesh ? .05 : .03); drawStroke(C.rx, 256, 128, layerFlesh ? (C.D.fl.pat === 'juicy' || C.D.fl.pat === 'jelly' ? '#2a2a2a' : '#555') : '#999', w, 1); }
+  if (onPeeled > cells * .9 && newSkin === 0) { drawStroke(C.cx, TW, TH, 'rgba(120,70,30,1)', w * .6, .025, 'multiply'); }
   C.dirty = 2; }
  // kabuk şeridi
  const skinRatio = cells ? 1 - onPeeled / cells : 0;
