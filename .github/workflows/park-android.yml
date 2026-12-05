@@ -19,6 +19,8 @@ jobs:
       - run: npx cap add android
       - run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0B3D93' --splashBackgroundColor '#0B0F14' --splashBackgroundColorDark '#0B0F14'
       - run: npx cap sync android
+      - name: minSdk 24 (Play otomatik koruma)
+        run: sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle && grep -n 'SdkVersion' android/variables.gradle
       - name: Manifest (AdMob, yatay ekran, tam ekran)
         run: |
           M=android/app/src/main/AndroidManifest.xml
