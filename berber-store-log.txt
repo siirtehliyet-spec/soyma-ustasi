@@ -1,12 +1,3 @@
-[33mSeems like launching fastlane takes a while - please run[0m
-[36m$ [sudo] gem cleanup[0m
-[33mto uninstall outdated gems and make fastlane launch faster[0m
-[33mAlternatively it's recommended to start using a Gemfile to lock your dependencies[0m
-[33mTo get started with a Gemfile, run[0m
-[36m$ bundle init[0m
-[36m$ echo 'gem "fastlane"' >> Gemfile[0m
-[36m$ bundle install[0m
-[33mAfter creating the Gemfile and Gemfile.lock, commit those files into version control[0m
 [33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
 Sending anonymous analytics information
 Learn more at https://docs.fastlane.tools/#metrics
@@ -25,7 +16,7 @@ You can disable this by adding `opt_out_usage` at the top of your Fastfile
 | metadata_path                        | berber/store/metadata             |
 | overwrite_screenshots                | true                              |
 | skip_binary_upload                   | true                              |
-| skip_metadata                        | false                             |
+| skip_metadata                        | true                              |
 | skip_app_version_update              | true                              |
 | submit_for_review                    | false                             |
 | run_precheck_before_submit           | false                             |
@@ -46,82 +37,15 @@ You can disable this by adding `opt_out_usage` at the top of your Fastfile
 | ignore_language_directory_validation | false                             |
 | precheck_include_in_app_purchases    | true                              |
 +--------------------------------------+-----------------------------------+
-Loading 'berber/store/metadata/tr/description.txt'...
-Loading 'berber/store/metadata/tr/support_url.txt'...
-Loading 'berber/store/metadata/tr/promotional_text.txt'...
-Loading 'berber/store/metadata/tr/subtitle.txt'...
-Loading 'berber/store/metadata/tr/privacy_url.txt'...
-Loading 'berber/store/metadata/copyright.txt'...
-No changes to localized App Info detected. Skipping upload.
-Will begin uploading metadata for '1.0' on App Store Connect
-Release type will not be set because neither `automatic_release` nor `auto_release_date` were provided. Please explicitly set one of these options if you need a release type set
-Uploading metadata to App Store Connect for version
-Uploading metadata to App Store Connect for localized version 'tr'
-Looking for related GitHub issues on fastlane/fastlane...
-➡️  Google Play Data Safety Automation
-    https://github.com/fastlane/fastlane/issues/20521 [open] 10 💬
-    24 Dec 2024
-➡️  No screenshots were detected (although they are on the emulator)
-    https://github.com/fastlane/fastlane/issues/21272 [open] 5 💬
-    10 Jan 2025
-➡️  No doc for ionic + react + capacitor
-    https://github.com/fastlane/fastlane/issues/21320 [open] 3 💬
-    24 May 2024
-and 5679 more at: https://github.com/fastlane/fastlane/search?q=No%20data&type=Issues&utf8=✓
-🔗  You can ⌘ + double-click on links to open them directly in your browser.
-/usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/spaceship/lib/spaceship/connect_api/model.rb:82:in 'Spaceship::ConnectAPI::Models.parse': [!] No data (RuntimeError)
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/spaceship/lib/spaceship/connect_api/response.rb:62:in 'Spaceship::ConnectAPI::Response#to_models'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/spaceship/lib/spaceship/connect_api/models/app_store_version.rb:185:in 'Spaceship::ConnectAPI::AppStoreVersion#fetch_app_store_review_detail'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/upload_metadata.rb:752:in 'Deliver::UploadMetadata#review_attachment_file'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/upload_metadata.rb:359:in 'Deliver::UploadMetadata#upload'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/runner.rb:161:in 'Deliver::Runner#upload_metadata'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/runner.rb:64:in 'Deliver::Runner#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/actions/upload_to_app_store.rb:22:in 'Fastlane::Actions::UploadToAppStoreAction.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:263:in 'block (2 levels) in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/actions/actions_helper.rb:69:in 'Fastlane::Actions.execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:255:in 'block in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:229:in 'Dir.chdir'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:229:in 'Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/one_off.rb:42:in 'Fastlane::OneOff.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/one_off.rb:22:in 'Fastlane::OneOff.execute'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/commands_generator.rb:226:in 'block (2 levels) in Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:187:in 'Commander::Command#call'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:157:in 'Commander::Command#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/runner.rb:444:in 'Commander::Runner#run_active_command'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:124:in 'Commander::Runner#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/delegates.rb:18:in 'Commander::Delegates#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/commands_generator.rb:363:in 'Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/commands_generator.rb:43:in 'Fastlane::CommandsGenerator.start'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/cli_tools_distributor.rb:132:in 'Fastlane::CLIToolsDistributor.take_off'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/bin/fastlane:23:in '<top (required)>'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:305:in 'Kernel#load'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:305:in 'Gem.activate_and_load_bin_path'
-	from /usr/local/lib/ruby/gems/3.4.0/bin/fastlane:25:in '<main>'
-/usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/spaceship/lib/spaceship/connect_api/model.rb:82:in 'Spaceship::ConnectAPI::Models.parse': No data (RuntimeError)
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/spaceship/lib/spaceship/connect_api/response.rb:62:in 'Spaceship::ConnectAPI::Response#to_models'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/spaceship/lib/spaceship/connect_api/models/app_store_version.rb:185:in 'Spaceship::ConnectAPI::AppStoreVersion#fetch_app_store_review_detail'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/upload_metadata.rb:752:in 'Deliver::UploadMetadata#review_attachment_file'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/upload_metadata.rb:359:in 'Deliver::UploadMetadata#upload'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/runner.rb:161:in 'Deliver::Runner#upload_metadata'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/deliver/lib/deliver/runner.rb:64:in 'Deliver::Runner#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/actions/upload_to_app_store.rb:22:in 'Fastlane::Actions::UploadToAppStoreAction.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:263:in 'block (2 levels) in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/actions/actions_helper.rb:69:in 'Fastlane::Actions.execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:255:in 'block in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:229:in 'Dir.chdir'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/runner.rb:229:in 'Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/one_off.rb:42:in 'Fastlane::OneOff.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/one_off.rb:22:in 'Fastlane::OneOff.execute'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/commands_generator.rb:226:in 'block (2 levels) in Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:187:in 'Commander::Command#call'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:157:in 'Commander::Command#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/runner.rb:444:in 'Commander::Runner#run_active_command'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:124:in 'Commander::Runner#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/delegates.rb:18:in 'Commander::Delegates#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/commands_generator.rb:363:in 'Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/commands_generator.rb:43:in 'Fastlane::CommandsGenerator.start'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/fastlane/lib/fastlane/cli_tools_distributor.rb:132:in 'Fastlane::CLIToolsDistributor.take_off'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.238.0/bin/fastlane:23:in '<top (required)>'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:305:in 'Kernel#load'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:305:in 'Gem.activate_and_load_bin_path'
-	from /usr/local/lib/ruby/gems/3.4.0/bin/fastlane:25:in '<main>'
+Will begin uploading snapshots for '1.0' on App Store Connect
+Starting with the upload of screenshots...
+Number of screenshots not deleted: 0
+Successfully deleted all screenshots
+Uploaded 'berber/store/screenshots/tr/2_iphone69.png'... (2.608335 secs)
+Uploaded 'berber/store/screenshots/tr/4_iphone69.png'... (2.72693 secs)
+Uploaded 'berber/store/screenshots/tr/1_iphone69.png'... (2.736317 secs)
+Uploaded 'berber/store/screenshots/tr/3_iphone69.png'... (2.78705 secs)
+Waiting for all the screenshots to finish being processed...
+Successfully uploaded all screenshots
+Sorting screenshots uploaded...
+Successfully uploaded screenshots to App Store Connect
