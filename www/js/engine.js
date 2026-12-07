@@ -121,13 +121,13 @@ function segment(A, B) {
  for (let gy = Math.floor(v0 * GH); gy <= Math.min(GH - 1, Math.floor(v1 * GH)); gy++) for (let gx = Math.floor(u0 * GW); gx <= Math.floor(u1 * GW); gx++) {
   const cu = (gx + .5) / GW, cvv = (gy + .5) / GH; const px = cu * su, py = cvv * sv; const t = clamp(((px - ax) * dx + (py - ay) * dy) / L2, 0, 1); const qx = ax + dx * t - px, qy = ay + dy * t - py; if (qx * qx + qy * qy > (w / 2) * (w / 2)) continue;
   const k = gy * GW + (((gx % GW) + GW) % GW); if (stroke.seen.has(k)) continue; stroke.seen.add(k); cells++;
-  if (C.pass[k] < C.need) { C.pass[k]++; deepest = Math.max(deepest, C.pass[k]); if (C.pass[k] >= C.need) { C.peeled += C.W[k]; newSkin += C.W[k]; C.hx.clearRect(((gx % GW) + GW) % GW, gy, 1, 1); } else newSkin += C.W[k] * .5; }
+  if (C.pass[k] < C.need) { C.pass[k]++; deepest = Math.max(deepest, C.pass[k]); if (C.pass[k] >= C.need) { C.peeled += C.W[k]; newSkin += C.W[k]; C.hx.clearRect(((gx % GW) + GW) % GW, GH - 1 - gy, 1, 1); } else newSkin += C.W[k] * .5; }
   else { onPeeled++; C.waste += C.W[k] * (C.tool.waste * 3 + (C.thick ? .25 : 0)); C.gouge++; } }
  if (newSkin > 0) C.waste += newSkin * (C.tool.waste + (C.thick ? .12 : 0));
  // dokuyu boya
  const TW = C.color.width, TH = C.color.height; const layerFlesh = deepest >= C.need || deepest === 0;
  const drawStroke = (ctx, W2, H2, style, lw, alpha, op) => { ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = op || 'source-over'; ctx.setTransform(W2 / su, 0, 0, H2 / sv, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = style; ctx.lineWidth = lw;
-  for (const off of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo((ua + off) * su, A.v * sv); ctx.lineTo((ub + off) * su, B.v * sv); ctx.stroke(); } ctx.restore(); };
+  for (const off of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo((ua + off) * su, (1 - A.v) * sv); ctx.lineTo((ub + off) * su, (1 - B.v) * sv); /* doku flipY: canvas satırı = 1 - v */ ctx.stroke(); } ctx.restore(); };
  if (cells && (newSkin > 0 || onPeeled)) {
   const pat = layerFlesh ? C.fleshPat : (C.underPat || C.fleshPat); pat.setTransform && pat.setTransform(new DOMMatrix([su / TW, 0, 0, sv / TH, 0, 0]));
   // yumuşak kenar: önce geniş-şeffaf, sonra dar-tam fırça → basamaklı/çizgili kenar kalmaz
