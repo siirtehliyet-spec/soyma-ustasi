@@ -9,12 +9,12 @@ for app in apps:
     name = requests.get(f'{H}/v1/apps/{app}', headers=h()).json()['data']['attributes']['name']
     av = requests.get(f'{H}/v1/apps/{app}/appAvailabilityV2', headers=h()).json()
     if 'data' not in av: print('HATA', name, av); fail = 1; continue
-    url = f"{H}/v2/appAvailabilities/{av['data']['id']}/territoryAvailabilities?limit=200"
+    url = f"{H}/v2/appAvailabilities/{av['data']['id']}/territoryAvailabilities?limit=200&include=territory"
     ta = None
     while url and not ta:
         j = requests.get(url, headers=h()).json()
         for t in j.get('data', []):
-            if t['relationships']['territory']['data']['id'] == terr: ta = t; break
+            if (t.get('relationships',{}).get('territory',{}).get('data') or {}).get('id') == terr: ta = t; break
         url = j.get('links', {}).get('next')
     if not ta: print(name, terr, 'listede yok'); continue
     if not ta['attributes'].get('available'): print(name, terr, 'zaten kapalı'); continue
