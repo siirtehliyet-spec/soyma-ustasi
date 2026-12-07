@@ -1,3 +1,12 @@
+[33mSeems like launching fastlane takes a while - please run[0m
+[36m$ [sudo] gem cleanup[0m
+[33mto uninstall outdated gems and make fastlane launch faster[0m
+[33mAlternatively it's recommended to start using a Gemfile to lock your dependencies[0m
+[33mTo get started with a Gemfile, run[0m
+[36m$ bundle init[0m
+[36m$ echo 'gem "fastlane"' >> Gemfile[0m
+[36m$ bundle install[0m
+[33mAfter creating the Gemfile and Gemfile.lock, commit those files into version control[0m
 [33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
 Sending anonymous analytics information
 Learn more at https://docs.fastlane.tools/#metrics
@@ -43,14 +52,11 @@ Loading 'berber/store/metadata/tr/promotional_text.txt'...
 Loading 'berber/store/metadata/tr/subtitle.txt'...
 Loading 'berber/store/metadata/tr/privacy_url.txt'...
 Loading 'berber/store/metadata/copyright.txt'...
-Loading 'berber/store/metadata/primary_category.txt'...
-Loading 'berber/store/metadata/primary_first_sub_category.txt'...
-Loading 'berber/store/metadata/primary_second_sub_category.txt'...
+No changes to localized App Info detected. Skipping upload.
 Will begin uploading metadata for '1.0' on App Store Connect
 Release type will not be set because neither `automatic_release` nor `auto_release_date` were provided. Please explicitly set one of these options if you need a release type set
 Uploading metadata to App Store Connect for version
 Uploading metadata to App Store Connect for localized version 'tr'
-Uploading metadata to App Store Connect for localized info 'tr'
 Looking for related GitHub issues on fastlane/fastlane...
 ➡️  Google Play Data Safety Automation
     https://github.com/fastlane/fastlane/issues/20521 [open] 10 💬
