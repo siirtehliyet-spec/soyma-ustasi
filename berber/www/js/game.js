@@ -435,7 +435,12 @@ function unlock(u) {
   S.un.push(u.id); if (register.money) { S.m += register.money; register.money = 0; } save(); chime(); hap(40);
   const at = new T.Vector3(u.pos[0], 0, u.pos[1]);
   const pp = player.o.position.clone(), rot = player.o.rotation.y; buildWorld(); player.o.position.copy(pp); player.o.rotation.y = rot;
+  freePlayer();
   confetti(at); toast(u.name + ' açıldı!'); promote();
+}
+function freePlayer() { // açılan eşya oyuncunun üstüne geldiyse yanına çıkar
+  const o = player.o.position; if (!solid(o.x, o.z)) return;
+  for (let r = .5; r < 4; r += .25) for (let a = 0; a < 16; a++) { const x = o.x + Math.cos(a / 16 * PI * 2) * r, z = o.z + Math.sin(a / 16 * PI * 2) * r; if (allowed(x, z) && !solid(x, z)) { o.x = x; o.z = z; return; } }
 }
 function newBranch() {
   S.lvl++; S.un = []; save(); chime(); setTimeout(chime, 350); hap(80);
@@ -468,7 +473,10 @@ function updatePlayer(dt) {
   const m = Math.min(1, Math.hypot(ix, iz)), sp = (has('shoe') ? 6.2 : 4.6) * m, o = player.o.position;
   if (m > .08) {
     const nx = o.x + ix / (Math.hypot(ix, iz) || 1) * sp * dt, nz = o.z + iz / (Math.hypot(ix, iz) || 1) * sp * dt;
-    if (allowed(nx, nz) && !solid(nx, nz)) { o.x = nx; o.z = nz; } else if (allowed(nx, o.z) && !solid(nx, o.z)) o.x = nx; else if (allowed(o.x, nz) && !solid(o.x, nz)) o.z = nz;
+    const stuck = solid(o.x, o.z); // eşyanın içinde kaldıysa serbestçe çıkabilsin
+    const ok = (x, z) => allowed(x, z) && (stuck || !solid(x, z));
+    if (ok(nx, nz)) { o.x = nx; o.z = nz; } else if (ok(nx, o.z)) o.x = nx; else if (ok(o.x, nz)) o.z = nz;
+    else if (!allowed(o.x, o.z)) { o.x = lerp(o.x, 0, .2); o.z = lerp(o.z, 1, .2); } // duvar içinde kaldıysa salona çek
     faceTo(player, ix, iz, dt);
   } else if (player.cutting) { const ch = chairs.find(c => c.occ && c.occ.cutting === 'me'); if (ch) faceTo(player, ch.pos.x - o.x, ch.pos.z - o.z, dt); }
   animPerson(player, sp, dt);
