@@ -95,7 +95,7 @@ const UNLOCKS = [
   { id: 'b1', name: 'Berber çırağı', sub: '1. koltukta keser', cost: 180, room: 'r1', pos: [-2.4, -3.2], staff: 1 },
   { id: 'r2', name: 'Yeni bölüm', sub: 'Yan salon', cost: 260, room: 'r1', pos: [4.6, -2], expand: 1 },
   { id: 'c3', name: '3. koltuk', cost: 220, room: 'r2', pos: [8.2, -6] },
-  { id: 'cash', name: 'Kasiyer', sub: 'Parayı o toplar', cost: 300, room: 'r1', pos: [3.6, 2.6], staff: 1 },
+  { id: 'cash', name: 'Kasiyer', sub: 'Parayı o toplar', cost: 300, room: 'r1', pos: [1.2, 1.4], staff: 1 },
   { id: 'c4', name: '4. koltuk', cost: 360, room: 'r2', pos: [11.6, -6] },
   { id: 'b2', name: 'Berber çırağı', sub: '2. koltukta keser', cost: 420, room: 'r1', pos: [.8, -3.2], staff: 1 },
   { id: 'wash', name: 'Yıkama yeri', sub: 'Kazanç +%30', cost: 480, room: 'r2', pos: [11.8, 1.4] },
@@ -134,12 +134,13 @@ function wall(x0, z0, x1, z1, h, mat, key) {
   if (key) (walls[key] = walls[key] || []).push(m); return m;
 }
 
-function buildWorld() {
+function buildWorld(keep) {
+  const old = keep ? customers.slice() : null;
   if (world) { scene.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-  world = new T.Group(); scene.add(world); chairs = []; pads = []; staff = []; customers = []; spawnT = .6; walls = {}; fx = [];
+  world = new T.Group(); scene.add(world); chairs = []; pads = []; staff = []; customers = []; if (!keep) spawnT = .6; walls = {}; fx = [];
   const th = theme(), wm = M(th.wall), tm = M(th.trim), low = M(th.wall, { transparent: true, opacity: .55 });
   // dış zemin
-  const g = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ map: (() => { const t = woodTex(); t.repeat.set(20, 60); return t; })(), roughness: .9 })); g.rotation.x = -PI / 2; g.position.y = -.01; g.receiveShadow = true; world.add(g);
+  const g = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ map: (() => { const t = canvasTex(128, 128, (c) => { c.fillStyle = '#b9b1a5'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#a39a8d'; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.strokeRect((i % 2) * 32, i * 32, 64, 32); c.strokeRect((i % 2) * 32 + 64, i * 32, 64, 32); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(30, 30); return t; })(), roughness: .95 })); g.rotation.x = -PI / 2; g.position.y = -.01; g.receiveShadow = true; world.add(g);
   const street = new T.Mesh(new T.PlaneGeometry(30, 6), M('#8a8f96')); street.rotation.x = -PI / 2; street.position.set(4, 0, 8); street.receiveShadow = true; world.add(street);
   for (let i = -4; i < 6; i++) box(1.6, .02, .2, M('#f2f2f2'), i * 3 + 1, .02, 8.6, world);
   roomFloor(ROOMS.r1, 1); roomFloor(ROOMS.r2, has('r2')); roomFloor(ROOMS.r3, has('r3'));
@@ -155,7 +156,7 @@ function buildWorld() {
   wall(-6, -16, 14, -16, H, wm); wall(-6, -16, -6, -8, Hs, wm); wall(14, -16, 14, -8, Hs, wm);
   // tabela + berber direği
   const sign = new T.Mesh(new T.PlaneGeometry(5, 1.1), new T.MeshBasicMaterial({ map: canvasTex(512, 112, (x) => { x.fillStyle = '#2B2320'; rrect(x, 0, 0, 512, 112, 20); x.fill(); x.fillStyle = '#FFC93C'; x.font = '900 64px -apple-system,Segoe UI,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BERBER', 256, 60); }) }));
-  sign.position.set(0, 2.2, -7.82); world.add(sign);
+  sign.position.set(3, 2.25, -7.82); world.add(sign);
   const poleTex = canvasTex(64, 128, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = ['#e23b3b', '#fff', '#2f6fd6', '#fff'][i % 4]; x.beginPath(); x.moveTo(0, i * 32 - 32); x.lineTo(64, i * 32); x.lineTo(64, i * 32 + 16); x.lineTo(0, i * 32 - 16); x.fill(); } });
   poleTex.wrapT = T.RepeatWrapping; const pole = cyl(.16, .16, 1.4, new T.MeshStandardMaterial({ map: poleTex }), 1.9, 1.1, 4.3, world); pole.userData.spin = poleTex;
   cyl(.2, .2, .12, M('#ccc', { metalness: .6, roughness: .3 }), 1.9, .36, 4.3, world); cyl(.2, .2, .12, M('#ccc', { metalness: .6, roughness: .3 }), 1.9, 1.84, 4.3, world);
@@ -176,8 +177,12 @@ function buildWorld() {
   if (has('b1')) addStaff('barber', 0); if (has('b2')) addStaff('barber', 1); if (has('b3')) addStaff('barber', 2); if (has('b4')) addStaff('barber', 3);
   if (has('b5')) { addStaff('barber', 4, true); addStaff('barber', 5, true); }
   if (has('cash')) addStaff('cash');
+  decorate();
+  if (old) old.forEach(c => { world.add(c.p.o); customers.push(c);
+    if (c.slot === 'chair') { const ch = chairs.find(x => x.id === c.target.id); if (ch) { ch.occ = c; c.target = ch; } else { c.slot = null; leave(c); } }
+    else if (c.slot === 'bench') { const i = c.target.idx; if (bench && bench.seats[i]) { bench.seats[i].occ = c; c.target = bench.seats[i]; } else leave(c); } });
   // oyuncu
-  if (!player) { player = makePerson({ shirt: '#2f6fd6', skin: '#f0c29b', hair: '#2b2320', style: 0, apron: 1 }); player.v = new T.Vector3(); }
+  if (!player) { player = makePerson({ shirt: '#f4f1ea', vest: '#2B2320', skin: '#f0c29b', hair: '#2b2320', style: 2, must: 1, tool: 1, pants: '#2B2320' }); player.v = new T.Vector3(); }
   world.add(player.o); player.o.position.set(0, 0, 1.5);
   refreshPads(); updateHud();
 }
@@ -198,7 +203,7 @@ function makeChair(d, i) {
 function makeDecor() {
   const pl = (x, z) => { const g = new T.Group(); g.position.set(x, 0, z); world.add(g); cyl(.3, .24, .5, M('#c2703d'), 0, .25, 0, g); for (let i = 0; i < 6; i++) { const l = sph(.28, M('#3f8a3a'), Math.cos(i) * .18, .7 + (i % 3) * .18, Math.sin(i) * .18, g); l.scale.set(1, 1.4, 1); } };
   pl(-5.4, -7.4); pl(5.4, -7.4); pl(-5.4, 3.3);
-  const fr = box(1.6, 1, .06, M('#2B2320'), -3, 2, -7.8, world); const pic = new T.Mesh(new T.PlaneGeometry(1.4, .8), new T.MeshBasicMaterial({ map: canvasTex(160, 90, (x) => { const gr = x.createLinearGradient(0, 0, 160, 90); gr.addColorStop(0, '#ffd34d'); gr.addColorStop(1, '#e85d3c'); x.fillStyle = gr; x.fillRect(0, 0, 160, 90); x.fillStyle = '#2B2320'; x.font = '900 34px sans-serif'; x.textAlign = 'center'; x.fillText('✂ USTA', 80, 58); }) })); pic.position.set(-3, 2, -7.76); world.add(pic);
+  const fr = box(.06, 1, 1.6, M('#2B2320'), -5.82, 1.05, -1.3, world); const pic = new T.Mesh(new T.PlaneGeometry(1.4, .8), new T.MeshBasicMaterial({ map: canvasTex(160, 90, (x) => { const gr = x.createLinearGradient(0, 0, 160, 90); gr.addColorStop(0, '#ffd34d'); gr.addColorStop(1, '#e85d3c'); x.fillStyle = gr; x.fillRect(0, 0, 160, 90); x.fillStyle = '#2B2320'; x.font = '900 34px sans-serif'; x.textAlign = 'center'; x.fillText('✂ USTA', 80, 58); }) })); pic.position.set(-5.78, 1.05, -1.3); pic.rotation.y = PI / 2; world.add(pic);
 }
 function makeRegister(x, z) {
   const g = new T.Group(); g.position.set(x, 0, z); world.add(g);
@@ -211,7 +216,7 @@ function makeRegister(x, z) {
 function makeBench(x, z) {
   const g = new T.Group(); g.position.set(x, 0, z); world.add(g);
   const leather = M('#6b4a3a'); box(1, .45, 3.6, leather, 0, .3, 0, g); box(.3, .8, 3.6, leather, -.45, .75, 0, g);
-  return { g, seats: [-1.15, 0, 1.15].map(dz => ({ pos: new T.Vector3(x + .1, 0, z + dz), occ: null })) };
+  return { g, seats: [-1.15, 0, 1.15].map((dz, idx) => ({ idx, pos: new T.Vector3(x + .1, 0, z + dz), occ: null })) };
 }
 function makeWash(x, z) {
   const g = new T.Group(); g.position.set(x, 0, z); world.add(g);
@@ -220,40 +225,125 @@ function makeWash(x, z) {
   return { g, pos: new T.Vector3(x - 1, 0, z + .2), busy: null };
 }
 
+/* ---------- süslemeler: dükkan içi ve sokak ---------- */
+function shelf(x, z, rotY, par) {
+  const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rotY || 0; (par || world).add(g);
+  const wood = M('#8a5a3a'); box(1.8, .08, .4, wood, 0, 1.3, 0, g); box(1.8, .08, .4, wood, 0, 1.8, 0, g);
+  const cols = ['#e23b3b', '#2f6fd6', '#46b35a', '#ffc93c', '#8a6ccf', '#ff8a3d'];
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const h = rnd(.22, .34); const b = cyl(.06, .07, h, M(cols[(i + r * 2) % 6], { roughness: .35 }), -.7 + i * .28, 1.34 + r * .5 + h / 2, 0, g, 10); cyl(.03, .03, .06, M('#2B2320'), 0, h / 2 + .03, 0, b, 8); }
+  return g;
+}
+function plant(x, z, s, par) { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1); (par || world).add(g); cyl(.28, .22, .45, M('#c2703d'), 0, .22, 0, g); for (let i = 0; i < 7; i++) { const l = sph(.24, M(i % 2 ? '#3f8a3a' : '#4fa24a'), Math.cos(i * 1.7) * .16, .62 + (i % 3) * .16, Math.sin(i * 1.7) * .16, g); l.scale.set(1, 1.5, 1); } return g; }
+function trolley(x, z) {
+  const g = new T.Group(); g.position.set(x, 0, z); world.add(g); const ch = M('#cfd3d8', { metalness: .6, roughness: .3 });
+  cyl(.03, .03, .9, ch, 0, .45, 0, g, 6); box(.6, .05, .45, M('#2B2320'), 0, .9, 0, g); box(.6, .05, .45, M('#2B2320'), 0, .5, 0, g);
+  cyl(.05, .06, .2, M('#2f6fd6', { roughness: .3 }), -.18, 1.02, 0, g, 8); cyl(.05, .06, .16, M('#e23b3b', { roughness: .3 }), -.04, 1, .08, g, 8);
+  box(.18, .06, .1, M('#2B2320'), .16, .96, -.05, g); cyl(.02, .02, .25, M('#2B2320'), .16, 1.03, .06, g, 6); // fön makinesi
+  box(.3, .06, .2, M('#f4f1ea'), .1, .56, 0, g); // havlu
+}
+function poster(x, y, z, title, hue, ry) {
+  const tex = canvasTex(160, 200, (c) => { c.fillStyle = '#fbf6ec'; c.fillRect(0, 0, 160, 200); c.fillStyle = hue; c.fillRect(0, 0, 160, 34); c.fillStyle = '#fff'; c.font = '800 20px sans-serif'; c.textAlign = 'center'; c.fillText(title, 80, 24);
+    c.fillStyle = '#f0c29b'; c.beginPath(); c.arc(80, 112, 40, 0, PI * 2); c.fill(); c.fillStyle = '#2B2320'; c.beginPath(); c.arc(80, 100, 42, PI, 0); c.fill();
+    if (title === 'FADE') { c.fillRect(38, 100, 8, 24); c.fillRect(114, 100, 8, 24); } if (title === 'KLASİK') { c.beginPath(); c.moveTo(40, 96); c.quadraticCurveTo(80, 50, 124, 90); c.fill(); }
+    if (title === 'SAKAL') { c.beginPath(); c.arc(80, 128, 34, 0, PI); c.fill(); }
+    c.fillStyle = '#2B2320'; c.beginPath(); c.arc(66, 112, 4, 0, PI * 2); c.arc(94, 112, 4, 0, PI * 2); c.fill(); });
+  const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; world.add(g); const m = new T.Mesh(new T.PlaneGeometry(.8, 1), new T.MeshBasicMaterial({ map: tex })); m.position.z = .03; g.add(m); box(.88, 1.08, .04, M('#2B2320'), 0, 0, 0, g); return g;
+}
+function clock(x, y, z) {
+  const tex = canvasTex(128, 128, (c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 60, 0, PI * 2); c.fill(); c.lineWidth = 8; c.strokeStyle = '#2B2320'; c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 26); c.moveTo(64, 64); c.lineTo(92, 74); c.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; c.fillStyle = '#2B2320'; c.fillRect(64 + Math.cos(a) * 48 - 3, 64 + Math.sin(a) * 48 - 3, 6, 6); } });
+  const m = new T.Mesh(new T.CircleGeometry(.4, 24), new T.MeshBasicMaterial({ map: tex })); m.position.set(x, y, z); world.add(m);
+}
+function shopFront(x, z, w, name, awning, wallC) {
+  const g = new T.Group(); g.position.set(x, 0, z); world.add(g);
+  box(w, 3.2, 3, M(wallC), 0, 1.6, -1.5, g);
+  box(w - .8, 1.4, .05, M('#bfe2ee', { roughness: .1, metalness: .2 }), 0, 1.2, .02, g);
+  const aw = box(w, .12, 1.2, M(awning), 0, 2.6, .5, g); aw.rotation.x = .3;
+  for (let i = 0; i < Math.floor(w / .6); i++) box(.3, .14, 1.22, M('#ffffff'), -w / 2 + .3 + i * .6, 2.61, .5, g).rotation.x = .3;
+  const sign = new T.Mesh(new T.PlaneGeometry(w - .6, .6), new T.MeshBasicMaterial({ map: canvasTex(320, 64, (c) => { c.fillStyle = '#2B2320'; c.fillRect(0, 0, 320, 64); c.fillStyle = '#fff'; c.font = '800 36px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, 160, 34); }) }));
+  sign.position.set(0, 3, .03); g.add(sign);
+}
+function lampPost(x, z) { const p = M('#2B2320'); cyl(.06, .08, 3, p, x, 1.5, z, world, 8); const l = sph(.22, M('#fff3c4', { emissive: '#ffd36b', emissiveIntensity: .8 }), x, 3.05, z, world); l.castShadow = false; }
+function tree(x, z) { cyl(.12, .16, 1.2, M('#7a5232'), x, .6, z, world, 8); const c = sph(.9, M('#4fa24a'), x, 1.9, z, world); c.scale.set(1, 1.15, 1); sph(.6, M('#3f8a3a'), x + .4, 1.6, z + .2, world); }
+function decorate() {
+  // sokak: kaldırım, komşu dükkanlar, lamba, ağaç
+  const walk = new T.Mesh(new T.PlaneGeometry(40, 2.6), M('#d8d2c8')); walk.rotation.x = -PI / 2; walk.position.set(4, .005, 5.4); walk.receiveShadow = true; world.add(walk);
+  shopFront(-10.5, 4, 8, 'FIRIN', '#e85d3c', '#f2d9b5'); shopFront(19, 4, 8, 'MARKET', '#3fae4f', '#dfe7ee');
+  lampPost(-4.6, 6.4); lampPost(7.5, 6.4); tree(-7.2, 6.2); tree(15.2, 6.2);
+  const ob = new T.Group(); ob.position.set(10, 0, 6.2); world.add(ob); box(1.8, .1, .5, M('#8a5a3a'), 0, .5, 0, ob); box(1.8, .5, .1, M('#8a5a3a'), 0, .8, -.25, ob); box(.1, .5, .5, M('#2B2320'), -.8, .25, 0, ob); box(.1, .5, .5, M('#2B2320'), .8, .25, 0, ob);
+  // giriş paspası
+  const mat = new T.Mesh(new T.PlaneGeometry(2.2, 1.1), new T.MeshBasicMaterial({ map: canvasTex(220, 110, (c) => { c.fillStyle = '#7b1e2b'; c.fillRect(0, 0, 220, 110); c.strokeStyle = '#ffc93c'; c.lineWidth = 6; c.strokeRect(8, 8, 204, 94); c.fillStyle = '#ffc93c'; c.font = '800 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HOŞ GELDİN', 110, 58); }) }));
+  mat.rotation.x = -PI / 2; mat.position.set(0, .02, 3.1); world.add(mat);
+  // salon içi
+  shelf(-5.65, -3.6, PI / 2); clock(-2.3, 2.2, -7.82); poster(-5.8, 1.3, .9, 'FADE', '#2f6fd6', PI / 2); 
+  plant(5.35, 3.3, .9); plant(-5.35, -7.3, .9);
+  const rack = new T.Group(); rack.position.set(-5.3, 0, 3.2); world.add(rack); cyl(.04, .05, 1.9, M('#2B2320'), 0, .95, 0, rack, 6); sph(.18, M('#c0577a'), .14, 1.65, 0, rack).scale.set(1, 1.6, .6); sph(.16, M('#3a9ab8'), -.12, 1.55, .05, rack).scale.set(1, 1.7, .6);
+  const tb = new T.Group(); tb.position.set(-4.4, 0, 2.5); world.add(tb); cyl(.35, .35, .06, M('#8a5a3a'), 0, .55, 0, tb); cyl(.05, .05, .55, M('#2B2320'), 0, .27, 0, tb, 6); box(.3, .02, .22, M('#e23b3b'), -.08, .6, 0, tb).rotation.y = .3; box(.3, .02, .22, M('#2f6fd6'), .08, .62, .04, tb).rotation.y = -.2;
+  chairs.forEach(ch => { if (ch.id === 'c1' || ch.id === 'c2') trolley(ch.pos.x - .95, ch.pos.z - 1); });
+  if (has('r2')) { shelf(13.65, -3.2, -PI / 2); plant(13.3, 3.3, .9); poster(9.9, 1.8, -7.8, 'KLASİK', '#e85d3c'); chairs.forEach(ch => { if (ch.id === 'c3' || ch.id === 'c4') trolley(ch.pos.x - .95, ch.pos.z - 1); }); }
+  if (has('r3')) {
+    poster(-3.6, 1.8, -15.8, 'SAKAL', '#c9a227'); plant(-5.3, -15.3, 1.1); plant(13.3, -15.3, 1.1);
+    const sofa = new T.Group(); sofa.position.set(10.5, 0, -12); world.add(sofa); const vel = M('#7b1e2b'); box(3, .45, 1, vel, 0, .35, 0, sofa); box(3, .7, .3, vel, 0, .8, -.4, sofa); box(.3, .6, 1, vel, -1.4, .55, 0, sofa); box(.3, .6, 1, vel, 1.4, .55, 0, sofa);
+    const tv = box(2, 1.1, .08, M('#111', { roughness: .2 }), 10.5, 2, -15.8, world); const scr = new T.Mesh(new T.PlaneGeometry(1.85, .95), new T.MeshBasicMaterial({ color: '#3a9ab8' })); scr.position.set(10.5, 2, -15.75); world.add(scr);
+  }
+}
+
 /* ---------- karakterler ---------- */
 const HAIRC = ['#2b2320', '#5a3a22', '#8a5a2b', '#c26a2a', '#e0b040', '#1e1e1e', '#7a7a7a'];
 const SHIRTS = ['#e85d3c', '#3fae4f', '#6c8f3e', '#c0577a', '#8a6ccf', '#e0a030', '#3a9ab8', '#d9534f'];
 const SKINS = ['#f0c29b', '#d9a27c', '#c98b64', '#a86e4b', '#e8b48c'];
 function makePerson(o) {
+  // tatlı, yuvarlak hatlı karakter: büyük kafa, küçük gövde (reklam oyunları tarzı)
   const g = new T.Group(), body = new T.Group(); g.add(body);
-  const shirt = M(o.shirt), skin = M(o.skin), pants = M(o.pants || '#3a3f4a'), hair = M(o.hair);
-  const legL = box(.22, .55, .24, pants, -.14, .28, 0, body), legR = box(.22, .55, .24, pants, .14, .28, 0, body);
-  [legL, legR].forEach(l => l.geometry.translate(0, -.25, 0)); legL.position.y = legR.position.y = .55;
-  const torso = cyl(.3, .34, .7, shirt, 0, .92, 0, body, 14);
-  if (o.apron) box(.5, .55, .05, M('#f4f4f4'), 0, .85, .33, body);
-  const armL = box(.14, .55, .16, shirt, -.4, 1.2, 0, body), armR = box(.14, .55, .16, shirt, .4, 1.2, 0, body);
-  [armL, armR].forEach(a => { a.geometry.translate(0, -.24, 0); });
-  const head = sph(.3, skin, 0, 1.58, 0, body);
-  const eyeM = M('#1d1d1d'); sph(.04, eyeM, -.1, 1.62, .27, body); sph(.04, eyeM, .1, 1.62, .27, body);
-  const hairG = new T.Group(); hairG.position.set(0, 1.62, -.02); body.add(hairG);
-  const cap = new T.Mesh(new T.SphereGeometry(.33, 18, 12, 0, PI * 2, 0, PI * .55), hair); cap.castShadow = true; hairG.add(cap);
-  const messy = new T.Group(); hairG.add(messy); // kesilecek fazlalık
-  if (o.messy) for (let i = 0; i < 9; i++) { const t = sph(rnd(.13, .2), hair, rnd(-.28, .28), rnd(.05, .3), rnd(-.3, .2), messy); t.scale.y = rnd(1, 1.8); }
-  if (o.beard) { const b = new T.Mesh(new T.SphereGeometry(.24, 14, 10, 0, PI * 2, PI * .5, PI * .5), hair); b.position.set(0, 1.52, .1); body.add(b); }
-  const sh = new T.Mesh(new T.CircleGeometry(.38, 16), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .22, depthWrite: false })); sh.rotation.x = -PI / 2; sh.position.y = .015; g.add(sh);
-  return { o: g, body, legL, legR, armL, armR, head, messy, hairG, walk: 0, sit: 0 };
+  const shirt = M(o.shirt, { roughness: .7 }), skin = M(o.skin, { roughness: .6 }), pants = M(o.pants || '#3a3f4a'), hair = M(o.hair, { roughness: .9 }), shoe = M(o.shoe || '#2a2523');
+  const legGeo = new T.CylinderGeometry(.11, .1, .42, 10); legGeo.translate(0, -.21, 0);
+  const legL = new T.Mesh(legGeo, pants), legR = new T.Mesh(legGeo, pants); legL.position.set(-.13, .5, 0); legR.position.set(.13, .5, 0);
+  [legL, legR].forEach(l => { l.castShadow = true; body.add(l); const f = box(.17, .1, .28, shoe, 0, -.44, .05, l); f.castShadow = true; });
+  const torso = new T.Mesh(new T.SphereGeometry(.34, 18, 14), shirt); torso.scale.set(1, 1.15, .85); torso.position.y = .86; torso.castShadow = true; body.add(torso);
+  if (o.vest) { const v = new T.Mesh(new T.SphereGeometry(.345, 18, 14, 0, PI * 2, 0, PI * .78), M(o.vest)); v.scale.set(1.01, 1.12, .87); v.position.y = .87; body.add(v); box(.08, .5, .04, M('#f4f1ea'), 0, .9, .3, body); }
+  if (o.apron) { const a = new T.Mesh(new T.CylinderGeometry(.3, .36, .55, 16, 1, true, -PI / 2.2, PI / 1.1), M(o.apron === 1 ? '#f4f1ea' : o.apron, { side: T.DoubleSide })); a.position.y = .78; body.add(a); }
+  const armGeo = new T.CylinderGeometry(.075, .07, .42, 8); armGeo.translate(0, -.2, 0);
+  const armL = new T.Mesh(armGeo, shirt), armR = new T.Mesh(armGeo, shirt); armL.position.set(-.36, 1.08, 0); armR.position.set(.36, 1.08, 0); armL.rotation.z = .18; armR.rotation.z = -.18;
+  [armL, armR].forEach(a => { a.castShadow = true; body.add(a); sph(.085, skin, 0, -.44, 0, a); });
+  if (o.tool) { const sc = new T.Group(); sc.position.set(0, -.5, .06); armR.add(sc); box(.03, .02, .22, M('#cfd3d8', { metalness: .8, roughness: .2 }), .02, 0, .1, sc).rotation.y = .25; box(.03, .02, .22, M('#cfd3d8', { metalness: .8, roughness: .2 }), -.02, 0, .1, sc).rotation.y = -.25; }
+  // kafa
+  const headG = new T.Group(); headG.position.y = 1.5; body.add(headG);
+  const head = sph(.36, skin, 0, 0, 0, headG); head.scale.set(1, .98, .95);
+  sph(.08, skin, -.35, -.02, 0, headG).scale.set(.6, 1, 1); sph(.08, skin, .35, -.02, 0, headG).scale.set(.6, 1, 1); // kulak
+  sph(.06, skin, 0, -.06, .34, headG).scale.set(1, .9, .8); // burun
+  const white = M('#ffffff', { roughness: .3 }), pup = M('#1d1d1d', { roughness: .3 });
+  [-.13, .13].forEach(x => { const e = sph(.07, white, x, .05, .3, headG); e.scale.set(1, 1.15, .6); sph(.042, pup, x, .045, .345, headG).scale.set(1, 1.1, .6); });
+  const brow = M(o.hair); [-.13, .13].forEach(x => { const b = box(.13, .025, .03, brow, x, .16, .33, headG); b.rotation.z = x > 0 ? -.12 : .12; b.castShadow = false; });
+  const mouth = new T.Mesh(new T.TorusGeometry(.065, .014, 6, 12, PI), M('#7a2e2e')); mouth.rotation.z = PI; mouth.position.set(0, -.15, .33); headG.add(mouth);
+  [-.21, .21].forEach(x => { const c = sph(.05, M('#ff8a8a', { transparent: true, opacity: .45 }), x, -.08, .3, headG); c.scale.z = .3; c.castShadow = false; });
+  if (o.must) { const m = new T.Mesh(new T.TorusGeometry(.08, .028, 6, 12, PI), hair); m.position.set(0, -.11, .34); headG.add(m); }
+  if (o.beard) { const b = new T.Mesh(new T.SphereGeometry(.33, 16, 10, 0, PI * 2, PI * .52, PI * .4), hair); b.position.set(0, -.02, .03); headG.add(b); }
+  if (o.glasses) { const gm = M('#1d1d1d'); [-.13, .13].forEach(x => { const r = new T.Mesh(new T.TorusGeometry(.085, .015, 6, 16), gm); r.position.set(x, .05, .36); headG.add(r); }); box(.1, .015, .015, gm, 0, .06, .37, headG); }
+  // saç: düzgün kısım (kalır) + dağınık kısım (kesilir)
+  const hairG = new T.Group(); headG.add(hairG); const st = o.style == null ? (Math.random() * 4) | 0 : o.style;
+  const capA = new T.Mesh(new T.SphereGeometry(.38, 20, 12, 0, PI * 2, 0, PI * .5), hair); capA.position.y = .02; capA.rotation.x = -.15; capA.castShadow = true; hairG.add(capA);
+  if (st === 1) { const bun = sph(.16, hair, 0, .3, -.22, hairG); } // topuz
+  if (st === 2) { for (let i = 0; i < 5; i++) { const s = box(.08, .16, .12, hair, 0, .36, .2 - i * .1, hairG); s.rotation.x = -.3 + i * .15; } } // mohikan
+  if (st === 3) { const back = new T.Mesh(new T.SphereGeometry(.39, 16, 10, 0, PI * 2, PI * .45, PI * .3), hair); back.rotation.x = .25; back.position.z = -.04; hairG.add(back); } // uzun arka
+  const messy = new T.Group(); hairG.add(messy);
+  if (o.messy) for (let i = 0; i < 12; i++) { const a = rnd(0, PI * 2), r = rnd(.12, .32); const t = sph(rnd(.11, .17), hair, Math.cos(a) * r, rnd(.18, .38), Math.sin(a) * r - .05, messy); t.scale.set(1, rnd(1.1, 1.8), 1); t.rotation.z = rnd(-.6, .6); }
+  const sh = new T.Mesh(new T.CircleGeometry(.4, 18), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .2, depthWrite: false })); sh.rotation.x = -PI / 2; sh.position.y = .015; g.add(sh);
+  return { o: g, body, legL, legR, armL, armR, head, headG, messy, hairG, mouth, walk: 0, sit: 0, blink: rnd(1, 4) };
 }
 function animPerson(p, speed, dt) {
-  p.walk += dt * speed * 3.2; const s = speed > .05 ? Math.sin(p.walk) : 0;
-  p.legL.rotation.x = s * .7 * (1 - p.sit) - p.sit * 1.5; p.legR.rotation.x = -s * .7 * (1 - p.sit) - p.sit * 1.5;
-  p.armL.rotation.x = -s * .6; p.armR.rotation.x = s * .6 - (p.cutting ? 1.3 + Math.sin(performance.now() / 70) * .3 : 0);
-  p.body.position.y = p.sit ? .42 : Math.abs(s) * .05;
+  p.walk += dt * speed * 3.4; const s = speed > .05 ? Math.sin(p.walk) : 0;
+  p.legL.rotation.x = s * .75 * (1 - p.sit) - p.sit * 1.45; p.legR.rotation.x = -s * .75 * (1 - p.sit) - p.sit * 1.45;
+  p.armL.rotation.x = -s * .7 - p.sit * .5; p.armR.rotation.x = s * .7 - p.sit * .5 - (p.cutting ? 1.4 + Math.sin(performance.now() / 60) * .35 : 0);
+  p.body.position.y = p.sit ? .3 : Math.abs(s) * .06;
+  p.headG.rotation.z = speed > .05 ? Math.sin(p.walk * .5) * .05 : Math.sin(performance.now() / 900 + p.walk) * .03;
+  p.blink -= dt; const eyesClosed = p.blink < 0; if (p.blink < -.12) p.blink = rnd(2, 5);
+  p.headG.children.forEach(c => { if (c.geometry && c.geometry.parameters && c.geometry.parameters.radius === .07) c.scale.y = eyesClosed ? .15 : 1.15; });
+  if (p.angry) p.mouth.rotation.z = 0;
 }
 function faceTo(p, dx, dz, dt) { if (Math.abs(dx) + Math.abs(dz) < 1e-3) return; const a = Math.atan2(dx, dz); let d = a - p.o.rotation.y; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; p.o.rotation.y += d * Math.min(1, dt * 12); }
 
 /* ---------- personel ---------- */
 function addStaff(kind, ci, vip) {
-  const p = makePerson({ shirt: kind === 'cash' ? '#ffc93c' : vip ? '#2B2320' : '#46b35a', skin: pick(SKINS), hair: pick(HAIRC), apron: kind !== 'cash' });
+  const p = makePerson({ shirt: kind === 'cash' ? '#ffc93c' : '#f4f1ea', vest: vip ? '#7b1e2b' : null, apron: kind === 'cash' ? 0 : vip ? 0 : '#46b35a', skin: pick(SKINS), hair: pick(HAIRC), tool: kind !== 'cash', must: Math.random() < .4 });
   world.add(p.o); const s = { kind, p, ci };
   if (kind === 'cash') { p.o.position.set(register.g.position.x + .3, 0, register.g.position.z - 1.2); p.o.rotation.y = 0; s.t = 0; }
   else { const c = chairs.find(c => c.i === ci); if (!c) { world.remove(p.o); return; } c.staff = s; p.o.position.copy(c.work); p.o.rotation.y = -PI / 2 - .5; }
@@ -299,7 +389,7 @@ function spawnCustomer() {
   const qn = customers.filter(c => c.slot === 'queue').length;
   let target = null, slot = null;
   if (freeChair) { slot = 'chair'; target = freeChair; } else if (freeSeat) { slot = 'bench'; target = freeSeat; } else if (qn < 2) { slot = 'queue'; target = { pos: new T.Vector3(-1.2 + qn * -1.1, 0, 5.8) }; } else return;
-  const p = makePerson({ shirt: pick(SHIRTS), skin: pick(SKINS), hair: pick(HAIRC), pants: pick(['#3a3f4a', '#2d4a6b', '#5a4a3a']), messy: 1, beard: Math.random() < .3 });
+  const p = makePerson({ shirt: pick(SHIRTS), skin: pick(SKINS), hair: pick(HAIRC), pants: pick(['#3a3f4a', '#2d4a6b', '#5a4a3a', '#6b6f78']), shoe: pick(['#2a2523', '#ffffff', '#8a5a2b']), messy: 1, beard: Math.random() < .3, glasses: Math.random() < .2 });
   p.o.position.copy(WP.street).add(new T.Vector3(rnd(-6, -3), 0, rnd(-.3, .3))); world.add(p.o);
   const c = { p, slot, target, state: 'walk', path: [], prog: 0, wait: 0, patience: rnd(32, 45), price: 0, cutDone: 0 };
   if (target.occ !== undefined) target.occ = c;
@@ -329,7 +419,7 @@ function moveAlong(c, dt, sp) {
 }
 function leave(c, angry) {
   if (c.target && c.target.occ === c) c.target.occ = null; c.slot = null; c.target = null; c.state = 'out'; c.p.sit = 0; c.path = pathOut(c.p.o.position);
-  if (angry) { floatText(c.p.o.position, 'Kızdı!', '#ff5a4e'); buzz(); }
+  if (angry) { floatText(c.p.o.position, 'Kızdı!', '#ff5a4e'); buzz(); c.p.angry = 1; S.angry = (S.angry || 0) + 1; }
   promote();
 }
 function promote() { // boş koltuğa sıradakini, banka sıradakini al
@@ -351,7 +441,7 @@ function updateCustomers(dt) {
           c.prog += dt / cutTime() * (by === 'me' ? 1 : .75); c.cutting = by;
           if (Math.random() < dt * 9) { snip(); hairBit(c); }
           c.p.messy.scale.setScalar(Math.max(.05, 1 - c.prog)); c.p.messy.position.y = -c.prog * .1;
-          if (c.prog >= 1) { c.state = 'walk'; c.slot = 'pay'; ch.occ = null; c.p.sit = 0; c.p.messy.visible = false; c.price = priceFor(ch); floatText(o, 'Harika!', '#46b35a'); hap(15);
+          if (c.prog >= 1) { c.state = 'walk'; c.slot = 'pay'; ch.occ = null; c.p.sit = 0; c.p.messy.visible = false; c.price = priceFor(ch); floatText(o, pick(['Harika!', 'Süper!', 'Çok iyi!']), '#46b35a'); hap(15); S.cuts = (S.cuts || 0) + 1;
             const dest = washSpot ? washSpot.pos : register.pos.clone().add(new T.Vector3(rnd(-.6, .6), 0, rnd(0, .4)));
             c.path = pathBetween(o, dest); c.next = washSpot ? 'wash' : 'pay'; promote(); }
         } else { c.wait += dt * .6; c.cutting = null; }
@@ -388,12 +478,13 @@ function payToRegister(v) {
 }
 let collectT = 0;
 function updateMoney(dt) {
-  const near = player.o.position.distanceTo(register.pos) < 1.4;
+  const rp = register.g.position, pp = player.o.position; // tezgahın herhangi bir yanından toplanır
+  const near = Math.max(0, Math.abs(pp.x - rp.x) - 1.1) ** 2 + Math.max(0, Math.abs(pp.z - rp.z) - .5) ** 2 < .9 * .9;
   const cashier = staff.find(s => s.kind === 'cash');
   collectT -= dt;
   if (register.money > 0 && (near || (cashier && collectT <= 0))) {
     collectT = cashier && !near ? 1.2 : 0;
-    const take = register.money; register.money = 0; S.m += take; save();
+    const take = register.money; register.money = 0; S.m += take; S.col = 1; save();
     register.bills.forEach((b, k) => { const w = new T.Vector3(); b.getWorldPosition(w); register.stack.remove(b); world.add(b); b.position.copy(w); fx.push({ kind: 'bill', o: b, t: 0, d: .35 + k * .025, to: near ? null : cashier.p.o }); });
     register.bills = []; coin(); hap(10); bumpMoney();
   }
@@ -434,7 +525,7 @@ function unlock(u) {
   if (u.id === 'next') { newBranch(); return; }
   S.un.push(u.id); if (register.money) { S.m += register.money; register.money = 0; } save(); chime(); hap(40);
   const at = new T.Vector3(u.pos[0], 0, u.pos[1]);
-  const pp = player.o.position.clone(), rot = player.o.rotation.y; buildWorld(); player.o.position.copy(pp); player.o.rotation.y = rot;
+  const pp = player.o.position.clone(), rot = player.o.rotation.y; buildWorld(true); player.o.position.copy(pp); player.o.rotation.y = rot;
   freePlayer();
   confetti(at); toast(u.name + ' açıldı!'); promote();
 }
@@ -449,7 +540,7 @@ function newBranch() {
 
 /* ---------- oyuncu kontrol ---------- */
 const joy = { on: false, sx: 0, sy: 0, dx: 0, dy: 0, id: null };
-cv.addEventListener('pointerdown', e => { if (joy.on) return; joy.on = true; joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.dx = joy.dy = 0; const j = $('joy'); j.style.display = 'block'; j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; $('knob').style.transform = ''; ac(); if (AC && AC.state === 'suspended') AC.resume(); if (!S.tut) { S.tut = 1; save(); $('hint').style.opacity = 0; } });
+cv.addEventListener('pointerdown', e => { if (joy.on) return; joy.on = true; joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.dx = joy.dy = 0; const j = $('joy'); j.style.display = 'block'; j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; $('knob').style.transform = ''; ac(); if (AC && AC.state === 'suspended') AC.resume(); if (!S.tut) { S.tut = 1; save(); } });
 addEventListener('pointermove', e => { if (!joy.on || e.pointerId !== joy.id) return; let dx = e.clientX - joy.sx, dy = e.clientY - joy.sy; const d = Math.hypot(dx, dy), mx = 50; if (d > mx) { dx = dx / d * mx; dy = dy / d * mx; } joy.dx = dx / mx; joy.dy = dy / mx; $('knob').style.transform = `translate(${dx}px,${dy}px)`; });
 const endJoy = e => { if (e.pointerId !== joy.id) return; joy.on = false; joy.dx = joy.dy = 0; $('joy').style.display = 'none'; };
 addEventListener('pointerup', endJoy); addEventListener('pointercancel', endJoy);
@@ -493,6 +584,27 @@ function updateGuide() {
   if (tgt) { guide.position.set(tgt.x, 2.2 + Math.sin(performance.now() / 180) * .2, tgt.z); guide.rotation.y += .05; }
 }
 
+/* ---------- yönergeler ---------- */
+const TIPS = [
+  { t: 'Parmağını sürükleyerek yürü', done: () => S.tut },
+  { t: '✂ Koltuktaki müşterinin yanına git, saçı kendiliğinden kesilir', done: () => S.cuts > 0 },
+  { t: '💵 Kasanın önüne git, parayı topla', done: () => S.col },
+  { t: '🟩 Yeşil alana bas: Bekleme koltuğunu aç', done: () => has('bench') || S.lvl > 1 },
+  { t: '🪑 2. koltuğu aç, daha çok müşteri gelsin', done: () => has('c2') || S.lvl > 1 },
+  { t: '🧑 Çırak tut: 1. koltukta senin yerine o keser', done: () => has('b1') || S.lvl > 1 },
+  { t: '🏠 Yeni bölüm aç, dükkanını büyüt', done: () => has('r2') || S.lvl > 1 },
+  { t: '💁 Kasiyer tut, parayı o toplasın', done: () => has('cash') || S.lvl > 1 },
+];
+let tipNow = '', tipHold = 0;
+function updateTips(dt) {
+  let t = ''; tipHold -= dt;
+  const tip = TIPS.find(x => !x.done()); if (tip) t = tip.t;
+  const waiting = chairs.find(c => c.occ && c.occ.state === 'idle' && !c.staff && !c.occ.cutting && c.occ.wait / c.occ.patience > .5);
+  if (waiting && S.cuts > 0) t = '⏰ Müşteri bekliyor, sinirlenmeden saçını kes!';
+  if (!t && register.money >= 40 && !staff.find(s => s.kind === 'cash')) t = '💵 Kasada para birikti, toplamayı unutma';
+  if (t !== tipNow && tipHold <= 0) { tipNow = t; tipHold = 1.2; const e = $('hint'); e.textContent = t; e.style.opacity = t ? 1 : 0; }
+}
+
 /* ---------- HUD ---------- */
 function updateHud() { $('mv').textContent = fmt(S.m); $('lvl').textContent = 'Şube ' + S.lvl; }
 let toastT = 0; function toast(t) { const e = $('toast'); e.textContent = t; e.style.whiteSpace = 'pre-line'; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
@@ -501,7 +613,7 @@ let toastT = 0; function toast(t) { const e = $('toast'); e.textContent = t; e.s
 const camT = new T.Vector3();
 function updateCam(dt) {
   const p = player.o.position; camT.lerp(new T.Vector3(p.x, 0, p.z - 1.2), Math.min(1, dt * 5));
-  const port = cam.aspect < .8; cam.position.set(camT.x, port ? 17 : 13, camT.z + (port ? 10.5 : 10)); cam.lookAt(camT.x, 0, camT.z);
+  const port = cam.aspect < .8; cam.position.set(camT.x, port ? 14.5 : 12, camT.z + (port ? 10.8 : 10)); cam.lookAt(camT.x, 0, camT.z);
   sun.position.set(camT.x + 6, 18, camT.z + 8); sun.target.position.set(camT.x, 0, camT.z);
 }
 
@@ -509,12 +621,12 @@ function updateCam(dt) {
 let last = performance.now(), running = false, paused = false;
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (running && !paused) { updatePlayer(dt); updateCustomers(dt); updateMoney(dt); updatePads(dt); updateFx(dt); updateGuide(); if (world.userData.pole) world.userData.pole.offset.y -= dt * .6; }
+  if (running && !paused) { updateTips(dt); updatePlayer(dt); updateCustomers(dt); updateMoney(dt); updatePads(dt); updateFx(dt); updateGuide(); if (world.userData.pole) world.userData.pole.offset.y -= dt * .6; }
   updateCam(dt); R.render(scene, cam);
 }
 
 /* ---------- menüler ---------- */
-$('go').onclick = () => { $('start').style.display = 'none'; running = true; ac(); if (S.tut) $('hint').style.opacity = 0; };
+$('go').onclick = () => { $('start').style.display = 'none'; running = true; ac(); };
 $('btnSet').onclick = () => { paused = true; $('panel').style.display = 'flex'; };
 $('clsB').onclick = () => { paused = false; $('panel').style.display = 'none'; };
 const setBtns = () => { $('sndB').textContent = '🔊 Ses: ' + (S.snd ? 'Açık' : 'Kapalı'); $('hapB').textContent = '📳 Titreşim: ' + (S.hap ? 'Açık' : 'Kapalı'); };
@@ -524,5 +636,5 @@ setBtns();
 
 buildWorld();
 requestAnimationFrame(loop);
-window.BU = { S, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(u); }, joy };
+window.BU = { step: dt => { running = true; updateTips(dt); updatePlayer(dt); updateCustomers(dt); updateMoney(dt); updatePads(dt); updateFx(dt); }, get chairs() { return chairs; }, get register() { return register; }, get staff() { return staff; },  S, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(u); }, joy };
 })();
