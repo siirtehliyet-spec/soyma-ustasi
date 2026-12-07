@@ -233,7 +233,7 @@ function buildWorld(){
   row(2,-1.6,30,-1.6);row(92,-1.6,170,-1.6);row(-1.6,4,-1.6,60);row(173.4,4,173.4,84);row(173.4,104,173.4,116);row(188,-1.6,250,-1.6);row(296.4,4,296.4,60);
   const jim=new THREE.InstancedMesh(jg,jm,J.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1);J.forEach((j,i)=>{q.setFromAxisAngle(new THREE.Vector3(0,1,0),j[2]);m4.compose(new THREE.Vector3(j[0],0,j[1]),q,one);jim.setMatrixAt(i,m4)});jim.castShadow=true;jim.receiveShadow=true;add(jim);
   // konteynerler
-  const ctx=(col)=>ctex(512,256,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=16){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,0,4,H);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x+6,0,3,H)}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,10);g.fillRect(0,H-10,W,10);g.fillStyle='#fff';g.font='800 92px "Barlow Condensed",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('LİDER',W/2,H/2+4);noise(g,W,H,2500,90,90,.1,2)},1,1);
+  const ctx=(col)=>ctex(512,256,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=16){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,0,4,H);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x+6,0,3,H)}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,10);g.fillRect(0,H-10,W,10);g.fillStyle='#fff';g.font='800 80px "Barlow Condensed",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('PARK USTASI',W/2,H/2+4);noise(g,W,H,2500,90,90,.1,2)},1,1);
   const cont=(x,z,y,a,col)=>{const t=ctx(col);const mm=new THREE.MeshStandardMaterial({map:t,roughness:.55,metalness:.3});const e=M(col,{roughness:.6,metalness:.3});const m=new THREE.Mesh(new THREE.BoxGeometry(6.06,2.59,2.44),[e,e,e,e,mm,mm]);m.position.set(x,y+1.295,z);m.rotation.y=a;m.castShadow=true;m.receiveShadow=true;add(m)};
   cont(179.5,8,0,PI/2,'#1f5fbf');cont(179.5,8,2.59,PI/2,'#c62d22');cont(182.2,24,0,PI/2,'#2f8f46');cont(179.5,48,0,PI/2,'#c62d22');cont(182.2,70,0,PI/2,'#1f5fbf');cont(179.5,70,2.59,PI/2,'#e0a21a');cont(240,-4.6,0,0,'#c62d22');cont(150,121.9,0,0,'#1f5fbf');
   // mavi P levhaları
@@ -248,15 +248,18 @@ function buildWorld(){
   skid(50,12,6,0,2.2);skid(105,8,5,-.4,1.8);skid(66,48,9,3.4,4.6);skid(140,74,12,3.3,4.2);skid(25,76,14,4.9,5.7);skid(160,30,4,1,3.5);skid(215,30,6,.3,2.4);skid(270,90,5,2,4.4);
  }
  // reklam panoları (binaların cephesinde)
- {const AD=[
-  (g,W,H,img)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#e3262e';g.fillRect(0,0,W,22);g.fillStyle='#0b57c6';g.fillRect(0,H-22,W,22);if(img)g.drawImage(img,34,52,236,236);fitT(g,'LİDER EĞİTİM HİZMETLERİ','#0b57c6',800,92,300,128,W-330);fitT(g,'LTD. ŞTİ.','#e3262e',800,74,300,206,W-330);fitT(g,"2000'den beri · 26 yıl tecrübe",'#333',600,40,300,268,W-330)},
-  (g,W,H,img)=>{g.fillStyle='#0b57c6';g.fillRect(0,0,W,H);g.fillStyle='#ffc21a';g.fillRect(0,H-70,W,70);fitT(g,'LİDER SÜRÜCÜ KURSU','#fff',800,100,40,92,W-80);fitT(g,'A1 · A1 OTOMATİK · A2 · B · B OTOMATİK · ENGELLİ','#cfe0ff',700,40,40,170,W-80);fitT(g,'KAYIT: 0535 642 51 52','#111',800,54,40,H-35,W-80)},
-  (g,W,H,img)=>{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#e3262e');gr.addColorStop(1,'#9e1219');g.fillStyle=gr;g.fillRect(0,0,W,H);fitT(g,'TRAFİK KURALLARINA SAYGI','#fff',800,84,40,88,W-80);fitT(g,'İNSANLIĞA SAYGIDIR','#ffc21a',800,84,40,180,W-80);fitT(g,'Lider Eğitim Hizmetleri Ltd. Şti.','#ffe3e3',600,40,40,262,W-80)},
-  (g,W,H,img)=>{g.fillStyle='#ffc21a';g.fillRect(0,0,W,H);if(img)g.drawImage(img,W-262,48,230,230);fitT(g,"EHLİYETİNİ LİDER'DE AL!",'#111',800,90,40,100,W-330);fitT(g,'Tel: 0484 223 11 40 · 0544 673 56 56','#0b57c6',700,42,40,182,W-330);fitT(g,'@lidersurucukursu56','#e3262e',800,48,40,254,W-330)}];
+ {const spd=(g,cx,cy,r,n)=>{g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.strokeStyle='#e3262e';g.lineWidth=r*.18;g.beginPath();g.arc(cx,cy,r*.88,0,7);g.stroke();g.fillStyle='#111';g.font='900 '+r*1.05+'px "Barlow Condensed",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(n,cx,cy+r*.06)};
+  const belt=(g,cx,cy,r)=>{g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle='#9aa7b8';g.beginPath();g.roundRect(cx-r*.46,cy-r*.62,r*.92,r*1.18,r*.2);g.fill();g.fillStyle='#1557d6';g.beginPath();g.arc(cx,cy-r*.36,r*.2,0,7);g.fill();g.beginPath();g.roundRect(cx-r*.32,cy-r*.12,r*.64,r*.62,r*.16);g.fill();g.strokeStyle='#f5b301';g.lineWidth=r*.13;g.lineCap='round';g.beginPath();g.moveTo(cx-r*.24,cy-r*.1);g.lineTo(cx+r*.26,cy+r*.44);g.stroke();g.fillStyle='#13223f';g.beginPath();g.roundRect(cx+r*.16,cy+r*.36,r*.2,r*.14,r*.04);g.fill()};
+  const sig=(g,cx,cy,r)=>{g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle='#f5a300';for(const d of [-1,1]){g.beginPath();g.moveTo(cx+d*r*.78,cy);g.lineTo(cx+d*r*.22,cy-r*.42);g.lineTo(cx+d*r*.22,cy+r*.42);g.closePath();g.fill()}g.fillStyle='#13223f';g.beginPath();g.ellipse(cx,cy,r*.16,r*.26,0,0,7);g.fill()};
+  const AD=[
+  (g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);tri(g,0,H-36,W,36);puMark(g,40,110,120,false);fitT(g,'Direksiyon sınavına gerçek parkurlarda hazırlan','#13223f',700,46,44,212,W-80);fitT(g,'B · A2 · C · D · CE','#1557d6',800,40,44,256,W-80)},
+  (g,W,H)=>{g.fillStyle='#1557d6';g.fillRect(0,0,W,H);tri(g,0,H-30,W,30);fitT(g,'EMNİYET KEMERİNİ TAK','#fff',800,100,40,100,W-300);fitT(g,'Kemer hayat kurtarır. Önce kemer, sonra kontak.','#cfe0ff',600,44,40,190,W-300);belt(g,W-140,140,105);puMark(g,40,248,44,true)},
+  (g,W,H)=>{g.fillStyle='#d8262e';g.fillRect(0,0,W,H);tri(g,0,H-30,W,30);fitT(g,'SİNYAL VER, AYNANA BAK','#fff',800,96,40,100,W-300);fitT(g,'Her manevradan önce: ayna, sinyal, kör nokta.','#ffe3e3',600,44,40,190,W-300);sig(g,W-140,140,105);puMark(g,40,248,44,true)},
+  (g,W,H)=>{g.fillStyle='#f5b301';g.fillRect(0,0,W,H);tri(g,0,H-30,W,30);fitT(g,'HIZ SINIRINA UY','#13223f',800,104,40,100,W-300);fitT(g,'Acele etme, hayat bekler.','#13223f',600,48,40,190,W-300);spd(g,W-140,140,105,'50');puMark(g,40,248,44,false,'#ffffff')}];
   const fitT=(g,t,c,w,fs,x,y,mw)=>{g.fillStyle=c;g.textAlign='left';g.textBaseline='middle';g.font=w+' '+fs+'px "Barlow Condensed",Arial';const m=g.measureText(t).width;if(m>mw){fs*=mw/m;g.font=w+' '+fs+'px "Barlow Condensed",Arial'}g.fillText(t,x,y)};
   const mats=AD.map(()=>new THREE.MeshStandardMaterial({color:'#fff',roughness:.55,emissive:'#ffffff',emissiveIntensity:.12}));
   const paint=img=>AD.forEach((f,i)=>{const c=document.createElement('canvas');c.width=1024;c.height=320;f(c.getContext('2d'),1024,320,img);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;mats[i].map=t;mats[i].emissiveMap=t;mats[i].needsUpdate=true});
-  paint(null);const im=new Image();im.onload=()=>paint(im);im.src='logo.svg';
+  paint(null);
   const frame=M('#23272d',{metalness:.5,roughness:.5});let k=0;
   for(const [x,z,w,h,d] of BLD){let fx,fz,ry,fw;if(x<0){fx=x+w/2+.25;fz=z;ry=PI/2;fw=d}else if(x>300){fx=x-w/2-.25;fz=z;ry=-PI/2;fw=d}else if(z<0){fx=x;fz=z+d/2+.25;ry=0;fw=w}else{fx=x;fz=z-d/2-.25;ry=PI;fw=w}
    const bw=fw*.86,bh=bw/3.2,y=Math.min(h-bh/2-1.5,Math.max(bh/2+3,h*.62));
@@ -271,9 +274,8 @@ function buildWorld(){
  for(const [x,z] of [[-2,30],[-2,90],[60,-2],[130,-2],[174,40],[174,110],[60,118],[130,118],[186,30],[186,110],[240,-2],[298,50],[240,114]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,9,8),fm);p.position.set(x,4.5,z);p.castShadow=true;add(p);box(.9,.18,.4,M('#dfe3e6',{emissive:'#555'}),x,9,z)}
  // Lider tabelası (logo)
  const bt=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.45});const bb=new THREE.Mesh(new THREE.PlaneGeometry(16,5),bt);bb.position.set(120,6.2,-6.4);add(bb);box(16.6,5.6,.3,M('#2b2f35'),120,6.2,-6.65);box(.4,6,.4,fm,114,3,-6.7);box(.4,6,.4,fm,126,3,-6.7);
- const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1024;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1024,320);g.fillStyle='#e3262e';g.fillRect(0,0,1024,26);g.fillStyle='#0b57c6';g.fillRect(0,294,1024,26);g.drawImage(img,40,48,224,224);
-  g.fillStyle='#e3262e';g.font='800 118px "Barlow Condensed",Arial';g.textBaseline='middle';g.fillText('LİDER',300,120);g.fillStyle='#0b57c6';g.font='800 74px "Barlow Condensed",Arial';g.fillText('SÜRÜCÜ KURSU · SİİRT',300,214);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;bt.map=t;bt.needsUpdate=true};img.src='logo.svg';
+ {const c=document.createElement('canvas');c.width=1024;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1024,320);g.fillStyle='#1557d6';g.fillRect(0,0,1024,26);tri(g,0,290,1024,30);puMark(g,46,118,140,false);g.fillStyle='#1557d6';g.font='800 62px "Barlow Condensed",Arial';g.textBaseline='middle';g.textAlign='left';g.fillText('SÜRÜŞ EĞİTİM PARKURU',52,246);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;bt.map=t;bt.needsUpdate=true}
  // alan tabelaları
  const at=(txt,x,z,col)=>{const t=signTex([[txt,'800 92px']],col,'#fff',1024,160);const p=new THREE.Mesh(new THREE.PlaneGeometry(14,2.2),new THREE.MeshStandardMaterial({map:t,roughness:.5}));p.position.set(x,4.2,z);add(p);box(14.3,2.5,.2,M('#2b2f35'),x,4.2,z-.12);box(.25,4,.25,fm,x-6,2,z-.15);box(.25,4,.25,fm,x+6,2,z-.15)};
  at('OTOMOBİL (B) SINAV ALANI',60,121.5,'#0b57c6');at('MOTOSİKLET (A2) SINAV ALANI',242,117.5,'#e3262e');
@@ -361,7 +363,7 @@ function buildParkurlar(){
  // ---- U DÖNÜŞÜ ----
  bayBegin('udonus');
  paint(108,10,108,40,MAT.yel,'udonus',true);paint(116,10,116,40,MAT.yel,'udonus',true);paint(108,10,116,10,MAT.yel,'udonus',true);paint(112,21.4,112,40,MAT.wht,null,false,.12,1);
- for(const [x,z] of [[108,10],[116,10],[108,19],[116,19]])cone(x,z,'udonus');
+ for(const [x,z] of [[108,10],[116,10],[108,19],[116,19],[112,30],[112,34],[112,38]])cone(x,z,'udonus');
  decal('8 m',112,11.3,2,1,0,'#ffc21a');decal('9 m',109.4,14.5,2,1,PI/2,'#ffc21a');
  bayEnd();
  // ---- ANİ FREN ----
@@ -464,14 +466,19 @@ function official(i){const g=new THREE.Group();
  for(const sx of [-1,1]){B(.11,.36,.12,shirt,sx*.28,1.22,-.02).rotation.x=.25;const fa=B(.1,.1,.34,skin,sx*.2,1.07,-.2);fa.rotation.y=-sx*.35}
  const tab=new THREE.Mesh(new THREE.BoxGeometry(.3,.015,.22),M('#111318',{roughness:.4}));tab.position.set(0,1.11,-.3);tab.rotation.x=-.75;g.add(tab);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.27,.19),new THREE.MeshBasicMaterial({map:_offTab}));scr.rotation.x=-PI/2;scr.position.y=.009;tab.add(scr);
- return {g,head}}
+ return {g,head,tab}}
 function buildOfficials(){let n=0;for(const id in OFFPOS){const b=BAYS[id];if(!b||!b.g)continue;const L=LV.find(l=>l.id===id);const f=L&&L.focus?L.focus:[0,0];
  for(const [x,z] of OFFPOS[id]){const o=official(n++);o.g.position.set(x,0,z);o.base=Math.atan2(-(f[0]-x),-(f[1]-z));o.g.rotation.y=o.base;o.id=id;o.x=x;o.z=z;o.ph=n*1.7;b.g.add(o.g);OFFI.push(o)}}}
-function offTick(dt){const t=performance.now()/1000,lv=state.lvl&&state.lvl.id;for(const o of OFFI){let yaw=0,pitch=.08;
- if(V&&o.id===lv){const a=Math.atan2(-(V.x-o.x),-(V.z-o.z));let d=a-o.base;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;yaw=Math.max(-1.1,Math.min(1.1,d))}
+function offTick(dt){const t=performance.now()/1000,lv=state.lvl&&state.lvl.id;for(const o of OFFI){let yaw=0,pitch=.08;const act=V&&o.id===lv&&state.mode==='play';
+ if(act){const a=Math.atan2(-(V.x-o.x),-(V.z-o.z));let d=a-o.base;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;yaw=Math.max(-1.6,Math.min(1.6,d))}
  else yaw=Math.sin(t*.3+o.ph)*.5;
  if(((t+o.ph)%7)<1.4)pitch=.55;
- o.head.rotation.y+=(yaw-o.head.rotation.y)*Math.min(1,dt*4);o.head.rotation.x+=(pitch-o.head.rotation.x)*Math.min(1,dt*4)}}
+ // gövde: aracı izler, boşta kısa adımlarla volta atar
+ const body=act?yaw*.6:Math.sin(t*.12+o.ph)*.9;o.g.rotation.y+=((o.base+body)-o.g.rotation.y)*Math.min(1,dt*2);
+ const walk=act?0:Math.sin(t*.25+o.ph);const tx=o.x+Math.cos(o.base)*walk*.9,tz=o.z-Math.sin(o.base)*walk*.9;o.g.position.x+=(tx-o.g.position.x)*Math.min(1,dt*1.5);o.g.position.z+=(tz-o.g.position.z)*Math.min(1,dt*1.5);
+ o.g.position.y=act?0:Math.abs(Math.sin(t*3.2+o.ph))*.025*Math.abs(Math.cos(t*.25+o.ph));
+ if(o.tab)o.tab.rotation.x=-.75+(((t+o.ph)%7)<1.4?Math.sin(t*9)*.05:0);
+ const hy=yaw-(o.g.rotation.y-o.base);o.head.rotation.y+=(Math.max(-1.1,Math.min(1.1,hy))-o.head.rotation.y)*Math.min(1,dt*4);o.head.rotation.x+=(pitch-o.head.rotation.x)*Math.min(1,dt*4)}}
 function decorCar(color){const g=new THREE.Group(),pm=new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.5}),gm=new THREE.MeshStandardMaterial({color:'#1a2230',roughness:.15,metalness:.6}),tm=new THREE.MeshStandardMaterial({color:'#141414',roughness:.9});
  const b=new THREE.Mesh(new THREE.BoxGeometry(1.72,.62,4.0),pm);b.position.y=.62;g.add(b);const c=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,2.1),gm);c.position.set(0,1.18,.15);g.add(c);const r=new THREE.Mesh(new THREE.BoxGeometry(1.48,.06,1.9),pm);r.position.set(0,1.45,.15);g.add(r);
  const wg=new THREE.CylinderGeometry(.33,.33,.24,10);wg.rotateZ(PI/2);for(const [x,z] of [[-.8,-1.3],[.8,-1.3],[-.8,1.3],[.8,1.3]]){const w=new THREE.Mesh(wg,tm);w.position.set(x,.33,z);g.add(w)}
@@ -576,9 +583,10 @@ function makeCar(color,player,bt){bt=bt||'h';
  return g}
 let _blob=null;function blobTex(){if(_blob)return _blob;_blob=ctex(128,256,(g,W,H)=>{const gr=g.createRadialGradient(W/2,H/2,10,W/2,H/2,W*.9);gr.addColorStop(0,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.scale(1,H/W);g.fillStyle=gr;g.fillRect(0,0,W,W);g.restore()},1,1,false);return _blob}
 /* ---- Park Ustası marka çizimleri ---- */
-function puMark(g,x,y,sz,dark){g.save();g.textBaseline='middle';g.textAlign='left';const r=sz*.5;g.fillStyle='#1557d6';g.beginPath();g.roundRect?g.roundRect(x,y-sz*.55,sz*1.1,sz*1.1,sz*.22):g.rect(x,y-sz*.55,sz*1.1,sz*1.1);g.fill();g.strokeStyle='#fff';g.lineWidth=sz*.06;g.stroke();
- g.fillStyle='#fff';g.font='900 '+(sz*.9)+'px "Barlow Condensed",Arial';g.textAlign='center';g.fillText('P',x+sz*.55,y+sz*.04);g.textAlign='left';
- g.font='800 '+sz+'px "Barlow Condensed",Arial';const tx=x+sz*1.28;g.fillStyle=dark?'#ffffff':'#13223f';g.fillText('Park',tx,y+sz*.04);const w=g.measureText('Park ').width;g.fillStyle='#f5b301';g.fillText('Ustası',tx+w,y+sz*.04);g.restore()}
+function puMark(g,x,y,sz,dark,ac){g.save();g.textBaseline='middle';g.textAlign='left';const s1=sz*1.1;
+ if(typeof PUICON!=='undefined'&&PUICON.complete&&PUICON.naturalWidth){g.save();g.beginPath();g.roundRect?g.roundRect(x,y-s1/2,s1,s1,s1*.22):g.rect(x,y-s1/2,s1,s1);g.clip();g.drawImage(PUICON,x,y-s1/2,s1,s1);g.restore()}
+ else{g.fillStyle='#1557d6';g.beginPath();g.roundRect?g.roundRect(x,y-s1/2,s1,s1,s1*.22):g.rect(x,y-s1/2,s1,s1);g.fill();g.fillStyle='#fff';g.font='900 '+(sz*.9)+'px "Barlow Condensed",Arial';g.textAlign='center';g.fillText('P',x+sz*.55,y+sz*.04);g.textAlign='left'}
+ g.font='800 '+sz+'px "Barlow Condensed",Arial';const tx=x+sz*1.28;g.fillStyle=dark?'#ffffff':'#13223f';g.fillText('Park',tx,y+sz*.04);const w=g.measureText('Park ').width;g.fillStyle=ac||'#f5b301';g.fillText('Ustası',tx+w,y+sz*.04);g.restore()}
 function tri(g,x,y,w,h){const c=['#e3262e','#f5b301','#1fa34a'];for(let i=0;i<3;i++){g.fillStyle=c[i];g.fillRect(x,y+i*h/3,w,h/3+.5)}}
 /* =================== AĞIR VASITA MODELLERİ =================== */
 function hvLivery(w,h,sub){return ctex(1024,256,(g,W,H)=>{g.fillStyle='#f6f7f4';g.fillRect(0,0,W,H);tri(g,0,H-54,W,54);puMark(g,40,92,96,false);g.fillStyle='#13223f';g.font='700 42px "Barlow Condensed",Arial';g.textBaseline='middle';g.textAlign='left';g.fillText(sub||'EĞİTİM ARACI',44,166)},1,1)}
@@ -729,7 +737,7 @@ fetch('snd/v/list.json').then(r=>r.ok?r.json():[]).then(a=>{VOSET=new Set(a)}).c
 function voStop(){try{if(voSrc){voSrc.stop();voSrc=null}}catch(e){}try{TTS&&TTS.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function voPlay(h){const go=b=>{voStop();if(!AU.ctx)return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();g.gain.value=1;s.buffer=b;s.connect(g);g.connect(AU.vox||AU.ctx.destination);s.start();voSrc=s};
  if(VOBUF[h])return go(VOBUF[h]);fetch('snd/v/'+h+'.mp3').then(r=>r.arrayBuffer()).then(ab=>AU.ctx.decodeAudioData(ab)).then(b=>{VOBUF[h]=b;go(b)}).catch(()=>{})}
-let spkT=0;function speak(t){if(SET.voice!=='1'||!AU.on)return;t=ttsClean(t);if(!t)return;{const h=VOH(t);if(VOSET&&VOSET.has(h)&&AU.ctx){voPlay(h);return}}
+let spkT=0;function speak(t){if(SET.voice!=='1'||!AU.on)return;t=ttsClean(t);if(!t)return;{const h=VOH(t);if(VOSET&&VOSET.has(h)&&AU.ctx){voPlay(h);return}if(HV[state.veh])return}
  if(TTS){try{TTS.stop().catch(()=>{}).finally(()=>TTS.speak({text:t,lang:'tr-TR',rate:1.0,pitch:1.0,volume:Math.min(1,volVox()/1.6),category:'playback'}).catch(()=>{}))}catch(e){}return}
  try{if(!window.speechSynthesis)return;const ss=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trVoice)u.voice=trVoice;u.rate=.98;u.pitch=1;ss.speak(u)};clearTimeout(spkT);if(ss.speaking||ss.pending){ss.cancel();spkT=setTimeout(go,120)}else go()}catch(e){}}
 /* =================== DURUM =================== */
@@ -739,7 +747,7 @@ let V=null; // aktif araç durumu
 let E=null; // hatalar
 const carObj={car:null,moto:null,hv:{}};
 const BODIES=[['r','Sedan (gerçekçi)','Gerçek 3D model: jant, far, iç mekân detaylı'],['r2','Spor coupe (gerçekçi)','Gerçek 3D model, hafif ve hızlı'],['mini','Şehir (mini)','Kısa, çevik; dar alanda kolay'],['h','Hatchback','Sınav araçlarının çoğu bu sınıfta'],['u','Crossover','Yüksek oturuş, geniş görüş'],['p','Premium hatch','Alçak, sportif duruş'],['s','Sedan','Bagajlı, uzun arka']];
-const COLORS=[['#a30c14','Lider kırmızı'],['#eceff1','Beyaz'],['#15171a','Siyah'],['#8d949b','Gümüş'],['#1f4fa3','Mavi'],['#d9661a','Turuncu']];
+const COLORS=[['#a30c14','Kırmızı'],['#eceff1','Beyaz'],['#15171a','Siyah'],['#8d949b','Gümüş'],['#1f4fa3','Mavi'],['#d9661a','Turuncu']];
 function rebuildCar(){const o=carObj.car,vis=o?o.visible:true;if(o){scene.remove(o)}carObj.car=makeCar(SET.color,true,SET.body);carObj.car.scale.setScalar(CARK);carObj.car.visible=vis;scene.add(carObj.car);if(carObj.car.signZ!=null)seatSign(carObj.car,carObj.car.signZ);if(V)syncVeh(0)}
 const GPOS=[128,0,37];let garT=0;
 function openGarage(){state.mode='garage';show('gar');garT=0;vehVis('car');renderGar()}
@@ -772,15 +780,18 @@ function hvGeo(veh){const S=HV[veh],c=HCL[veh],d=hvLen(veh),L=d.FR+d.RR,z0=c.z0;
  g.fren={zc:z0+86,x0:125,x1:328};
  return g}
 const HG={truck:hvGeo('truck'),bus:hvGeo('bus'),tir:hvGeo('tir')};
+for(const veh of ['truck','bus','tir']){const G=HG[veh],p=G.c.p,P=G.park,Gr=G.geri,D9=G.d90,R=G.ramp,F=G.fren;
+ OFFPOS[p+'park']=[[P.x1-2.5,P.zc+2.2],[P.x2+8,P.zc+2.4]];OFFPOS[p+'geri']=[[Gr.stop-2,Gr.zc+Gr.w/2+3],[Gr.rear0+3,Gr.zc-Gr.w/2-3]];
+ if(veh!=='tir')OFFPOS[p+'90']=[[D9.xe+3.5,D9.zb+4],[D9.xb-3.5,D9.end-5]];OFFPOS[p+'rampa']=[[R.a+15,R.zc+R.hw+3],[R.d+4,R.zc-R.hw-3]];OFFPOS[p+'fren']=[[215,F.zc+5],[250,F.zc+5]]}
 function hvLevels(){const out=[];
  for(const veh of ['truck','bus','tir']){const G=HG[veh],c=G.c,p=c.p,S=G.S,z0=G.z0,P=G.park,R=G.ramp,F=G.fren,Gr=G.geri,D9=G.d90;const tag=c.nm+' ('+c.cls+')';
   // 1) GERİ GERİ PARK
   out.push({id:p+'park',veh,name:'Geri geri park',icon:'paralel',d:(veh==='tir'?'Dorse takılıyken ':'')+'koniler arasına, kaldırıma 50 cm’den yakın park et.',start:[8+G.d.RR,P.lane,PI/2],focus:[P.x2,P.zs,26],
-   area:[[5,z0+5,100,P.zs],[P.x1,P.zs-.3,P.x2,P.zc]],sig:{when:'enter',dir:1,sev:'y',key:'manevra_sinyal',rect:[P.x1,P.zs,P.x2,P.zc]},maxMoves:2,
+   area:[[5,z0+5,100,P.zs],[P.x1-1,P.zs-.3,P.x2+1,P.zc]],sig:{when:'enter',dir:1,sev:'y',key:'manevra_sinyal',rect:[P.x1,P.zs,P.x2,P.zc]},maxMoves:2,
    ist:'Yönetmelik (md. 34/2-ç): '+(veh==='tir'?'CE sınıfında park, römork (dorse) takılı olarak yapılır. Cep '+G.Ls+' m uzunluğunda':'İki araç ya da koniler arasındaki cep aracın 1,5 katı uzunluğunda ('+G.Ls+' m)')+' ve aracın genişliğinden 50 cm geniştir ('+G.Ws+' m). Kaldırıma mesafe en fazla 50 cm olmalı; cebe tek hamlede girip en fazla iki hamlede park etmelisin.',
    tips:['Sağa sinyal ver, aynadan kontrol et; aracın arkası öndeki konilerin 1–2 m ilerisine gelince dur.','Geri vitese tak; direksiyonu sağa çevirip aracın arkasını cebe sok.'+(veh==='tir'?' Dorsede direksiyon ters çalışır: dorsenin arkası sağa gitsin istiyorsan önce direksiyonu sola çevir.':''),'Araç cebe yaklaşık 45° girince direksiyonu sola çevir, cebe paralel ol.','Kaldırıma 50 cm’den yakın, konilere değmeden dur; el frenini çek.'],
    errs:[['r','Koniye, araca veya kaldırıma çarpmak'],['y','İkiden fazla hamle, sinyal vermemek'],['b','Kaldırıma 50 cm’den uzak durmak']],
-   setup(L){L.ex=0},
+   setup(L){L.ex=0},tick(L){if(L.si===4&&!V.hb&&V.v>.3&&!L.exitChk){L.exitChk=1;if(V.sig!==-1&&!L.exSig)err('y','kalkis_sinyal',true)}if(L.si===4&&V.sig===-1)L.exSig=1},
    meter(L){const cs=corners(V);const g=P.zc-Math.max(...cs.map(q=>q[1]));return (Math.max(...cs.map(q=>q[1]))>P.zs?'Kaldırıma<b>'+(Math.max(0,g)*100|0)+' cm</b>':'Hız<b>'+(kmh()|0)+' km/sa</b>')+'Hamle '+(L.moves||0)+'/2'},
    steps:[
     {t:'Sağa sinyal ver ve ileri çık: aracın arkası cebin önündeki koniyi 1–2 m geçince dur.',x:'Sarı işaret durma yerini gösterir.',ok:()=>stopped()&&V.sigUsed[1]&&rearX()>P.x2-1&&rearX()<P.x2+8},
@@ -789,7 +800,9 @@ function hvLevels(){const out=[];
      reach:()=>{const cs=corners(V);return stopped()&&dev(PI/2)<5&&cs.every(q=>q[0]>=P.x1-.05&&q[0]<=P.x2+.05&&q[1]>=P.zs-.1&&q[1]<=P.zc)},
      ok:()=>{const cs=corners(V);return stopped()&&dev(PI/2)<5&&cs.every(q=>q[0]>=P.x1-.05&&q[0]<=P.x2+.05&&q[1]>=P.zs-.1&&q[1]<=P.zc)},
      done:()=>{const g=P.zc-Math.max(...corners(V).map(q=>q[1]));if(g>.5)err('b','kaldirim_uzak',true)}},
-    {t:'El frenini çek. Park tamam.',ok:()=>V.hb,stop:1}]});
+    {t:'El frenini çek. Park tamam.',ok:()=>V.hb},
+    {t:'Sola sinyal ver, el frenini indir, aynadan kontrol et ve cepten çık.',x:'Önce aracın önünü yola çevir; arka köşe koniye ve kaldırıma sürtmesin.',ok:()=>!V.hb&&corners(V).every(q=>q[1]<P.zs-.05)&&dev(PI/2)<14&&frontX()>P.x2+4},
+    {t:'Şeridinde ilerle ve dur.',ok:()=>stopped()&&frontX()<99,stop:1}]});
   // 2) 25 M GERİ
   out.push({id:p+'geri',veh,name:'25 m geri gitme',icon:'geri',d:'Şerit ihlali yapmadan 25 metre geri git.',start:[Gr.front-G.d.FR,Gr.zc,PI/2],focus:[Gr.rear0-12,Gr.zc,30],area:[[107,Gr.zc-Gr.w/2,177,Gr.zc+Gr.w/2]],
    ist:'Yönetmelik (md. 34/2-e): Aracı şerit ihlali yapmadan 25 metre geri götürmen istenir. Aynalardan kontrol ederek düz geri git, arka tampon sarı çizgiye gelince dur.',
@@ -800,19 +813,23 @@ function hvLevels(){const out=[];
     {t:'Geri vitese tak ve aynalardan kontrol et.',x:'Ayna düğmesine dokun.',ok:()=>V.gear==='R'&&(state.t-V.mirT<8||V.v<-.15),done:()=>{if(state.t-V.mirT>=8)err('y','aynasiz_geri',true)}},
     {t:'Şeridini koruyarak 25 m geri git; arka tampon sarı çizgiye gelince dur.',mirror:1,reach:()=>stopped()&&V.odo>15&&rearX()-Gr.stop<2,ok:()=>stopped()&&V.odo>15&&rearX()-Gr.stop<2,
      done:()=>{if(Math.abs(rearX()-Gr.stop)>1)err('b','durma_noktasi',true)}},
-    {t:'El frenini çek.',ok:()=>V.hb,stop:1}]});
+    {t:'El frenini çek.',ok:()=>V.hb},
+    {t:'İleri vitese tak, el frenini indir ve şeridinden çıkmadan başlangıç çizgisine kadar ileri git.',ok:()=>!V.hb&&V.gear==='D'&&frontX()>Gr.front-1.5},
+    {t:'Dur.',ok:()=>stopped()&&frontX()<176.5,stop:1}]});
   // 3) GERİ 90° (CE hariç)
   if(veh!=='tir')out.push({id:p+'90',veh,name:'Geri geri 90° dönüş',icon:'lpark',d:'Şeridini koruyarak köşeden sağa tek hamlede dön.',start:[D9.xe+2+G.d.RR,(D9.zt+D9.zb)/2,PI/2],focus:[D9.xb+4,D9.zb+6,26],
    area:[[182,D9.zt,252,D9.zb],[D9.xb,D9.zt,D9.xe,D9.end]],
    ist:'Yönetmelik (md. 34/2-ı): Geri giderken şeridini koruyarak köşeden 90 derecelik dönüşü tek hamlede yapman istenir. Ara verip ileri gitmek ikinci hamle sayılır.',
    tips:['Geri vitese tak, sağ aynadan köşeyi izle.','Aracın arkası köşeyi geçince direksiyonu sağa çevir.','Araç sağdaki şeride dik olunca direksiyonu düzelt.','Çizgilere basmadan geri devam et ve dur.'],
    errs:[['r','Şeritten çıkmak, çarpmak'],['y','İkinci hamle yapmak, çizgiye basmak']],
-   setup(L){L.rev=0},tick(L){if(V.v<-.1)L.rev=1;if(L.rev&&V.v>.15&&L.si<2)err('y','tek_hamle',true)},
+   setup(L){L.rev=0},tick(L){if(V.v<-.1)L.rev=1;if(L.rev&&V.v>.15&&L.si<2)err('y','tek_hamle',true);if(L.si===3&&!V.hb&&V.v>.3&&!L.exitChk){L.exitChk=1;if(!L.exSig&&V.sig!==1)err('y','manevra_sinyal',true)}if(L.si===3&&V.sig===1)L.exSig=1},
    meter(){return 'Açı<b>'+Math.round(dev(PI/2))+'° / 90°</b>'},
    steps:[
     {t:'Geri vitese tak ve aynalardan kontrol et.',ok:()=>V.gear==='R'},
     {t:'Geri giderken köşeden sağa dön; tek hamlede sağdaki şeride gir.',x:'Sağ aynada köşeyi izle, aracın arkası köşeyi geçince direksiyonu sağa çevir.',mirror:1,ok:()=>dev(0)<8&&corners(V).every(q=>q[0]>=D9.xb-.3&&q[0]<=D9.xe+.3&&q[1]>D9.zt)},
-    {t:'Dur ve el frenini çek.',ok:()=>stopped()&&V.hb,stop:1}]});
+    {t:'Dur ve el frenini çek.',ok:()=>stopped()&&V.hb},
+    {t:'İleri vitese tak, sağa sinyal ver, el frenini indir; ileri çıkıp sağa dönerek ana yola gir.',x:'Dönüşte arka teker köşedeki koniye yaklaşır; geniş dön.',ok:()=>!V.hb&&dev(PI/2)<12&&V.x>D9.xe+6},
+    {t:'Şeridinde ilerle ve dur.',ok:()=>stopped()&&frontX()<251.5,stop:1}]});
   // 4) %7 RAMPA
   out.push({id:p+'rampa',veh,name:'%7 eğimde kalkış',icon:'rampa',d:'Yokuşta dur, 30 sn bekle, geri kaçırmadan kalk.',start:[R.a-10-G.d.FR+8-0,R.zc,PI/2],focus:[R.b,R.zc,30],area:[[5,R.zc-R.hw,122,R.zc+R.hw]],sig:{when:'move',dir:-1,sev:'y',key:'kalkis_sinyal'},
    ist:'Yönetmelik (md. 34/2-d): Yüzde 7 eğimli yolda aracı durdurman, 30 saniye beklemen ve aracı geri kaçırmadan yeniden hareket ettirmen istenir.',
@@ -866,8 +883,8 @@ function buildAgir(){
    rectLines(P.x1,P.zs,P.x2,P.zc,Y,null,false);
    solid(5,P.zc,100,P.zc+.3,.18,MAT.conc,'curb');for(let x=5.5;x<100;x+=1)box(1,.2,.3,(x|0)%2?MAT.curbR:MAT.curbW,x,.1,P.zc+.15);box(95,.15,5,MAT.conc,52.5,.075,P.zc+2.8);
    for(const [x,z] of [[P.x1,P.zs],[P.x1,P.zc-.25],[P.x1-.6,(P.zs+P.zc)/2]])cone(x,z,id);
-   {const car=decorCar('#2f5fa8');car.position.set(P.x2+3.2,0,(P.zs+P.zc)/2+.1);car.rotation.y=-PI/2;add(mergeGroup(car));OBST.push({cx:P.x2+3.2,cz:(P.zs+P.zc)/2+.1,hx:2.1,hz:.95,rot:PI/2,kind:'car',lvl:id})}
-   {const car=decorCar('#9aa1a8');car.position.set(P.x1-3.6,0,(P.zs+P.zc)/2+.1);car.rotation.y=-PI/2;add(mergeGroup(car));OBST.push({cx:P.x1-3.6,cz:(P.zs+P.zc)/2+.1,hx:2.1,hz:.95,rot:PI/2,kind:'car',lvl:id})}
+   {const car=decorCar('#2f5fa8');car.position.set(P.x2+3.2,0,(P.zs+P.zc)/2+.1);car.rotation.y=-PI/2;add(mergeGroup(car));OBST.push({cx:P.x2+3.2,cz:(P.zs+P.zc)/2+.1,hx:2.1,hz:.95,rot:0,kind:'car',lvl:id})}
+   {const car=decorCar('#9aa1a8');car.position.set(P.x1-3.6,0,(P.zs+P.zc)/2+.1);car.rotation.y=-PI/2;add(mergeGroup(car));OBST.push({cx:P.x1-3.6,cz:(P.zs+P.zc)/2+.1,hx:2.1,hz:.95,rot:0,kind:'car',lvl:id})}
    decal('1,5 × ARAÇ BOYU',(P.x1+P.x2)/2,P.zs+G.Ws/2,Math.min(8,G.Ls*.7),1.3,0,'#ffc21a');
    const gp=signTex([['GERİ PARK','800 80px'],['ALANI','800 80px']],'#f4f4f0','#1b1d21',256,256);const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6),new THREE.MeshStandardMaterial({map:gp,side:THREE.DoubleSide}));sp.position.set(P.x1-1,2.4,P.zc+1.2);add(sp);box(.1,2.4,.1,M('#8a9199',{metalness:.6}),P.x1-1,1.2,P.zc+1.25);
    GSTEP=[0];stopMarker(P.x2+1.5+G.d.RR+G.d.FR,P.lane,'ÖN TAMPON',id);GSTEP=[2];guideZone(P.x1+.2,P.zs+.1,P.x2-.2,P.zc-.15,'#22c55e',id);GSTEP=null}
@@ -883,6 +900,7 @@ function buildAgir(){
    paint(182,D9.zt,252,D9.zt,W,id,true);paint(182,D9.zb,D9.xb,D9.zb,W,id,true);paint(D9.xe,D9.zb,252,D9.zb,W,id,true);
    paint(D9.xb,D9.zb,D9.xb,D9.end,W,id,true);paint(D9.xe,D9.zb,D9.xe,D9.end,W,id,true);paint(D9.xb,D9.end,D9.xe,D9.end,Y,null,false,.3);
    for(let z=D9.zb+4;z<D9.end;z+=6){cone(D9.xb-.45,z,id);cone(D9.xe+.45,z,id)}cone(D9.xb-.45,D9.zb+.45,id);cone(D9.xe+.45,D9.zb+.45,id);
+   for(let x=186;x<=250;x+=8)cone(x,D9.zt-.45,id);for(const x of [186,D9.xe+6,250])cone(x,D9.zb+.45,id);
    hintPost(D9.xe+.9,D9.zb+1.2,'KÖŞE',id);decal('90°',D9.xb+D9.W/2,D9.end-4,2.6,1.3,0,'#f2f2ee')}
    bayEnd()}
   // ---- %7 RAMPA ----
@@ -895,6 +913,7 @@ function buildAgir(){
     OBST.push({cx:(R.a+R.d)/2,cz:z,hx:(R.d-R.a)/2,hz:.15,rot:0,kind:'wall',lvl:id});paint(5,zc+sz*hw,R.a,zc+sz*hw,W,id,true);paint(R.d,zc+sz*hw,122,zc+sz*hw,W,id,true)}
    const dx=R.a+15,dl=new THREE.Mesh(new THREE.PlaneGeometry(.35,hw*2-.3),new THREE.MeshBasicMaterial({color:'#ffc21a'}));dl.rotation.x=-PI/2;const dg=new THREE.Group();dg.add(dl);dg.position.set(dx,H*(dx-R.a)/(R.b-R.a)+.03,zc);dg.rotation.z=ang;add(dg);
    const st=signTex([['%7','800 110px'],['EĞİM','800 70px']],'#ffc21a','#1b1d21',256,256);const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.4),new THREE.MeshStandardMaterial({map:st,side:THREE.DoubleSide}));sp.position.set(R.a-2,2.4,zc-hw-1.2);add(sp);box(.1,2.3,.1,M('#8a9199',{metalness:.6}),R.a-2,1.15,zc-hw-1.25);
+   for(const x of [8,16,24,32,114,120])for(const sz of [-1,1])cone(x,zc+sz*(hw+.45),id);
    paint(118,zc-hw+.2,118,zc+hw-.2,Y,null,false,.3)}
   bayEnd();
   // ---- ANİ FREN ----
@@ -948,6 +967,8 @@ function physics(dt){const S=spec(),v=V,moto=state.veh==='moto',hv=!!HV[state.ve
 
 /* =================== HATA SİSTEMİ =================== */
 const EXPL={
+ hava:['Hava basıncını kontrol etmedin','Ağır vasıtada kalkıştan önce hava basıncı göstergesine bak. Basınç yeterli değilse frenler tam çalışmaz.'],
+ dorse:['Dorse bağlantısını kontrol etmedin','Tırla harekete geçmeden önce dorse kilidini, hava ve elektrik bağlantılarını kontrol et.'],
  tek_hamle:['Dönüşü tek hamlede yapmadın','Yönetmeliğe göre geri geri 90° dönüş tek hamlede yapılır. Dönüşe başlamadan aracı köşeye göre doğru konumla; geri giderken durup ileri gitmek ikinci hamledir.'],
  durma_mesafesi:['Durma mesafesi 20 metreyi aştı','CE sınıfında 30 km/sa hızda “DUR” komutundan sonra en fazla 20 metrede durman gerekir. Komutu duyar duymaz frene tam bas.'],
  makas:['Dorseyi makaslattın','Geri giderken dorse ile çekici arasındaki açı çok büyüdü. Direksiyonu kısa ve küçük hareketlerle çevir; açı büyüyünce dur, biraz ileri çekip düzelt.'],
@@ -1131,7 +1152,7 @@ const LV=[
 LV.push(...hvLevels());const HVIDS=LV.filter(l=>HV[l.veh]).map(l=>l.id);const ORDER=['aracbilgi','rampa','lpark','paralel','udonus','geri25','anifren','mslalom','msekiz','mcizgi','mdonus','mfren'].concat(HVIDS);LV.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 const LVM={};LV.forEach(l=>LVM[l.id]=l);
 const FULL={car:['aracbilgi','rampa','lpark','paralel','udonus','geri25','anifren'],moto:['mslalom','msekiz','mcizgi','mdonus','mfren']};for(const v of ['truck','bus','tir'])FULL['agir_'+v]=HVIDS.filter(id=>LVM[id].veh===v);
-const PREP={car:[['k','Emniyet kemeri','r','kemer'],['a','Aynalar','y','ayna'],['s','Koltuk ayarı','y','koltuk']],moto:[['h','Kask','r','kask'],['a','Aynalar','y','ayna']]};PREP.truck=PREP.bus=PREP.tir=PREP.car;
+const PREP={car:[['k','Emniyet kemeri','r','kemer'],['a','Aynalar','y','ayna'],['s','Koltuk ayarı','y','koltuk']],moto:[['h','Kask','r','kask'],['a','Aynalar','y','ayna']]};PREP.truck=PREP.bus=PREP.car.concat([['p','Hava basıncı','y','hava']]);PREP.tir=PREP.truck.concat([['d','Dorse bağlantısı','r','dorse']]);
 
 /* =================== SAHNE NESNELERİ =================== */
 let sun,hemi,ghost,refM,ribbon,ribbonGeo;
@@ -1453,6 +1474,7 @@ function boot(){try{prog(.15,'Dokular hazırlanıyor…');makeTextures();makeMat
  setShift('paralel');V=makeV(41.5,15.25,-PI/2);syncVeh(0);prog(1,'Hazır');requestAnimationFrame(loop);const t0=performance.now();setTimeout(()=>{$('load').classList.add('ready')},Math.max(0,2300-(performance.now()-BOOT0)));
  $('lgo').onclick=()=>{auInit();SFX2.start();setTimeout(SFX2.whoosh,350);state.intro=performance.now();$('load').classList.add('off')}}
  catch(e){lmsg.textContent='Hata: '+e.message;console.error(e)}}
-window.PU={ig:openIG,ORB,get stopm(){return STOPM.map(m=>[m.visible,m.userData.lvl,m.userData.st])},get buf(){return Object.keys(BUF)},get idle(){return !!AU.idle},scene,rinfo(){return R.info.render},qc(){quizCam(.1);return [cam.position.toArray(),camT.toArray()]},cam,get car(){return carObj.car},sim(sec){const dt=1/60;for(let i=0;i<sec*60&&state.run;i++){kbSteer(dt);state.t+=dt;levelTick(dt)}return {x:V.x,z:V.z,a:V.a*180/PI,v:V.v,si:state.lvl.si,r:E.r.map(e=>e.key),y:E.y.map(e=>e.key),b:E.b.map(e=>e.key),run:state.run,mode:state.mode}},state,IN,get V(){return V},get E(){return E},LV,LVM,openBrief,startLevel,setGear,setHb,setSig,setHz,mirror,finish,toMenu};
-{const fl=document.fonts?Promise.all(['400 15px Barlow','600 15px Barlow','700 15px Barlow','700 40px "Barlow Condensed"','800 40px "Barlow Condensed"'].map(f=>document.fonts.load(f).catch(()=>0))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,1800))]).then(()=>setTimeout(boot,30))}
+window.PU={EXPL,ig:openIG,ORB,get stopm(){return STOPM.map(m=>[m.visible,m.userData.lvl,m.userData.st])},get buf(){return Object.keys(BUF)},get idle(){return !!AU.idle},scene,rinfo(){return R.info.render},qc(){quizCam(.1);return [cam.position.toArray(),camT.toArray()]},cam,get car(){return carObj.car},sim(sec){const dt=1/60;for(let i=0;i<sec*60&&state.run;i++){kbSteer(dt);state.t+=dt;levelTick(dt)}return {x:V.x,z:V.z,a:V.a*180/PI,v:V.v,si:state.lvl.si,r:E.r.map(e=>e.key),y:E.y.map(e=>e.key),b:E.b.map(e=>e.key),run:state.run,mode:state.mode}},state,IN,get V(){return V},get E(){return E},LV,LVM,openBrief,startLevel,setGear,setHb,setSig,setHz,mirror,finish,toMenu};
+const PUICON=new Image();const PUIC_P=new Promise(r=>{PUICON.onload=PUICON.onerror=r});PUICON.src='pu-icon.png';
+{const fl=document.fonts?Promise.all([PUIC_P,'400 15px Barlow','600 15px Barlow','700 15px Barlow','700 40px "Barlow Condensed"','800 40px "Barlow Condensed"'].map(f=>document.fonts.load(f).catch(()=>0))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,1800))]).then(()=>setTimeout(boot,30))}
 })();
