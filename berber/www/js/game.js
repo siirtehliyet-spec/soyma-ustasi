@@ -114,7 +114,7 @@ const has = id => S.un.indexOf(id) >= 0;
 /* ---------- dünya kurulumu ---------- */
 let world = null; // sahne kökü (şube değişince yeniden kurulur)
 let chairs = [], bench = null, register = null, washSpot = null, pads = [], staff = [], customers = [], fx = [], walls = {};
-let player = null;
+let player = null; let SOLIDS = []; // oyuncunun içinden geçemeyeceği eşyalar [x, z, yarıGen, yarıDer]
 const floorTex = {};
 function tileTex(a, b) {
   const k = a + b; if (floorTex[k]) return floorTex[k];
@@ -137,7 +137,7 @@ function wall(x0, z0, x1, z1, h, mat, key) {
 function buildWorld(keep) {
   const old = keep ? customers.slice() : null;
   if (world) { scene.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-  world = new T.Group(); scene.add(world); chairs = []; pads = []; staff = []; customers = []; if (!keep) spawnT = .6; walls = {}; fx = [];
+  world = new T.Group(); scene.add(world); SOLIDS = []; chairs = []; pads = []; staff = []; customers = []; if (!keep) spawnT = .6; walls = {}; fx = [];
   const th = theme(), wm = M(th.wall), tm = M(th.trim), low = M(th.wall, { transparent: true, opacity: .55 });
   // dış zemin
   const g = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ map: (() => { const t = canvasTex(128, 128, (c) => { c.fillStyle = '#b9b1a5'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#a39a8d'; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.strokeRect((i % 2) * 32, i * 32, 64, 32); c.strokeRect((i % 2) * 32 + 64, i * 32, 64, 32); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(30, 30); return t; })(), roughness: .95 })); g.rotation.x = -PI / 2; g.position.y = -.01; g.receiveShadow = true; world.add(g);
@@ -188,7 +188,7 @@ function buildWorld(keep) {
 }
 
 function makeChair(d, i) {
-  const g = new T.Group(); g.position.set(d.p[0], 0, d.p[1]); world.add(g);
+  const g = new T.Group(); g.position.set(d.p[0], 0, d.p[1]); world.add(g); SOLIDS.push([d.p[0], d.p[1], .68, .62]);
   const red = M(d.vip ? '#c9a227' : '#b3262e', d.vip ? { metalness: .5, roughness: .35 } : {}), chrome = M('#cfd3d8', { metalness: .7, roughness: .25 });
   cyl(.45, .55, .12, chrome, 0, .06, 0, g); cyl(.1, .1, .5, chrome, 0, .35, 0, g);
   box(1.1, .25, 1, red, 0, .7, .05, g); box(1.1, 1, .22, red, 0, 1.25, -.42, g); box(.18, .3, .9, red, -.55, .95, .05, g); box(.18, .3, .9, red, .55, .95, .05, g);
@@ -233,9 +233,9 @@ function shelf(x, z, rotY, par) {
   for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const h = rnd(.22, .34); const b = cyl(.06, .07, h, M(cols[(i + r * 2) % 6], { roughness: .35 }), -.7 + i * .28, 1.34 + r * .5 + h / 2, 0, g, 10); cyl(.03, .03, .06, M('#2B2320'), 0, h / 2 + .03, 0, b, 8); }
   return g;
 }
-function plant(x, z, s, par) { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1); (par || world).add(g); cyl(.28, .22, .45, M('#c2703d'), 0, .22, 0, g); for (let i = 0; i < 7; i++) { const l = sph(.24, M(i % 2 ? '#3f8a3a' : '#4fa24a'), Math.cos(i * 1.7) * .16, .62 + (i % 3) * .16, Math.sin(i * 1.7) * .16, g); l.scale.set(1, 1.5, 1); } return g; }
+function plant(x, z, s, par) { SOLIDS.push([x, z, .32 * (s || 1), .32 * (s || 1)]); const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1); (par || world).add(g); cyl(.28, .22, .45, M('#c2703d'), 0, .22, 0, g); for (let i = 0; i < 7; i++) { const l = sph(.24, M(i % 2 ? '#3f8a3a' : '#4fa24a'), Math.cos(i * 1.7) * .16, .62 + (i % 3) * .16, Math.sin(i * 1.7) * .16, g); l.scale.set(1, 1.5, 1); } return g; }
 function trolley(x, z) {
-  const g = new T.Group(); g.position.set(x, 0, z); world.add(g); const ch = M('#cfd3d8', { metalness: .6, roughness: .3 });
+  const g = new T.Group(); g.position.set(x, 0, z); world.add(g); SOLIDS.push([x, z, .36, .28]); const ch = M('#cfd3d8', { metalness: .6, roughness: .3 });
   cyl(.03, .03, .9, ch, 0, .45, 0, g, 6); box(.6, .05, .45, M('#2B2320'), 0, .9, 0, g); box(.6, .05, .45, M('#2B2320'), 0, .5, 0, g);
   cyl(.05, .06, .2, M('#2f6fd6', { roughness: .3 }), -.18, 1.02, 0, g, 8); cyl(.05, .06, .16, M('#e23b3b', { roughness: .3 }), -.04, 1, .08, g, 8);
   box(.18, .06, .1, M('#2B2320'), .16, .96, -.05, g); cyl(.02, .02, .25, M('#2B2320'), .16, 1.03, .06, g, 6); // fön makinesi
@@ -269,7 +269,7 @@ function decorate() {
   const walk = new T.Mesh(new T.PlaneGeometry(40, 2.6), M('#d8d2c8')); walk.rotation.x = -PI / 2; walk.position.set(4, .005, 5.4); walk.receiveShadow = true; world.add(walk);
   shopFront(-10.5, 4, 8, 'FIRIN', '#e85d3c', '#f2d9b5'); shopFront(19, 4, 8, 'MARKET', '#3fae4f', '#dfe7ee');
   lampPost(-4.6, 6.4); lampPost(7.5, 6.4); tree(-7.2, 6.2); tree(15.2, 6.2);
-  const ob = new T.Group(); ob.position.set(10, 0, 6.2); world.add(ob); box(1.8, .1, .5, M('#8a5a3a'), 0, .5, 0, ob); box(1.8, .5, .1, M('#8a5a3a'), 0, .8, -.25, ob); box(.1, .5, .5, M('#2B2320'), -.8, .25, 0, ob); box(.1, .5, .5, M('#2B2320'), .8, .25, 0, ob);
+  SOLIDS.push([10, 6.2, .95, .3], [-4.6, 6.4, .15, .15], [7.5, 6.4, .15, .15]); const ob = new T.Group(); ob.position.set(10, 0, 6.2); world.add(ob); box(1.8, .1, .5, M('#8a5a3a'), 0, .5, 0, ob); box(1.8, .5, .1, M('#8a5a3a'), 0, .8, -.25, ob); box(.1, .5, .5, M('#2B2320'), -.8, .25, 0, ob); box(.1, .5, .5, M('#2B2320'), .8, .25, 0, ob);
   // giriş paspası
   const mat = new T.Mesh(new T.PlaneGeometry(2.2, 1.1), new T.MeshBasicMaterial({ map: canvasTex(220, 110, (c) => { c.fillStyle = '#7b1e2b'; c.fillRect(0, 0, 220, 110); c.strokeStyle = '#ffc93c'; c.lineWidth = 6; c.strokeRect(8, 8, 204, 94); c.fillStyle = '#ffc93c'; c.font = '800 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HOŞ GELDİN', 110, 58); }) }));
   mat.rotation.x = -PI / 2; mat.position.set(0, .02, 3.1); world.add(mat);
@@ -277,12 +277,12 @@ function decorate() {
   shelf(-5.65, -3.6, PI / 2); clock(-2.3, 2.2, -7.82); poster(-5.8, 1.3, .9, 'FADE', '#2f6fd6', PI / 2); 
   plant(5.35, 3.3, .9); plant(-5.35, -7.3, .9);
   const rack = new T.Group(); rack.position.set(-5.3, 0, 3.2); world.add(rack); cyl(.04, .05, 1.9, M('#2B2320'), 0, .95, 0, rack, 6); sph(.18, M('#c0577a'), .14, 1.65, 0, rack).scale.set(1, 1.6, .6); sph(.16, M('#3a9ab8'), -.12, 1.55, .05, rack).scale.set(1, 1.7, .6);
-  const tb = new T.Group(); tb.position.set(-4.4, 0, 2.5); world.add(tb); cyl(.35, .35, .06, M('#8a5a3a'), 0, .55, 0, tb); cyl(.05, .05, .55, M('#2B2320'), 0, .27, 0, tb, 6); box(.3, .02, .22, M('#e23b3b'), -.08, .6, 0, tb).rotation.y = .3; box(.3, .02, .22, M('#2f6fd6'), .08, .62, .04, tb).rotation.y = -.2;
+  SOLIDS.push([-4.4, 2.5, .4, .4], [-5.3, 3.2, .25, .25]); const tb = new T.Group(); tb.position.set(-4.4, 0, 2.5); world.add(tb); cyl(.35, .35, .06, M('#8a5a3a'), 0, .55, 0, tb); cyl(.05, .05, .55, M('#2B2320'), 0, .27, 0, tb, 6); box(.3, .02, .22, M('#e23b3b'), -.08, .6, 0, tb).rotation.y = .3; box(.3, .02, .22, M('#2f6fd6'), .08, .62, .04, tb).rotation.y = -.2;
   chairs.forEach(ch => { if (ch.id === 'c1' || ch.id === 'c2') trolley(ch.pos.x - .95, ch.pos.z - 1); });
   if (has('r2')) { shelf(13.65, -3.2, -PI / 2); plant(13.3, 3.3, .9); poster(9.9, 1.8, -7.8, 'KLASİK', '#e85d3c'); chairs.forEach(ch => { if (ch.id === 'c3' || ch.id === 'c4') trolley(ch.pos.x - .95, ch.pos.z - 1); }); }
   if (has('r3')) {
     poster(-3.6, 1.8, -15.8, 'SAKAL', '#c9a227'); plant(-5.3, -15.3, 1.1); plant(13.3, -15.3, 1.1);
-    const sofa = new T.Group(); sofa.position.set(10.5, 0, -12); world.add(sofa); const vel = M('#7b1e2b'); box(3, .45, 1, vel, 0, .35, 0, sofa); box(3, .7, .3, vel, 0, .8, -.4, sofa); box(.3, .6, 1, vel, -1.4, .55, 0, sofa); box(.3, .6, 1, vel, 1.4, .55, 0, sofa);
+    SOLIDS.push([10.5, -12, 1.6, .6]); const sofa = new T.Group(); sofa.position.set(10.5, 0, -12); world.add(sofa); const vel = M('#7b1e2b'); box(3, .45, 1, vel, 0, .35, 0, sofa); box(3, .7, .3, vel, 0, .8, -.4, sofa); box(.3, .6, 1, vel, -1.4, .55, 0, sofa); box(.3, .6, 1, vel, 1.4, .55, 0, sofa);
     const tv = box(2, 1.1, .08, M('#111', { roughness: .2 }), 10.5, 2, -15.8, world); const scr = new T.Mesh(new T.PlaneGeometry(1.85, .95), new T.MeshBasicMaterial({ color: '#3a9ab8' })); scr.position.set(10.5, 2, -15.75); world.add(scr);
   }
 }
@@ -557,7 +557,7 @@ function solid(x, z) { // mobilya çarpışması
   const pts = [[register.g.position.x, register.g.position.z, 1.25, .65]];
   if (bench) pts.push([bench.g.position.x, bench.g.position.z, .6, 1.9]);
   if (washSpot) pts.push([washSpot.g.position.x, washSpot.g.position.z, .75, .6]);
-  return pts.some(p => Math.abs(x - p[0]) < p[2] && Math.abs(z - p[1]) < p[3]);
+  return pts.concat(SOLIDS).some(p => Math.abs(x - p[0]) < p[2] + .22 && Math.abs(z - p[1]) < p[3] + .22);
 }
 function updatePlayer(dt) {
   let ix = joy.dx, iz = joy.dy; if (keys.ArrowLeft || keys.a) ix = -1; if (keys.ArrowRight || keys.d) ix = 1; if (keys.ArrowUp || keys.w) iz = -1; if (keys.ArrowDown || keys.s) iz = 1;
