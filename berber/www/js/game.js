@@ -479,7 +479,7 @@ function payToRegister(v) {
 let collectT = 0;
 function updateMoney(dt) {
   const rp = register.g.position, pp = player.o.position; // tezgahın herhangi bir yanından toplanır
-  const near = Math.max(0, Math.abs(pp.x - rp.x) - 1.1) ** 2 + Math.max(0, Math.abs(pp.z - rp.z) - .5) ** 2 < .9 * .9;
+  const near = Math.max(0, Math.abs(pp.x - rp.x) - 1.1) ** 2 + Math.max(0, Math.abs(pp.z - rp.z) - .5) ** 2 < 1.3 * 1.3;
   const cashier = staff.find(s => s.kind === 'cash');
   collectT -= dt;
   if (register.money > 0 && (near || (cashier && collectT <= 0))) {
@@ -631,10 +631,14 @@ $('btnSet').onclick = () => { paused = true; $('panel').style.display = 'flex'; 
 $('clsB').onclick = () => { paused = false; $('panel').style.display = 'none'; };
 const setBtns = () => { $('sndB').textContent = '🔊 Ses: ' + (S.snd ? 'Açık' : 'Kapalı'); $('hapB').textContent = '📳 Titreşim: ' + (S.hap ? 'Açık' : 'Kapalı'); };
 $('sndB').onclick = () => { S.snd = S.snd ? 0 : 1; save(); setBtns(); }; $('hapB').onclick = () => { S.hap = S.hap ? 0 : 1; save(); setBtns(); };
-$('rstB').onclick = () => { let ok = true; try { ok = confirm('Tüm ilerleme silinsin mi?'); } catch (e) {} if (ok) { S = { m: 0, lvl: 1, un: [], snd: S.snd, hap: S.hap, tut: 0 }; save(); buildWorld(); paused = false; $('panel').style.display = 'none'; } };
+let rstArm = 0; $('rstB').onclick = () => { if (!rstArm) { rstArm = 1; $('rstB').textContent = '⚠️ Emin misin? Tekrar bas'; $('rstB').style.background = '#ff5a4e'; $('rstB').style.color = '#fff'; setTimeout(() => { rstArm = 0; $('rstB').textContent = '🗑️ Sıfırdan başla'; $('rstB').style.background = ''; $('rstB').style.color = ''; }, 3000); return; } rstArm = 0; $('rstB').textContent = '🗑️ Sıfırdan başla'; $('rstB').style.background = ''; $('rstB').style.color = ''; { S = { m: 0, lvl: 1, un: [], snd: S.snd, hap: S.hap, tut: 0 }; save(); buildWorld(); paused = false; $('panel').style.display = 'none'; } };
 setBtns();
+// uygulama arka plana geçince oyun ve ses dursun, kayıt alınsın
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (AC && AC.state === 'running') AC.suspend(); last = performance.now(); } else { last = performance.now(); if (AC && AC.state === 'suspended' && S.snd) AC.resume(); } });
+addEventListener('pagehide', save);
+setInterval(save, 5000);
 
 buildWorld();
 requestAnimationFrame(loop);
-window.BU = { step: dt => { running = true; updateTips(dt); updatePlayer(dt); updateCustomers(dt); updateMoney(dt); updatePads(dt); updateFx(dt); }, get chairs() { return chairs; }, get register() { return register; }, get staff() { return staff; },  S, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(u); }, joy };
+window.BU = { worldCount: () => { let n = 0; world.traverse(() => n++); return n; }, fxCount: () => fx.length, step: dt => { running = true; updateTips(dt); updatePlayer(dt); updateCustomers(dt); updateMoney(dt); updatePads(dt); updateFx(dt); }, get chairs() { return chairs; }, get register() { return register; }, get staff() { return staff; },  S, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(u); }, joy };
 })();
