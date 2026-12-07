@@ -17,7 +17,8 @@ for app in apps:
             if (t.get('relationships',{}).get('territory',{}).get('data') or {}).get('id') == terr: ta = t; break
         url = j.get('links', {}).get('next')
     if not ta: print(name, terr, 'listede yok'); continue
-    if not ta['attributes'].get('available'): print(name, terr, 'zaten kapalı'); continue
+    print('ATTR', name, ta['attributes'])
+    if ta['attributes'].get('available') is False: print(name, terr, 'zaten kapalı'); continue
     r = requests.patch(f"{H}/v1/territoryAvailabilities/{ta['id']}", headers=h(), json={'data': {'type': 'territoryAvailabilities', 'id': ta['id'], 'attributes': {'available': False}}})
     print(name, terr, 'KAPATILDI' if r.status_code < 300 else f'HATA {r.status_code} {r.text[:400]}')
     if r.status_code >= 300: fail = 1
