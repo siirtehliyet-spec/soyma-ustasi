@@ -24,10 +24,10 @@ function tone(f, d, type, vol, slide) {
   if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
   g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02);
 }
-function snip() {
+function snip(vol) {
   if (!S.snd) return; const a = ac(); if (!a) return; const t = a.currentTime, n = a.sampleRate * .05, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
-  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .25;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .25 * (vol == null ? 1 : vol);
   s.buffer = b; s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
 }
 const coin = () => tone(rnd(1150, 1350), .09, 'square', .05, 1800);
@@ -439,7 +439,7 @@ function updateCustomers(dt) {
         const by = ch.staff ? ch.staff : near ? 'me' : null;
         if (by) {
           c.prog += dt / cutTime() * (by === 'me' ? 1 : .75); c.cutting = by;
-          if (Math.random() < dt * 9) { snip(); hairBit(c); }
+          if (Math.random() < dt * 9) { hairBit(c); if (by === 'me') snip(); else if (Math.random() < .25) snip(.12 / Math.max(1, staff.length * .5)); } // usta: tam ses, çıraklar: çok kısık ve seyrek
           c.p.messy.scale.setScalar(Math.max(.05, 1 - c.prog)); c.p.messy.position.y = -c.prog * .1;
           if (c.prog >= 1) { c.state = 'walk'; c.slot = 'pay'; ch.occ = null; c.p.sit = 0; c.p.messy.visible = false; c.price = priceFor(ch); floatText(o, pick(['Harika!', 'Süper!', 'Çok iyi!']), '#46b35a'); hap(15); S.cuts = (S.cuts || 0) + 1;
             const dest = washSpot ? washSpot.pos : register.pos.clone().add(new T.Vector3(rnd(-.6, .6), 0, rnd(0, .4)));
