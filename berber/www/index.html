@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Berber Ustası</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:5}
+.pill{background:rgba(255,255,255,.95);border-radius:22px;padding:8px 16px;font-weight:800;font-size:20px;color:#2b2320;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:6px}
+#money .ic{display:inline-block;width:24px;height:16px;background:#3fae4f;border-radius:3px;border:2px solid #2b8a3b;position:relative}
+#money .ic:after{content:"";position:absolute;left:7px;top:2px;width:6px;height:8px;border-radius:50%;background:#bfe8c4}
+#lvl{font-size:15px;background:#ffd34d}
+#btnSet{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.95);font-size:20px;z-index:6;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+#joy{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.45);display:none;z-index:4;pointer-events:none;transform:translate(-50%,-50%)}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.9)}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,0) scale(.8);background:#ffd34d;color:#2b2320;font-weight:900;font-size:22px;padding:12px 22px;border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.2);opacity:0;transition:.25s;z-index:7;pointer-events:none;text-align:center;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;color:#fff;font-weight:800;font-size:18px;text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none;z-index:5;transition:opacity .4s}
+#start{position:fixed;inset:0;z-index:20;background:linear-gradient(#3a2c27,#1e1714);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
+#start h1{font-size:46px;margin:6px 0 4px;letter-spacing:.5px}
+#start h1 span{color:#ffd34d}
+#start p{opacity:.8;font-size:16px;margin:0 0 30px;max-width:320px;line-height:1.4}
+.pole{width:34px;height:110px;border-radius:17px;background:repeating-linear-gradient(-35deg,#e23b3b 0 14px,#fff 14px 28px,#2f6fd6 28px 42px,#fff 42px 56px);border:5px solid #ddd;box-shadow:0 0 0 4px #888 inset;animation:pole 1s linear infinite;background-size:100% 80px}
+@keyframes pole{to{background-position:0 80px}}
+.big{border:0;border-radius:20px;background:#ffd34d;color:#2b2320;font-weight:900;font-size:24px;padding:16px 46px;box-shadow:0 6px 0 #c99a12}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a12}
+#panel{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center}
+#panel .box{background:#fff8ee;border-radius:24px;padding:22px;width:min(330px,88vw);text-align:center;color:#2b2320}
+#panel h2{margin:0 0 14px}
+#panel button{display:block;width:100%;margin:8px 0;border:0;border-radius:14px;padding:13px;font-size:17px;font-weight:800;background:#efe4d3;color:#2b2320}
+#panel button.y{background:#ffd34d}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><div class="pill" id="money"><span class="ic"></span><b id="mv">0</b></div><div class="pill" id="lvl">Şube 1</div></div>
+<button id="btnSet">⚙️</button>
+<div id="joy"><div id="knob"></div></div>
+<div id="toast"></div>
+<div id="hint">Parmağını sürükleyerek yürü</div>
+<div id="start">
+  <div class="pole"></div>
+  <h1>Berber <span>Ustası</span></h1>
+  <p>Müşterilerin saçını kes, parayı topla, dükkanını büyüt! Yeni koltuklar aç, çırak tut, yeni şubelere geç.</p>
+  <button class="big" id="go">OYNA</button>
+</div>
+<div id="panel"><div class="box"><h2>Ayarlar</h2>
+  <button id="sndB">🔊 Ses: Açık</button>
+  <button id="hapB">📳 Titreşim: Açık</button>
+  <button id="rstB">🗑️ Sıfırdan başla</button>
+  <button class="y" id="clsB">Devam</button>
+</div></div>
+<script src="js/three.min.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
