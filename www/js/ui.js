@@ -71,7 +71,9 @@ function showcase() { const ids = unlocked(); const id = ids[(Math.random() * id
 function home() { GM = null; clearInterval(timerI); show('home'); modesUI(); showcase(); E.paused = true; }
 function start(mode, id, lvIdx) {
  $('loading').classList.add('on'); closeSheet();
- setTimeout(() => {
+ setTimeout(() => { try { startNow(mode, id, lvIdx); } catch (e) { /* bir kez temizleyip yeniden dene, olmazsa ana ekrana dön */
+  try { E.clear(); startNow(mode, id, lvIdx); } catch (e2) { $('loading').classList.remove('on'); toast('⚠ ' + (e2 && e2.message || e2), 4000); home(); } } }, 60); }
+function startNow(mode, id, lvIdx) {
   GM = { mode, id, lvIdx, score: GM && GM.mode === 'rival' && mode === 'rival' ? GM.score : 0, count: GM && GM.mode === 'rival' && mode === 'rival' ? GM.count : 0, rivalEnd: GM && GM.rivalEnd };
   E.pause(false); const info = E.load(id, { tool: S.tool, thick: S.thick, auto: false, sens: S.sens }); E.setAuto(!!E.TOOLS[S.tool].auto); E.sensRot = S.rot;
   const st = E.st; GM.par = Math.round(10 + 6.5 * st.need * st.total / (st.sizeK * st.sizeK)); E.target = mode === 'rival' ? .9 : .975;
@@ -80,7 +82,7 @@ function start(mode, id, lvIdx) {
   $('loading').classList.remove('on'); show('hud'); hudSetup(info);
   const D = PR.byId[id]; $('pname').innerHTML = `${I.name(id)}<small>${'★'.repeat(D.d)}${'☆'.repeat(5 - D.d)} · ${t('size', D.sz)}</small>`; $('pname').style.opacity = 1; setTimeout(() => $('pname').style.opacity = 0, 2600);
   clearInterval(timerI); timerI = setInterval(tick, 200);
- }, 60); }
+ }
 let timerI = 0;
 function hudSetup() { const st = E.st; $('cTime').hidden = !(GM.limit || GM.mode === 'rival'); $('cScore').hidden = GM.mode !== 'rival'; $('cTough').hidden = st.need < 2; $('cTough').textContent = '🛡 ' + t('tough', st.need);
  $('help').textContent = S.tut < 2 ? t(S.tut ? 'help2' : 'help') : GM.mode === 'perfect' ? t('fireMax', 8) : ''; $('help').style.display = $('help').textContent ? '' : 'none';

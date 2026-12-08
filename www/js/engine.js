@@ -90,7 +90,7 @@ E.load = function (id, opt) {
  E.st = CUR; emit();
  return { D, need, sizeCm: D.sz };
 };
-E.clear = function () { if (!holder) return; while (holder.children.length) { const o = holder.children[0]; holder.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { [].concat(m.material).forEach(mm => { ['map', 'bumpMap', 'roughnessMap', 'emissiveMap'].forEach(k => mm[k] && mm[k].dispose()); mm.dispose(); }); } }); }
+E.clear = function () { if (CUR) { /* iOS: tuval belleğini hemen bırak (yoksa birkaç üründen sonra yeni tuval açılamıyor) */ const z = c => { if (c && c.width) { c.width = 0; c.height = 0; } }; [CUR.color, CUR.bump, CUR.rough, CUR.hint].forEach(z); const M0 = CUR.M; if (M0) [M0.skin, M0.flesh, M0.under].forEach(o => o && (z(o.c), z(o.b))); CUR.fleshPat = CUR.underPat = null; } if (!holder) return; while (holder.children.length) { const o = holder.children[0]; holder.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { [].concat(m.material).forEach(mm => { ['map', 'bumpMap', 'roughnessMap', 'emissiveMap'].forEach(k => mm[k] && mm[k].dispose()); mm.dispose(); }); } }); }
  if (ribbon) dropRibbon(true); pieces.forEach(p => { scene.remove(p.o); p.o.geometry.dispose(); }); pieces.length = 0; CUR = null; E.st = null; };
 E.setTool = function (id) { if (!CUR) return; const D = CUR.D, t = TOOLS[id]; let need = (D.tough || 1); if (D.soft) need += t.soft; if ((D.tough || 1) > 1) need += t.tough; if (CUR.thick) need -= 1; CUR.need = clamp(need, 1, 4); CUR.tool = t; CUR.toolId = id; if (t.auto) CUR.auto = true; emit(); };
 E.setThick = function (on) { if (!CUR) return; CUR.thick = on; E.setTool(CUR.toolId); };
