@@ -1,16 +1,23 @@
-name: App Store derleme bagla
+name: App Store review ek + notes
 on:
   workflow_dispatch:
     inputs:
-      app: { description: 'App ID', required: true }
+      app: { required: true }
+      notes: { required: true }
+      asset_ref: { required: true }
+      asset: { required: true }
 jobs:
-  s:
+  a:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.asset_ref }}", path: assets }
       - run: pip install pyjwt cryptography requests
       - env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 tools/asc_attach.py "${{ inputs.app }}"
+        run: |
+          python3 tools/asc_notes.py "${{ inputs.app }}" "${{ inputs.notes }}"
+          python3 tools/asc_attach.py "${{ inputs.app }}" "assets/${{ inputs.asset }}"

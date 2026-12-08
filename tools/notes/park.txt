@@ -1,0 +1,11 @@
+Purpose and audience: Park Ustası ("Parking Master") is an offline 3D driving and parking practice game for all ages (rated 4+). It recreates the practical driving exam courses used in Turkey (parallel parking, garage parking, ramp start, U-turn, reversing) for cars and, in a separate area, for heavy vehicles (truck, bus, truck with trailer). The player follows the instructor's voice prompts and completes each course without hitting cones or crossing lines. A screen recording of the gameplay is attached.
+
+How to use: No account, login or setup is required. Launch the app, choose a level card and tap to start. Use the on-screen steering wheel, gear (D/R), pedals, handbrake and turn signal buttons. Camera and mirror views can be switched from the buttons at the top. Settings (sound, graphics quality, controls) are available from the gear icon.
+
+External services: None. The app works fully offline. No accounts, ads, analytics, AI services or third-party SDKs that send data. All graphics, sounds and instructor voice prompts are pre-recorded files bundled in the app; nothing is generated at runtime.
+
+Regional differences: None. The app functions identically in all regions.
+
+Third-party material: All vehicles, logos and course designs are original content created for this app. No real brands are used.
+
+In-App Purchase: None. All levels are free.
