@@ -33,12 +33,40 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-a
 #panel h2{margin:0 0 14px}
 #panel button{display:block;width:100%;margin:8px 0;border:0;border-radius:14px;padding:13px;font-size:17px;font-weight:800;background:#efe4d3;color:#2b2320}
 #panel button.y{background:#ffd34d}
+#btnMis{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 10px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.95);font-size:20px;z-index:6;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+#misDot{position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:#ff3b30;border:2px solid #fff;display:none}
+#sub{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
+#sub .pill{font-size:15px;padding:6px 14px;display:none}
+#x2{background:#ffd34d}#combo{background:#ff8a3d;color:#fff}
+#bonus{pointer-events:auto;display:none;border:0;border-radius:20px;padding:9px 18px;font-weight:900;font-size:16px;background:linear-gradient(#ffe27a,#ffb800);color:#2b2320;box-shadow:0 4px 0 #b88400;animation:pulse 1s ease-in-out infinite}
+#bonus.on{display:block}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:12}
+.ov{position:fixed;inset:0;z-index:16;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center}
+.ov .box{background:#fff8ee;border-radius:24px;padding:20px;width:min(350px,90vw);max-height:80vh;overflow:auto;text-align:center;color:#2b2320}
+.ov h2{margin:0 0 12px}
+.ov button{border:0;border-radius:14px;padding:11px 16px;font-size:16px;font-weight:800;background:#efe4d3;color:#2b2320}
+.ov button.y{background:#ffd34d}.ov button:disabled{opacity:.45}
+.ov .wide{display:block;width:100%;margin-top:12px;padding:13px}
+.brow,.mrow{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border-radius:16px;padding:10px;margin:8px 0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.brow.here{outline:3px solid #ffd34d}.brow.lock{opacity:.6}
+.bi{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#2b2320;background:#e6ddd0;flex:none}
+.bt,.mt{flex:1;min-width:0}.bt b,.mt b{display:block;font-size:15px}.bt small,.mt small{opacity:.7;font-size:12px}
+.bar{height:8px;border-radius:4px;background:#e6ddd0;margin:5px 0 3px;overflow:hidden}.bar i{display:block;height:100%;background:#46b35a}
+.streak{display:flex;justify-content:center;gap:5px;margin:2px 0 12px}.streak span{width:30px;height:30px;border-radius:9px;background:#e6ddd0;display:flex;align-items:center;justify-content:center;font-weight:900}.streak span.on{background:#ffd34d}
+#mB{font-size:17px;line-height:1.45}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill" id="money"><span class="ic"></span><b id="mv">0</b></div><div class="pill" id="lvl">Şube 1</div></div>
 <button id="btnSet">⚙️</button>
+<button id="btnMis">📋<span id="misDot"></span></button>
+<div id="sub"><button id="bonus">🎁 Dokun: 90 sn x2 kazanç!</button><div class="pill" id="x2"></div><div class="pill" id="combo"></div></div>
+<div id="fade"></div>
+<div class="ov" id="modal"><div class="box"><h2 id="mT"></h2><div id="mB"></div><button class="y wide" id="mOk">Tamam</button></div></div>
+<div class="ov" id="mapP"><div class="box"><h2>🚕 Şubelerim</h2><div id="mapList"></div><button class="wide" id="mapX">Kapat</button></div></div>
+<div class="ov" id="misP"><div class="box"><h2>📋 Günlük görevler</h2><div id="misList"></div><button class="wide" id="misX">Kapat</button></div></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="toast"></div>
 <div id="hint">Parmağını sürükleyerek yürü</div>
@@ -83,7 +111,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-a
 </g>
 </svg>
   <h1>Berber <span>Ustası</span></h1>
-  <p>Müşterilerin saçını kes, parayı topla, dükkanını büyüt! Yeni koltuklar aç, çırak tut, yeni şubelere geç.</p>
+  <p>Müşterilerin istediği saçı kes, bahşişi kap, dükkanını büyüt! Yeni şubeler aç, araçla şubeler arasında gez.</p>
   <button class="big" id="go">OYNA</button>
 </div>
 <div id="panel"><div class="box"><h2>Ayarlar</h2>
