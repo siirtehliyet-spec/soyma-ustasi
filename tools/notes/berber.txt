@@ -2,6 +2,8 @@
 
 2. Purpose and audience: Berber Ustası ("Barber Master") is an offline casual 3D barbershop management game for all ages (rated 4+). The player walks a barber character around the shop, gives customers haircuts, collects the money they pay, and uses it to unlock new chairs, sections, decorations, staff (apprentices) and new branches.
 
+   New in this build: each branch has its own look and special stations (tea corner, hot towels, hair dye station, coffee bar, massage chair). Customers show their request (short cut, fade, beard, buzz cut, dye) and a patience bar above their head; finished haircuts are visible on the character. Branches stand side by side on the same street: stand on the "ARAÇ ÇAĞIR" (call a car) pad next to the shop door, pick a branch, and a taxi drives the barber past the neighbouring shops to that branch. One of the street buildings is the developer's own driving school (Lider Sürücü Kursu, Siirt) shown only as scenery; it has no links or contact details. There are also daily missions, a daily gift and a free 90-second x2 earnings bonus (no ads, no purchases).
+
 3. How to use: No account, login or setup is required. Launch the app and tap "OYNA" (Play). Drag the on-screen joystick to walk. Stand next to a waiting customer at a chair to cut their hair automatically, then walk to the cash register to collect the money. Stand on the price pads on the floor to buy new chairs, sections, staff and expansions. Settings (sound, vibration, reset) are available from the gear icon.
 
 4. External services: None. The app works fully offline. No accounts, ads, analytics, AI services or third-party SDKs that send data. All graphics and sounds are bundled in the app.
