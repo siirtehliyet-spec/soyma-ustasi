@@ -24,7 +24,8 @@ for _ in range(40):
     if st == 'VALID': break
     time.sleep(30)
 else: print('Derleme işlenmedi'); sys.exit(1)
-if cur and cur['id'] == b['id']: print('Zaten en yeni derleme incelemede.'); sys.exit(0)
+FORCE = len(sys.argv) > 2 and sys.argv[2] == 'force'  # aynı derlemeyle yeniden gönder
+if cur and cur['id'] == b['id'] and not FORCE: print('Zaten en yeni derleme incelemede.'); sys.exit(0)
 # incelemedeki gönderimi iptal et
 subs = req('GET', f'/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=20')['data']
 for s in subs:

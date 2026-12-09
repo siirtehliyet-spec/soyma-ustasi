@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       app_id: { description: 'App Store Connect uygulama kimliği', required: true }
+      force: { description: 'force yazılırsa aynı derlemeyle yeniden gönderir', required: false, default: '' }
 jobs:
   resubmit:
     runs-on: ubuntu-latest
@@ -13,4 +14,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 tools/asc_resubmit.py "${{ inputs.app_id }}"
+        run: python3 tools/asc_resubmit.py "${{ inputs.app_id }}" "${{ inputs.force }}"
