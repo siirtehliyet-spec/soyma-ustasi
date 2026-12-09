@@ -1,0 +1,16 @@
+name: App Store yas derecelendirmesi reklam
+on:
+  workflow_dispatch:
+    inputs:
+      apps: { required: true }
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/asc_agerating.py ${{ inputs.apps }}
