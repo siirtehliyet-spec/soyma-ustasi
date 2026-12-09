@@ -915,7 +915,7 @@ function updateCam(dt) {
   const viaCar = trip && taxi && (trip.ph === 'drive' || trip.ph === 'arrive'), src = viaCar ? taxi.position : player.o.position;
   camT.lerp(new T.Vector3(src.x * F, 0, viaCar ? 6.4 : src.z - 1.2), Math.min(1, dt * (viaCar ? 10 : 5)));
   camK = lerp(camK, viaCar ? 1 : 0, Math.min(1, dt * 3));
-  const port = cam.aspect < .8, h = lerp(port ? 14.5 : 12, 6.2, camK), dz = lerp(port ? 10.8 : 10, port ? 12.5 : 11, camK), ly = lerp(0, 1.9, camK);
+  const port = cam.aspect < .8, h = lerp(port ? 14.5 : 12, port ? 7.6 : 6.2, camK), dz = lerp(port ? 10.8 : 10, port ? 17 : 11, camK), ly = lerp(0, 1.9, camK);
   cam.position.set(camT.x, h, camT.z + dz); cam.lookAt(camT.x, ly, camT.z);
   sun.position.set(camT.x + 6, 18, camT.z + 8); sun.target.position.set(camT.x, 0, camT.z);
 }
