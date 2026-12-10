@@ -53,9 +53,15 @@ var KI={i:"aid",t:"road",m:"engine",a:"hand"};
 /* --- reklam (AdMob) --- */
 var AD={banner:"ca-app-pub-9944945984155251/5769086902",inter:"ca-app-pub-9944945984155251/8284016719"};
 var AM=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob,adOK=false,interReady=false,examsSinceAd=0;
+function startAds(){if(adOK)return;AM.initialize({initializeForTesting:false,maxAdContentRating:"General"}).then(function(){adOK=true;prepInter();banner(true);}).catch(function(){});}
+var attTry=0;
+function askATT(){/* iOS: izin penceresi ancak uygulama tamamen aktifken gösterilir; açılıştan sonra kısa bir gecikmeyle iste */
+ if(!AM.trackingAuthorizationStatus||!AM.requestTrackingAuthorization)return Promise.resolve();
+ return AM.trackingAuthorizationStatus().then(function(r){if(r&&r.status==="notDetermined"){attTry++;return AM.requestTrackingAuthorization().then(function(){return AM.trackingAuthorizationStatus();});}return r;}).catch(function(){return null;});}
 function adInit(){if(!AM)return;
- var p=AM.trackingAuthorizationStatus?AM.trackingAuthorizationStatus().then(function(r){if(r&&r.status==="notDetermined"&&AM.requestTrackingAuthorization)return AM.requestTrackingAuthorization();}).catch(function(){}):Promise.resolve();
- p.then(function(){return AM.initialize({initializeForTesting:false,maxAdContentRating:"General"});}).then(function(){adOK=true;prepInter();banner(true);}).catch(function(){});}
+ function go(){if(document.visibilityState&&document.visibilityState!=="visible")return;document.removeEventListener("visibilitychange",go);
+  setTimeout(function(){askATT().then(function(r){if(r&&r.status==="notDetermined"&&attTry<3){var again=function(){if(document.visibilityState==="visible"){document.removeEventListener("visibilitychange",again);setTimeout(function(){askATT().then(startAds);},800);}};document.addEventListener("visibilitychange",again);setTimeout(function(){askATT().then(startAds);},2500);}else startAds();});},1200);}
+ if(document.readyState==="complete")go();else window.addEventListener("load",go);document.addEventListener("visibilitychange",go);}
 function prepInter(){if(!adOK)return;AM.prepareInterstitial({adId:AD.inter}).then(function(){interReady=true;}).catch(function(){interReady=false;});}
 function showInter(){if(!adOK||!interReady)return;examsSinceAd++;if(examsSinceAd<1)return;examsSinceAd=0;interReady=false;AM.showInterstitial().catch(function(){}).then(function(){setTimeout(prepInter,1000);});}
 var bannerOn=false;
