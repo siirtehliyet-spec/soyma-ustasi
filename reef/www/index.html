@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Reef Keeper</title>
+<meta name="claude:search" content="A relaxing 3D aquarium game played in landscape. Feed swimming tropical fish, buy and place decorations like corals, a sunken ship and a castle, change the tank wallpaper and open a second coral reef tank. Underwater light rays, bubbles and sea plants. Similar to fish tank simulators and idle aquarium games.">
+<style>
+@font-face{font-family:Barlow;src:url(fonts/Barlow-Medium.woff);font-weight:500}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-SemiBold.woff);font-weight:600}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-Bold.woff);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#021a2b;font-family:Barlow,-apple-system,system-ui,sans-serif;color:#fff}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.glass{background:rgba(8,32,52,.42);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#top{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;gap:10px;pointer-events:none}
+.pill{display:flex;align-items:center;gap:7px;padding:6px 14px 6px 7px;border-radius:999px;font-weight:700;font-size:17px;pointer-events:auto}
+.ico{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.coin{background:radial-gradient(circle at 35% 30%,#fff3b0,#f6b511 55%,#b87900)}
+.pearl{background:radial-gradient(circle at 35% 30%,#fff,#d9e6ff 50%,#8fa4d6)}
+#tank{margin-left:auto;padding:7px 16px;border-radius:999px;font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;pointer-events:auto}
+#tank b{font-weight:700}
+.lv{background:linear-gradient(135deg,#2fd6c5,#1a8fe0);border-radius:999px;padding:2px 9px;font-size:13px}
+#dock{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:24px}
+.btn{width:74px;height:62px;border-radius:17px;border:0;color:#fff;font:600 12px Barlow,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:rgba(255,255,255,.08);cursor:pointer}
+.btn .e{font-size:24px;line-height:1}
+.btn.on{background:linear-gradient(160deg,#ffcf3d,#ff9f1a);color:#3b2200;box-shadow:0 4px 14px rgba(255,170,30,.45)}
+#side{position:fixed;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.sbtn{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:22px;position:relative}
+.dot{position:absolute;top:-3px;right:-3px;background:#ff4d5e;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px}
+#info{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:230px;border-radius:18px;padding:12px 14px;font-size:13px}
+#info h3{font-size:17px;display:flex;justify-content:space-between;align-items:center}
+#info .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#7b5cff}
+#info .row{display:flex;justify-content:space-between;margin-top:6px;opacity:.92}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.15);margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+#info .act{display:flex;gap:6px;margin-top:9px}
+#info .act span{flex:1;text-align:center;padding:6px 0;border-radius:10px;font-weight:700;font-size:12px}
+.sell{background:linear-gradient(135deg,#ffcf3d,#ff9f1a);color:#3b2200}.keep{background:rgba(255,255,255,.14)}
+#toast{position:fixed;top:58px;left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .4s}
+#rot{display:none;position:fixed;inset:0;background:#021a2b;z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:18px;font-weight:600}
+#tank{cursor:pointer}.chev{opacity:.7;font-size:12px}.bty{opacity:.85}#beauty{color:#ffd54a;letter-spacing:1px}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.96);width:min(880px,92vw);max-height:80vh;overflow:auto;border-radius:24px;padding:14px 16px 12px;opacity:0;pointer-events:none;transition:.22s;background:rgba(6,28,46,.72);z-index:5}
+#panel.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.ptabs{display:flex;gap:8px;align-items:center;margin-bottom:10px}.ptabs span{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;cursor:pointer}
+.ptabs span.on{background:linear-gradient(160deg,#ffcf3d,#ff9f1a);color:#3b2200}.ptabs .x{margin-left:auto;background:rgba(255,255,255,.12);width:34px;height:34px;display:grid;place-items:center;padding:0}
+.cats{display:flex;gap:6px;margin-bottom:10px}.cats span{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);cursor:pointer}.cats span.on{background:#1a8fe0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:8px;text-align:center;cursor:pointer;transition:.15s}
+.card:active{transform:scale(.96)}.card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(120,200,255,.25),rgba(0,0,0,0) 70%)}
+.card.wall img{aspect-ratio:16/9;object-fit:cover}.card.cur{border-color:#ffcf3d;box-shadow:0 0 0 2px #ffcf3d inset}
+.nm{font-weight:700;font-size:13px;margin-top:4px}.meta{font-size:11px;opacity:.75}
+.pr{margin-top:5px;display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;background:rgba(255,255,255,.1);padding:3px 10px;border-radius:999px}
+.pr .ico{width:16px;height:16px;display:inline-block}.pr.no{color:#ff8a8a}.pr.lock{opacity:.7}
+.card.tank .tico{font-size:44px;line-height:1.3}.card.locked{opacity:.55}
+.hint{font-size:12px;opacity:.7;margin-top:10px;text-align:center}
+#tool{position:fixed;left:50%;bottom:max(92px,calc(env(safe-area-inset-bottom) + 92px));transform:translate(-50%,20px);display:flex;gap:8px;align-items:center;padding:7px 8px 7px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:4}
+#tool.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#tool b{margin-right:6px}
+#tool button{border:0;border-radius:999px;padding:8px 14px;font:700 13px Barlow,sans-serif;color:#fff;background:rgba(255,255,255,.14);cursor:pointer}
+#tool button.red{background:#e2475a}#tool button.ok{background:linear-gradient(160deg,#4fe08a,#1fb866);width:40px;padding:8px 0}
+#fade{position:fixed;inset:0;background:#021a2b;opacity:0;pointer-events:none;transition:opacity .35s;z-index:8}
+#info{z-index:3}
+#welcome{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);width:min(380px,86vw);text-align:center;border-radius:26px;padding:22px 22px 20px;background:rgba(6,28,46,.66);opacity:0;pointer-events:none;transition:.3s;z-index:4}
+#welcome.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}#welcome .wf{font-size:46px;animation:bob 2.4s ease-in-out infinite}
+#welcome h2{font-size:24px;margin:4px 0 6px}#welcome p{opacity:.85;font-size:15px;line-height:1.4}
+#welcome button{margin-top:14px;border:0;border-radius:999px;padding:12px 22px;font:700 16px Barlow,sans-serif;color:#3b2200;background:linear-gradient(160deg,#ffcf3d,#ff9f1a);box-shadow:0 6px 18px rgba(255,170,30,.45);cursor:pointer}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}
+.btn.pulse{animation:pulse 1.2s ease-in-out infinite;background:rgba(255,207,61,.3)}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,207,61,.35)}}
+.ptabs .cap{background:none;opacity:.8;font-weight:600;cursor:default}
+.rar{font-weight:700}.r-COMMON{color:#9fe0a8}.r-UNCOMMON{color:#7cc8ff}.r-RARE{color:#c9a2ff}.r-LEGENDARY{color:#ffc94a}
+@media (max-height:400px){.grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}.card .meta,.card .fact{display:none}.card img{width:78%}#panel{max-height:88vh;padding:8px 10px}.ptabs{margin-bottom:6px}.ptabs span{padding:5px 11px;font-size:13px}.hint{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.xpw{display:inline-block;width:46px;height:6px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;vertical-align:middle}.xpw i{display:block;height:100%;background:linear-gradient(90deg,#2fd6c5,#7ef0a0);width:0}
+.brow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:7px}.brow img{width:54px;height:54px;object-fit:contain}.brow.dim{opacity:.55}
+.brow .bt{flex:1;display:flex;flex-direction:column}.brow .bt span{font-size:12px;opacity:.75}.brow .pr{cursor:pointer;margin:0;white-space:nowrap}.brow .bar{margin-top:4px}
+.eggi{width:54px;text-align:center;font-size:30px}.sub{font-size:12px;font-weight:700;opacity:.7;margin:8px 2px 6px;text-transform:none}
+.card.unk img{filter:brightness(0) opacity(.55)}.fact{font-size:11px;opacity:.8;margin-top:5px;line-height:1.3}
+#away{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);width:min(340px,84vw);text-align:center;border-radius:26px;padding:20px;background:rgba(6,28,46,.7);opacity:0;pointer-events:none;transition:.3s;z-index:6}
+#away.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}#away .wf{font-size:38px}#away h2{font-size:22px;margin:4px 0}#away p{opacity:.85;font-size:14px}
+.awc{display:flex;align-items:center;justify-content:center;gap:8px;font-size:26px;margin-top:8px}.awc .ico{width:26px;height:26px;display:inline-block}
+#away button{margin-top:12px;border:0;border-radius:999px;padding:10px 26px;font:700 16px Barlow,sans-serif;color:#3b2200;background:linear-gradient(160deg,#ffcf3d,#ff9f1a);cursor:pointer}
+#iRenRow{gap:6px;margin-top:8px}#iRen{flex:1;min-width:0;border:0;border-radius:10px;padding:6px 10px;font:600 16px Barlow,sans-serif}#iRenOk{background:#1fb866;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer}
+#info .act span{cursor:pointer}
+@media (max-height:500px){
+ .brow{padding:6px 8px;gap:9px}.brow img,.eggi{width:42px;height:42px;font-size:24px}#away{padding:14px}#away h2{font-size:18px}
+ #welcome{padding:14px 16px}#welcome h2{font-size:19px}#welcome p{font-size:13px}#welcome .wf{font-size:34px}#welcome button{padding:9px 18px;font-size:14px;margin-top:10px}
+ #panel{max-height:84vh;padding:10px 12px}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.nm{font-size:11.5px}.card{padding:6px;border-radius:13px}.pr{font-size:11px}.card.tank .tico{font-size:34px}
+ #tool{bottom:62px;padding:5px 6px 5px 12px}#tool button{padding:6px 10px;font-size:11.5px}.bty{display:none}
+ .pill{font-size:14px;padding:4px 11px 4px 5px}.ico{width:20px;height:20px}#tank{font-size:12px;padding:5px 12px}
+ #dock{gap:5px;padding:5px;border-radius:18px}.btn{width:56px;height:46px;border-radius:13px;font-size:10px}.btn .e{font-size:18px}
+ .sbtn{width:38px;height:38px;border-radius:12px;font-size:17px}
+ #info{width:168px;padding:8px 10px;font-size:10.5px;top:52px;bottom:auto;border-radius:14px}#info h3{font-size:13px}#info .tag{font-size:9px}
+ #info .row{margin-top:3px}.bar{height:4px}#info .act span{font-size:10px;padding:4px 0}
+}
+@media (orientation:portrait){#rot{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top">
+  <div class="pill glass"><span class="ico coin"></span><span id="coins">0</span></div>
+  <div class="pill glass"><span class="ico pearl"></span><span id="pearls">0</span></div>
+  <div id="tank" class="glass"><span id="tankIco">🏠</span> <b id="tankName">Home Tank</b> <span class="lv" id="lvTxt">Lv 1</span><span class="xpw"><i id="xpB"></i></span> <span class="bty">Beauty <span id="beauty">★★★☆☆</span></span> <span class="chev">▾</span></div>
+</div>
+<div id="side">
+  <div class="sbtn glass" id="snd">🔊</div>
+  <div class="sbtn glass" id="taskBtn">📋<span class="dot" id="taskDot">1</span></div>
+</div>
+<div id="info" class="glass" style="display:none">
+  <h3><span>🐠 <span id="iName">Sunny</span></span> <span><span class="tag" id="iTag">RARE</span> <span id="iClose" style="cursor:pointer;opacity:.7;margin-left:4px">✕</span></span></h3>
+  <div style="opacity:.75;font-size:12px;margin-top:2px" id="iSub"></div>
+  <div class="row"><span>Hunger</span><span id="iHun"></span></div><div class="bar"><i id="iHunB" style="background:#46e08a"></i></div>
+  <div class="row"><span>Growth</span><span id="iHap"></span></div><div class="bar"><i id="iHapB" style="background:#ffc93d"></i></div>
+  <div class="row"><span>💰 Sell</span><b id="iSell"></b></div>
+  <div class="row"><span>🎟️ Income / day</span><b id="iInc"></b></div>
+  <div class="act"><span class="sell" id="iSellBtn">Sell</span><span class="keep" id="iBreedBtn">Breed</span><span class="keep" id="iRenBtn">Rename</span></div>
+  <div id="iRenRow" style="display:none"><input id="iRen" maxlength="14"><span id="iRenOk">✓</span></div>
+</div>
+<div id="tool" class="glass"><b id="tbName">Item</b><button id="tbRot">⟳ Rotate</button><button id="tbSell" class="red">Sell</button><button id="tbOk" class="ok">✓</button></div>
+<div id="dock" class="glass">
+  <button class="btn on" data-m="feed"><span class="e">🍤</span>Feed</button>
+  <button class="btn" data-m="shop"><span class="e">🛒</span>Shop</button>
+  <button class="btn" data-m="breed"><span class="e">🥚</span>Breed</button>
+  <button class="btn" data-m="decor"><span class="e">🪸</span>Decor</button>
+  <button class="btn" data-m="clean"><span class="e">🧽</span>Clean</button>
+  <button class="btn" data-m="col"><span class="e">📖</span>Collection</button>
+</div>
+<div id="panel" class="glass"></div>
+<div id="welcome" class="glass"><div class="wf">🐠</div><h2>Welcome to Reef Keeper!</h2><p>Your tank is clean, warm and ready.<br>Buy your first fish to bring it to life.</p><button id="wBtn">🛒 Buy your first fish</button></div>
+<div id="toast" class="glass"></div>
+<div id="away" class="glass"><div class="wf">🐠💤</div><h2>Welcome back!</h2><p>Your grown-up fish kept earning while you were away.</p><div class="awc"><i class="ico coin"></i><b id="awayTxt">+0</b></div><button id="awayOk">Collect</button></div>
+<div id="fade"></div>
+<div id="rot">📱↻<div>Rotate your phone to landscape</div></div>
+<script src="js/three.min.js"></script>
+<script src="js/GLTFLoader.js"></script>
+<script src="js/SkeletonUtils.js"></script>
+<script src="js/game.js"></script>
+<script src="js/lang.js"></script>
+</body>
+</html>

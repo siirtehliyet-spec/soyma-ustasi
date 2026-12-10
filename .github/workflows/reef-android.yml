@@ -1,0 +1,58 @@
+name: Reef Keeper Android
+on: { workflow_dispatch: {} }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: reef } }
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install
+      - run: npx cap add android
+      - run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0F7FC4' --splashBackgroundColor '#0F7FC4' --splashBackgroundColorDark '#0F7FC4'
+      - run: npx cap sync android
+      - name: "SDK min 24, target-compile 36 (Play sartlari)"
+        run: |
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/; s/compileSdkVersion = [0-9]*/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle
+          echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+          grep -n 'SdkVersion' android/variables.gradle
+      - name: Manifest (yatay ekran, reklamsiz)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i "s#<application#<application android:hardwareAccelerated=\"true\"#" $M
+          sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="sensorLandscape"#' $M
+          grep -n "screenOrientation" $M
+          V=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"$V\"/" android/app/build.gradle
+      - name: Derle (AAB + APK)
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > $RUNNER_TEMP/upload.jks
+            ./gradlew bundleRelease assembleRelease \
+              -Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.jks \
+              -Pandroid.injected.signing.store.password="$KS_PASS" \
+              -Pandroid.injected.signing.key.alias="$KS_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KS_PASS"
+          else
+            echo "::warning::Imza anahtari yok; imzasiz AAB ve test APK uretiliyor"
+            ./gradlew bundleRelease assembleDebug
+          fi
+          find app/build/outputs -name "*.aab" -o -name "*.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reef-keeper-android
+          path: |
+            reef/android/app/build/outputs/bundle/release/*.aab
+            reef/android/app/build/outputs/apk/**/*.apk
+      - name: Anahtari temizle
+        if: always()
+        run: rm -f $RUNNER_TEMP/upload.jks
