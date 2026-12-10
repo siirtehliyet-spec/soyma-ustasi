@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Parcel Rush: City Courier</title>
+<style>
+@font-face{font-family:Barlow;src:url(fonts/Barlow-Medium.woff);font-weight:500}@font-face{font-family:Barlow;src:url(fonts/Barlow-Bold.woff);font-weight:700}@font-face{font-family:Barlow;src:url(fonts/Barlow-SemiBold.woff);font-weight:600}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Barlow,system-ui,sans-serif;color:#fff;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.glass{background:rgba(12,22,34,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px}
+.hide{display:none!important}
+/* menu */
+#menu{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 20%,#1d3d63 0%,#0b1622 70%)}
+#menu h1{margin:0;font-size:clamp(28px,5vw,48px);letter-spacing:.5px}#menu h1 b{color:#ffb21a}
+#menu .sub{opacity:.75;margin:4px 0 14px;font-size:15px}
+#cities{display:grid;grid-template-columns:repeat(3,minmax(140px,220px));gap:12px}
+.city{padding:14px 14px 12px;border-radius:16px;background:linear-gradient(160deg,#21456e,#14283f);border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:.15s;text-align:left}
+.city:active{transform:scale(.97)}.city .f{font-size:30px}.city b{display:block;font-size:20px;margin-top:2px}.city small{opacity:.7}
+.city .st{margin-top:6px;font-size:12px;color:#ffd36a}
+#menu .row{display:flex;gap:10px;margin-top:14px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:700 15px Barlow,system-ui;color:#13202d;background:#ffb21a;cursor:pointer}
+.btn.g{background:rgba(255,255,255,.14);color:#fff}
+#credit{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));opacity:.5;font-size:12px}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#top{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:8px}
+.pill{padding:6px 12px;font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px}
+#mm{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.35);background:#223}
+#task{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:max(12px,env(safe-area-inset-left));padding:8px 12px;max-width:340px;font-size:15px}
+#task b{color:#ffd36a}
+#arrow{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:4px 14px 6px}
+#arrow svg{width:34px;height:34px;transition:transform .08s}#arrow span{font-weight:700;font-size:14px}
+#speed{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(150px,calc(env(safe-area-inset-bottom) + 140px));font-weight:700;font-size:26px;text-align:right;text-shadow:0 2px 6px #000}
+#speed small{font-size:13px;opacity:.7;display:block}
+#pauseB{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 158px);right:max(12px,env(safe-area-inset-right));pointer-events:auto;width:44px;height:44px;border-radius:12px;font-size:20px;display:flex;align-items:center;justify-content:center;color:#fff}
+/* controls */
+.ctl{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));pointer-events:auto;width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff}
+.ctl.on{background:rgba(255,178,26,.55)}
+#cL{left:max(18px,env(safe-area-inset-left))}#cR{left:calc(max(18px,env(safe-area-inset-left)) + 98px)}
+#cG{right:max(18px,env(safe-area-inset-right));width:96px;height:96px;background:rgba(60,200,110,.28)}
+#cB{right:calc(max(18px,env(safe-area-inset-right)) + 108px);background:rgba(230,70,60,.28)}
+#toast{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.9);padding:12px 20px;font-size:20px;font-weight:700;opacity:0;transition:.25s;z-index:8;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(5,10,16,.55)}
+.modal .box{padding:18px 22px;min-width:300px;max-width:min(560px,92vw);max-height:88vh;overflow:auto;text-align:center}
+.modal h2{margin:0 0 6px}
+.up{display:flex;align-items:center;gap:10px;margin:8px 0;text-align:left;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
+.up div{flex:1}.up small{display:block;opacity:.7}
+.lv{display:inline-flex;gap:3px;margin-top:3px}.lv i{width:16px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.lv i.f{background:#ffb21a}
+#rot{position:fixed;inset:0;z-index:30;background:#0b1622;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:20px;gap:10px}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
+@media (max-height:430px){#mm{width:118px;height:118px}.ctl{width:72px;height:72px}#cG{width:80px;height:80px}#cR{left:calc(max(18px,env(safe-area-inset-left)) + 84px)}#cB{right:calc(max(18px,env(safe-area-inset-right)) + 92px)}#task{font-size:13px}#pauseB{top:calc(max(10px,env(safe-area-inset-top)) + 126px)}#cities{grid-template-columns:repeat(3,minmax(120px,190px))}.city{padding:10px}.city .f{font-size:24px}.city b{font-size:17px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="menu">
+ <h1>📦 Parcel <b>Rush</b></h1>
+ <div class="sub">Pick a city and deliver parcels on its real streets</div>
+ <div id="cities"></div>
+ <div class="row"><span class="pill glass" id="mCoins">🪙 0</span><button class="btn g" id="garBtn">🔧 Garage</button></div>
+ <div id="credit">Hozan Çelepkolu · Map data © OpenStreetMap contributors</div>
+</div>
+<div id="hud" class="hide">
+ <div id="top"><div class="pill glass" id="hCoins">🪙 0</div><div class="pill glass" id="hTime">⏱ 0:00</div><div class="pill glass" id="hBox">📦 0</div></div>
+ <div id="task" class="glass"></div>
+ <div id="arrow" class="glass"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#ffb21a" stroke="#fff" stroke-width="1.2"/></svg><span id="dist">0 m</span></div>
+ <canvas id="mm" width="300" height="300"></canvas>
+ <div id="pauseB" class="glass">⏸</div>
+ <div id="speed">0<small>km/h</small></div>
+ <div class="ctl" id="cL">◀</div><div class="ctl" id="cR">▶</div><div class="ctl" id="cB">⏴</div><div class="ctl" id="cG">▲</div>
+</div>
+<div id="toast" class="glass"></div>
+<div id="modal" class="modal hide"><div class="box glass" id="mbox"></div></div>
+<div id="rot">📱↻<div>Rotate your phone to landscape</div></div>
+<script src="js/three.min.js"></script>
+<script src="js/GLTFLoader.js"></script>
+<script src="js/game.js"></script>
+</body></html>
