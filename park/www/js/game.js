@@ -402,9 +402,23 @@ function loadReal2(){new THREE.GLTFLoader().load('models/car2.json',gl=>{const s
  b=new THREE.Box3().setFromObject(root);sz=b.getSize(new THREE.Vector3());const k=4.2/sz.z;root.scale.setScalar(k);root.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(root);const c=b.getCenter(new THREE.Vector3());root.position.set(-c.x,-b.min.y,-c.z);root.updateMatrixWorld(true);
  REAL2.scene=root;if(SET.body==='r2'){rebuildCar();if(state.mode==='garage')renderGar()}},undefined,()=>{})}
 function seatSign(g,z){ // tavan tabelasını gerçek tavanın üstüne oturt: tabela altındaki köşe noktalarının en yükseği
- if(!g.sign)return;g.updateMatrixWorld(true);const skip=new Set([g.sign,g.signBase].concat(g.decals||[]));const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();const v=new THREE.Vector3();let y=0;
+ if(!g.sign)return;g.updateMatrixWorld(true);const skip=new Set([g.sign,g.signBase].concat(g.decals||[],g.pdecals||[]));const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();const v=new THREE.Vector3();let y=0;
  g.traverse(m=>{if(!m.isMesh||skip.has(m)||!m.visible)return;const pa=m.geometry&&m.geometry.attributes.position;if(!pa)return;const arr=pa.array||(pa.data&&pa.data.array),dn=!pa.normalized?1:arr instanceof Int16Array?1/32767:arr instanceof Uint16Array?1/65535:arr instanceof Int8Array?1/127:arr instanceof Uint8Array?1/255:1;for(let i=0;i<pa.count;i+=2){v.fromBufferAttribute(pa,i).multiplyScalar(dn).applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(v.y<3&&Math.abs(v.x)<.6&&Math.abs(v.z-z)<.6&&v.y>y)y=v.y}});
  if(!y)return;g.signBase.position.set(0,y+.02,z);g.sign.position.set(0,y+.04+.15,z)}
+function projDecals(g,isPaint,cy,cz,W,Hd){if(!g.decals)return;g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();const meshes=[];g.traverse(m=>{if(m.isMesh&&isPaint(m))meshes.push(m)});if(!meshes.length)return;
+ const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3(),n=new THREE.Vector3();
+ for(const d of g.decals){const side=Math.sign(d.position.x)||1;const P=[],UV=[];
+  for(const m of meshes){const mw=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld);const geo=m.geometry,pa=geo.attributes.position,idx=geo.index;const tc=idx?idx.count/3:pa.count/3;
+   for(let t=0;t<tc;t++){const i0=idx?idx.getX(t*3):t*3,i1=idx?idx.getX(t*3+1):t*3+1,i2=idx?idx.getX(t*3+2):t*3+2;
+    a.fromBufferAttribute(pa,i0).applyMatrix4(mw);b.fromBufferAttribute(pa,i1).applyMatrix4(mw);c.fromBufferAttribute(pa,i2).applyMatrix4(mw);
+    if(a.x*side<.15||b.x*side<.15||c.x*side<.15)continue;
+    const y0=Math.min(a.y,b.y,c.y),y1=Math.max(a.y,b.y,c.y),z0=Math.min(a.z,b.z,c.z),z1=Math.max(a.z,b.z,c.z);
+    if(y1<cy-Hd/2||y0>cy+Hd/2||z1<cz-W/2||z0>cz+W/2)continue;
+    e1.subVectors(b,a);e2.subVectors(c,a);n.crossVectors(e1,e2).normalize();if(n.x*side<.35)continue;
+    for(const v of [a,b,c]){P.push(v.x+n.x*.012,v.y+n.y*.012,v.z+n.z*.012);UV.push(.5-(v.z-cz)*side/W,.5+(v.y-cy)/Hd)}}}
+  if(!P.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));geo.computeVertexNormals();
+  const mat=d.material.clone();mat.depthWrite=false;mat.polygonOffset=true;mat.polygonOffsetFactor=-4;if(mat.map){mat.map=mat.map.clone();mat.map.wrapS=mat.map.wrapT=THREE.ClampToEdgeWrapping;mat.map.needsUpdate=true}
+  const dm=new THREE.Mesh(geo,mat);dm.renderOrder=2;g.add(dm);d.visible=false;(g.pdecals=g.pdecals||[]).push(dm)}}
 function realify2(g,paint_,nPre){const pre=g.children.slice(0,nPre);for(const o of pre)g.remove(o);
  if(g.hood)g.hood.children.forEach(o=>o.visible=false);if(g.trunk)g.trunk.children.forEach(o=>o.visible=false);if(g.dash)g.dash.visible=false;if(g.cluster)g.cluster.visible=false;
  const root=REAL2.scene.clone(true);g.add(root);g.updateMatrixWorld(true);
@@ -419,6 +433,7 @@ function realify2(g,paint_,nPre){const pre=g.children.slice(0,nPre);for(const o 
  g.rev.color.set('#dcdcdc');let top=0,hw=0;root.traverse(m=>{if(m.isMesh&&m.material===g.paintM){const bb=new THREE.Box3().setFromObject(m);top=Math.max(top,bb.max.y);hw=Math.max(hw,bb.max.x)}});
  g.signZ=.1;
  if(g.decals)for(const d of g.decals){d.position.x=Math.sign(d.position.x)*(hw+.07);d.position.y=.74;d.position.z=.04;d.scale.setScalar(.84)}
+ projDecals(g,m=>m.material===g.paintM,.66,.1,2.1,.53);
  g.real=true}
 /* ---- ek gerçekçi araçlar (Sketchfab CC-BY, sıkıştırılmış) ---- */
 const XCARS={fh:{f:'c_fairheaven',L:4.25},ng:{f:'c_negotiator',L:4.3},kr:{f:'c_kiri',L:4.2},ls:{f:'c_lasley',L:3.75}};const XREAL={};
@@ -453,6 +468,7 @@ function realifyX(g,paint_,nPre,k){const pre=g.children.slice(0,nPre);for(const 
  if(!blink.length)for(const [sx,f] of [[-1,1],[1,1],[-1,0],[1,0]]){const mat=new THREE.MeshStandardMaterial({color:'#5a3a00',emissive:'#000',roughness:.3});const b=new THREE.Mesh(new THREE.BoxGeometry(.1,.04,.04),mat);b.position.set(sx*(pb.max.x-.12),pb.min.y+(f?.32:.42),f?pb.min.z+.02:pb.max.z-.02);g.add(b);g.ind[sx<0?0:1].push(mat)}
  const hw=pb.max.x,sc=XCARS[k].L<4?.66:.8;g.signZ=(pb.min.z+pb.max.z)/2+.15;
  if(g.decals)for(const d of g.decals){d.position.x=Math.sign(d.position.x)*(hw+.02);d.position.y=pb.min.y+(pb.max.y-pb.min.y)*.42;d.position.z=(pb.min.z+pb.max.z)/2;d.scale.setScalar(sc)}
+ projDecals(g,m=>m.material===g.paintM,pb.min.y+(pb.max.y-pb.min.y)*.4,(pb.min.z+pb.max.z)/2+.05,2.4*sc,.6*sc);
  g.real=true}
 function loadReal(){if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load('models/car1.json',gl=>{REAL.scene=gl.scene;REAL.scene.updateMatrixWorld(true);if(SET.body==='r'){rebuildCar();if(state.mode==='garage')renderGar()}},undefined,()=>{})}
 function realify(g,paint_,player,nPre){
