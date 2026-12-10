@@ -97,6 +97,11 @@ input[type=range]{width:140px;accent-color:var(--red)}select{font:inherit;font-w
 .loading{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;pointer-events:none}.loading.on{display:flex}
 .loading div{border-radius:18px;padding:12px 18px;font-weight:900}
 @media (min-width:700px){.pad,.res,#hud .top,#hud .bottom{max-width:620px;margin-left:auto;margin-right:auto;width:100%}.sheet{max-width:620px;margin:0 auto}}
+#home .homeMain{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+#home .homeMain::-webkit-scrollbar{display:none}
+#home .dock{flex:none}
+@media (max-height:700px){h1.logo{font-size:34px}#home [data-t="tag"]{font-size:13px;margin-top:3px!important}.big{padding:12px;font-size:19px}.md{min-height:54px;padding:8px 10px}.md .ic{width:34px;height:34px;font-size:18px;border-radius:11px}.modes{gap:8px}.dock{padding:5px}.dock button{padding:4px 1px;font-size:10.5px}.dock button .e{font-size:20px}}
+@media (max-height:600px){#home [data-t="tag"]{display:none}h1.logo{font-size:28px}.md small{display:none}.md{min-height:44px}}
 </style>
 </head>
 <body>
@@ -104,12 +109,14 @@ input[type=range]{width:140px;accent-color:var(--red)}select{font:inherit;font-w
 <div class="name" id="pname"></div>
 
 <!-- Ana sayfa -->
-<section class="scr" id="home"><div class="pad" style="display:flex;flex-direction:column;height:100%;gap:12px">
+<section class="scr" id="home"><div class="pad" style="display:flex;flex-direction:column;height:100%;gap:12px;box-sizing:border-box;min-height:0">
+ <div class="homeMain">
  <div class="row" style="justify-content:space-between"><div class="pill glass"><span class="coin"></span><span id="hCoins">0</span></div><div class="row"><button class="ib glass" id="giftBtn" aria-label="gift" style="position:relative">🎁<span class="dot" id="giftDot" hidden></span></button><button class="ib glass" data-open="settings" aria-label="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
  <div style="margin-top:4px"><h1 class="logo"><span data-t="title1"></span><b data-t="title2"></b></h1><div style="font-weight:800;color:var(--mute);margin-top:6px" data-t="tag"></div></div>
  <div style="margin-top:auto"></div>
  <button class="big" id="playBtn"><span>▶</span><span><span data-t="play"></span><small id="playSub"></small></span></button>
  <div class="modes" id="modes"></div>
+ </div>
  <div class="dock glass"><button data-open="shop"><span class="e">🔪</span><span data-t="shop"></span></button><button data-open="missions"><span class="e">📋</span><span data-t="missions"></span><span class="dot" id="misDot" hidden></span></button><button data-open="badges"><span class="e">🏅</span><span data-t="badges"></span></button><button data-open="board"><span class="e">🏆</span><span data-t="board"></span></button><button data-open="map"><span class="e">🗺️</span><span data-t="m_career"></span></button></div>
 </div></section>
 
