@@ -1,0 +1,17 @@
+name: Kargo veri indir
+on:
+  workflow_dispatch:
+    inputs:
+      urls: { required: false, default: '{}' }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/kargo_fetch.py
+        env: { URLS: "${{ inputs.urls }}" }
+      - run: |
+          ls -la kargo/raw
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add kargo/raw && git commit -qm "kargo ham veri [skip ci]" && git pull -q --rebase && git push -q || echo nothing
