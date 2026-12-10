@@ -1,6 +1,8 @@
 name: Reef Keeper App Store bilgileri
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      meta: { required: false, default: '0' }
 permissions: { contents: write }
 jobs:
   upload:
@@ -33,7 +35,7 @@ jobs:
             screenshots_path:reef/store/screenshots metadata_path:reef/store/metadata \
             overwrite_screenshots:true \
             skip_binary_upload:true \
-            skip_metadata:false \
+            skip_metadata:${{ inputs.meta == '1' && 'false' || 'true' }} \
             skip_app_version_update:true \
             submit_for_review:false \
             run_precheck_before_submit:false \
