@@ -114,7 +114,8 @@ const ROOMS = {
   r3: { x0: -6, x1: 14, z0: -16, z1: -8 },
 };
 const GAPS = { r2: { x0: 5.4, x1: 6.6, z0: -3.6, z1: -.4 }, r3: { x0: 1.6, x1: 4.4, z0: -8.6, z1: -7.4 } };
-const STREET = { x0: -9, x1: 16, z0: 4.3, z1: 7.9 };
+const STREET = { x0: -44, x1: 44, z0: 4.3, z1: 13.8 };
+const CROSS = [{ x0: -21.4, x1: -15.6, z0: -34, z1: 40 }, { x0: 26.2, x1: 32, z0: -34, z1: 40 }];
 const WP = { street: new T.Vector3(0, 0, 9), door: new T.Vector3(0, 0, 4.6), hall: new T.Vector3(0, 0, 1.2), g2: new T.Vector3(6, 0, -2), r2c: new T.Vector3(9, 0, -2), g3: new T.Vector3(3, 0, -8), r3c: new T.Vector3(3, 0, -11) };
 const STOP = new T.Vector3(-6.4, 0, 6.2), LANE_Z = 9.6;
 
@@ -385,16 +386,49 @@ function liderFront(x, z, par) {
   const car = makeCar('#ffffff', 'SÜRÜCÜ KURSU', '#d42a2a', '#ffffff', '#d42a2a'); car.position.set(x + 2.2, 0, 7.4); P.add(car);
   return g;
 }
+
+/* ---------- yan sokaklar: ana caddeden sağa ve sola dönen sokaklar, karşı kaldırım ve bloklar ---------- */
+function streets(co) {
+  const asph = M('#5b6168', { roughness: .9 }), walkM = M('#d8d2c8'), curb = M('#b9b1a5'), line = M('#f2f2f2'), zebra = M('#f7f7f2');
+  const plane = (w, d, m, x, y, z) => { const o = new T.Mesh(new T.PlaneGeometry(w, d), m); o.rotation.x = -PI / 2; o.position.set(x, y, z); o.receiveShadow = true; world.add(o); return o; };
+  // karşı kaldırım
+  plane(200, 2.6, walkM, 20, .006, 13.9); box(200, .14, .14, curb, 20, .07, 12.6, world);
+  CROSS.forEach(c => { const cx = (c.x0 + c.x1) / 2, w = c.x1 - c.x0;
+    // kuzeye ve güneye giden sokak
+    plane(w - 1.6, 38, asph, cx, .004, -14.6); plane(w - 1.6, 30, asph, cx, .004, 29.5);
+    [c.x0 + .4, c.x1 - .4].forEach(x => { plane(.9, 38, walkM, x, .008, -14.6); plane(.9, 30, walkM, x, .008, 29.5); });
+    for (let z = -32; z < 4; z += 3) box(.12, .02, 1.4, line, cx, .012, z, world);
+    for (let z = 16; z < 44; z += 3) box(.12, .02, 1.4, line, cx, .012, z, world);
+    // yaya geçitleri
+    for (let i = 0; i < 6; i++) { box(.55, .02, 2.2, zebra, c.x0 + .8 + i * (w - 1.6) / 5.6, .013, 5.4, world); box(.55, .02, 2.2, zebra, c.x0 + .8 + i * (w - 1.6) / 5.6, .013, 13.6, world); }
+    for (let i = 0; i < 5; i++) { box(2.2, .02, .55, zebra, c.x0 - 1.6, .013, 7.3 + i * 1.1, world); box(2.2, .02, .55, zebra, c.x1 + 1.6, .013, 7.3 + i * 1.1, world); }
+    // köşe trafik levhası ve ışık
+    [[c.x0 - .3, 4.6], [c.x1 + .3, 13.4]].forEach(([x, z], k) => { cyl(.06, .06, 3, M('#3b4046'), x, 1.5, z, world, 6); const h = box(.32, .9, .3, M('#1d2023'), x, 3.1, z, world);
+      ['#ff2a2a', '#ffb000', '#25e05a'].forEach((col, j) => sph(.09, M(col, { emissive: col, emissiveIntensity: j === (k ? 2 : 0) ? 1.6 : .1 }), x, 3.4 - j * .28, z + .16, world)); });
+    const sg = signPlane(1.6, .4, co.k === 'tr' ? (cx < 0 ? 'Gül Sokak' : 'Çınar Sokak') : co.k === 'de' ? (cx < 0 ? 'Rosenstraße' : 'Lindenweg') : co.k === 'fr' ? (cx < 0 ? 'Rue des Roses' : 'Rue du Parc') : co.k === 'it' ? (cx < 0 ? 'Via Roma' : 'Via Verdi') : co.k === 'jp' ? (cx < 0 ? '桜通り Sakura St' : '中央通り Chuo St') : (cx < 0 ? 'Rose Street' : 'Park Lane'), '#1f4fa8', '#ffffff', world, 3.2, 0);
+    sg.position.set(c.x0 - .4, 3.2, 4.4);
+    // sokak boyunca bloklar (arka sokak cepheleri)
+    for (let z = -6; z > -32; z -= 9) { [c.x0 - 5, c.x1 + 5].forEach((x, k) => { if (x > -7 && x < 15) return; const g = new T.Group(); g.position.set(x, 0, z); world.add(g); const h = 5 + ((Math.abs(x * 7 + z * 3) | 0) % 4) * 2.2;
+      box(8, h, 8, M(['#e8dcc6', '#d9c3a0', '#c9a57f', '#e2cfb2', '#b7c4cc'][(Math.abs(x + z) | 0) % 5]), 0, h / 2, 0, g);
+      for (let fy = 1.8; fy < h - .6; fy += 2.4) for (let q = -2.6; q <= 2.6; q += 2.6) { const wv = box(.06, 1.1, 1.2, M('#3d5366', { roughness: .2 }), k ? -4.03 : 4.03, fy, q, g); if (co.k === 'tr' && fy > 2 && (q + fy) % 2 < 1) { box(.6, .1, 1.5, M('#d8d2c8'), k ? -4.3 : 4.3, fy - .6, q, g); for (let f = -.5; f <= .5; f += .25) sph(.08, M(['#e8365a', '#ff7fb0', '#ffd24d'][(f * 8 + 9 | 0) % 3]), k ? -4.4 : 4.4, fy - .45, q + f, g); } } }); }
+  });
+  // karşı sıra: dükkanlar, park ve bloklar
+  const opp = co.k === 'tr' ? [['MARKET', '#3fae4f'], ['KAFE', '#7b1e2b'], ['BANKA', '#1e4fa8'], ['ECZANE', '#d42a2a'], ['LOKANTA', '#e08a2e']] : co.k === 'de' ? [['SUPERMARKT', '#3fae4f'], ['CAFÉ', '#7b1e2b'], ['BANK', '#1e4fa8'], ['IMBISS', '#e08a2e']] : co.k === 'fr' ? [['MARCHÉ', '#3fae4f'], ['CAFÉ', '#7b1e2b'], ['BANQUE', '#1e4fa8'], ['BISTRO', '#e08a2e']] : co.k === 'it' ? [['MERCATO', '#3fae4f'], ['CAFFÈ', '#7b1e2b'], ['BANCA', '#1e4fa8'], ['TRATTORIA', '#e08a2e']] : co.k === 'jp' ? [['MARKET', '#3fae4f'], ['CAFÉ カフェ', '#7b1e2b'], ['BANK 銀行', '#1e4fa8'], ['UDON', '#e08a2e']] : [['MARKET', '#3fae4f'], ['COFFEE', '#7b1e2b'], ['BANK', '#1e4fa8'], ['BURGERS', '#e08a2e']];
+  let n = 0; for (let x = -12; x < 26; x += 9.4) { if (x > -16 && x < -15) continue; const g = shopFront(x, 15.2, 8.6, opp[n % opp.length][0], opp[n % opp.length][1], ['#efe2d2', '#e3ecf7', '#f6e3ea', '#e7f3e8'][n % 4]); g.rotation.y = PI; g.position.z = 15.2; n++; }
+  [-38, -30, 36, 42].forEach(x => { const g = shopFront(x, 15.2, 7, opp[(n++) % opp.length][0], opp[n % opp.length][1], '#e9e2d2'); g.rotation.y = PI; });
+  [-24, 23.5, 34.5].forEach(x => lampPost(x, 12.9)); SOLIDS.push([-24, 12.9, .15, .15], [23.5, 12.9, .15, .15], [34.5, 12.9, .15, .15]);
+  [[-13, 13.2], [4, 13.2], [14, 13.2]].forEach(([x, z]) => { tree(x, z); SOLIDS.push([x, z, .3, .3]); });
+}
 function decorate() {
   const th = theme();
   // sokak: sol komşu dükkan, sağda Lider Sürücü Kursu, lamba, ağaç
   const co = CO(); const sh = co.k === 'tr' ? [th.left, co.shops[1], co.shops[2]] : co.shops;
-  shopFront(-11, 4, 8, sh[0][0], sh[0][1], sh[0][2]);
+  shopFront(-11, 4, 8, sh[0][0], sh[0][1], sh[0][2]); streets(co);
   if (co.school) liderFront(20.5, 4); else shopFront(20.5, 4, 9, co.k === 'jp' ? 'HOTEL ホテル' : 'HOTEL', '#2B2320', '#e9e2d2');
-  shopFront(-20.5, 4, 8, sh[1][0], sh[1][1], sh[1][2]); shopFront(-29.5, 4, 8, sh[2][0], sh[2][1], sh[2][2]);
-  [-4.6, 7.5, 15.6, -34].forEach(x => { const fl = co.fl; const t = canvasTex(96, 64, c => { if (co.k === 'jp') { c.fillStyle = '#fff'; c.fillRect(0, 0, 96, 64); c.fillStyle = fl[1]; c.beginPath(); c.arc(48, 32, 18, 0, PI * 2); c.fill(); } else if (co.k === 'tr') { c.fillStyle = fl[0]; c.fillRect(0, 0, 96, 64); c.fillStyle = '#fff'; c.beginPath(); c.arc(38, 32, 16, 0, PI * 2); c.fill(); c.fillStyle = fl[0]; c.beginPath(); c.arc(42, 32, 13, 0, PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '20px sans-serif'; c.fillText('★', 52, 39); } else if (co.k === 'de') { fl.forEach((f, i) => { c.fillStyle = f; c.fillRect(0, i * 21.3, 96, 22); }); } else if (co.k === 'gb' || co.k === 'us') { c.fillStyle = fl[2]; c.fillRect(0, 0, 96, 64); c.fillStyle = fl[1]; for (let i = 0; i < 7; i++) if (i % 2) c.fillRect(0, i * 9.2, 96, 9.2); c.fillStyle = fl[0]; c.fillRect(0, 0, 40, 32); } else { fl.forEach((f, i) => { c.fillStyle = f; c.fillRect(i * 32, 0, 33, 64); }); } });
-    const m = new T.Mesh(new T.PlaneGeometry(.9, .6), new T.MeshBasicMaterial({ map: t, side: T.DoubleSide })); m.position.set(x + .5, 2.5, 6.4); tx(m); world.add(m); }); tree(-15.4, 6.3); tree(-25, 6.3); lampPost(-34, 6.4);
-  lampPost(-4.6, 6.4); lampPost(7.5, 6.4); lampPost(15.6, 6.4); tree(-9.6, 6.3); tree(25.8, 6.3);
+  shopFront(-26, 4, 8, sh[1][0], sh[1][1], sh[1][2]); shopFront(-35, 4, 8, sh[2][0], sh[2][1], sh[2][2]);
+  [-4.6, 7.5, 15.6, -40].forEach(x => { const fl = co.fl; const t = canvasTex(96, 64, c => { if (co.k === 'jp') { c.fillStyle = '#fff'; c.fillRect(0, 0, 96, 64); c.fillStyle = fl[1]; c.beginPath(); c.arc(48, 32, 18, 0, PI * 2); c.fill(); } else if (co.k === 'tr') { c.fillStyle = fl[0]; c.fillRect(0, 0, 96, 64); c.fillStyle = '#fff'; c.beginPath(); c.arc(38, 32, 16, 0, PI * 2); c.fill(); c.fillStyle = fl[0]; c.beginPath(); c.arc(42, 32, 13, 0, PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '20px sans-serif'; c.fillText('★', 52, 39); } else if (co.k === 'de') { fl.forEach((f, i) => { c.fillStyle = f; c.fillRect(0, i * 21.3, 96, 22); }); } else if (co.k === 'gb' || co.k === 'us') { c.fillStyle = fl[2]; c.fillRect(0, 0, 96, 64); c.fillStyle = fl[1]; for (let i = 0; i < 7; i++) if (i % 2) c.fillRect(0, i * 9.2, 96, 9.2); c.fillStyle = fl[0]; c.fillRect(0, 0, 40, 32); } else { fl.forEach((f, i) => { c.fillStyle = f; c.fillRect(i * 32, 0, 33, 64); }); } });
+    const m = new T.Mesh(new T.PlaneGeometry(.9, .6), new T.MeshBasicMaterial({ map: t, side: T.DoubleSide })); m.position.set(x + .5, 2.5, 6.4); tx(m); world.add(m); }); tree(-22.6, 6.3); tree(-30.5, 6.3); lampPost(-40, 6.4);
+  lampPost(-4.6, 6.4); lampPost(7.5, 6.4); lampPost(15.6, 6.4); tree(-9.6, 6.3); tree(33.6, 6.3);
   SOLIDS.push([10, 6.2, .95, .3], [-4.6, 6.4, .15, .15], [7.5, 6.4, .15, .15], [15.6, 6.4, .15, .15]); const ob = new T.Group(); ob.position.set(10, 0, 6.2); world.add(ob); box(1.8, .1, .5, M('#8a5a3a'), 0, .5, 0, ob); box(1.8, .5, .1, M('#8a5a3a'), 0, .8, -.25, ob); box(.1, .5, .5, M('#2B2320'), -.8, .25, 0, ob); box(.1, .5, .5, M('#2B2320'), .8, .25, 0, ob);
   const mat = new T.Mesh(new T.PlaneGeometry(2.2, 1.1), new T.MeshBasicMaterial({ map: canvasTex(220, 110, (c) => { c.fillStyle = '#7b1e2b'; c.fillRect(0, 0, 220, 110); c.strokeStyle = '#ffc93c'; c.lineWidth = 6; c.strokeRect(8, 8, 204, 94); c.fillStyle = '#ffc93c'; c.font = '800 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; fitFont(c, CO().mat, 196, 30, 800); c.fillText(CO().mat, 110, 58); }) }));
   mat.rotation.x = -PI / 2; mat.position.set(0, .02, 3.1); tx(mat); world.add(mat);
@@ -913,7 +947,7 @@ addEventListener('pointerup', endJoy); addEventListener('pointercancel', endJoy)
 const keys = {}; addEventListener('keydown', e => keys[e.key] = 1); addEventListener('keyup', e => keys[e.key] = 0);
 function allowed(x, z) {
   const r = 0.35, inR = (q) => x > q.x0 + r && x < q.x1 - r && z > q.z0 + r && z < q.z1 - r;
-  if (inR(ROOMS.r1) || inR(STREET)) return true;
+  if (inR(ROOMS.r1) || inR(STREET) || CROSS.some(inR)) return true;
   if (z > 3.2 && z < 4.8 && x > -1.1 && x < 1.1) return true; // kapı
   if (has('r2') && (inR(ROOMS.r2) || (x > GAPS.r2.x0 && x < GAPS.r2.x1 && z > GAPS.r2.z0 + .3 && z < GAPS.r2.z1 - .3))) return true;
   if (has('r3') && (inR(ROOMS.r3) || (x > GAPS.r3.x0 + .3 && x < GAPS.r3.x1 - .3 && z > GAPS.r3.z0 && z < GAPS.r3.z1))) return true;
