@@ -33,7 +33,7 @@ let lastHap = 0; function hap(k) { if (!S.hap) return; const now = performance.n
  try { if (H) { if (k === 'win') H.notification({ type: 'SUCCESS' }); else if (k === 'oops') H.notification({ type: 'WARNING' }); else H.impact({ style: k === 'peel' ? 'LIGHT' : 'MEDIUM' }); } else navigator.vibrate && navigator.vibrate(k === 'peel' ? 4 : 18); } catch (e) {} }
 document.addEventListener('pointerdown', () => ac(), { once: true });
 /* ---------- reklam ---------- */
-const ADS = { inter: 'ca-app-pub-9944945984155251/7807258584', reward: 'ca-app-pub-9944945984155251/3014544012' }; const AM = CAP.AdMob; const AD = { ready: {}, busy: {} };
+const ADS = (G.Capacitor && G.Capacitor.getPlatform && G.Capacitor.getPlatform() === 'android') ? { inter: 'ca-app-pub-9944945984155251/1852872093', reward: 'ca-app-pub-9944945984155251/9539790423' } : { inter: 'ca-app-pub-9944945984155251/7807258584', reward: 'ca-app-pub-9944945984155251/3014544012' }; const AM = CAP.AdMob; const AD = { ready: {}, busy: {} };
 const online = () => navigator.onLine !== false;
 function prep(k) { if (!AM || AD.ready[k] || AD.busy[k] || !online()) return; AD.busy[k] = 1; (k === 'reward' ? AM.prepareRewardVideoAd({ adId: ADS.reward }) : AM.prepareInterstitial({ adId: ADS.inter })).then(() => AD.ready[k] = true).catch(() => {}).finally(() => AD.busy[k] = 0); }
 function adInit() { if (!AM) return; Promise.resolve(AM.trackingAuthorizationStatus ? AM.trackingAuthorizationStatus() : { status: 'authorized' }).then(r => r && r.status === 'notDetermined' && AM.requestTrackingAuthorization ? AM.requestTrackingAuthorization() : 0).catch(() => {}).then(() => AM.initialize ? AM.initialize({ maxAdContentRating: 'General' }) : 0).catch(() => {}).finally(() => { prep('inter'); prep('reward'); }); }
@@ -76,7 +76,7 @@ function start(mode, id, lvIdx) {
 function startNow(mode, id, lvIdx) {
   GM = { mode, id, lvIdx, score: GM && GM.mode === 'rival' && mode === 'rival' ? GM.score : 0, count: GM && GM.mode === 'rival' && mode === 'rival' ? GM.count : 0, rivalEnd: GM && GM.rivalEnd };
   E.pause(false); const info = E.load(id, { tool: S.tool, thick: S.thick, auto: false, sens: S.sens }); E.setAuto(!!E.TOOLS[S.tool].auto); E.sensRot = S.rot;
-  const st = E.st; GM.par = Math.round(10 + 6.5 * st.need * st.total / (st.sizeK * st.sizeK)); E.target = mode === 'rival' ? .9 : .975;
+  const st = E.st; GM.par = Math.round(10 + 6.5 * st.need * st.total / (st.sizeK * st.sizeK)); E.target = mode === 'rival' ? .8 : .85;
   GM.fireMax = mode === 'perfect' ? .08 : 1; GM.limit = mode === 'time' || mode === 'master' ? Math.round(GM.par * 1.35) : 0; GM.t0 = performance.now(); GM.extra = 0;
   if (mode === 'rival' && !GM.rivalEnd) GM.rivalEnd = performance.now() + 90000;
   $('loading').classList.remove('on'); show('hud'); hudSetup(info);
@@ -91,7 +91,7 @@ function hudSetup() { const st = E.st; $('cTime').hidden = !(GM.limit || GM.mode
 function tick() { if (!GM || E.paused) return; const now = performance.now();
  if (GM.mode === 'rival') { const left = Math.max(0, (GM.rivalEnd - now) / 1000); $('cTime').textContent = '⏱ ' + Math.ceil(left); $('cTime').classList.toggle('warn', left < 10); $('cScore').textContent = '★ ' + fmt(GM.score); if (left <= 0 && !GM.over) { GM.over = 1; rivalOver(); } return; }
  if (GM.limit) { const left = Math.max(0, GM.limit + GM.extra - (now - GM.t0) / 1000); $('cTime').textContent = '⏱ ' + Math.ceil(left); $('cTime').classList.toggle('warn', left < 6); if (left <= 0 && E.st && !E.st.done && !GM.over) { GM.over = 1; fail('time'); } } }
-function upd(r) { $('pPct').textContent = Math.floor(Math.min(100, r.pct * 100)) + '%'; $('pBar').style.width = Math.min(100, r.pct / (E.target || .975) * 100) + '%'; $('cFire').textContent = '🔥 ' + (r.fire * 100).toFixed(1) + '%'; $('cFire').classList.toggle('warn', GM && GM.fireMax < 1 && r.fire > GM.fireMax * .75); $('cStrip').textContent = '🌀 ' + Math.round(r.strip || r.best || 0) + ' cm';
+function upd(r) { $('pPct').textContent = Math.floor(Math.min(100, r.pct * 100)) + '%'; $('pBar').style.width = Math.min(100, r.pct * 100) + '%'; $('cFire').textContent = '🔥 ' + (r.fire * 100).toFixed(1) + '%'; $('cFire').classList.toggle('warn', GM && GM.fireMax < 1 && r.fire > GM.fireMax * .75); $('cStrip').textContent = '🌀 ' + Math.round(r.strip || r.best || 0) + ' cm';
  if (GM && GM.fireMax < 1 && r.fire > GM.fireMax && !GM.over && E.st && !E.st.done) { GM.over = 1; fail('fire'); } }
 E.on.update = r => { if (GM) upd(r); };
 E.on.peel = (type, k) => { peelSound(type, k); hap('peel'); if (GM && S.tut < 2 && E.st.peeled / E.st.total > .15) { S.tut = Math.max(S.tut, 1); if (E.st.peeled / E.st.total > .5) S.tut = 2; save(); } };

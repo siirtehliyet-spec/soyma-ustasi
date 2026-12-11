@@ -1,8 +1,9 @@
 {
  "name": "berber-ustasi",
- "version": "1.0",
+ "version": "1.1",
  "private": true,
  "dependencies": {
+  "@capacitor-community/admob": "^7.0.0",
   "@capacitor/core": "^7.0.0",
   "@capacitor/ios": "^7.0.0",
   "@capacitor/android": "^7.0.0",

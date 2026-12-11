@@ -75,7 +75,7 @@ E.load = function (id, opt) {
  const inner = new T.Group(); inner.add(mesh, deco);
  const bb = new T.Box3().setFromObject(mesh); const size = bb.getSize(new T.Vector3()); const gm = Math.cbrt(size.x * size.y * size.z); const fit = Math.min(1.5 / gm, 2.45 / size.y, 1.42 / Math.max(size.x, size.z));
  const fitK = cam.aspect < .6 ? (D.ax === 'h' ? .78 : .88) : 1; // dar telefon ekranında kadraja sığsın
- holder.add(inner); holder.scale.setScalar(fit * fitK); holder.quaternion.identity(); holder.rotation.set(0, 0, D.ax === 'h' ? -.55 : 0); holder.userData.inner = inner; VIEW.base = holder.quaternion.clone(); VIEW.yaw = 0; VIEW.to = null; VIEW.tilt = .18; applyView();
+ holder.add(inner); holder.scale.setScalar(fit * fitK); holder.quaternion.identity(); holder.rotation.set(0, 0, D.ax === 'h' ? -.55 : 0); holder.userData.inner = inner; VIEW.base = holder.quaternion.clone(); VIEW.yaw = 0; VIEW.to = null; VIEW.tilt = .18; VIEW.yawT = null; VIEW.tiltT = null; VIEW.spinV = 0; applyView();
  // alan ağırlıkları
  const W = new Float32Array(GW * GH); const pos = M.geo.attributes.position, uv = M.geo.attributes.uv, ix = M.geo.index.array; let total = 0; const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
  for (let i = 0; i < ix.length; i += 3) { a.fromBufferAttribute(pos, ix[i]); b.fromBufferAttribute(pos, ix[i + 1]); c.fromBufferAttribute(pos, ix[i + 2]); const ar = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2;
@@ -98,7 +98,7 @@ E.setThick = function (on) { if (!CUR) return; CUR.thick = on; E.setTool(CUR.too
 E.setAuto = on => { if (CUR) CUR.auto = on; };
 E.hint = on => { if (CUR) CUR.hintOn = on ? 1 : 0; };
 E.pause = p => { E.paused = p; };
-E.flip = () => { VIEW.to = (VIEW.to != null ? VIEW.to : VIEW.yaw) + Math.PI; }; // Döndür: meyveyi yavaşça arka yüzüne çevir
+E.flip = () => { VIEW.yawT = null; VIEW.tiltT = null; VIEW.spinV = 0; VIEW.to = (VIEW.to != null ? VIEW.to : VIEW.yaw) + Math.PI; }; // Döndür: meyveyi yavaşça arka yüzüne çevir
 
 /* ---------- soyma ---------- */
 const tmpA = new T.Vector3(), tmpB = new T.Vector3();
@@ -141,9 +141,10 @@ function segment(A, B) {
  if (skinRatio > .25 && newSkin > 0) { ribbonAdd(B, w, A); stroke.bad = 0; E.on.peel && E.on.peel(C.D.soft ? 'soft' : C.need > 1 ? 'tough' : 'crisp', Math.min(1, Math.hypot(dx, dy) * 6)); }
  else { stroke.bad++; if (stroke.bad > 3 && ribbon) dropRibbon(); if (onPeeled > 3 && stroke.bad === 4) { E.on.oops && E.on.oops(); } }
  emit();
- if (!C.done && C.peeled / C.total >= (E.target || .985)) finish();
+ if (!C.done && C.peeled / C.total >= (E.target || .85)) finish();
 }
-function emit() { if (!CUR || !E.on.update) return; E.on.update({ pct: CUR.peeled / CUR.total, fire: CUR.waste / CUR.total, strip: CUR.strip, best: CUR.bestStrip, need: CUR.need, gouge: CUR.gouge }); }
+const PCT = C => Math.min(1, C.peeled / C.total / (E.target || .85));
+function emit() { if (!CUR || !E.on.update) return; E.on.update({ pct: PCT(CUR), fire: CUR.waste / CUR.total, strip: CUR.strip, best: CUR.bestStrip, need: CUR.need, gouge: CUR.gouge }); }
 
 /* ---------- kabuk şeridi ---------- */
 function ribbonAdd(B, w, A) {
@@ -189,7 +190,8 @@ function spawnPiece(pts, w, ma, mb) { const g = ribbonGeo(pts, w, 1); if (!g) re
 /* ---------- giriş: soyma ve döndürme ---------- */
 let mode = null, pid = null, lastXY = null, vel = { x: 0, y: 0 }, pinch = null; const touches = new Map();
 function pick(x, y) { const r = R.domElement.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); raycaster.setFromCamera(ndc, cam); const h = mesh ? raycaster.intersectObject(mesh, false)[0] : null; return h && h.uv ? hitInfo(h) : null; }
-function rotateBy(dx, dy) { const k = .006 * (E.sensRot || 1); VIEW.yaw += dx * k; VIEW.tilt = clamp(VIEW.tilt + dy * k * .5, -.35, .6); applyView(); }
+function rotateBy(dx, dy) { const k = .0075 * (E.sensRot || 1); if (Math.abs(dx) > Math.abs(dy) * 1.4) dy = 0; else if (Math.abs(dy) > Math.abs(dx) * 1.4) dx = 0;
+ VIEW.yawT = (VIEW.yawT != null ? VIEW.yawT : VIEW.yaw) + dx * k; VIEW.tiltT = clamp((VIEW.tiltT != null ? VIEW.tiltT : VIEW.tilt) + dy * k * .45, -.3, .55); VIEW.spinV = dx * k * 60; VIEW.to = null; }
 function bindInput(cv) {
  cv.addEventListener('pointerdown', e => { if (E.paused || !CUR || CUR.done) return; cv.setPointerCapture(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (touches.size >= 2) { if (mode === 'peel') endStroke(); mode = 'rot2'; const [a, b] = [...touches.values()]; pinch = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; return; }
@@ -216,11 +218,12 @@ G.addEventListener('pointermove', e => { if (e.pointerId === pid) lastXY = { x: 
 /* ---------- bitiş ---------- */
 function finish() { const C = CUR; C.done = true; if (ribbon) dropRibbon(); C.tEnd = performance.now(); C.finAnim = 0;
  // kalan küçük lekeleri temizle ki meyve tertemiz görünsün
- C.cx.save(); C.cx.globalAlpha = .0; C.cx.restore();
+ try { const TW = C.color.width, TH = C.color.height; C.fleshPat.setTransform && C.fleshPat.setTransform(new DOMMatrix([1, 0, 0, 1, 0, 0])); C.cx.save(); C.cx.globalAlpha = 1; C.cx.fillStyle = C.fleshPat; C.cx.fillRect(0, 0, TW, TH); C.cx.restore();
+  const bp = C.bx.createPattern(C.M.flesh.b, 'repeat'); C.bx.save(); C.bx.fillStyle = bp; C.bx.fillRect(0, 0, C.bump.width, C.bump.height); C.bx.restore(); C.hx.clearRect(0, 0, C.hx.canvas.width, C.hx.canvas.height); C.dirty = 1; } catch (e) {}
  const sp = sparks.geometry.attributes.position, sv = sparks.userData.v; const c = holder.position; for (let i = 0; i < 300; i++) { sp.setXYZ(i, c.x, c.y, c.z); const a = Math.random() * 6.28, b = Math.random() * 3.14; const s = 1.5 + Math.random() * 2.5; sv[i * 3] = Math.cos(a) * Math.sin(b) * s; sv[i * 3 + 1] = Math.cos(b) * s + 1.5; sv[i * 3 + 2] = Math.sin(a) * Math.sin(b) * s; } sp.needsUpdate = true; sparks.material.opacity = 1;
- E.on.finish && E.on.finish({ pct: C.peeled / C.total, fire: C.waste / C.total, best: C.bestStrip, strips: C.strips, time: (C.tEnd - C.t0) / 1000, gouge: C.gouge }); }
+ E.on.finish && E.on.finish({ pct: PCT(C), fire: C.waste / C.total, best: C.bestStrip, strips: C.strips, time: (C.tEnd - C.t0) / 1000, gouge: C.gouge }); }
 E.forceFinish = () => { if (CUR && !CUR.done) finish(); };
-E.result = () => CUR && { pct: CUR.peeled / CUR.total, fire: CUR.waste / CUR.total, best: CUR.bestStrip, strips: CUR.strips, time: (performance.now() - CUR.t0) / 1000, gouge: CUR.gouge };
+E.result = () => CUR && { pct: PCT(CUR), fire: CUR.waste / CUR.total, best: CUR.bestStrip, strips: CUR.strips, time: (performance.now() - CUR.t0) / 1000, gouge: CUR.gouge };
 
 /* ---------- döngü ---------- */
 let upT = 0;
@@ -228,11 +231,14 @@ function loop() { const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedT
  if (CUR) {
   if (!E.paused) { if (CUR.auto && !CUR.done && mode === 'peel') { VIEW.yaw += dt * .9; applyView(); autoPeel(); }
   }
+  if (VIEW.yawT != null) { const d = VIEW.yawT - VIEW.yaw, e = VIEW.tiltT - VIEW.tilt; VIEW.yaw += d * Math.min(1, dt * 16); VIEW.tilt += e * Math.min(1, dt * 16);
+   if (mode !== 'rot' && mode !== 'rot2' && Math.abs(VIEW.spinV || 0) > .05) { VIEW.yawT += VIEW.spinV * dt; VIEW.spinV *= Math.pow(.02, dt); } else if (mode !== 'rot' && mode !== 'rot2') VIEW.spinV = 0;
+   if (Math.abs(d) < .0005 && Math.abs(e) < .0005 && !VIEW.spinV) { VIEW.yawT = null; VIEW.tiltT = null; } applyView(); }
   if (VIEW.to != null) { const d = VIEW.to - VIEW.yaw; if (Math.abs(d) < .01) { VIEW.yaw = VIEW.to; VIEW.to = null; } else VIEW.yaw += d * Math.min(1, dt * 7); applyView(); }
   if (CUR.dirty) { upT += dt; if (upT > (quality > 1 ? .05 : .09) || CUR.dirty === 1) { CUR.colorT.needsUpdate = true; CUR.bumpT.needsUpdate = true; CUR.roughT.needsUpdate = true; CUR.hintT.needsUpdate = true; CUR.dirty = 0; upT = 0; } }
   CUR.mat.emissiveIntensity = CUR.hintOn ? .25 + .2 * Math.sin(t * 6) : lerp(CUR.mat.emissiveIntensity, 0, .2);
   if (CUR.done) { CUR.finAnim += dt; const k = CUR.finAnim; holder.position.y = 1.15 + Math.sin(Math.min(k, 1) * Math.PI) * .35; VIEW.yaw += dt * Math.max(.4, 1.6 - k); applyView(); }
-  else holder.position.y = 1.15 + Math.sin(t * 1.3) * .015;
+  else holder.position.y = 1.15;
  }
  updateRibbon();
  for (const p of pieces) { if (p.rest > 1) continue; p.v.y -= 9 * dt; p.o.position.addScaledVector(p.v, dt); p.o.rotation.x += p.w.x * dt; p.o.rotation.y += p.w.y * dt; p.o.rotation.z += p.w.z * dt;

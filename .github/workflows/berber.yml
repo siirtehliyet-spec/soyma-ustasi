@@ -9,6 +9,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~4576731643
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -25,7 +26,7 @@ jobs:
           [ -f ios/App/Podfile ] && sed -i '' "s/platform :ios, '1[0-4]\.0'/platform :ios, '15.0'/" ios/App/Podfile || true
           grep -m2 IPHONEOS_DEPLOYMENT_TARGET ios/App/App.xcodeproj/project.pbxproj
 
-      - name: Info.plist (dikey ekran, dil, reklamsız)
+      - name: Info.plist (dikey ekran, dil, AdMob)
         run: |
           P=ios/App/App/Info.plist
           PB=/usr/libexec/PlistBuddy
@@ -42,6 +43,12 @@ jobs:
           $PB -c "Add :UIRequiresFullScreen bool true" "$P" || true
           $PB -c "Add :UIStatusBarHidden bool true" "$P" || true
           $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$P" || true
+          $PB -c "Add :GADApplicationIdentifier string $ADMOB_APP_ID" "$P" || $PB -c "Set :GADApplicationIdentifier $ADMOB_APP_ID" "$P"
+          $PB -c "Add :NSUserTrackingUsageDescription string Bu tanımlayıcı, sana daha uygun reklamlar göstermek için kullanılır." "$P" || true
+          $PB -c "Delete :SKAdNetworkItems" "$P" || true
+          $PB -c "Add :SKAdNetworkItems array" "$P"
+          $PB -c "Add :SKAdNetworkItems:0 dict" "$P"
+          $PB -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" "$P"
           plutil -lint "$P"
 
       - name: Imzasiz simulator derlemesi (Apple anahtarlari eklenmemisse)

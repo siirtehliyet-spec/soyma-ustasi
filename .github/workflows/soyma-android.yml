@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # AdMob Android uygulama kimliği (repo değişkeni SOYMA_ADMOB_ANDROID). Yoksa Google'ın test kimliği kullanılır.
-      ADMOB_APP_ID: ${{ vars.SOYMA_ADMOB_ANDROID || 'ca-app-pub-3940256099942544~3347511713' }}
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~4479035433
       KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
       KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
