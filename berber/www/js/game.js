@@ -91,6 +91,22 @@ const costK = () => Math.pow(2.2, S.cur);
 let F = 1; // tek numaralı şubelerde dükkan planı aynalanır (yan salon diğer tarafta)
 const tx = o => { o.scale.x *= F; return o; }; // aynalı dünyada yazılar ters çıkmasın
 
+
+/* ---------- ülkeler: ilk 5 şube Türkiye, sonra her şube başka ülke ---------- */
+const CTRY = [
+  { k: 'tr', flag: '🇹🇷', name: 'Türkiye', cur: '₺', sign: null, shops: [['FIRIN', '#e85d3c', '#f2d9b5'], ['ÇİÇEKÇİ', '#c0577a', '#f6e3ea'], ['KIRTASİYE', '#2f6fd6', '#e3ecf7']], taxi: ['#ffc21a', 'TAKSİ'], mat: 'HOŞ GELDİN', school: 1, fl: ['#e30a17', '#ffffff'] },
+  { k: 'de', flag: '🇩🇪', name: 'Almanya', cur: '€', sign: 'FRISEUR', shops: [['BÄCKEREI', '#8a5a3a', '#efe2c4'], ['BLUMEN', '#3fae4f', '#e7f3e8'], ['APOTHEKE', '#d42a2a', '#f4f1ea']], taxi: ['#f2efe2', 'TAXI'], mat: 'WILLKOMMEN', fl: ['#000000', '#dd0000', '#ffce00'] },
+  { k: 'gb', flag: '🇬🇧', name: 'İngiltere', cur: '£', sign: 'BARBER SHOP', shops: [['BAKERY', '#7b1e2b', '#efe2d2'], ['FLORIST', '#2f6b3d', '#e3efe5'], ['PHARMACY', '#1e4fa8', '#e3ecf7']], taxi: ['#1c1c1c', 'TAXI'], mat: 'WELCOME', fl: ['#012169', '#ffffff', '#c8102e'] },
+  { k: 'us', flag: '🇺🇸', name: 'ABD', cur: '$', sign: 'BARBERSHOP', shops: [['DINER', '#d9534f', '#f6e3e3'], ['FLOWERS', '#c0577a', '#f6e3ea'], ['DRUGSTORE', '#2f6fd6', '#e3ecf7']], taxi: ['#ffc21a', 'TAXI'], mat: 'WELCOME', fl: ['#b22234', '#ffffff', '#3c3b6e'] },
+  { k: 'fr', flag: '🇫🇷', name: 'Fransa', cur: '€', sign: 'COIFFEUR', shops: [['BOULANGERIE', '#c9a227', '#f6efd9'], ['FLEURISTE', '#8a6ccf', '#efe8f7'], ['PHARMACIE', '#3fae4f', '#e7f3e8']], taxi: ['#1e4fa8', 'TAXI'], mat: 'BIENVENUE', fl: ['#0055a4', '#ffffff', '#ef4135'] },
+  { k: 'jp', flag: '🇯🇵', name: 'Japonya', cur: '¥', sign: '理容室 BARBER', shops: [['RAMEN', '#d42a2a', '#f6e3e3'], ['SUSHI', '#2B2320', '#efe2d2'], ['KONBINI', '#3fae4f', '#e7f3e8']], taxi: ['#3a9ab8', 'TAXI'], mat: 'いらっしゃいませ', fl: ['#ffffff', '#bc002d'] },
+  { k: 'it', flag: '🇮🇹', name: 'İtalya', cur: '€', sign: 'BARBIERE', shops: [['PIZZERIA', '#d42a2a', '#f6e3e3'], ['GELATERIA', '#c0577a', '#f6e3ea'], ['FARMACIA', '#3fae4f', '#e7f3e8']], taxi: ['#f2efe2', 'TAXI'], mat: 'BENVENUTO', fl: ['#009246', '#ffffff', '#ce2b37'] },
+];
+const CO = i => { i = i == null ? S.cur : i; return i < 5 ? CTRY[0] : CTRY[1 + (i - 5) % (CTRY.length - 1)]; };
+const CUR = i => CO(i).cur;
+const money = (v, i) => fmt(v) + ' ' + CUR(i);
+const brName = i => { i = i == null ? S.cur : i; const b = S.br && S.br[i]; return (b && b.nm) || CO(i).sign || B(i).sign; };
+
 /* ---------- harita ---------- */
 const ROOMS = {
   r1: { x0: -6, x1: 6, z0: -8, z1: 4 },
@@ -141,7 +157,7 @@ const UNLOCKS = [
 })();
 const curUn = () => S.br[S.cur].un;
 const has = id => curUn().indexOf(id) >= 0;
-const U = u => u.id === 'decor' ? Object.assign({}, u, B().decor) : u.id === 'wash' ? Object.assign({}, u, B().wash) : u;
+const U = u => u.id === 'decor' ? Object.assign({}, u, B().decor, CO().k !== 'tr' && B().decor.name === 'Çay ocağı' ? { name: 'Kahve köşesi' } : {}) : u.id === 'wash' ? Object.assign({}, u, B().wash) : u;
 
 /* ---------- dünya kurulumu ---------- */
 let world = null; // sahne kökü (şube değişince yeniden kurulur)
@@ -191,7 +207,7 @@ function buildWorld(keep) {
   wall(6, -8, 14, -8, H, wm); wall(14, -8, 14, 4, Hs, wm); wall(6, 4, 14, 4, Hf, low);
   wall(-6, -16, 14, -16, H, wm); wall(-6, -16, -6, -8, Hs, wm); wall(14, -16, 14, -8, Hs, wm);
   // dükkan tabelası + berber direği
-  const sign = new T.Mesh(new T.PlaneGeometry(5, 1.1), new T.MeshBasicMaterial({ map: canvasTex(512, 112, (x) => { x.fillStyle = '#2B2320'; rrect(x, 0, 0, 512, 112, 20); x.fill(); x.fillStyle = '#FFC93C'; fitFont(x, th.sign, 470, 60); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(th.sign, 256, 60); }) }));
+  const sign = new T.Mesh(new T.PlaneGeometry(5, 1.1), new T.MeshBasicMaterial({ map: canvasTex(512, 112, (x) => { x.fillStyle = '#2B2320'; rrect(x, 0, 0, 512, 112, 20); x.fill(); x.fillStyle = '#FFC93C'; const nm = brName(); fitFont(x, nm, 470, 60); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(nm, 256, 60); }) }));
   sign.position.set(3, 2.25, -7.82); tx(sign); world.add(sign);
   const poleTex = canvasTex(64, 128, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = ['#e23b3b', '#fff', '#2f6fd6', '#fff'][i % 4]; x.beginPath(); x.moveTo(0, i * 32 - 32); x.lineTo(64, i * 32); x.lineTo(64, i * 32 + 16); x.lineTo(0, i * 32 - 16); x.fill(); } });
   poleTex.wrapT = T.RepeatWrapping; cyl(.16, .16, 1.4, new T.MeshStandardMaterial({ map: poleTex }), 1.9, 1.1, 4.3, world);
@@ -328,7 +344,7 @@ function shopFront(x, z, w, name, awning, wallC, par) {
   return g;
 }
 function branchFront(x, i, par) { // başka bir şubenin dış cephesi (yolculukta görünür)
-  const b = B(i), g = shopFront(x, 4, 9, `ŞUBE ${i + 1} · ${b.sign}`, b.trim, b.wall, par);
+  const b = B(i), g = shopFront(x, 4, 9, `${CO(i).flag} ŞUBE ${i + 1} · ${brName(i)}`, b.trim, b.wall, par);
   const pt = canvasTex(64, 128, (c) => { for (let k = 0; k < 8; k++) { c.fillStyle = ['#e23b3b', '#fff', '#2f6fd6', '#fff'][k % 4]; c.fillRect(0, k * 16, 64, 16); } });
   cyl(.16, .16, 1.4, new T.MeshStandardMaterial({ map: pt }), 3.6, 1.1, .3, g); return g;
 }
@@ -372,12 +388,15 @@ function liderFront(x, z, par) {
 function decorate() {
   const th = theme();
   // sokak: sol komşu dükkan, sağda Lider Sürücü Kursu, lamba, ağaç
-  shopFront(-11, 4, 8, th.left[0], th.left[1], th.left[2]);
-  liderFront(20.5, 4);
-  shopFront(-20.5, 4, 8, 'ÇİÇEKÇİ', '#c0577a', '#f6e3ea'); shopFront(-29.5, 4, 8, 'KIRTASİYE', '#2f6fd6', '#e3ecf7'); tree(-15.4, 6.3); tree(-25, 6.3); lampPost(-34, 6.4);
+  const co = CO(); const sh = co.k === 'tr' ? [th.left, co.shops[1], co.shops[2]] : co.shops;
+  shopFront(-11, 4, 8, sh[0][0], sh[0][1], sh[0][2]);
+  if (co.school) liderFront(20.5, 4); else shopFront(20.5, 4, 9, co.k === 'jp' ? 'HOTEL ホテル' : 'HOTEL', '#2B2320', '#e9e2d2');
+  shopFront(-20.5, 4, 8, sh[1][0], sh[1][1], sh[1][2]); shopFront(-29.5, 4, 8, sh[2][0], sh[2][1], sh[2][2]);
+  [-4.6, 7.5, 15.6, -34].forEach(x => { const fl = co.fl; const t = canvasTex(96, 64, c => { if (co.k === 'jp') { c.fillStyle = '#fff'; c.fillRect(0, 0, 96, 64); c.fillStyle = fl[1]; c.beginPath(); c.arc(48, 32, 18, 0, PI * 2); c.fill(); } else if (co.k === 'tr') { c.fillStyle = fl[0]; c.fillRect(0, 0, 96, 64); c.fillStyle = '#fff'; c.beginPath(); c.arc(38, 32, 16, 0, PI * 2); c.fill(); c.fillStyle = fl[0]; c.beginPath(); c.arc(42, 32, 13, 0, PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '20px sans-serif'; c.fillText('★', 52, 39); } else if (co.k === 'de') { fl.forEach((f, i) => { c.fillStyle = f; c.fillRect(0, i * 21.3, 96, 22); }); } else if (co.k === 'gb' || co.k === 'us') { c.fillStyle = fl[2]; c.fillRect(0, 0, 96, 64); c.fillStyle = fl[1]; for (let i = 0; i < 7; i++) if (i % 2) c.fillRect(0, i * 9.2, 96, 9.2); c.fillStyle = fl[0]; c.fillRect(0, 0, 40, 32); } else { fl.forEach((f, i) => { c.fillStyle = f; c.fillRect(i * 32, 0, 33, 64); }); } });
+    const m = new T.Mesh(new T.PlaneGeometry(.9, .6), new T.MeshBasicMaterial({ map: t, side: T.DoubleSide })); m.position.set(x + .5, 2.5, 6.4); tx(m); world.add(m); }); tree(-15.4, 6.3); tree(-25, 6.3); lampPost(-34, 6.4);
   lampPost(-4.6, 6.4); lampPost(7.5, 6.4); lampPost(15.6, 6.4); tree(-9.6, 6.3); tree(25.8, 6.3);
   SOLIDS.push([10, 6.2, .95, .3], [-4.6, 6.4, .15, .15], [7.5, 6.4, .15, .15], [15.6, 6.4, .15, .15]); const ob = new T.Group(); ob.position.set(10, 0, 6.2); world.add(ob); box(1.8, .1, .5, M('#8a5a3a'), 0, .5, 0, ob); box(1.8, .5, .1, M('#8a5a3a'), 0, .8, -.25, ob); box(.1, .5, .5, M('#2B2320'), -.8, .25, 0, ob); box(.1, .5, .5, M('#2B2320'), .8, .25, 0, ob);
-  const mat = new T.Mesh(new T.PlaneGeometry(2.2, 1.1), new T.MeshBasicMaterial({ map: canvasTex(220, 110, (c) => { c.fillStyle = '#7b1e2b'; c.fillRect(0, 0, 220, 110); c.strokeStyle = '#ffc93c'; c.lineWidth = 6; c.strokeRect(8, 8, 204, 94); c.fillStyle = '#ffc93c'; c.font = '800 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HOŞ GELDİN', 110, 58); }) }));
+  const mat = new T.Mesh(new T.PlaneGeometry(2.2, 1.1), new T.MeshBasicMaterial({ map: canvasTex(220, 110, (c) => { c.fillStyle = '#7b1e2b'; c.fillRect(0, 0, 220, 110); c.strokeStyle = '#ffc93c'; c.lineWidth = 6; c.strokeRect(8, 8, 204, 94); c.fillStyle = '#ffc93c'; c.font = '800 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; fitFont(c, CO().mat, 196, 30, 800); c.fillText(CO().mat, 110, 58); }) }));
   mat.rotation.x = -PI / 2; mat.position.set(0, .02, 3.1); tx(mat); world.add(mat);
   // salon içi
   shelf(-5.65, -3.6, PI / 2); clock(-2.3, 2.2, -7.82); poster(-5.8, 1.3, .9, ['FADE', 'SAKAL', 'BOYA', 'FADE'][S.cur % 4], ['#2f6fd6', '#8a5a3a', '#c0577a', '#c9a227'][S.cur % 4], PI / 2);
@@ -572,7 +591,7 @@ function drawPad(x, u, cost, paid, big) {
   x.setLineDash([18, 12]); x.lineWidth = 8; x.strokeStyle = col; rrect(x, 6, 6, 244, 180, 22); x.stroke(); x.setLineDash([]);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 6;
   fitFont(x, u.name, 232, 30, 800); x.fillText(u.name, 128, 46);
-  x.font = '900 54px -apple-system,Segoe UI,sans-serif'; x.fillText(fmt(cost - paid), 128, 102);
+  x.font = '900 54px -apple-system,Segoe UI,sans-serif'; x.fillText(money(cost - paid), 128, 102);
   if (u.sub) { fitFont(x, u.sub, 236, 24, 700); x.fillText(u.sub, 128, 152); }
   x.shadowBlur = 0;
 }
@@ -726,7 +745,7 @@ function updateCustomers(dt) {
       if (c.next === 'wash') { c.state = 'wash'; c.t = 1.4; c.p.o.rotation.y = PI / 2; floatText(o, B().wash.fx, '#3a9ab8'); }
       else {
         c.slot = 'done'; c.state = 'out'; let v = c.price;
-        if (c.maxW < .5) { const tip = Math.max(1, Math.round(c.price * .3)); v += tip; floatText(o.clone().add(new T.Vector3(0, .5, 0)), `Bahşiş +${fmt(tip)}`, '#c9a227'); mis('tips'); }
+        if (c.maxW < .5) { const tip = Math.max(1, Math.round(c.price * .3)); v += tip; floatText(o.clone().add(new T.Vector3(0, .5, 0)), `Bahşiş +${money(tip)}`, '#c9a227'); mis('tips'); }
         payToRegister(v); if (c.bub) c.bub.sp.visible = false; c.path = pathOut(o);
       }
     }
@@ -751,11 +770,11 @@ function payToRegister(v) {
   register.money += v; coin();
   const n = register.bills.length; if (n < 30) { const b = new T.Mesh(billGeo, NOTES[n % 3]); const col = n % 3, h = Math.floor(n / 3); b.position.set(col * .46 - .1, h * .024, rnd(-.015, .015)); b.rotation.y = rnd(-.06, .06); b.castShadow = true; register.stack.add(b); register.bills.push(b); }
   regLabel();
-  floatText(register.g.position.clone().add(new T.Vector3(-.4, 1.4, 0)), '+' + fmt(v), '#2b8a3b');
+  floatText(register.g.position.clone().add(new T.Vector3(-.4, 1.4, 0)), '+' + money(v), '#2b8a3b');
 }
 let collectT = 0;
 function regLabel() { if (!register) return; if (register.lab) { register.g.remove(register.lab); register.lab.material.map.dispose(); register.lab = null; }
-  if (register.money > 0) { const l = label('💵 ' + fmt(register.money) + ' ₺', { bg: '#2b8a3b', col: '#fff', size: .42 }); l.position.set(0, 2.05, .1); tx(l); register.g.add(l); register.lab = l; } }
+  if (register.money > 0) { const l = label('💵 ' + money(register.money), { bg: '#2b8a3b', col: '#fff', size: .42 }); l.position.set(0, 2.05, .1); tx(l); register.g.add(l); register.lab = l; } }
 function updateMoney(dt) {
   const rp = register.g.position, pp = player.o.position;
   const near = !trip && Math.max(0, Math.abs(pp.x - rp.x) - 1.1) ** 2 + Math.max(0, Math.abs(pp.z - rp.z) - .5) ** 2 < 1.3 * 1.3;
@@ -784,7 +803,7 @@ let OFF_TOT = 0;
 document.addEventListener('click', e => { const b = e.target && e.target.id === 'offX2' ? e.target : null; if (!b || !OFF_TOT) return; showAdB('reward', ok => { if (!ok) { toast('⏳ Reklam hazır değil, biraz sonra dene'); return; } S.m += OFF_TOT; OFF_TOT = 0; b.remove(); bumpMoney(); coin(); save(); toast('💰 Ekstra kazanç alındı!'); }); });
 function offline(sec) {
   if (sec < 60) return; sec = Math.min(sec, 7200); let tot = 0; S.br.forEach((b, i) => tot += rateOf(i) * sec); tot = Math.floor(tot); if (tot < 1) return;
-  modal('💤 Sen yokken', `Çırakların çalışmaya devam etti.<br>Şubelerin <b>${fmt(tot)}</b> kazandı!<br><button class="y" id="offX2" style="margin-top:12px">▶ Reklam izle · 2 katı (${fmt(tot * 2)})</button>`, 'Topla', () => { S.m += tot; bumpMoney(); coin(); save(); });
+  modal('💤 Sen yokken', `Çırakların çalışmaya devam etti.<br>Şubelerin <b>${money(tot)}</b> kazandı!<br><button class="y" id="offX2" style="margin-top:12px">▶ Reklam izle · 2 katı (${fmt(tot * 2)})</button>`, 'Topla', () => { S.m += tot; bumpMoney(); coin(); save(); });
   OFF_TOT = tot;
 }
 
@@ -826,7 +845,7 @@ function unlock(u) {
   freePlayer();
   if (u.id === 'next') {
     setTimeout(chime, 350); hap(80); confetti(player.o.position.clone());
-    toast(`🎉 ŞUBE ${S.br.length} açıldı!\nAraç seni götürüyor…`); setTimeout(() => callTaxi(S.br.length - 1), 1200); return;
+    toast(`🎉 ŞUBE ${S.br.length} açıldı!` + (CO(S.br.length - 1).k !== CO(S.br.length - 2).k ? `\n${CO(S.br.length - 1).flag} Yeni ülke: ${CO(S.br.length - 1).name} · para birimi ${CUR(S.br.length - 1)}` : '') + `\nAraç seni götürüyor…`); setTimeout(() => callTaxi(S.br.length - 1), 1200); return;
   }
   confetti(new T.Vector3(u.pos[0], 0, u.pos[1])); toast(u.name + ' açıldı!'); promote();
 }
@@ -837,7 +856,7 @@ function freePlayer() {
 
 /* ---------- araçla şubeler arası yolculuk ---------- */
 let trip = null, taxi = null, leaving = null, strip = null, stopT = 0, stopArm = true;
-const newTaxi = () => makeCar('#ffc21a', 'TAKSİ', '#2B2320', '#2B2320', '#ffc21a');
+const newTaxi = () => { const t = CO(trip ? trip.to : S.cur).taxi; return makeCar(t[0], t[1], '#2B2320', '#2B2320', t[0] === '#1c1c1c' ? '#ffc21a' : t[0]); };
 function callTaxi(to) {
   if (trip || to === S.cur || to < 0 || to >= S.br.length) return;
   closePanels(); trip = { to, ph: 'come', t: 0 }; maybeInter();
@@ -877,7 +896,7 @@ function arrive() {
   toast(`Şube ${to + 1}: ${B().name}`);
 }
 function welcome(i) {
-  const b = Math.floor(S.br[i].bank); if (b > 0) { S.br[i].bank = 0; S.m += b; bumpMoney(); coin(); floatText(player.o.position.clone(), `Kasadan +${fmt(b)}`, '#2b8a3b'); toast(`💰 Bu şubede biriken: +${fmt(b)}`); save(); }
+  const b = Math.floor(S.br[i].bank); if (b > 0) { S.br[i].bank = 0; S.m += b; bumpMoney(); coin(); floatText(player.o.position.clone(), `Kasadan +${money(b)}`, '#2b8a3b'); toast(`💰 Bu şubede biriken: +${fmt(b)}`); save(); }
 }
 function updateStop(dt) {
   if (!stop || trip) return; const o = player.o.position, on = Math.abs(o.x - STOP.x) < .95 && Math.abs(o.z - STOP.z) < .7;
@@ -1019,7 +1038,7 @@ function maybeInter() { if (AMB && Date.now() - ADS.last > 180000) showAdB('inte
 function muteAll(on) { try { if (AC) on ? AC.suspend() : AC.resume(); } catch (e) {} }
 
 /* ---------- HUD ve paneller ---------- */
-function updateHud() { $('mv').textContent = fmt(S.m); $('lvl').textContent = 'Şube ' + (S.cur + 1); }
+function updateHud() { $('mv').textContent = money(S.m); $('lvl').textContent = CO().flag + ' Şube ' + (S.cur + 1); }
 let toastT = 0; function toast(t) { const e = $('toast'); e.textContent = t; e.style.whiteSpace = 'pre-line'; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
 const MQ = []; let mOpen = false;
 function modal(title, html, btn, cb) { MQ.push({ title, html, btn, cb }); if (!mOpen && $('start').style.display === 'none') nextModal(); }
@@ -1029,13 +1048,17 @@ function closePanels() { ['mapP', 'misP'].forEach(id => $(id).style.display = 'n
 function openMap() {
   const L = $('mapList'); L.innerHTML = '';
   S.br.forEach((b, i) => { const here = i === S.cur, row = document.createElement('div'); row.className = 'brow' + (here ? ' here' : '');
-    row.innerHTML = `<div class="bi" style="background:${B(i).wall}">${i + 1}</div><div class="bt"><b>${B(i).name}</b><small>${here ? '📍 Buradasın' : `Kasada ${fmt(b.bank)} · dk'da +${fmt(rateOf(i) * 60)}`}</small></div>`;
+    row.innerHTML = `<div class="bi" style="background:${B(i).wall}">${CO(i).flag}</div><div class="bt"><b>${i + 1}. ${brName(i)} <span class="ren" data-i="${i}" style="cursor:pointer">✏️</span></b><small>${here ? '📍 Buradasın' : `Kasada ${fmt(b.bank)} · dk'da +${fmt(rateOf(i) * 60)}`}</small></div>`;
     if (!here) { const bt = document.createElement('button'); bt.className = 'y'; bt.textContent = '🚕 Git'; bt.onclick = () => callTaxi(i); row.appendChild(bt); }
     L.appendChild(row); });
   const nx = S.br.length, row = document.createElement('div'); row.className = 'brow lock';
-  row.innerHTML = `<div class="bi">🔒</div><div class="bt"><b>Şube ${nx + 1} · ${B(nx).name}</b><small>Son şubende “YENİ ŞUBE” alanını aç</small></div>`; L.appendChild(row);
+  row.innerHTML = `<div class="bi">🔒</div><div class="bt"><b>${CO(nx).flag} Şube ${nx + 1} · ${CO(nx).name}</b><small>Son şubende “YENİ ŞUBE” alanını aç</small></div>`; L.appendChild(row);
+  L.querySelectorAll('.ren').forEach(e => e.onclick = () => renameBr(+e.dataset.i));
   $('mapP').style.display = 'flex'; setPause();
 }
+function renameBr(i) { const cur = brName(i); const html = `<input id="brIn" maxlength="22" value="${cur.replace(/"/g, '&quot;')}" style="width:100%;padding:12px;border-radius:12px;border:2px solid #e6ddd0;font:700 17px -apple-system,Segoe UI,sans-serif;text-align:center">`;
+  $('mapP').style.display = 'none'; modal('✏️ Şube adı', `Şube ${i + 1} için dükkan adını yaz:<br><br>${html}`, 'Kaydet', () => { const v = (($('brIn') || {}).value || '').replace(/[<>]/g, '').trim().slice(0, 22); S.br[i].nm = v || null; save(); if (i === S.cur) { const pp = player.o.position.clone(), r = player.o.rotation.y; buildWorld(true); player.o.position.copy(pp); player.o.rotation.y = r; } toast('🏷️ ' + brName(i)); });
+  setTimeout(() => { const e = $('brIn'); if (e) { e.focus(); e.select(); e.onkeydown = ev => ev.stopPropagation(); } }, 80); }
 
 /* ---------- kamera ---------- */
 const camT = new T.Vector3(); let camK = 0;
