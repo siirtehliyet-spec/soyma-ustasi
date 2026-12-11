@@ -230,6 +230,7 @@ function makeChair(d, i) {
   box(1.4, 1.4, .08, M('#d8eef5', { metalness: .3, roughness: .1 }), 0, 1.9, -1.85, g); box(1.55, 1.55, .06, M(d.vip || lux ? '#c9a227' : '#5a4034'), 0, 1.9, -1.9, g);
   const ring = new T.Mesh(new T.RingGeometry(.32, .44, 32, 1, 0, .001), new T.MeshBasicMaterial({ color: '#46b35a', side: T.DoubleSide, depthTest: false })); ring.position.set(0, 2.6, 0); ring.renderOrder = 9; ring.visible = false; g.add(ring);
   const ringBg = new T.Mesh(new T.CircleGeometry(.46, 32), new T.MeshBasicMaterial({ color: '#ffffff', depthTest: false, transparent: true, opacity: .9 })); ringBg.position.set(0, 2.6, -.01); ringBg.renderOrder = 8; ringBg.visible = false; g.add(ringBg);
+  g.scale.setScalar(.82);
   return { id: d.id, i, g, pos: new T.Vector3(d.p[0], 0, d.p[1] + .1), work: new T.Vector3(d.p[0] + 1.1, 0, d.p[1] + .7), vip: !!d.vip, occ: null, ring, ringBg, staff: null };
 }
 function makeDecor() {
@@ -418,7 +419,7 @@ function loadRigs() {
   const L = new T.GLTFLoader(), list = [['m', 'Casual'], ['m', 'Casual2'], ['m', 'Suit'], ['m', 'Worker'], ['m', 'Beach'], ['m', 'Farmer'], ['w', 'Casual'], ['w', 'Formal'], ['w', 'Suit'], ['w', 'Worker'], ['w', 'Adventurer']];
   return Promise.all(list.map(([g, n]) => new Promise(res => L.load(`models/${g}_${n}.glb`, gl => {
     const sc = gl.scene; sc.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(sc), h = bb.max.y - bb.min.y;
-    sc.userData.k = 1.72 / h; sc.userData.y0 = -bb.min.y; RIGS[g].push({ n, sc }); res(); }, undefined, () => res())))).then(() => { RIG_OK = RIGS.m.length > 0 && RIGS.w.length > 0; });
+    sc.userData.k = 1.84 / h; sc.userData.y0 = -bb.min.y; RIGS[g].push({ n, sc }); res(); }, undefined, () => res())))).then(() => { RIG_OK = RIGS.m.length > 0 && RIGS.w.length > 0; });
 }
 const SHIRT_MATS = /^(Purple|White|LightBlue|Grey|Orange|LimeGreen|Green|Blue|Red|Black|Brown|Yellow|Pink|DarkBlue|Beige|Gold|Main|Shirt)/i;
 const _qa = new T.Quaternion(), _qp = new T.Quaternion(), _qi = new T.Quaternion(), _qx = new T.Quaternion(), _qz = new T.Quaternion(), AXX = new T.Vector3(1, 0, 0), AXZ = new T.Vector3(0, 0, 1);
@@ -518,7 +519,7 @@ function poseRig(p, speed, dt) {
   rotW(b['LowerLegL'], sc, Math.max(0, s) * .7 * (1 - sit) + sit * 1.5, 0); rotW(b['LowerLegR'], sc, Math.max(0, -s) * .7 * (1 - sit) + sit * 1.5, 0);
   rotW(b['UpperArmL'], sc, s * .45 - sit * .45, -1.32); rotW(b['UpperArmR'], sc, -s * .45 - sit * .45 - (cut ? .9 + Math.sin(ct) * .25 : 0), 1.32 - (cut ? .4 : 0));
   rotW(b['LowerArmL'], sc, -.25 - sit * .5, 0); rotW(b['LowerArmR'], sc, -.25 - sit * .5 - (cut ? .7 : 0), 0);
-  R.holder.position.y = -sit * .22; R.holder.position.z = sit * .12;
+  R.holder.position.y = -sit * .36; R.holder.position.z = sit * .1;
   // saç grubunu kafa kemiğine yapıştır
   const hb = b['Head']; if (hb) { p.o.updateMatrixWorld(true); hb.getWorldPosition(_hv); p.body.worldToLocal(_hv); const d = R.hc.clone(); const hpos = new T.Vector3(); 
     p.headG.position.copy(_hv).add(_bv.set(0, R.hr * 1.25, R.hr * .12)); const sz = p.headG.userData.sz; p.headG.scale.setScalar(sz); }
@@ -1083,5 +1084,5 @@ setInterval(save, 5000);
 $('go').disabled = true; const goTxt = $('go').textContent; $('go').textContent = 'Yükleniyor…';
 loadRigs().catch(() => {}).then(() => { buildWorld(); updMisDot(); $('go').disabled = false; $('go').textContent = goTxt; window.BU_READY = 1; });
 requestAnimationFrame(loop);
-window.BU = { mk: o => makePerson(o), scene, poseRig, worldCount: () => { let n = 0; world.traverse(() => n++); return n; }, fxCount: () => fx.length, step: dt => { running = true; step(dt); }, get chairs() { return chairs; }, get register() { return register; }, get staff() { return staff; }, get S() { return S; }, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, get trip() { return trip; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(U(u)); }, callTaxi, openMap, openMis, joy, cam: () => updateCam(1), get camK() { return camK; }, x2: v => { x2 = v; }, render: () => R.render(scene, cam), rateOf };
+window.BU = { camO: cam, mk: o => makePerson(o), scene, poseRig, worldCount: () => { let n = 0; world.traverse(() => n++); return n; }, fxCount: () => fx.length, step: dt => { running = true; step(dt); }, get chairs() { return chairs; }, get register() { return register; }, get staff() { return staff; }, get S() { return S; }, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, get trip() { return trip; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(U(u)); }, callTaxi, openMap, openMis, joy, cam: () => updateCam(1), get camK() { return camK; }, x2: v => { x2 = v; }, render: () => R.render(scene, cam), rateOf };
 })();
