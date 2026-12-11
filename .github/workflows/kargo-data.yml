@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/kargo_fetch.py
-        env: { URLS: "${{ inputs.urls }}" }
+        env: { URLS: "${{ inputs.urls }}", FORCE: "1" }
       - run: |
           ls -la kargo/raw
           git config user.name ci; git config user.email ci@users.noreply.github.com
