@@ -1,0 +1,20 @@
+name: App Store yeni sürüm
+on:
+  workflow_dispatch:
+    inputs:
+      app_id: { required: true }
+      version: { required: true }
+      notes: { required: true }
+      submit: { required: false, default: '' }
+jobs:
+  newver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          NOTES: ${{ inputs.notes }}
+        run: python3 tools/asc_newver.py "${{ inputs.app_id }}" "${{ inputs.version }}" "$NOTES" "${{ inputs.submit }}"
