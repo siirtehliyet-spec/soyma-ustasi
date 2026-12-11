@@ -187,6 +187,12 @@ function buildCity(){world.children.slice().forEach(c=>world.remove(c));grid=new
  cand.sort((a,b)=>(b.poi||0)-(a.poi||0));for(const c of cand)if(stops.every(s=>Math.hypot(s.x-c.x,s.z-c.z)>35))stops.push(c);
  let best=null,bd=1e9;for(const r of drive){if(r.w<9)continue;for(let i=0;i<r.p.length;i+=2){const d=Math.hypot(r.p[i],r.p[i+1]);if(d<bd){bd=d;best={x:r.p[i],z:r.p[i+1],r,i:i/2}}}}
  if(!best){const r=drive[0];best={x:r.p[0],z:r.p[1],r,i:0}}depot=best;
+ {const HILLY={siirt:1.3,trabzon:1.2,bursa:1.15,ankara:.7,izmir:.9,antalya:1,gaziantep:.6,diyarbakir:.45,konya:.5,adana:.4,istanbul:.55,sultanahmet:.5,kadikoy:.55,tokyo:.35,berlin:.12,london:.18,paris:.2,newyork:.12};const amp=HILLY[city.k]==null?.5:HILLY[city.k];
+  const R0=CD.r+70,R1=1150,seg=96,rs=18,P=[],C=[],I=[],U=[];for(let j=0;j<=rs;j++){const rr=R0+(R1-R0)*Math.pow(j/rs,1.25);for(let i=0;i<=seg;i++){const a=i/seg*PI*2,x=Math.cos(a)*rr,z=Math.sin(a)*rr;let h=0,am=1,f=1/260;for(let o=0;o<4;o++){h+=am*vnoise(x*f+3,z*f+9);am*=.5;f*=2.1}const ramp=Math.min(1,(rr-R0)/520);h=Math.max(0,(h-.38))*300*amp*ramp*ramp;P.push(x,h-1.5,z);U.push(x/45,z/45);
+   const c=h>300?[1.2,1.2,1.2]:h>140?[.82,.78,.72]:[.86,.84,.7];const hz=Math.min(.75,(rr-R0)/(R1-R0)*.9);C.push(lerp(c[0],.72,hz),lerp(c[1],.8,hz),lerp(c[2],.88,hz))}}
+  for(let j=0;j<rs;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+seg+1;I.push(a,a+1,b,a+1,b+1,b)}
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));hg.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));hg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));hg.setIndex(I);hg.computeVertexNormals();
+  const ht=PH.rock.clone();ht.needsUpdate=true;ht.repeat.set(1,1);const hm=new THREE.Mesh(hg,M('#ffffff',{map:ht,vertexColors:true,roughness:1,fog:false}));hm.receiveShadow=true;world.add(hm)}
  dressStreets();buildMinimap();spawnTraffic();spawnPeds();placeMarkers()}
 // ---------- street furniture ----------
 function dressStreets(){const lamps=[],trees=[],sigs=[],benches=[],bins=[];const occupied=[];const free=(x,z,r)=>occupied.every(o=>Math.hypot(o[0]-x,o[1]-z)>r);
@@ -485,7 +491,8 @@ const SND=(()=>{let ctx=null,master=null,engBus=null,fxBus=null,ambBus=null,eng=
   const nb=noiseBuf();road=loopSrc(nb,engBus);road.f.frequency.value=700;wind=loopSrc(nb,engBus);wind.f.type='bandpass';wind.f.frequency.value=900;wind.f.Q.value=.4;
   amb=loopSrc(nb,ambBus);amb.f.frequency.value=380;amb.g.gain.value=.5;setVehicle(ST.veh||'van');birdLoop()}catch(e){}}
  function applyVol(){if(!master)return;const s=S0();master.gain.value=s.vol==null?1:s.vol;engBus.gain.value=s.eng==null?1:s.eng;fxBus.gain.value=s.fx==null?1:s.fx;ambBus.gain.value=s.amb==null?.6:s.amb}
- function setVehicle(k){if(!ctx)return;prof=PROF[k]||PROF.van;if(eng){try{eng.s.stop()}catch(e){}}eng=loopSrc(engBuf(PROF[k]?k:'van'),engBus);eng.k=k}
+ let realBuf=null,realLoad=null;function loadReal(){if(realLoad)return realLoad;realLoad=fetch('snd/truck.ogg').then(r=>r.arrayBuffer()).then(a=>new Promise((res,rej)=>ctx.decodeAudioData(a,res,rej))).then(b=>{realBuf=b;if(eng&&(eng.k==='truck'||eng.k==='van'))setVehicle(eng.k)}).catch(()=>{});return realLoad}
+ function setVehicle(k){if(!ctx)return;prof=PROF[k]||PROF.van;if(eng){try{eng.s.stop()}catch(e){}}const real=(k==='truck'||k==='van')&&realBuf;if((k==='truck'||k==='van')&&!realBuf)loadReal();eng=loopSrc(real?realBuf:engBuf(PROF[k]?k:'van'),engBus);eng.k=k;eng.real=!!real}
  function rpmFor(sp,gas){const p=prof,v=Math.abs(sp);if(p.jet)return p.idle+(gas?.65:.25)*(1-p.idle);let g=0;while(g<p.gears.length-1&&v>p.gears[g])g++;const lo=g?p.gears[g-1]:0,hi=p.gears[g];
   const f=Math.min(1,Math.max(0,(v-lo)/(hi-lo)));let r=g===0&&v<1.5?p.idle:p.idle+(p.max-p.idle)*(.32+.66*f);if(!gas)r=Math.max(p.idle,r*.86);return r}
  function tone(f,d,type,vol,slide,bus,delay){if(!ctx)return;const t0=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||.2,t0+.008);g.gain.exponentialRampToValueAtTime(.0008,t0+d);o.connect(g);g.connect(bus||fxBus);o.start(t0);o.stop(t0+d+.05)}
@@ -495,7 +502,7 @@ const SND=(()=>{let ctx=null,master=null,engBus=null,fxBus=null,ambBus=null,eng=
  return{unlock,applyVol,setVehicle,
   engine(sp,gas,brk){if(!ctx||!eng)return;const t=ctx.currentTime,p=prof,on=game?1:0,v=Math.abs(sp);
    if(p.jet){const r=rpmFor(sp,gas);eng.s.playbackRate.setTargetAtTime(.55+r*.9,t,.4);eng.f.frequency.setTargetAtTime(900+r*5000,t,.3);eng.g.gain.setTargetAtTime(on*p.vol*(.35+r*.6),t,.3)}
-   else{const r=rpmFor(sp,gas);eng.s.playbackRate.setTargetAtTime(r/p.base,t,.07);eng.f.frequency.setTargetAtTime(600+(gas?3800:1500)*(r/p.max),t,.08);eng.g.gain.setTargetAtTime(on*p.vol*(gas?.62:.42)*(.6+.4*r/p.max),t,.1)}
+   else{const r=rpmFor(sp,gas);eng.s.playbackRate.setTargetAtTime(eng.real?(r/(p.idle*1.25))*(eng.k==='van'?1.18:.95)*.62:r/p.base,t,.07);eng.f.frequency.setTargetAtTime(600+(gas?3800:1500)*(r/p.max),t,.08);eng.g.gain.setTargetAtTime(on*p.vol*(gas?.62:.42)*(.6+.4*r/p.max),t,.1)}
    road.g.gain.setTargetAtTime(on*Math.min(.22,v*.012),t,.2);road.f.frequency.setTargetAtTime(300+v*35,t,.2);wind.g.gain.setTargetAtTime(on*Math.max(0,(v-14)*.012),t,.3);
    amb.g.gain.setTargetAtTime(game?.5:0,t,.5);
    skidCD-=1/60;if(brk&&v>9&&skidCD<=0){skidCD=1.2;burst(.5,2400,6,.05,'bandpass');tone(2300,.45,'sine',.015,2150)}},
