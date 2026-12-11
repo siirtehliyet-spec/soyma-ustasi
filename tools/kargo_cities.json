@@ -1,0 +1,154 @@
+[
+ {
+  "k": "istanbul",
+  "name": "İstanbul",
+  "sub": "Taksim · Beyoğlu",
+  "tr": 1,
+  "q": "Taksim Meydanı, İstanbul",
+  "lat": 41.0369,
+  "lon": 28.985
+ },
+ {
+  "k": "sultanahmet",
+  "name": "İstanbul",
+  "sub": "Sultanahmet · Eminönü",
+  "tr": 1,
+  "q": "Sultanahmet Meydanı, İstanbul",
+  "lat": 41.0058,
+  "lon": 28.9768
+ },
+ {
+  "k": "kadikoy",
+  "name": "İstanbul",
+  "sub": "Kadıköy",
+  "tr": 1,
+  "q": "Kadıköy İskelesi, İstanbul",
+  "lat": 40.992,
+  "lon": 29.024
+ },
+ {
+  "k": "ankara",
+  "name": "Ankara",
+  "sub": "Kızılay",
+  "tr": 1,
+  "q": "Kızılay Meydanı, Ankara",
+  "lat": 39.9208,
+  "lon": 32.8541
+ },
+ {
+  "k": "izmir",
+  "name": "İzmir",
+  "sub": "Konak · Kemeraltı",
+  "tr": 1,
+  "q": "Konak Meydanı, İzmir",
+  "lat": 38.4189,
+  "lon": 27.1287
+ },
+ {
+  "k": "bursa",
+  "name": "Bursa",
+  "sub": "Heykel · Ulu Cami",
+  "tr": 1,
+  "q": "Ulu Cami, Bursa",
+  "lat": 40.184,
+  "lon": 29.062
+ },
+ {
+  "k": "antalya",
+  "name": "Antalya",
+  "sub": "Kaleiçi · Saat Kulesi",
+  "tr": 1,
+  "q": "Saat Kulesi, Kaleiçi, Antalya",
+  "lat": 36.886,
+  "lon": 30.706
+ },
+ {
+  "k": "konya",
+  "name": "Konya",
+  "sub": "Alaaddin · Mevlana",
+  "tr": 1,
+  "q": "Alaaddin Tepesi, Konya",
+  "lat": 37.8728,
+  "lon": 32.493
+ },
+ {
+  "k": "adana",
+  "name": "Adana",
+  "sub": "Taşköprü · Merkez",
+  "tr": 1,
+  "q": "Taşköprü, Adana",
+  "lat": 36.984,
+  "lon": 35.33
+ },
+ {
+  "k": "gaziantep",
+  "name": "Gaziantep",
+  "sub": "Kale · Bakırcılar",
+  "tr": 1,
+  "q": "Gaziantep Kalesi",
+  "lat": 37.066,
+  "lon": 37.383
+ },
+ {
+  "k": "trabzon",
+  "name": "Trabzon",
+  "sub": "Meydan · Uzun Sokak",
+  "tr": 1,
+  "q": "Atatürk Alanı, Trabzon",
+  "lat": 41.005,
+  "lon": 39.728
+ },
+ {
+  "k": "diyarbakir",
+  "name": "Diyarbakır",
+  "sub": "Dağkapı · Sur",
+  "tr": 1,
+  "q": "Dağkapı Meydanı, Diyarbakır",
+  "lat": 37.915,
+  "lon": 40.236
+ },
+ {
+  "k": "siirt",
+  "name": "Siirt",
+  "sub": "Merkez",
+  "tr": 1,
+  "q": "Siirt Ulu Camii",
+  "lat": 37.931,
+  "lon": 41.942
+ },
+ {
+  "k": "newyork",
+  "name": "New York",
+  "sub": "Midtown Manhattan",
+  "lat": 40.754,
+  "lon": -73.99
+ },
+ {
+  "k": "london",
+  "name": "London",
+  "sub": "Soho & West End",
+  "lat": 51.5135,
+  "lon": -0.134
+ },
+ {
+  "k": "paris",
+  "name": "Paris",
+  "sub": "Le Marais",
+  "lat": 48.859,
+  "lon": 2.358
+ },
+ {
+  "k": "tokyo",
+  "name": "Tokyo",
+  "sub": "Shibuya",
+  "lat": 35.66,
+  "lon": 139.7005
+ },
+ {
+  "k": "berlin",
+  "name": "Berlin",
+  "sub": "Mitte",
+  "lat": 52.52,
+  "lon": 13.405
+ }
+]
