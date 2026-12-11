@@ -6,7 +6,7 @@ const TR=/^tr/i.test(navigator.language||'');
 const DICT={'Pick a city and deliver parcels on its real streets':'Bir şehir seç, gerçek sokaklarında kargo dağıt','Türkiye':'Türkiye','World':'Dünya','Garage':'Garaj','Real streets · tap to drive':'Gerçek sokaklar · sürmek için dokun','Loading map…':'Harita yükleniyor…','Could not load map':'Harita yüklenemedi',
  'Best trip':'En iyi','Deliver to':'Teslimat','the marked address':'işaretli adres','Return to the':'Geri dön:','depot':'depo','parcels loaded — go!':'paket yüklendi — yola çık!','Delivered!':'Teslim edildi!','All delivered! Back to the depot 🏁':'Hepsi teslim! Depoya dön 🏁',
  'Careful! −2s ⏱':'Dikkat! −2sn ⏱','Bump! 💥':'Çarptın! 💥','Watch out for pedestrians! −3s':'Yayalara dikkat! −3sn','Trip complete!':'Tur tamamlandı!','Time\'s up!':'Süre doldu!','Earned this shift':'Bu turda kazanç','Next trip ▶':'Sonraki tur ▶','Try again':'Tekrar dene','Cities':'Şehirler','Paused':'Duraklatıldı','Resume':'Devam',
- 'Upgrade your delivery van':'Kargo minibüsünü geliştir','Close':'Kapat','Not enough coins 🪙':'Yeterli altın yok 🪙','Engine':'Motor','Top speed and acceleration':'Hız ve ivmelenme','Cargo space':'Kargo alanı','More parcels per trip':'Tur başına daha çok paket','Handling':'Yol tutuş','Sharper steering and grip':'Daha keskin direksiyon','trip':'tur',
+ 'Upgrade your delivery van':'Kargo minibüsünü geliştir','Company name':'Firma adı','Shown on your van':'Minibüsünün üzerinde yazar','Close':'Kapat','Not enough coins 🪙':'Yeterli altın yok 🪙','Engine':'Motor','Top speed and acceleration':'Hız ve ivmelenme','Cargo space':'Kargo alanı','More parcels per trip':'Tur başına daha çok paket','Handling':'Yol tutuş','Sharper steering and grip':'Daha keskin direksiyon','trip':'tur',
  'Rotate your phone to landscape':'Telefonunu yatay çevir','Drag the screen to look around':'Etrafa bakmak için ekranı sürükle'};
 const T=s=>TR&&DICT[s]?DICT[s]:s;
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
@@ -174,10 +174,19 @@ function drawMinimap(){const {s,o}=mmC.userData;const W=mm.width,zoom=2.2;mg.sav
  const dot=(x,z,c,r)=>{mg.fillStyle=c;mg.beginPath();mg.arc(o+x*s,o+z*s,r,0,7);mg.fill();mg.strokeStyle='#fff';mg.lineWidth=1.2;mg.stroke()};
  dot(depot.x,depot.z,'#3aa0ff',5);for(const b of busStops)dot(b.x,b.z,'#1f6fd1',2.2);for(const t of job.targets)if(!t.done)dot(t.x,t.z,t===job.cur?'#ffb21a':'#ff7a1a',t===job.cur?6:4);for(const c of traffic)dot(c.x,c.z,'#ddd',2);
  mg.restore();mg.fillStyle='#ffb21a';mg.beginPath();mg.moveTo(W/2,W/2-12);mg.lineTo(W/2+8,W/2+8);mg.lineTo(W/2,W/2+3);mg.lineTo(W/2-8,W/2+8);mg.fill();mg.strokeStyle='#fff';mg.lineWidth=2;mg.stroke()}
+// ---------- van livery (player's company name) ----------
+const LIV=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=512;const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;return{c,tex}})();
+function drawLivery(){const name=(ST.company||'PARCEL RUSH').toLocaleUpperCase(TR?'tr-TR':'en-US');const q=LIV.c.getContext('2d'),w=1024,h=512;q.clearRect(0,0,w,h);q.fillStyle='#f5f5f2';q.fillRect(0,0,w,h);
+ q.fillStyle='#ffb21a';q.fillRect(0,h*.62,w,h*.16);q.fillStyle='#13202d';q.fillRect(0,h*.78,w,h*.035);
+ let fs=150;q.font='800 '+fs+'px Barlow,Arial';while(q.measureText(name).width>w-120&&fs>50){fs-=4;q.font='800 '+fs+'px Barlow,Arial'}
+ const parts=name.split(' ');q.textBaseline='alphabetic';let x=60;const y=215+(150-fs)*.35;
+ if(parts.length>1){const last=parts.pop(),first=parts.join(' ')+' ';q.fillStyle='#13202d';q.fillText(first,x,y);x+=q.measureText(first).width;q.fillStyle='#e8960a';q.fillText(last,x,y)}else{q.fillStyle='#13202d';q.fillText(name,x,y)}
+ q.fillStyle='#13202d';q.font='600 52px Barlow,Arial';q.fillText(TR?'hızlı şehir içi teslimat · 📦':'fast city delivery · 📦',64,296);LIV.tex.needsUpdate=true;
+ if(depotMk)depotMk.userData.label('🏢 '+name)}
 // ---------- van ----------
 const van={x:0,z:0,yaw:0,v:0,steer:0,grp:null,wheels:[]};let depot=null;
 function makeVan(){const g=new THREE.Group();const body=M('#f5f5f2',{roughness:.35,metalness:.1}),dark=M('#1b1e22',{roughness:.7}),glass=new THREE.MeshPhysicalMaterial({color:'#18232d',roughness:.05,metalness:.2,clearcoat:1});
- const livery=ctex(512,256,(q,w,h)=>{q.fillStyle='#f5f5f2';q.fillRect(0,0,w,h);q.fillStyle='#ffb21a';q.fillRect(0,h*.62,w,h*.16);q.fillStyle='#13202d';q.font='800 70px Barlow,Arial';q.fillText('PARCEL',40,120);q.fillStyle='#ffb21a';q.fillText('RUSH',300,120);q.fillStyle='#13202d';q.font='600 26px Barlow,Arial';q.fillText('fast city delivery · 📦',44,160)});
+ const livery=LIV.tex;
  const cargo=new THREE.Mesh(new THREE.BoxGeometry(2.05,2.05,3.4),[body,body,body,dark,new THREE.MeshStandardMaterial({map:livery,roughness:.4}),body]);cargo.position.set(0,1.45,.55);cargo.castShadow=true;g.add(cargo);
  const side=new THREE.MeshStandardMaterial({map:livery,roughness:.4});for(const s of [-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.65),side);d.position.set(s*1.031,1.45,.55);d.rotation.y=s*PI/2;g.add(d)}
  const cab=new THREE.Mesh(new THREE.BoxGeometry(2,1.5,1.5),body);cab.position.set(0,1.15,-1.9);cab.castShadow=true;g.add(cab);
@@ -190,7 +199,7 @@ function makeVan(){const g=new THREE.Group();const body=M('#f5f5f2',{roughness:.
  const tg=new THREE.CylinderGeometry(.42,.42,.3,18);tg.rotateZ(PI/2);const tm=M('#141414',{roughness:.9}),rimG=new THREE.CylinderGeometry(.24,.24,.32,12);rimG.rotateZ(PI/2);const rm=M('#c9ccd0',{metalness:.6,roughness:.3});
  van.wheels=[];van.fw=[];for(const [x,z] of [[-.92,-2.2],[.92,-2.2],[-.92,1.5],[.92,1.5]]){const p=new THREE.Group();p.position.set(x,.42,z);const w=new THREE.Group();w.add(new THREE.Mesh(tg,tm));w.add(new THREE.Mesh(rimG,rm));w.children[0].castShadow=true;p.add(w);g.add(p);van.wheels.push(w);if(z<0)van.fw.push(p)}
  van.grp=g;S.add(g)}
-makeVan();
+makeVan();drawLivery();
 // ---------- traffic & buses ----------
 let traffic=[];const CARS={};const carNames=['fairheaven','kiri','lasley','negotiator'];
 const L=new THREE.GLTFLoader();let carsReady=Promise.all(carNames.map(n=>new Promise(res=>L.load('models/c_'+n+'.json',gl=>{const sc=gl.scene;const root=new THREE.Group();root.add(sc);root.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3());if(sz.x>sz.z)sc.rotation.y=PI/2;root.updateMatrixWorld(true);
@@ -228,7 +237,7 @@ function marker(col){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.
  const lc=document.createElement('canvas');lc.width=512;lc.height=96;const lt=new THREE.CanvasTexture(lc);lt.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lt,depthTest:false,transparent:true}));sp.scale.set(16,3,1);sp.position.y=8;sp.renderOrder=5;g.add(sp);
  g.userData.label=(txt)=>{const q=lc.getContext('2d');q.clearRect(0,0,512,96);if(!txt){sp.visible=false;return}sp.visible=true;q.font='700 40px Barlow,Arial';const tt=txt.length>22?txt.slice(0,21)+'…':txt;const w=Math.min(500,q.measureText(tt).width+40);q.fillStyle='rgba(12,22,34,.85)';q.fillRect(256-w/2,12,w,68);q.fillStyle='#fff';q.textAlign='center';q.fillText(tt,256,60);lt.needsUpdate=true};
  S.add(g);return g}
-let mk=null,depotMk=null;function placeMarkers(){if(mk)S.remove(mk);if(depotMk)S.remove(depotMk);mk=marker('#ffb21a');mk.visible=false;depotMk=marker('#3aa0ff');depotMk.position.set(depot.x,0,depot.z);depotMk.userData.box.visible=false;depotMk.userData.label('🏢 '+(TR?'DEPO':'DEPOT'))}
+let mk=null;var depotMk=null;function placeMarkers(){if(mk)S.remove(mk);if(depotMk)S.remove(depotMk);mk=marker('#ffb21a');mk.visible=false;depotMk=marker('#3aa0ff');depotMk.position.set(depot.x,0,depot.z);depotMk.userData.box.visible=false;depotMk.userData.label('🏢 '+(ST.company?ST.company.toLocaleUpperCase(TR?'tr-TR':'en-US'):(TR?'DEPO':'DEPOT')))}
 // ---------- jobs ----------
 const job={state:'idle',targets:[],cur:null,time:0,earned:0,trip:0};
 function capOf(){return 3+ST.up.cap*2}
@@ -269,8 +278,9 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.
 $('cities').onclick=async e=>{const el=e.target.closest('.city');if(!el)return;SND.unlock();const c=CITY_LIST.find(x=>x.k===el.dataset.k);el.querySelector('.st').textContent=T('Loading map…');
  try{CD=await fetch('data/'+c.k+'.json').then(r=>r.json())}catch(err){el.querySelector('.st').textContent=T('Could not load map');return}city=c;setTimeout(startCity,30)};
 $('garBtn').onclick=()=>openGarage();
-function openGarage(){const b=$('mbox');b.innerHTML='<h2>🔧 '+T('Garage')+'</h2><div style="opacity:.75;margin-bottom:6px">'+T('Upgrade your delivery van')+'</div>'+UPS.map(([k,n,d,pr])=>{const lv=ST.up[k],max=lv>=3,cost=max?0:pr[lv+1];return `<div class="up"><div><b>${n}</b><small>${d}</small><span class="lv">${[1,2,3].map(i=>`<i class="${i<=lv?'f':''}"></i>`).join('')}</span></div>${max?'<b>MAX</b>':`<button class="btn" data-up="${k}" ${ST.coins<cost?'style="opacity:.5"':''}>🪙 ${cost}</button>`}</div>`}).join('')+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn g" id="gClose">'+T('Close')+'</button></div>';
+function openGarage(){const b=$('mbox');b.innerHTML='<h2>🔧 '+T('Garage')+'</h2><div style="opacity:.75;margin-bottom:6px">'+T('Upgrade your delivery van')+'</div><div class="up"><div><b>🏷️ '+T('Company name')+'</b><small>'+T('Shown on your van')+'</small></div><div style="display:flex;gap:6px"><input id="coIn" maxlength="22" value="'+(ST.company||'').replace(/"/g,'&quot;')+'" placeholder="PARCEL RUSH" style="width:150px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:600 15px Barlow,system-ui"><button class="btn" id="coSave">✓</button></div></div>'+UPS.map(([k,n,d,pr])=>{const lv=ST.up[k],max=lv>=3,cost=max?0:pr[lv+1];return `<div class="up"><div><b>${n}</b><small>${d}</small><span class="lv">${[1,2,3].map(i=>`<i class="${i<=lv?'f':''}"></i>`).join('')}</span></div>${max?'<b>MAX</b>':`<button class="btn" data-up="${k}" ${ST.coins<cost?'style="opacity:.5"':''}>🪙 ${cost}</button>`}</div>`}).join('')+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn g" id="gClose">'+T('Close')+'</button></div>';
  $('modal').classList.remove('hide');$('gClose').onclick=()=>$('modal').classList.add('hide');
+ $('coSave').onclick=()=>{const v=$('coIn').value.replace(/[<>]/g,'').trim().slice(0,22);ST.company=v;save();drawLivery();SND.coin();toast('🏷️ '+(v||'PARCEL RUSH'))};$('coIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('coSave').click()};$('coIn').onkeyup=e=>e.stopPropagation();
  b.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>{const k=x.dataset.up,u=UPS.find(u=>u[0]===k),cost=u[3][ST.up[k]+1];if(ST.coins<cost){toast(T('Not enough coins 🪙'));return}ST.coins-=cost;ST.up[k]++;save();SND.coin();updHud();openGarage()})}
 let game=false;
 function startCity(){$('menu').classList.add('hide');$('hud').classList.remove('hide');buildCity();
@@ -317,5 +327,5 @@ let last=performance.now();function loop(now){requestAnimationFrame(loop);const 
  else{cam.position.set(Math.cos(t/4)*40,25,Math.sin(t/4)*40);cam.lookAt(0,0,0)}
  R.render(S,cam)}
 requestAnimationFrame(loop);
-window.PR={ST,IN,van,job,CAMO,start:k=>{tab=(CITY_LIST.find(c=>c.k===k)||{}).tr?'tr':'w';renderMenu();const el=document.querySelector('.city[data-k="'+k+'"]');el&&el.click()},stops:()=>stops,busStops:()=>busStops,peds:()=>peds.length,tp:(x,z,y)=>{van.x=x;van.z=z;if(y!=null)van.yaw=y}};
+window.PR={drawLivery,ST,IN,van,job,CAMO,start:k=>{tab=(CITY_LIST.find(c=>c.k===k)||{}).tr?'tr':'w';renderMenu();const el=document.querySelector('.city[data-k="'+k+'"]');el&&el.click()},stops:()=>stops,busStops:()=>busStops,peds:()=>peds.length,tp:(x,z,y)=>{van.x=x;van.z=z;if(y!=null)van.yaw=y}};
 })();
