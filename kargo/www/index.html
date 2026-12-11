@@ -41,6 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
 #cL{left:max(18px,env(safe-area-inset-left))}#cR{left:calc(max(18px,env(safe-area-inset-left)) + 98px)}
 #cG{right:max(18px,env(safe-area-inset-right));width:96px;height:96px;background:rgba(60,200,110,.28)}
 #cB{right:calc(max(18px,env(safe-area-inset-right)) + 108px);background:rgba(230,70,60,.28)}
+#cH{right:calc(max(18px,env(safe-area-inset-right)) + 124px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 100px);width:54px;height:54px;font-size:22px}
 #toast{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.9);padding:12px 20px;font-size:20px;font-weight:700;opacity:0;transition:.25s;z-index:8;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 /* modal */
@@ -64,13 +65,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
  <div id="credit">Hozan Çelepkolu · Map data © OpenStreetMap contributors</div>
 </div>
 <div id="hud" class="hide">
- <div id="top"><div class="pill glass" id="hCoins">🪙 0</div><div class="pill glass" id="hTime">⏱ 0:00</div><div class="pill glass" id="hBox">📦 0</div></div>
+ <div id="top"><div class="pill glass" id="hCoins">🪙 0</div><div class="pill glass" id="hTime">⏱ 0:00</div><div class="pill glass" id="hBox">📦 0</div><div class="pill glass" id="hLv">⭐ 1</div><div class="pill glass" id="hCombo" style="display:none;color:#ffb36a">🔥 x2</div></div>
  <div id="task" class="glass"></div>
  <div id="arrow" class="glass"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#ffb21a" stroke="#fff" stroke-width="1.2"/></svg><span id="dist">0 m</span></div>
  <canvas id="mm" width="300" height="300"></canvas>
  <div id="pauseB" class="glass">⏸</div>
  <div id="speed">0<small>km/h</small></div>
- <div class="ctl" id="cL">◀</div><div class="ctl" id="cR">▶</div><div class="ctl" id="cB">⏴</div><div class="ctl" id="cG">▲</div>
+ <div class="ctl" id="cL">◀</div><div class="ctl" id="cR">▶</div><div class="ctl" id="cB">⏴</div><div class="ctl" id="cG">▲</div><div class="ctl" id="cH">📯</div>
 </div>
 <div id="toast" class="glass"></div>
 <div id="modal" class="modal hide"><div class="box glass" id="mbox"></div></div>
