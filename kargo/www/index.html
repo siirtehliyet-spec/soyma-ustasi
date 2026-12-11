@@ -54,14 +54,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
 #rot{position:fixed;inset:0;z-index:30;background:#0b1622;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:20px;gap:10px}
 @media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
 @media (max-height:430px){#mm{width:118px;height:118px}.ctl{width:72px;height:72px}#cG{width:80px;height:80px}#cR{left:calc(max(18px,env(safe-area-inset-left)) + 84px)}#cB{right:calc(max(18px,env(safe-area-inset-right)) + 92px)}#task{font-size:13px}#pauseB{top:calc(max(10px,env(safe-area-inset-top)) + 126px)}#cities{grid-template-columns:repeat(3,minmax(120px,190px))}.city{padding:10px}.city .f{font-size:24px}.city b{font-size:17px}}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.vcard{padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center}.vcard.sel{border-color:#ffb21a;background:rgba(255,178,26,.14)}.vcard small{opacity:.85;line-height:1.7;font-size:11px}.tagk{color:#ffd36a;font-weight:700;font-size:13px}
+.sw{display:flex;gap:7px;flex-wrap:wrap}.sw i{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer}.sw i.on{border:3px solid #ffb21a;transform:scale(1.12)}
+.tin{width:160px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:600 15px Barlow,system-ui}.tin option{color:#000}
+@media (max-height:430px){.vgrid{grid-template-columns:repeat(4,1fr);gap:5px}.vcard{padding:6px 4px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="menu">
  <h1>📦 Parcel <b>Rush</b></h1>
  <div class="sub" data-t="Pick a city and deliver parcels on its real streets">Pick a city and deliver parcels on its real streets</div>
- <div id="tabs"></div>
+ <div id="greet" style="color:#ffd36a;font-weight:700;margin:-6px 0 8px;min-height:18px"></div><div id="tabs"></div>
  <div id="cities"></div>
- <div class="row"><span class="pill glass" id="mCoins">🪙 0</span><button class="btn g" id="garBtn">🔧 <span data-t="Garage">Garage</span></button></div>
+ <div class="row"><span class="pill glass" id="mCoins">🪙 0</span><button class="btn g" id="garBtn">🏠 <span data-t="Garage">Garage</span></button><button class="btn g" id="setBtn">⚙️</button></div>
  <div id="credit">Hozan Çelepkolu · Map data © OpenStreetMap contributors · 3D: Daniel Zhabotinsky, ChrisCLP, SDC Performance, ManySince910, SomeAB, iwanPlays, DylanF, Rami Az, Drone-Services.Biz, azusa.miuyuuma, statelibrarynsw, Gravity Jack, Quaternius (CC BY 4.0 / CC0)</div>
 </div>
 <div id="hud" class="hide">
