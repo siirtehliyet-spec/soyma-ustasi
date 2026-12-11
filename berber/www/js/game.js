@@ -160,6 +160,14 @@ const curUn = () => S.br[S.cur].un;
 const has = id => curUn().indexOf(id) >= 0;
 const U = u => u.id === 'decor' ? Object.assign({}, u, B().decor, CO().k !== 'tr' && B().decor.name === 'Çay ocağı' ? { name: 'Kahve köşesi' } : {}) : u.id === 'wash' ? Object.assign({}, u, B().wash) : u;
 
+
+/* ---------- premium sokak dokuları ---------- */
+function asphTex(rx, ry) { const t = canvasTex(256, 256, c => { c.fillStyle = '#2f3237'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const v = 38 + Math.random() * 34 | 0; c.fillStyle = `rgba(${v},${v + 2},${v + 5},.9)`; c.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+  for (let i = 0; i < 6; i++) { c.strokeStyle = 'rgba(20,20,22,.35)'; c.lineWidth = 1; c.beginPath(); let x = Math.random() * 256, y = Math.random() * 256; c.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (Math.random() - .5) * 40; y += (Math.random() - .5) * 40; c.lineTo(x, y); } c.stroke(); } });
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return new T.MeshStandardMaterial({ map: t, roughness: .88, metalness: .02 }); }
+function paveTex(rx, ry) { const t = canvasTex(256, 256, c => { c.fillStyle = '#6f6a64'; c.fillRect(0, 0, 256, 256); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const v = 128 + (Math.random() * 22 | 0); c.fillStyle = `rgb(${v - 8},${v - 12},${v - 16})`; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); for (let q = 0; q < 70; q++) { const w = v - 30 + Math.random() * 40 | 0; c.fillStyle = `rgba(${w},${w - 4},${w - 8},.5)`; c.fillRect(i * 64 + 2 + Math.random() * 58, j * 64 + 2 + Math.random() * 58, 2, 2); } } });
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return new T.MeshStandardMaterial({ map: t, roughness: .7 }); }
+
 /* ---------- dünya kurulumu ---------- */
 let world = null; // sahne kökü (şube değişince yeniden kurulur)
 let chairs = [], bench = null, register = null, washSpot = null, pads = [], staff = [], customers = [], fx = [], walls = {}, stop = null;
@@ -195,10 +203,10 @@ function buildWorld(keep) {
   const th = theme(), wm = th.brick ? new T.MeshStandardMaterial({ map: brickTex('#b5643c'), roughness: .9 }) : M(th.wall), low = M(th.wall, { transparent: true, opacity: .55 });
   hemi.intensity = S.cur % 4 === 2 ? .9 : S.cur % 4 === 3 ? .68 : .75;
   // dış zemin, cadde, kaldırım
-  const g = new T.Mesh(new T.PlaneGeometry(200, 90), new T.MeshStandardMaterial({ map: (() => { const t = canvasTex(128, 128, (c) => { c.fillStyle = '#b9b1a5'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#a39a8d'; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.strokeRect((i % 2) * 32, i * 32, 64, 32); c.strokeRect((i % 2) * 32 + 64, i * 32, 64, 32); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(75, 34); return t; })(), roughness: .95 })); g.rotation.x = -PI / 2; g.position.set(20, -.01, 0); g.receiveShadow = true; world.add(g);
-  const street = new T.Mesh(new T.PlaneGeometry(200, 6), M('#8a8f96')); street.rotation.x = -PI / 2; street.position.set(20, 0, 9.6); street.receiveShadow = true; world.add(street);
-  const dashGeo = new T.BoxGeometry(1.6, .02, .2), dashM = M('#f2f2f2'); for (let i = -20; i < 34; i++) { const d = new T.Mesh(dashGeo, dashM); d.position.set(i * 3 + 1, .02, 10.4); world.add(d); }
-  const walk = new T.Mesh(new T.PlaneGeometry(200, 2.8), M('#d8d2c8')); walk.rotation.x = -PI / 2; walk.position.set(20, .005, 5.4); walk.receiveShadow = true; world.add(walk);
+  const g = new T.Mesh(new T.PlaneGeometry(200, 90), new T.MeshStandardMaterial({ map: (() => { const t = canvasTex(128, 128, (c) => { c.fillStyle = '#6a655f'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#57534e'; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.strokeRect((i % 2) * 32, i * 32, 64, 32); c.strokeRect((i % 2) * 32 + 64, i * 32, 64, 32); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(75, 34); return t; })(), roughness: .95 })); g.rotation.x = -PI / 2; g.position.set(20, -.01, 0); g.receiveShadow = true; world.add(g);
+  const street = new T.Mesh(new T.PlaneGeometry(200, 6), asphTex(70, 2)); street.rotation.x = -PI / 2; street.position.set(20, 0, 9.6); street.receiveShadow = true; world.add(street);
+  const dashM = M('#f4f4f0', { roughness: .5 }), yel = M('#f2c230', { roughness: .5 }); box(200, .02, .12, yel, 20, .02, 9.52, world); box(200, .02, .12, yel, 20, .02, 9.76, world); box(200, .02, .14, dashM, 20, .02, 7.15, world); box(200, .02, .14, dashM, 20, .02, 12.3, world);
+  const walk = new T.Mesh(new T.PlaneGeometry(200, 2.8), paveTex(100, 1.4)); box(200, .16, .2, M('#8e8a85', { roughness: .5 }), 20, .08, 6.85, world); walk.rotation.x = -PI / 2; walk.position.set(20, .005, 5.4); walk.receiveShadow = true; world.add(walk);
   roomFloor(ROOMS.r1, 1); roomFloor(ROOMS.r2, has('r2')); roomFloor(ROOMS.r3, has('r3'));
   // duvarlar: arka yüksek, yanlar orta, ön alçak (kamera görsün)
   const H = 2.6, Hs = 1.6, Hf = .5;
@@ -389,10 +397,10 @@ function liderFront(x, z, par) {
 
 /* ---------- yan sokaklar: ana caddeden sağa ve sola dönen sokaklar, karşı kaldırım ve bloklar ---------- */
 function streets(co) {
-  const asph = M('#5b6168', { roughness: .9 }), walkM = M('#d8d2c8'), curb = M('#b9b1a5'), line = M('#f2f2f2'), zebra = M('#f7f7f2');
+  const asph = asphTex(2, 13), walkM = paveTex(.5, 18), walkO = paveTex(100, 1.3), curb = M('#8e8a85', { roughness: .5 }), line = M('#f4f4f0', { roughness: .5 }), zebra = M('#f2f2ee', { roughness: .5 });
   const plane = (w, d, m, x, y, z) => { const o = new T.Mesh(new T.PlaneGeometry(w, d), m); o.rotation.x = -PI / 2; o.position.set(x, y, z); o.receiveShadow = true; world.add(o); return o; };
   // karşı kaldırım
-  plane(200, 2.6, walkM, 20, .006, 13.9); box(200, .14, .14, curb, 20, .07, 12.6, world);
+  plane(200, 2.6, walkO, 20, .006, 13.9); box(200, .14, .14, curb, 20, .07, 12.6, world);
   CROSS.forEach(c => { const cx = (c.x0 + c.x1) / 2, w = c.x1 - c.x0;
     // kuzeye ve güneye giden sokak
     plane(w - 1.6, 38, asph, cx, .004, -14.6); plane(w - 1.6, 30, asph, cx, .004, 29.5);
@@ -416,6 +424,8 @@ function streets(co) {
   const opp = co.k === 'tr' ? [['MARKET', '#3fae4f'], ['KAFE', '#7b1e2b'], ['BANKA', '#1e4fa8'], ['ECZANE', '#d42a2a'], ['LOKANTA', '#e08a2e']] : co.k === 'de' ? [['SUPERMARKT', '#3fae4f'], ['CAFÉ', '#7b1e2b'], ['BANK', '#1e4fa8'], ['IMBISS', '#e08a2e']] : co.k === 'fr' ? [['MARCHÉ', '#3fae4f'], ['CAFÉ', '#7b1e2b'], ['BANQUE', '#1e4fa8'], ['BISTRO', '#e08a2e']] : co.k === 'it' ? [['MERCATO', '#3fae4f'], ['CAFFÈ', '#7b1e2b'], ['BANCA', '#1e4fa8'], ['TRATTORIA', '#e08a2e']] : co.k === 'jp' ? [['MARKET', '#3fae4f'], ['CAFÉ カフェ', '#7b1e2b'], ['BANK 銀行', '#1e4fa8'], ['UDON', '#e08a2e']] : [['MARKET', '#3fae4f'], ['COFFEE', '#7b1e2b'], ['BANK', '#1e4fa8'], ['BURGERS', '#e08a2e']];
   let n = 0; for (let x = -12; x < 26; x += 9.4) { if (x > -16 && x < -15) continue; const g = shopFront(x, 15.2, 8.6, opp[n % opp.length][0], opp[n % opp.length][1], ['#efe2d2', '#e3ecf7', '#f6e3ea', '#e7f3e8'][n % 4]); g.rotation.y = PI; g.position.z = 15.2; n++; }
   [-38, -30, 36, 42].forEach(x => { const g = shopFront(x, 15.2, 7, opp[(n++) % opp.length][0], opp[n % opp.length][1], '#e9e2d2'); g.rotation.y = PI; });
+  const bol = M('#1d1f22', { metalness: .6, roughness: .35 }), gold = M('#c9a227', { metalness: .7, roughness: .3 }); for (let x = -12; x <= 14; x += 2.6) { if (x > -2 && x < 2) continue; cyl(.07, .08, .75, bol, x, .37, 6.6, world, 10); sph(.08, gold, x, .78, 6.6, world); SOLIDS.push([x, 6.6, .1, .1]); }
+  [-6.5, 6.5].forEach(x => { const g = new T.Group(); g.position.set(x, 0, 4.7); world.add(g); box(1.1, .55, .6, M('#2B2320', { roughness: .4 }), 0, .27, 0, g); for (let i = 0; i < 6; i++) sph(.16, M(i % 2 ? '#3f8a3a' : '#4fa24a'), -.4 + i * .16, .65, (i % 2) * .12 - .06, g); SOLIDS.push([x, 4.7, .55, .3]); });
   [-24, 23.5, 34.5].forEach(x => lampPost(x, 12.9)); SOLIDS.push([-24, 12.9, .15, .15], [23.5, 12.9, .15, .15], [34.5, 12.9, .15, .15]);
   [[-13, 13.2], [4, 13.2], [14, 13.2]].forEach(([x, z]) => { tree(x, z); SOLIDS.push([x, z, .3, .3]); });
 }
