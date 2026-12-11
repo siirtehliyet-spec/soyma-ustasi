@@ -17,6 +17,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
 .city{padding:14px 14px 12px;border-radius:16px;background:linear-gradient(160deg,#21456e,#14283f);border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:.15s;text-align:left}
 .city:active{transform:scale(.97)}.city .f{font-size:30px}.city b{display:block;font-size:20px;margin-top:2px}.city small{opacity:.7}
 .city .st{margin-top:6px;font-size:12px;color:#ffd36a}
+#tabs{display:flex;gap:8px;margin-bottom:12px}.tab{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:7px 16px;font:700 15px Barlow,system-ui;cursor:pointer}.tab.on{background:#ffb21a;color:#13202d;border-color:#ffb21a}
+#cities{max-height:58vh;overflow:auto;padding:2px}
 #menu .row{display:flex;gap:10px;margin-top:14px;align-items:center}
 .btn{border:0;border-radius:12px;padding:10px 16px;font:700 15px Barlow,system-ui;color:#13202d;background:#ffb21a;cursor:pointer}
 .btn.g{background:rgba(255,255,255,.14);color:#fff}
@@ -55,9 +57,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
 <canvas id="c"></canvas>
 <div id="menu">
  <h1>📦 Parcel <b>Rush</b></h1>
- <div class="sub">Pick a city and deliver parcels on its real streets</div>
+ <div class="sub" data-t="Pick a city and deliver parcels on its real streets">Pick a city and deliver parcels on its real streets</div>
+ <div id="tabs"></div>
  <div id="cities"></div>
- <div class="row"><span class="pill glass" id="mCoins">🪙 0</span><button class="btn g" id="garBtn">🔧 Garage</button></div>
+ <div class="row"><span class="pill glass" id="mCoins">🪙 0</span><button class="btn g" id="garBtn">🔧 <span data-t="Garage">Garage</span></button></div>
  <div id="credit">Hozan Çelepkolu · Map data © OpenStreetMap contributors</div>
 </div>
 <div id="hud" class="hide">
@@ -71,7 +74,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
 </div>
 <div id="toast" class="glass"></div>
 <div id="modal" class="modal hide"><div class="box glass" id="mbox"></div></div>
-<div id="rot">📱↻<div>Rotate your phone to landscape</div></div>
+<div id="rot">📱↻<div data-t="Rotate your phone to landscape">Rotate your phone to landscape</div></div>
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
 <script src="js/game.js"></script>
