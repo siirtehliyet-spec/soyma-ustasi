@@ -17,9 +17,10 @@ platform :ios do
     # Onceki basarisiz CI denemelerinin actigi (son 1 gunde olusturulmus) dagitim sertifikalarini iptal et.
     # Daha eski sertifikalara (orn. Lider SRC) dokunulmaz.
     begin
-      limit = Time.now + 364 * 24 * 3600
+      limit = Time.parse("2027-12-01T00:00:00Z") # Aralik 2026'da CI'nin actigi sertifikalar (her CI derlemesi yenisini acar)
       Spaceship::ConnectAPI::Certificate.all(filter: { certificateType: "DISTRIBUTION,IOS_DISTRIBUTION" }).each do |c|
         exp = (Time.parse(c.expiration_date) rescue nil)
+        UI.message("Sertifika: #{c.id} #{c.name} #{c.expiration_date}")
         if exp && exp > limit
           UI.message("CI sertifikasi iptal: #{c.id} #{c.name} #{c.expiration_date}")
           c.delete!
