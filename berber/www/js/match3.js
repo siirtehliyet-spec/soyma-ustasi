@@ -2,8 +2,6 @@
 (function () {
 'use strict';
 const COLS = 7, ROWS = 8, NT = 6;
-const ICON = ['✂️', '💈', '🪒', '🧴', '💇', '🧔'];
-const COL = [['#ff7a8a', '#e23b52'], ['#7cc0ff', '#2f7fe0'], ['#c99bff', '#8a4fe0'], ['#7fe39b', '#2fa957'], ['#ffe07a', '#f0a800'], ['#ffb27a', '#f06a1e']];
 const POINT = 10;
 
 let ov, cv, cx, W = 0, H = 0, cell = 40, ox = 0, oy = 0, dpr = 1;
@@ -131,18 +129,76 @@ function step(dt) {
 
 /* ---- çizim ---- */
 function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+/* ---- 3B şeker çizimi: her tür ayrı biçim + berber simgesi, önbellekli ---- */
+const CANDY = [
+  { c: ['#ff9aa8', '#ff3355', '#9e0a26'], shape: 'round', ic: 'scis' },   // kırmızı jöle: makas
+  { c: ['#ffffff', '#e9eef5', '#9aa7b8'], shape: 'pole', ic: 'pole' },    // berber direği şekeri
+  { c: ['#e2c2ff', '#a35cff', '#5a1fb0'], shape: 'wrap', ic: 'razor' },   // mor sargılı şeker: jilet
+  { c: ['#b8ffcf', '#2fd36b', '#0d7a3a'], shape: 'drop', ic: 'bottle' },  // yeşil damla: losyon
+  { c: ['#fff4a8', '#ffc61a', '#b37800'], shape: 'star', ic: 'comb' },    // sarı yıldız: tarak
+  { c: ['#ffd0a8', '#ff7a1a', '#a33f00'], shape: 'heart', ic: 'must' },   // turuncu kalp: bıyık
+];
+const CC = new Map();
+function shapePath(g, sh, S) {
+  const m = S / 2; g.beginPath();
+  if (sh === 'round') g.arc(m, m, S * .4, 0, Math.PI * 2);
+  else if (sh === 'pole') { const w = S * .46, h = S * .82, x = m - w / 2, y = m - h / 2, r = w / 2; g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  else if (sh === 'wrap') { g.ellipse(m, m, S * .3, S * .27, 0, 0, Math.PI * 2); }
+  else if (sh === 'drop') { g.moveTo(m, S * .08); g.bezierCurveTo(m + S * .1, S * .28, m + S * .38, S * .45, m + S * .36, S * .62); g.arc(m, S * .62, S * .36, 0, Math.PI, false); g.bezierCurveTo(m - S * .38, S * .45, m - S * .1, S * .28, m, S * .08); g.closePath(); }
+  else if (sh === 'star') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? S * .21 : S * .45; const px = m + Math.cos(a) * r, py = m + S * .03 + Math.sin(a) * r; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); }
+  else { g.moveTo(m, S * .86); g.bezierCurveTo(S * .02, S * .54, S * .08, S * .14, m - S * .2, S * .14); g.bezierCurveTo(m - S * .08, S * .14, m, S * .22, m, S * .3);
+    g.bezierCurveTo(m, S * .22, m + S * .08, S * .14, m + S * .2, S * .14); g.bezierCurveTo(S * .92, S * .14, S * .98, S * .54, m, S * .86); g.closePath(); }
+}
+function wrapEnds(g, S, col) { // sargı uçları (şeklin arkasında)
+  const m = S / 2; g.fillStyle = col;
+  [-1, 1].forEach(d => { g.beginPath(); g.moveTo(m + d * S * .24, m); g.lineTo(m + d * S * .48, m - S * .2); g.quadraticCurveTo(m + d * S * .42, m, m + d * S * .48, m + S * .2); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = S * .02; g.beginPath(); g.moveTo(m + d * S * .28, m); g.lineTo(m + d * S * .44, m - S * .12); g.moveTo(m + d * S * .28, m); g.lineTo(m + d * S * .44, m + S * .12); g.stroke(); });
+}
+function icon(g, ic, S) {
+  const m = S / 2, u = S / 100; g.save(); g.translate(m, m + (ic === 'bottle' ? 8 * u : ic === 'comb' ? 3 * u : 0));
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const pass = (col, off) => { g.save(); g.translate(off, off); g.strokeStyle = col; g.fillStyle = col;
+    if (ic === 'scis') { g.lineWidth = 5 * u; g.beginPath(); g.moveTo(-11 * u, -18 * u); g.lineTo(8 * u, 10 * u); g.moveTo(11 * u, -18 * u); g.lineTo(-8 * u, 10 * u); g.stroke();
+      g.lineWidth = 4 * u; g.beginPath(); g.arc(-10 * u, 15 * u, 6.5 * u, 0, 7); g.stroke(); g.beginPath(); g.arc(10 * u, 15 * u, 6.5 * u, 0, 7); g.stroke(); }
+    else if (ic === 'razor') { g.fillRect(-17 * u, -17 * u, 34 * u, 5 * u); g.fillRect(-17 * u, -9 * u, 34 * u, 5 * u); g.fillRect(-6 * u, -13 * u, 12 * u, 5 * u);
+      g.lineWidth = 6 * u; g.beginPath(); g.moveTo(0, -4 * u); g.lineTo(0, 18 * u); g.stroke(); g.beginPath(); g.arc(0, 21 * u, 4.5 * u, 0, 7); g.fill(); }
+    else if (ic === 'bottle') { g.beginPath(); g.moveTo(-10 * u, -6 * u); g.lineTo(10 * u, -6 * u); g.lineTo(11 * u, 16 * u); g.quadraticCurveTo(0, 20 * u, -11 * u, 16 * u); g.closePath(); g.fill(); g.fillRect(-4 * u, -14 * u, 8 * u, 8 * u); g.fillRect(-4 * u, -17 * u, 13 * u, 4 * u); }
+    else if (ic === 'comb') { g.fillRect(-16 * u, -8 * u, 32 * u, 7 * u); for (let i = 0; i < 7; i++) g.fillRect((-15 + i * 5) * u, -2 * u, 2.6 * u, 11 * u); }
+    else if (ic === 'must') { g.beginPath(); g.moveTo(0, -4 * u); g.bezierCurveTo(-6 * u, -12 * u, -16 * u, -6 * u, -18 * u, 2 * u); g.bezierCurveTo(-22 * u, 8 * u, -28 * u, 2 * u, -26 * u, -2 * u); g.bezierCurveTo(-24 * u, 10 * u, -10 * u, 12 * u, 0, 3 * u);
+      g.bezierCurveTo(10 * u, 12 * u, 24 * u, 10 * u, 26 * u, -2 * u); g.bezierCurveTo(28 * u, 2 * u, 22 * u, 8 * u, 18 * u, 2 * u); g.bezierCurveTo(16 * u, -6 * u, 6 * u, -12 * u, 0, -4 * u); g.closePath(); g.fill(); }
+    g.restore(); };
+  if (ic !== 'pole') { pass('rgba(0,0,0,.28)', 1.6 * u); pass('rgba(255,255,255,.95)', 0); }
+  g.restore();
+}
+function candyImg(t, sp, S) {
+  const key = t + ':' + sp + ':' + S; let cv_ = CC.get(key); if (cv_) return cv_;
+  cv_ = document.createElement('canvas'); cv_.width = cv_.height = S; const g = cv_.getContext('2d'), D = CANDY[t], m = S / 2;
+  if (D.shape === 'wrap') wrapEnds(g, S, D.c[1]);
+  // gölge
+  g.save(); g.shadowColor = 'rgba(40,0,30,.45)'; g.shadowBlur = S * .08; g.shadowOffsetY = S * .05; shapePath(g, D.shape, S); g.fillStyle = D.c[1]; g.fill(); g.restore();
+  // gövde: küresel ışık
+  shapePath(g, D.shape, S); const rg = g.createRadialGradient(m - S * .14, m - S * .16, S * .04, m, m, S * .5); rg.addColorStop(0, D.c[0]); rg.addColorStop(.45, D.c[1]); rg.addColorStop(1, D.c[2]); g.fillStyle = rg; g.fill();
+  g.save(); shapePath(g, D.shape, S); g.clip();
+  if (D.shape === 'pole') { // kırmızı-beyaz-mavi çapraz şerit
+    g.save(); g.translate(m, m); g.rotate(-.6); const cols = ['#e8233f', '#ffffff', '#2563eb', '#ffffff']; for (let i = -8; i < 8; i++) { g.fillStyle = cols[(i + 16) % 4]; g.fillRect(-S, i * S * .09, S * 2, S * .09); } g.restore();
+    const sh = g.createLinearGradient(m - S * .23, 0, m + S * .23, 0); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(.35, 'rgba(255,255,255,.25)'); sh.addColorStop(.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = sh; g.fillRect(0, 0, S, S); }
+  // alt iç gölge + kenar parlaklığı
+  const ig = g.createLinearGradient(0, m, 0, S); ig.addColorStop(0, 'rgba(0,0,0,0)'); ig.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = ig; g.fillRect(0, 0, S, S);
+  if (sp === 1 || sp === 2) { for (let i = -1; i < 5; i++) { g.fillStyle = 'rgba(255,255,255,.8)'; if (sp === 1) g.fillRect(0, S * (.1 + i * .2), S, S * .08); else g.fillRect(S * (.1 + i * .2), 0, S * .08, S); } }
+  g.restore();
+  g.save(); shapePath(g, D.shape, S); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = S * .025; g.stroke(); g.restore();
+  icon(g, D.ic, S);
+  // parlama (speküler)
+  g.save(); shapePath(g, D.shape, S); g.clip(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(m - S * .1, m - S * .2, S * .17, S * .08, -.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(m - S * .2, m - S * .22, S * .03, 0, 7); g.fill(); g.restore();
+  if (sp === 3) { g.save(); g.strokeStyle = '#fff'; g.lineWidth = S * .05; g.setLineDash([S * .06, S * .05]); g.beginPath(); g.arc(m, m, S * .47, 0, 7); g.stroke(); g.restore(); }
+  CC.set(key, cv_); return cv_;
+}
 function drawTile(o, px, py, k) {
-  const s = cell * .9 * k * (o.s || 1), x = px + (cell - s) / 2, y = py + (cell - s) / 2, [a, b] = COL[o.t];
-  const g = cx.createLinearGradient(0, y, 0, y + s); g.addColorStop(0, a); g.addColorStop(1, b);
-  cx.fillStyle = 'rgba(0,0,0,.22)'; rr(x, y + s * .06, s, s, s * .26); cx.fill();
-  cx.fillStyle = g; rr(x, y, s, s, s * .26); cx.fill();
-  cx.fillStyle = 'rgba(255,255,255,.35)'; rr(x + s * .12, y + s * .07, s * .76, s * .26, s * .13); cx.fill();
-  if (o.sp === 1 || o.sp === 2) { cx.save(); rr(x, y, s, s, s * .26); cx.clip(); cx.fillStyle = 'rgba(255,255,255,.55)';
-    for (let i = -1; i < 4; i++) { if (o.sp === 1) cx.fillRect(x, y + s * (.12 + i * .26), s, s * .09); else cx.fillRect(x + s * (.12 + i * .26), y, s * .09, s); } cx.restore(); }
-  if (o.sp === 3) { const t = performance.now() / 300; cx.strokeStyle = '#fff'; cx.lineWidth = s * .08; cx.beginPath(); cx.arc(x + s / 2, y + s / 2, s * .46, t, t + 4.4); cx.stroke();
-    cx.fillStyle = 'rgba(255,255,255,.35)'; cx.beginPath(); cx.arc(x + s / 2, y + s / 2, s * .42, 0, 7); cx.fill(); }
-  cx.font = `${Math.round(s * .58)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillText(ICON[o.t], x + s / 2, y + s / 2 + s * .04);
+  const s = cell * k * (o.s || 1), S = Math.round(cell * dpr), x = px + (cell - s) / 2, y = py + (cell - s) / 2;
+  cx.drawImage(candyImg(o.t, o.sp, S), x, y, s, s);
+  if (o.sp === 3) { const t = performance.now() / 260, r = s * .5; cx.save(); cx.translate(x + s / 2, y + s / 2);
+    for (let i = 0; i < 6; i++) { const a = t + i * Math.PI / 3; cx.fillStyle = ['#ff3355', '#ffc61a', '#2fd36b', '#2563eb', '#a35cff', '#ff7a1a'][i]; cx.beginPath(); cx.arc(Math.cos(a) * r, Math.sin(a) * r, s * .06, 0, 7); cx.fill(); } cx.restore(); }
 }
 function draw() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
@@ -188,7 +244,7 @@ let $s, $t, $res;
 function build() {
   ov = document.createElement('div'); ov.id = 'm3';
   ov.innerHTML = `<div class="m3h"><div class="m3t">🍬 Berber Şekeri</div><div class="m3s"><span>⭐ <b id="m3s">0</b></span><span>⏱ <b id="m3t">45 sn</b></span></div></div>
-  <canvas id="m3c"></canvas><div class="m3f">Aynı 3 şeyi yan yana getir! 4'lü = şeritli taş, 5'li veya L = bomba</div>
+  <canvas id="m3c"></canvas><div class="m3f">Aynı 3 şekeri yan yana getir! 4'lü = şeritli şeker, 5'li veya L = bomba</div>
   <div id="m3r"><div class="box"><h2 id="m3rh">Süre doldu!</h2><div id="m3rb"></div><div id="m3rbt"></div></div></div>`;
   document.body.appendChild(ov); cv = ov.querySelector('#m3c'); cx = cv.getContext('2d'); $s = ov.querySelector('#m3s'); $t = ov.querySelector('#m3t'); $res = ov.querySelector('#m3r');
   cv.addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
