@@ -7,12 +7,17 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
-const fmt = n => Math.floor(n).toLocaleString('tr-TR');
+const fmtFull = n => Math.floor(n).toLocaleString('tr-TR');
+const NU = [[1e12, 'Tn'], [1e9, 'Mr'], [1e6, 'Mn'], [1e3, 'Bin']];
+const fmt = n => { n = Math.floor(+n || 0); const a = Math.abs(n); if (a < 100000) return fmtFull(n);
+  for (const [v, u] of NU) if (a >= v) { const x = n / v; return (Math.abs(x) >= 100 ? Math.floor(x).toLocaleString('tr-TR') : (Math.floor(x * 10) / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 })) + ' ' + u; }
+  return fmtFull(n); };
 
 /* ---------- kayıt ---------- */
 const SKEY = 'berberUstasi1';
 let S = { m: 0, cur: 0, br: null, snd: 1, hap: 1, tut: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
+S.m = Math.max(0, Math.floor(+S.m || 0)); S.pr = S.pr | 0;
 const AWAY0 = S.ts ? (Date.now() - S.ts) / 1000 : 0; // uygulama kapalıyken geçen süre
 const save = () => { S.ts = Date.now(); try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -102,10 +107,12 @@ const CTRY = [
   { k: 'jp', flag: '🇯🇵', name: 'Japonya', cur: '¥', sign: '理容室 BARBER', shops: [['RAMEN', '#d42a2a', '#f6e3e3'], ['SUSHI', '#2B2320', '#efe2d2'], ['KONBINI', '#3fae4f', '#e7f3e8']], taxi: ['#3a9ab8', 'TAXI'], mat: 'いらっしゃいませ', fl: ['#ffffff', '#bc002d'] },
   { k: 'it', flag: '🇮🇹', name: 'İtalya', cur: '€', sign: 'BARBIERE', shops: [['PIZZERIA', '#d42a2a', '#f6e3e3'], ['GELATERIA', '#c0577a', '#f6e3ea'], ['FARMACIA', '#3fae4f', '#e7f3e8']], taxi: ['#f2efe2', 'TAXI'], mat: 'BENVENUTO', fl: ['#009246', '#ffffff', '#ce2b37'] },
 ];
-const CO = i => { i = i == null ? S.cur : i; return i < 5 ? CTRY[0] : CTRY[1 + (i - 5) % (CTRY.length - 1)]; };
+const MAXBR = 12, HQ = MAXBR - 1; // 12. şube: İstanbul Genel Merkez → oyun sonu
+const CO = i => { i = i == null ? S.cur : i; return i < 5 || i === HQ ? CTRY[0] : CTRY[1 + (i - 5) % (CTRY.length - 1)]; };
+const PK = () => Math.pow(1.5, S.pr | 0); // prestij yıldızı: kalıcı kazanç çarpanı
 const CUR = i => CO(i).cur;
 const money = (v, i) => fmt(v) + ' ' + CUR(i);
-const brName = i => { i = i == null ? S.cur : i; const b = S.br && S.br[i]; return (b && b.nm) || CO(i).sign || B(i).sign; };
+const brName = i => { i = i == null ? S.cur : i; const b = S.br && S.br[i]; return (b && b.nm) || (i === HQ ? 'GENEL MERKEZ' : CO(i).sign || B(i).sign); };
 
 /* ---------- harita ---------- */
 const ROOMS = {
@@ -145,15 +152,17 @@ const UNLOCKS = [
   { id: 'c6', name: 'VIP koltuk', cost: 1000, room: 'r3', pos: [5.5, -13.5] },
   { id: 'b5', name: 'VIP berber', sub: 'VIP koltuklarda keser', cost: 1300, room: 'r3', pos: [2, -11], staff: 1 },
   { id: 'next', name: 'YENİ ŞUBE', sub: 'Kazanç x2', cost: 3000, room: 'r1', pos: [0, 6.4] },
+  { id: 'final', name: '🏆 BERBER ZİNCİRİ', sub: 'Dünyanın 1 numarası ol!', cost: 3000, room: 'r1', pos: [0, 6.4] },
 ];
+const isEnd = id => id === 'next' || id === 'final';
 // eski kayıt (tek şube) → yeni kayıt (şube listesi)
 (function migrate() {
   if (!Array.isArray(S.br) || !S.br.length) {
-    const L = Math.max(1, (S.lvl | 0) || 1), all = UNLOCKS.map(u => u.id).filter(id => id !== 'tr1' && id !== 'tr2');
+    const L = Math.max(1, (S.lvl | 0) || 1), all = UNLOCKS.map(u => u.id).filter(id => id !== 'tr1' && id !== 'tr2' && id !== 'final');
     S.br = []; for (let i = 0; i < L - 1; i++) S.br.push({ un: all.slice(), bank: 0 });
     S.br.push({ un: Array.isArray(S.un) ? S.un.slice() : [], bank: 0 }); S.cur = L - 1; delete S.lvl; delete S.un;
   }
-  S.br.forEach(b => { if (!Array.isArray(b.un)) b.un = []; b.bank = +b.bank || 0; });
+  S.br.forEach(b => { if (!Array.isArray(b.un)) b.un = []; b.bank = Math.floor(+b.bank || 0); if (!b.pd || typeof b.pd !== 'object') b.pd = {}; });
   if (!(S.cur >= 0 && S.cur < S.br.length)) S.cur = S.br.length - 1;
 })();
 const curUn = () => S.br[S.cur].un;
@@ -170,6 +179,7 @@ function paveTex(rx, ry) { const t = canvasTex(256, 256, c => { c.fillStyle = '#
 
 /* ---------- dünya kurulumu ---------- */
 let world = null; // sahne kökü (şube değişince yeniden kurulur)
+let arcade = null; // 🍬 Berber Şekeri makinesi
 let chairs = [], bench = null, register = null, washSpot = null, pads = [], staff = [], customers = [], fx = [], walls = {}, stop = null;
 let player = null; let SOLIDS = []; // oyuncunun içinden geçemeyeceği eşyalar [x, z, yarıGen, yarıDer]
 const floorTex = {};
@@ -237,7 +247,7 @@ function buildWorld(keep) {
   if (has('cash')) addStaff('cash');
   if (has('clean')) addStaff('clean');
   decorate();
-  stop = S.br.length > 1 ? makeStop() : null;
+  stop = S.br.length > 1 ? makeStop() : null; arcade = makeArcade();
   if (old) old.forEach(c => { world.add(c.p.o); customers.push(c);
     if (c.slot === 'chair') { const ch = chairs.find(x => x.id === c.target.id); if (ch) { ch.occ = c; c.target = ch; } else { c.slot = null; leave(c); } }
     else if (c.slot === 'bench') { const i = c.target.idx; if (bench && bench.seats[i]) { bench.seats[i].occ = c; c.target = bench.seats[i]; } else leave(c); } });
@@ -476,6 +486,70 @@ function makeStop() { // araç çağırma durağı
 }
 
 
+/* ---------- 🍬 Berber Şekeri makinesi (mini oyun) ---------- */
+const ARC = { x: 5.2, z: 4.75, pz: 5.9 }, M3CD = 180; // 3 dk bekleme
+const m3Left = () => Math.max(0, Math.ceil(((S.m3t || 0) - Date.now()) / 1000));
+function arcPad(x, w, h) {
+  x.clearRect(0, 0, w, h); const ok = !m3Left();
+  x.fillStyle = ok ? 'rgba(255,95,162,.42)' : 'rgba(120,120,120,.35)'; rrect(x, 6, 6, w - 12, h - 12, 22); x.fill();
+  x.setLineDash([18, 12]); x.lineWidth = 8; x.strokeStyle = ok ? '#ff5fa2' : '#9a9a9a'; rrect(x, 6, 6, w - 12, h - 12, 22); x.stroke(); x.setLineDash([]);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 6;
+  fitFont(x, '🍬 BERBER ŞEKERİ', w - 30, 30, 900); x.fillText('🍬 BERBER ŞEKERİ', w / 2, 52);
+  const t = ok ? 'OYNA!' : '⏳ ' + Math.floor(m3Left() / 60) + ':' + String(m3Left() % 60).padStart(2, '0'); x.font = '900 52px -apple-system,Segoe UI,sans-serif'; x.fillText(t, w / 2, 118); x.shadowBlur = 0;
+}
+function makeArcade() {
+  const g = new T.Group(); g.position.set(ARC.x, 0, ARC.z); world.add(g); SOLIDS.push([ARC.x, ARC.z, .5, .32]);
+  const pink = M('#ff5fa2', { roughness: .45 }), dark = M('#2B2320', { roughness: .6 });
+  box(1, 1.7, .55, pink, 0, .85, 0, g); box(1.06, .12, .62, M('#ffd34d'), 0, 1.76, 0, g); box(1.06, .1, .62, M('#ffd34d'), 0, .05, 0, g);
+  const scr = new T.Mesh(new T.PlaneGeometry(.78, .56), new T.MeshBasicMaterial({ map: canvasTex(156, 112, (x, w, h) => { const gg = x.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, '#6b2a63'); gg.addColorStop(1, '#c0577a'); x.fillStyle = gg; x.fillRect(0, 0, w, h);
+    const ic = ['✂️', '💈', '🪒', '🧴', '💇', '🧔']; x.font = '24px "Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) x.fillText(ic[(r * 4 + c * 3) % 6], 22 + c * 37, 22 + r * 34); }) }));
+  scr.position.set(0, 1.25, .28); tx(scr); g.add(scr);
+  box(.9, .1, .3, dark, 0, .88, .36, g); sph(.06, M('#e23b3b'), -.2, .96, .4, g); sph(.06, M('#2f6fd6'), .05, .96, .4, g); sph(.06, M('#46b35a'), .25, .96, .4, g);
+  const l = label('🍬 ŞEKER', { bg: '#ff5fa2', col: '#fff', size: .42 }); l.position.set(0, 2.25, 0); tx(l); g.add(l);
+  const tex = canvasTex(256, 160, (x, w, h) => arcPad(x, w, h)); const m = new T.Mesh(new T.PlaneGeometry(1.7, 1.05), new T.MeshBasicMaterial({ map: tex, transparent: true }));
+  m.rotation.x = -PI / 2; m.position.set(ARC.x, .03, ARC.pz); tx(m); world.add(m);
+  return { g, tex, arm: true, shown: -1 };
+}
+function updateArcade(dt) {
+  if (!arcade || trip) return; const L = m3Left();
+  if (L !== arcade.shown) { arcade.shown = L; const x = arcade.tex.userData.x; arcPad(x, 256, 160); arcade.tex.needsUpdate = true; }
+  const o = player.o.position, on = Math.abs(o.x - ARC.x) < .85 && Math.abs(o.z - ARC.pz) < .55;
+  if (!on) { arcade.arm = true; return; } if (!arcade.arm) return; arcade.arm = false;
+  if (L) { toast(`🍬 Makine dinleniyor\n${Math.floor(L / 60)}:${String(L % 60).padStart(2, '0')} sonra tekrar oyna`); return; }
+  playM3();
+}
+function playM3() {
+  if (!window.M3) return; joy.on = false; joy.dx = joy.dy = 0; $('joy').style.display = 'none';
+  S.m3t = Date.now() + M3CD * 1000; save(); paused = true;
+  M3.open({ seconds: 45,
+    sfx: (k, c) => { if (k === 'pop') { tone(520 + (c || 0) * 140, .09, 'triangle', .08, 900 + (c || 0) * 160); hap(8); } else if (k === 'swap') snip(.6); else if (k === 'bad') buzz(); else if (k === 'end') chime(); },
+    onEnd: sc => {
+      const r = Math.max(1, Math.round(sc * .1 * incomeK() * PK())); S.m3n = (S.m3n | 0) + 1; S.m3best = Math.max(S.m3best | 0, sc); mis('m3', sc, true); save();
+      return { html: `Kazanç: <b>${money(r)}</b>` + (sc >= (S.m3best | 0) && S.m3n > 1 ? '<br>🎉 Yeni rekor!' : ''),
+        buttons: [
+          { t: '▶ Reklam izle · 2 katı (' + fmt(r * 2) + ')', y: 1, f: e => { if (!rewardReady()) { toast('⏳ Reklam hazırlanıyor, birazdan tekrar dene'); adPrep('reward'); return false; }
+            showAdB('reward', ok => { if (ok) { S.m += r * 2; toast('💰 +' + money(r * 2)); } else S.m += r; bumpMoney(); coin(); save(); M3.close(); }); return false; } },
+          { t: 'Topla (' + fmt(r) + ')', f: () => { S.m += r; bumpMoney(); coin(); save(); } }] };
+    },
+    onClose: () => { setPause(); last = performance.now(); updateHud(); } });
+}
+
+/* ---------- 🏆 oyun sonu + prestij ---------- */
+function gameEnd() {
+  hap(120); [0, 500, 1000, 1600].forEach(d => setTimeout(() => { confetti(player.o.position.clone()); chime(); }, d));
+  const n = S.pr | 0;
+  modal('🏆 Tebrikler, Berber Ustası!', `<div style="font-size:54px;line-height:1.1">🏆</div><b>${S.br.length} şubelik</b> berber zincirini kurdun, 7 ülkede dükkan açtın!<br>Toplam <b>${fmtFull(S.cuts || 0)}</b> müşteri tıraşladın.<br><br>
+    <b>⭐ Prestij:</b> Her şeyi sıfırdan kur ama <b>kalıcı x${(Math.pow(1.5, n + 1)).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} kazanç</b> yıldızıyla.<br><button class="y wide" id="prB">⭐ Yıldız al, yeniden başla</button><small style="opacity:.7">ya da şubelerinde serbestçe oynamaya devam et</small>`,
+    'Serbest oyna', () => { toast('🏆 Zincir tamam! İstediğin şubede oynamaya devam et.\n⚙️ Ayarlar → Prestij ile yeniden başlayabilirsin'); setBtns(); });
+}
+document.addEventListener('click', e => { if (e.target && e.target.id === 'prB') { $('modal').style.display = 'none'; MQ.length = 0; mOpen = false; doPrestige(); } });
+function doPrestige() {
+  S.pr = (S.pr | 0) + 1; S.br = [{ un: [], bank: 0, pd: {} }]; S.cur = 0; S.m = 0; x2 = 0; trip = null; if (taxi) { world.remove(taxi); taxi = null; }
+  save(); buildWorld(); setPause(); setBtns(); $('panel').style.display = 'none'; setPause();
+  setTimeout(() => { confetti(player.o.position.clone()); chime(); }, 300);
+  toast(`⭐ ${S.pr}. yıldız! Tüm kazançlar kalıcı x${PK().toLocaleString('tr-TR', { maximumFractionDigits: 2 })}\nYeni zincir başlıyor`);
+}
+
 /* ---------- gerçekçi 3D karakterler (Quaternius, CC0) ---------- */
 const RIGS = { m: [], w: [] }; let RIG_OK = false;
 function loadRigs() {
@@ -616,18 +690,26 @@ function addStaff(kind, ci, vip) {
 function padCost(u) { return Math.round(u.cost * costK() / 5) * 5; }
 function refreshPads() {
   pads.forEach(p => world.remove(p.g)); pads = [];
-  const left = UNLOCKS.filter(u => !has(u.id) && (u.room === 'r1' || has(u.room)) && !(u.id === 'next' && S.cur !== S.br.length - 1));
+  const left = padsLeft();
   const show = left.slice(0, 2);
-  if (show.length && show[0].id === 'next' && left.length > 1) show.length = 1;
-  show.filter((u, i) => !(u.id === 'next' && i > 0)).forEach(u => pads.push(makePad(U(u))));
+  if (show.length && isEnd(show[0].id) && left.length > 1) show.length = 1;
+  show.filter((u, i) => !(isEnd(u.id) && i > 0)).forEach(u => pads.push(makePad(U(u))));
+}
+function padsLeft() { // bu şubede açılabilecekler (sırayla)
+  return UNLOCKS.filter(u => !has(u.id) && (u.room === 'r1' || has(u.room))
+    && !(u.id === 'next' && (S.cur !== S.br.length - 1 || S.br.length >= MAXBR))
+    && !(u.id === 'final' && S.cur !== HQ));
 }
 function makePad(u) {
   const cost = padCost(u), g = new T.Group(); g.position.set(u.pos[0], 0, u.pos[1]); g.scale.x = F; world.add(g);
-  const big = u.id === 'next', W = big ? 2.6 : 1.9, D = big ? 1.8 : 1.5;
-  const tex = canvasTex(256, 192, (x) => drawPad(x, u, cost, 0, big));
+  const big = isEnd(u.id), W = big ? 2.6 : 1.9, D = big ? 1.8 : 1.5;
+  const pd = S.br[S.cur].pd, paid0 = Math.min(Math.floor(+pd[u.id] || 0), cost - 1);
+  const tex = canvasTex(256, 192, (x) => drawPad(x, u, cost, Math.max(0, paid0), big));
   const m = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshBasicMaterial({ map: tex, transparent: true })); m.rotation.x = -PI / 2; m.position.y = .03; g.add(m);
   const fill = new T.Mesh(new T.PlaneGeometry(W - .12, D - .12), new T.MeshBasicMaterial({ color: big ? '#ffc93c' : '#46b35a', transparent: true, opacity: .55 })); fill.rotation.x = -PI / 2; fill.position.y = .025; fill.scale.x = .001; g.add(fill);
-  return { u, g, tex, fill, paid: 0, cost, W, big };
+  const P = { u, g, tex, fill, paid: Math.max(0, paid0), acc: 0, cost, W, big }; padFill(P); return P;
+}
+function padFill(p) { p.fill.scale.x = Math.max(.001, p.paid / p.cost); p.fill.position.x = -(p.W - .12) / 2 * (1 - p.fill.scale.x);
 }
 function drawPad(x, u, cost, paid, big) {
   x.clearRect(0, 0, 256, 192); const col = big ? '#ffc93c' : '#46b35a';
@@ -635,7 +717,7 @@ function drawPad(x, u, cost, paid, big) {
   x.setLineDash([18, 12]); x.lineWidth = 8; x.strokeStyle = col; rrect(x, 6, 6, 244, 180, 22); x.stroke(); x.setLineDash([]);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 6;
   fitFont(x, u.name, 232, 30, 800); x.fillText(u.name, 128, 46);
-  x.font = '900 54px -apple-system,Segoe UI,sans-serif'; x.fillText(money(cost - paid), 128, 102);
+  const ct = money(cost - paid); fitFont(x, ct, 232, 54, 900); x.fillText(ct, 128, 102);
   if (u.sub) { fitFont(x, u.sub, 236, 24, 700); x.fillText(u.sub, 128, 152); }
   x.shadowBlur = 0;
 }
@@ -652,7 +734,7 @@ function priceFor(ch, c) {
   if (ch && ch.vip) p *= 2;
   if (c) { p *= REQ[c.req].k; if (c.kind === 'celeb') p *= 3; if (c.kind === 'kid') p *= .8; }
   if (x2 > 0) p *= 2;
-  return Math.round(p * incomeK());
+  return Math.round(p * incomeK() * PK());
 }
 function pickReq(kind, beard) {
   let L = B().req.concat(has('dye') ? [['boya', 2]] : []).filter(([r]) => (r !== 'sakal' || beard) && (r !== 'boya' || has('dye') || (S.cur % 4 === 2 && has('decor')))
@@ -826,7 +908,7 @@ function updateMoney(dt) {
   collectT -= dt;
   if (register.money > 0 && (near || (cashier && collectT <= 0))) {
     collectT = cashier && !near ? 1.2 : 0;
-    const take = register.money; register.money = 0; S.m += take; S.col = 1; save();
+    const take = Math.round(register.money); register.money = 0; S.m += take; S.col = 1; save();
     register.bills.forEach((b, k) => { const w = new T.Vector3(); b.getWorldPosition(w); world.worldToLocal(w); register.stack.remove(b); world.add(b); b.position.copy(w); fx.push({ kind: 'bill', o: b, t: 0, d: .35 + k * .025, to: near ? null : cashier.p.o }); });
     register.bills = []; regLabel(); coin(); hap(10); bumpMoney();
   }
@@ -839,14 +921,16 @@ function rateOf(i) { // sn başına pasif gelir (çıraklı koltuklar)
   const n = ['b1', 'b2', 'b3', 'b4'].filter(h).length + (h('b5') ? 4 : 0); if (!n) return 0;
   let p = 10 * incomeK(i); if (h('decor') && (i % 4 === 0 || i % 4 === 3)) p *= 1.25; if (h('wash')) p *= b.washK;
   const sp = .75 * (h('tr1') ? 1.35 : 1) * (h('tr2') ? 1.35 : 1);
-  return n * p * sp / 9 * .22 * (h('cash') ? 1 : .5); // aktif oyunun ~ dörtte biri
+  return n * p * sp / 9 * .08 * (h('cash') ? 1 : .5) * PK(); // aktif oyunun ~ %8'i
 }
 let bankT = 0;
-function updateBanks(dt) { bankT += dt; if (bankT < 1) return; S.br.forEach((b, i) => { if (i === S.cur) return; const r = rateOf(i); b.bank = Math.min(b.bank + r * bankT, r * 7200); }); bankT = 0; }
+function updateBanks(dt) { bankT += dt; if (bankT < 1) return; S.br.forEach((b, i) => { if (i === S.cur) return; const r = rateOf(i); b.bank = Math.min(b.bank + r * bankT, Math.floor(r * 1800)); }); bankT = 0; }
+function nextCost() { const l = padsLeft(); return l.length ? Math.min(...l.map(padCost)) : padCost(UNLOCKS.find(u => u.id === 'next')); }
 let OFF_TOT = 0;
 document.addEventListener('click', e => { const b = e.target && e.target.id === 'offX2' ? e.target : null; if (!b || !OFF_TOT) return; showAdB('reward', ok => { if (!ok) { toast('⏳ Reklam hazır değil, biraz sonra dene'); return; } S.m += OFF_TOT; OFF_TOT = 0; b.remove(); bumpMoney(); coin(); save(); toast('💰 Ekstra kazanç alındı!'); }); });
 function offline(sec) {
-  if (sec < 60) return; sec = Math.min(sec, 7200); let tot = 0; S.br.forEach((b, i) => tot += rateOf(i) * sec); tot = Math.floor(tot); if (tot < 1) return;
+  if (!(sec >= 300)) return; sec = Math.min(sec, 3600); let tot = 0; S.br.forEach((b, i) => tot += rateOf(i) * sec);
+  tot = Math.floor(Math.min(tot, nextCost() * .5)); if (tot < 1) return; // bedava açtırmasın: sıradaki eşyanın en fazla yarısı
   modal('💤 Sen yokken', `Çırakların çalışmaya devam etti.<br>Şubelerin <b>${money(tot)}</b> kazandı!<br><button class="y" id="offX2" style="margin-top:12px">▶ Reklam izle · 2 katı (${fmt(tot * 2)})</button>`, 'Topla', () => { S.m += tot; bumpMoney(); coin(); save(); });
   OFF_TOT = tot;
 }
@@ -869,28 +953,31 @@ function updateFx(dt) {
 }
 
 /* ---------- padler: ödeme ---------- */
-let padTick = 0;
+let padTick = 0, padDirty = 0;
 function updatePads(dt) {
   padTick += dt;
   pads.forEach(p => {
     const on = Math.abs(player.o.position.x - p.g.position.x) < p.W / 2 && Math.abs(player.o.position.z - p.g.position.z) < (p.big ? .9 : .75);
     if (on && S.m > 0 && p.paid < p.cost) {
-      const rate = Math.max(p.cost / 1.6, 25) * dt; const pay = Math.min(rate, S.m, p.cost - p.paid); p.paid += pay; S.m -= pay;
-      if (padTick > .07) { padTick = 0; tone(700 + p.paid / p.cost * 600, .05, 'square', .03); const x = p.tex.userData.x; drawPad(x, p.u, p.cost, Math.floor(p.paid), p.big); p.tex.needsUpdate = true; updateHud(); }
-      p.fill.scale.x = Math.max(.001, p.paid / p.cost); p.fill.position.x = -(p.W - .12) / 2 * (1 - p.fill.scale.x);
-      if (p.paid >= p.cost - .01) unlock(p.u);
-    }
+      p.acc += Math.max(p.cost / 1.6, 25) * dt; const pay = Math.min(Math.floor(p.acc), S.m, p.cost - p.paid);
+      if (pay > 0) { p.acc -= pay; p.paid += pay; S.m -= pay; S.br[S.cur].pd[p.u.id] = p.paid; padDirty = 1; }
+      if (padTick > .07) { padTick = 0; tone(700 + p.paid / p.cost * 600, .05, 'square', .03); const x = p.tex.userData.x; drawPad(x, p.u, p.cost, p.paid, p.big); p.tex.needsUpdate = true; updateHud(); }
+      padFill(p);
+      if (p.paid >= p.cost) { delete S.br[S.cur].pd[p.u.id]; unlock(p.u); return; }
+    } else p.acc = 0;
+    if (!on && padDirty) { padDirty = 0; save(); }
   });
 }
 function unlock(u) {
-  if (register.money) { S.m += register.money; register.money = 0; }
-  curUn().push(u.id); if (u.id === 'next') S.br.push({ un: [], bank: 0 }); save(); chime(); hap(40);
+  if (register.money) { S.m += Math.round(register.money); register.money = 0; }
+  curUn().push(u.id); if (u.id === 'next') S.br.push({ un: [], bank: 0, pd: {} }); save(); chime(); hap(40);
   const pp = player.o.position.clone(), rot = player.o.rotation.y; buildWorld(true); player.o.position.copy(pp); player.o.rotation.y = rot;
   freePlayer();
   if (u.id === 'next') {
     setTimeout(chime, 350); hap(80); confetti(player.o.position.clone());
-    toast(`🎉 ŞUBE ${S.br.length} açıldı!` + (CO(S.br.length - 1).k !== CO(S.br.length - 2).k ? `\n${CO(S.br.length - 1).flag} Yeni ülke: ${CO(S.br.length - 1).name} · para birimi ${CUR(S.br.length - 1)}` : '') + `\nAraç seni götürüyor…`); setTimeout(() => callTaxi(S.br.length - 1), 1200); return;
+    if (S.br.length - 1 === HQ) toast('🏆 GENEL MERKEZ açıldı!\nİstanbul’a, son şubene gidiyorsun…'); else toast(`🎉 ŞUBE ${S.br.length} açıldı!` + (CO(S.br.length - 1).k !== CO(S.br.length - 2).k ? `\n${CO(S.br.length - 1).flag} Yeni ülke: ${CO(S.br.length - 1).name} · para birimi ${CUR(S.br.length - 1)}` : '') + `\nAraç seni götürüyor…`); setTimeout(() => callTaxi(S.br.length - 1), 1200); return;
   }
+  if (u.id === 'final') { S.won = (S.won | 0) + 1; save(); gameEnd(); return; }
   confetti(new T.Vector3(u.pos[0], 0, u.pos[1])); toast(u.name + ' açıldı!'); promote();
 }
 function freePlayer() {
@@ -937,7 +1024,7 @@ function arrive() {
   player.o.visible = false; player.o.position.set(STOP.x, 0, LANE_Z - .75);
   camT.set(taxi.position.x * F, 0, 6.4); camK = 1;
   trip.ph = 'arrive'; trip.t = 0; mis('trip');
-  toast(`Şube ${to + 1}: ${B().name}`);
+  toast(to === HQ ? '🏆 Genel Merkez · İstanbul\nSon şube! Burayı tamamla, zinciri bitir.' : `Şube ${to + 1}: ${B().name}`);
 }
 function welcome(i) {
   const b = Math.floor(S.br[i].bank); if (b > 0) { S.br[i].bank = 0; S.m += b; bumpMoney(); coin(); floatText(player.o.position.clone(), `Kasadan +${money(b)}`, '#2b8a3b'); toast(`💰 Bu şubede biriken: +${fmt(b)}`); save(); }
@@ -1016,8 +1103,9 @@ function updateTips(dt) {
   let t = ''; tipHold -= dt; if (hintLock > 0) { hintLock -= dt; return; }
   const tip = TIPS.find(x => !x.done()); if (tip) t = tip.t;
   if (!t && S.cur > 0 && curUn().length < 4) t = `🏪 Şube ${S.cur + 1}: önce koltukları ve çırakları aç, sonra bölümleri büyüt`;
-  if (!t && UNLOCKS.every(u => u.id === 'next' || has(u.id)) && S.cur === S.br.length - 1) t = '🏁 Bu şube tamam! Kapının önündeki YENİ ŞUBE alanına git';
+  if (!t && S.cur === S.br.length - 1 && padsLeft().length === 1 && isEnd(padsLeft()[0].id)) t = S.cur === HQ ? '🏆 Son adım! Kapının önündeki BERBER ZİNCİRİ alanını aç' : '🏁 Bu şube tamam! Kapının önündeki YENİ ŞUBE alanına git';
   if (!t && has('r2') && !has('dye')) t = '🎨 Yan salonda Boya salonunu aç: saç boyama x1,8 kazanç';
+  if (!t && !S.m3n && (S.cuts || 0) >= 6 && !m3Left()) t = '🍬 Kapının sağındaki ŞEKER makinesine bas: mini oyun oyna, para kazan!';
   if (floorHair.length > 90 && !has('clean')) t = '🧹 Yerler saç doldu! Müşteriler sabırsızlanıyor, temizlikçi tut';
   const waiting = chairs.find(c => c.occ && c.occ.state === 'idle' && !c.staff && !c.occ.cutting && c.occ.wait / c.occ.patience > .5);
   if (waiting && S.cuts > 0) t = '⏰ Müşteri bekliyor, sinirlenmeden saçını kes!';
@@ -1033,14 +1121,15 @@ const MTPL = [
   { k: 'mine', t: n => `${n} müşteriyi kendin tıraşla`, n: [8, 15] },
   { k: 'combo', t: n => `Kombo x${n} yap (art arda hızlı kes)`, n: [3, 4] },
   { k: 'trip', t: () => 'Araçla başka şubene git', n: [1], need: () => S.br.length > 1 },
+  { k: 'm3', t: n => `🍬 Berber Şekeri'nde ${fmtFull(n)} puan yap`, n: [1500, 2500] },
 ];
 const dstr = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-const misReward = i => Math.round(100 * (i + 1) * Math.pow(2, S.br.length - 1));
+const misReward = i => Math.round(100 * (i + 1) * Math.pow(2, S.br.length - 1) * PK());
 function dailyCheck() {
   const t = dstr(new Date()); if (S.day && S.day.d === t) return;
   const yd = dstr(new Date(Date.now() - 864e5)), g = S.gift || { last: '', streak: 0 };
   g.streak = g.last === yd ? Math.min(7, g.streak + 1) : 1; g.last = t; S.gift = g;
-  const amt = Math.round(60 * g.streak * Math.pow(2, S.br.length - 1));
+  const amt = Math.round(60 * g.streak * Math.pow(2, S.br.length - 1) * PK());
   const pool = MTPL.filter(m => !m.need || m.need()).sort(() => Math.random() - .5).slice(0, 3);
   S.day = { d: t, ms: pool.map(m => ({ k: m.k, n: pick(m.n), p: 0, c: 0 })) }; save();
   modal('🎁 Günlük hediye', `<div class="streak">${[1, 2, 3, 4, 5, 6, 7].map(d => `<span class="${d <= g.streak ? 'on' : ''}">${d}</span>`).join('')}</div>Gün ${g.streak} ödülü: <b>${fmt(amt)}</b><br><small>Her gün gel, ödül büyüsün. Bugünün görevleri de hazır 📋</small>`, 'Al', () => { S.m += amt; bumpMoney(); chime(); save(); updMisDot(); });
@@ -1082,12 +1171,12 @@ function maybeInter() { if (AMB && Date.now() - ADS.last > 180000) showAdB('inte
 function muteAll(on) { try { if (AC) on ? AC.suspend() : AC.resume(); } catch (e) {} }
 
 /* ---------- HUD ve paneller ---------- */
-function updateHud() { $('mv').textContent = money(S.m); $('lvl').textContent = CO().flag + ' Şube ' + (S.cur + 1); }
+function updateHud() { $('mv').textContent = money(S.m); $('lvl').textContent = (S.pr ? '⭐' + S.pr + ' ' : '') + (S.won ? '🏆 ' : '') + CO().flag + ' ' + (S.cur === HQ ? 'Genel Merkez' : 'Şube ' + (S.cur + 1)); }
 let toastT = 0; function toast(t) { const e = $('toast'); e.textContent = t; e.style.whiteSpace = 'pre-line'; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
 const MQ = []; let mOpen = false;
 function modal(title, html, btn, cb) { MQ.push({ title, html, btn, cb }); if (!mOpen && $('start').style.display === 'none') nextModal(); }
 function nextModal() { const m = MQ.shift(); if (!m) { mOpen = false; $('modal').style.display = 'none'; setPause(); return; } mOpen = true; $('mT').textContent = m.title; $('mB').innerHTML = m.html; $('mOk').textContent = m.btn; $('mOk').onclick = () => { m.cb && m.cb(); nextModal(); }; $('modal').style.display = 'flex'; setPause(); }
-function setPause() { paused = mOpen || ['panel', 'mapP', 'misP'].some(id => $(id).style.display === 'flex'); }
+function setPause() { paused = mOpen || ['panel', 'mapP', 'misP', 'm3'].some(id => $(id) && $(id).style.display === 'flex'); }
 function closePanels() { ['mapP', 'misP'].forEach(id => $(id).style.display = 'none'); setPause(); }
 function openMap() {
   const L = $('mapList'); L.innerHTML = '';
@@ -1096,7 +1185,7 @@ function openMap() {
     if (!here) { const bt = document.createElement('button'); bt.className = 'y'; bt.textContent = '🚕 Git'; bt.onclick = () => callTaxi(i); row.appendChild(bt); }
     L.appendChild(row); });
   const nx = S.br.length, row = document.createElement('div'); row.className = 'brow lock';
-  row.innerHTML = `<div class="bi">🔒</div><div class="bt"><b>${CO(nx).flag} Şube ${nx + 1} · ${CO(nx).name}</b><small>Son şubende “YENİ ŞUBE” alanını aç</small></div>`; L.appendChild(row);
+  if (nx < MAXBR) { row.innerHTML = `<div class="bi">🔒</div><div class="bt"><b>${CO(nx).flag} ${nx === HQ ? '🏆 Genel Merkez · İstanbul' : `Şube ${nx + 1} · ${CO(nx).name}`}</b><small>Son şubende “YENİ ŞUBE” alanını aç</small></div>`; L.appendChild(row); }
   L.querySelectorAll('.ren').forEach(e => e.onclick = () => renameBr(+e.dataset.i));
   $('mapP').style.display = 'flex'; setPause();
 }
@@ -1118,7 +1207,7 @@ function updateCam(dt) {
 /* ---------- döngü ---------- */
 let last = performance.now(), running = false, paused = false, dayT = 0;
 function step(dt) {
-  updateTips(dt); updatePlayer(dt); updateTrip(dt); updateStop(dt); updateCustomers(dt); updateMoney(dt); if (!trip) updatePads(dt); updateFx(dt); updateGuide(); updateBanks(dt); updateBonus(dt);
+  updateTips(dt); updatePlayer(dt); updateTrip(dt); updateStop(dt); updateCustomers(dt); updateMoney(dt); if (!trip) updatePads(dt); updateArcade(dt); updateFx(dt); updateGuide(); updateBanks(dt); updateBonus(dt);
   if (comboShow > 0) { comboShow -= dt; if (comboShow <= 0) $('combo').style.display = 'none'; }
   dayT += dt; if (dayT > 30) { dayT = 0; dailyCheck(); }
   if (world.userData.pole) world.userData.pole.offset.y -= dt * .6;
@@ -1136,10 +1225,11 @@ $('clsB').onclick = () => { $('panel').style.display = 'none'; setPause(); };
 $('btnMis').onclick = openMis; $('misX').onclick = closePanels; $('mapX').onclick = closePanels;
 $('bonus').onclick = () => { if (!rewardReady()) { toast('⏳ Reklam hazırlanıyor, birazdan tekrar dene'); adPrep('reward'); return; } showAdB('reward', ok => { if (!ok) return; $('bonus').classList.remove('on'); bonusShow = 0; bonusNext = 360; x2 = 120; chime(); toast('💰 2 dakika boyunca\nkazanç x2!'); }); };
 adInit();
-const setBtns = () => { $('sndB').textContent = '🔊 Ses: ' + (S.snd ? 'Açık' : 'Kapalı'); $('hapB').textContent = '📳 Titreşim: ' + (S.hap ? 'Açık' : 'Kapalı'); };
+const setBtns = () => { $('prB2').style.display = S.won && S.br.length >= MAXBR ? 'block' : 'none'; $('sndB').textContent = '🔊 Ses: ' + (S.snd ? 'Açık' : 'Kapalı'); $('hapB').textContent = '📳 Titreşim: ' + (S.hap ? 'Açık' : 'Kapalı'); };
 $('sndB').onclick = () => { S.snd = S.snd ? 0 : 1; save(); setBtns(); }; $('hapB').onclick = () => { S.hap = S.hap ? 0 : 1; save(); setBtns(); };
 let rstArm = 0; $('rstB').onclick = () => { if (!rstArm) { rstArm = 1; $('rstB').textContent = '⚠️ Emin misin? Tekrar bas'; $('rstB').style.background = '#ff5a4e'; $('rstB').style.color = '#fff'; setTimeout(() => { rstArm = 0; $('rstB').textContent = '🗑️ Sıfırdan başla'; $('rstB').style.background = ''; $('rstB').style.color = ''; }, 3000); return; } rstArm = 0; $('rstB').textContent = '🗑️ Sıfırdan başla'; $('rstB').style.background = ''; $('rstB').style.color = ''; { S = { m: 0, cur: 0, br: [{ un: [], bank: 0 }], snd: S.snd, hap: S.hap, tut: 0, gift: S.gift, day: S.day }; trip = null; taxi = null; fade(0); save(); buildWorld(); $('panel').style.display = 'none'; setPause(); } };
 setBtns();
+let prArm = 0; $('prB2').onclick = () => { if (!prArm) { prArm = 1; $('prB2').textContent = '⚠️ Tüm şubeler sıfırlanır. Tekrar bas'; setTimeout(() => { prArm = 0; $('prB2').textContent = '⭐ Prestij: yeniden başla (kalıcı x1,5)'; }, 3000); return; } prArm = 0; doPrestige(); };
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); save(); if (AC && AC.state === 'running') AC.suspend(); last = performance.now(); }
@@ -1151,5 +1241,5 @@ setInterval(save, 5000);
 $('go').disabled = true; const goTxt = $('go').textContent; $('go').textContent = 'Yükleniyor…';
 loadRigs().catch(() => {}).then(() => { buildWorld(); updMisDot(); $('go').disabled = false; $('go').textContent = goTxt; window.BU_READY = 1; });
 requestAnimationFrame(loop);
-window.BU = { camO: cam, mk: o => makePerson(o), scene, poseRig, worldCount: () => { let n = 0; world.traverse(() => n++); return n; }, fxCount: () => fx.length, step: dt => { running = true; step(dt); }, get chairs() { return chairs; }, get register() { return register; }, get staff() { return staff; }, get S() { return S; }, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, get trip() { return trip; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(U(u)); }, callTaxi, openMap, openMis, joy, cam: () => updateCam(1), get camK() { return camK; }, x2: v => { x2 = v; }, render: () => R.render(scene, cam), rateOf };
+window.BU = { fmt, money, padsLeft, nextCost, offline, gameEnd, doPrestige, playM3, get arcade() { return arcade; }, PK, HQ, MAXBR, CO, brName, setTrip: v => { trip = v; }, camO: cam, mk: o => makePerson(o), scene, poseRig, worldCount: () => { let n = 0; world.traverse(() => n++); return n; }, fxCount: () => fx.length, step: dt => { running = true; step(dt); }, get chairs() { return chairs; }, get register() { return register; }, get staff() { return staff; }, get S() { return S; }, get customers() { return customers; }, get pads() { return pads; }, get player() { return player; }, get trip() { return trip; }, give: v => { S.m += v; updateHud(); }, unlock: id => { const u = UNLOCKS.find(x => x.id === id); if (u) unlock(U(u)); }, callTaxi, openMap, openMis, joy, cam: () => updateCam(1), get camK() { return camK; }, x2: v => { x2 = v; }, render: () => R.render(scene, cam), rateOf };
 })();

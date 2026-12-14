@@ -55,6 +55,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-a
 .bar{height:8px;border-radius:4px;background:#e6ddd0;margin:5px 0 3px;overflow:hidden}.bar i{display:block;height:100%;background:#46b35a}
 .streak{display:flex;justify-content:center;gap:5px;margin:2px 0 12px}.streak span{width:30px;height:30px;border-radius:9px;background:#e6ddd0;display:flex;align-items:center;justify-content:center;font-weight:900}.streak span.on{background:#ffd34d}
 #mB{font-size:17px;line-height:1.45}
+#m3{position:fixed;inset:0;z-index:18;display:none;flex-direction:column;align-items:stretch;background:radial-gradient(circle at 50% 20%,#ff8fb5,#c0577a 45%,#6b2a63);padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 10px);touch-action:none}
+#m3 .m3h{text-align:center;color:#fff;padding:4px 12px}
+#m3 .m3t{font-size:26px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#m3 .m3s{display:flex;justify-content:center;gap:12px;margin-top:6px}
+#m3 .m3s span{background:rgba(255,255,255,.92);color:#2b2320;border-radius:16px;padding:5px 14px;font-weight:900;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+#m3 canvas{display:block;flex:1;touch-action:none}
+#m3 .m3f{color:#fff;text-align:center;font-weight:800;font-size:14px;opacity:.9;padding:0 16px}
+#m3r{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#m3r .box{background:#fff8ee;border-radius:24px;padding:22px;width:min(330px,88vw);text-align:center;color:#2b2320;font-size:17px;line-height:1.45}
+#m3r h2{margin:0 0 10px}
+#m3r button{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font-size:17px;font-weight:800;background:#efe4d3;color:#2b2320}
+#m3r button.y{background:#ffd34d}
+#mv{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -117,12 +130,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-a
 <div id="panel"><div class="box"><h2>Ayarlar</h2>
   <button id="sndB">🔊 Ses: Açık</button>
   <button id="hapB">📳 Titreşim: Açık</button>
+  <button id="prB2" style="display:none">⭐ Prestij: yeniden başla (kalıcı x1,5)</button>
   <button id="rstB">🗑️ Sıfırdan başla</button>
   <button class="y" id="clsB">Devam</button>
 </div></div>
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
 <script src="js/SkeletonUtils.js"></script>
+<script src="js/match3.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
