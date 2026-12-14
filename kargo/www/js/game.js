@@ -438,7 +438,7 @@ function newTrip(){const n=capOf();const pool=stops.filter(s=>Math.hypot(s.x-van
  for(let i=0;i<n&&pool.length;i++){const src=named.length&&Math.random()<.6?named:pool;const s=src[(Math.random()*src.length)|0];pool.splice(pool.indexOf(s),1);const ni=named.indexOf(s);if(ni>=0)named.splice(ni,1);job.targets.push(Object.assign({done:false},s))}
  let px=van.x,pz=van.z,tot=0;const ord=[];const left=job.targets.slice();while(left.length){left.sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz));const t=left.shift();tot+=Math.hypot(t.x-px,t.z-pz);px=t.x;pz=t.z;ord.push(t)}job.targets=ord;
  job.targets.forEach(t=>{t.fr=Math.random()<.3});if(n>=2){const e=job.targets[1+(Math.random()*(n-1)|0)];e.exp=true;e.fr=false}
- job.time=Math.round(25+tot/8.5*1.35+n*6);job.trip++;job.state='deliver';job.cur=job.targets[0];job.stars=[];job.xp=0;startLeg();showTarget();$('hBox').textContent='📦 '+n;SND.load();toast('📦 '+n+' '+T('parcels loaded — go!'))}
+ job.time=Math.round(25+tot/8.5*1.35+n*6);job.trip++;job.e0=job.earned;job.x2=false;job.state='deliver';job.cur=job.targets[0];job.stars=[];job.xp=0;startLeg();showTarget();$('hBox').textContent='📦 '+n;SND.load();toast('📦 '+n+' '+T('parcels loaded — go!'))}
 function startLeg(){const t=job.cur;if(!t)return;job.bumps=0;job.legT=0;job.legEst=Math.hypot(t.x-van.x,t.z-van.z)/8.5*1.35+8;job.expT=t.exp?Math.round(job.legEst*1.15):0;const m=t.exp?'⚡ '+T('Express')+': '+job.expT+'s':t.fr?'🥚 '+T('Fragile parcel — drive gently!'):'';if(m)setTimeout(()=>toast(m),job.stars.length?1900:2600)}
 function showTarget(){if(!job.cur){mk.visible=false;return}mk.visible=true;mk.position.set(job.cur.x,0,job.cur.z);mk.userData.label((job.cur.exp?'⚡ ':job.cur.fr?'🥚 ':'')+(job.cur.name||''));mk.children[0].material.color.set(job.cur.exp?'#ff4fd8':job.cur.fr?'#7ad7ff':'#ffb21a')}
 function deliver(){const t=job.cur;t.done=true;const st=job.legT<=job.legEst&&job.bumps===0?3:job.legT<=job.legEst*1.5&&job.bumps<=1?2:1;job.stars.push(st);
@@ -522,7 +522,25 @@ const SND=(()=>{let ctx=null,master=null,engBus=null,fxBus=null,ambBus=null,eng=
   load(){burst(.12,400,1,.25,'lowpass');burst(.1,300,1,.2,'lowpass',.15)},
   drop(){burst(.2,250,1,.35,'lowpass')},
   shift(){},
-  mute(){if(eng)eng.g.gain.value=0;if(road)road.g.gain.value=0;if(wind)wind.g.gain.value=0}}})();
+  mute(){if(eng)eng.g.gain.value=0;if(road)road.g.gain.value=0;if(wind)wind.g.gain.value=0},
+  sus(on){try{if(ctx)on?ctx.suspend():ctx.resume()}catch(e){}}}})();
+
+
+// ---------- reklam (AdMob) ----------
+const CAPP=window.Capacitor,AMB=CAPP&&CAPP.isNativePlatform&&CAPP.isNativePlatform()&&CAPP.Plugins&&CAPP.Plugins.AdMob;
+const ADU=CAPP&&CAPP.getPlatform&&CAPP.getPlatform()==='android'?{inter:'ca-app-pub-9944945984155251/8116816555',reward:'ca-app-pub-9944945984155251/3766508009'}:{inter:'ca-app-pub-9944945984155251/6340700452',reward:'ca-app-pub-9944945984155251/3091207239'};
+const ADS={ok:false,ready:{},busy:{},last:Date.now(),on:false,n:0};
+function adPrep(k){if(!AMB||!ADS.ok||ADS.ready[k]||ADS.busy[k])return;ADS.busy[k]=1;(k==='reward'?AMB.prepareRewardVideoAd({adId:ADU.reward}):AMB.prepareInterstitial({adId:ADU.inter})).then(()=>ADS.ready[k]=true).catch(()=>{}).finally(()=>ADS.busy[k]=0)}
+function adInit(){if(!AMB)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:'authorized'}).then(r=>r&&r.status==='notDetermined'&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0).catch(()=>{})
+ .then(()=>AMB.initialize({maxAdContentRating:'General'})).then(()=>{ADS.ok=true;adPrep('inter');adPrep('reward')}).catch(()=>{})},1500)}
+const rewardOK=()=>!AMB||!!ADS.ready.reward;
+function showAd(k,done){if(!AMB){done(k==='reward');return}if(!ADS.ready[k]){adPrep(k);done(false);return}ADS.ready[k]=false;ADS.on=true;SND.sus(true);
+ (k==='reward'?AMB.showRewardVideoAd():AMB.showInterstitial()).then(()=>done(true)).catch(()=>done(false)).finally(()=>{ADS.on=false;ADS.last=Date.now();SND.sus(false);setTimeout(()=>adPrep(k),800)})}
+function maybeInter(){ADS.n++;if(AMB&&ADS.n>=2&&Date.now()-ADS.last>150000){ADS.n=0;showAd('inter',()=>{})}}
+function x2Btn(id,amt,onDone){const e=$(id);if(!e)return;if(!(amt>0)){e.remove();return}if(!rewardOK()){adPrep('reward');e.disabled=true;e.style.opacity=.5;e.textContent='🎬 '+LL('Reklam hazır değil','Ad not ready')}
+ e.onclick=()=>{e.disabled=true;showAd('reward',ok=>{if(ok){ST.coins+=amt;save();updHud();SND.coin();toast('🎬 +'+amt+' 🪙');e.textContent='✅ x2';onDone&&onDone()}else{e.disabled=false;toast(LL('Reklam yüklenemedi, sonra dene','Ad failed, try later'))}})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!ADS.on&&$('pauseB'))$('pauseB').onclick()});
+adInit();
 
 // ---------- hud ----------
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1700)}
@@ -579,9 +597,10 @@ function startCity(){$('menu').classList.add('hide');$('hud').classList.remove('
  van.x=depot.x;van.z=depot.z;const r=depot.r,i=Math.min(depot.i,r.p.length/2-2);van.yaw=Math.atan2(-(r.p[i*2+2]-r.p[i*2]),-(r.p[i*2+3]-r.p[i*2+1]));van.v=0;
  job.trip=0;job.earned=0;game=true;newTrip();updHud();camInit=true;setTimeout(()=>toast('👆 '+T('Drag the screen to look around')),2200)}
 function endTrip(win){game=false;SND.mute();const b=$('mbox');const best=Math.max(ST.best[city.k]||0,job.earned);ST.best[city.k]=best;save();
- b.innerHTML=`<h2>${win?'🏁 '+T('Trip complete!'):'⏰ '+T('Time\'s up!')}</h2><div style="font-size:18px;margin:8px 0">${T('Earned this shift')}: <b>🪙 ${job.earned}</b></div><div style="font-size:22px;margin:4px 0">${job.stars.length?'⭐ '+(job.stars.reduce((a,b)=>a+b,0)/job.stars.length).toFixed(1)+' / 3':''}</div><div style="opacity:.85;margin:4px 0">${T('XP gained')}: <b>+${job.xp}</b> · ${T('Level')} <b>${LVL(ST.xp)}</b> · ${T('Best streak')}: <b>🔥 ${job.bestStreak}</b></div><div style="opacity:.75">${city.name} · ${T('trip')} ${job.trip}</div><div class="row" style="justify-content:center;margin-top:12px;gap:10px"><button class="btn" id="eAgain">${win?T('Next trip ▶'):T('Try again')}</button><button class="btn g" id="eGar">🔧 ${T('Garage')}</button><button class="btn g" id="eMenu">${T('Cities')}</button></div>`;
+ b.innerHTML=`<h2>${win?'🏁 '+T('Trip complete!'):'⏰ '+T('Time\'s up!')}</h2><div style="font-size:18px;margin:8px 0">${T('Earned this shift')}: <b>🪙 ${job.earned}</b></div><div style="font-size:22px;margin:4px 0">${job.stars.length?'⭐ '+(job.stars.reduce((a,b)=>a+b,0)/job.stars.length).toFixed(1)+' / 3':''}</div><div style="opacity:.85;margin:4px 0">${T('XP gained')}: <b>+${job.xp}</b> · ${T('Level')} <b>${LVL(ST.xp)}</b> · ${T('Best streak')}: <b>🔥 ${job.bestStreak}</b></div><div style="opacity:.75">${city.name} · ${T('trip')} ${job.trip}</div><div class="row" style="justify-content:center;margin-top:12px;gap:10px">${!job.x2&&job.earned-(job.e0||0)>0?`<button class="btn" id="eX2" style="background:#2fbf5a">🎬 x2 · +${job.earned-(job.e0||0)} 🪙</button>`:''}<button class="btn" id="eAgain">${win?T('Next trip ▶'):T('Try again')}</button><button class="btn g" id="eGar">🔧 ${T('Garage')}</button><button class="btn g" id="eMenu">${T('Cities')}</button></div>`;
  $('modal').classList.remove('hide');
- $('eAgain').onclick=()=>{$('modal').classList.add('hide');game=true;if(!win){job.earned=0;van.x=depot.x;van.z=depot.z;van.v=0}newTrip()};
+ x2Btn('eX2',job.earned-(job.e0||0),()=>{job.earned+=job.earned-(job.e0||0);job.x2=true});
+ $('eAgain').onclick=()=>{maybeInter();$('modal').classList.add('hide');game=true;if(!win){job.earned=0;van.x=depot.x;van.z=depot.z;van.v=0}newTrip()};
  $('eGar').onclick=()=>{openGarage();$('gClose').onclick=()=>endTrip(win)};
  $('eMenu').onclick=()=>{$('modal').classList.add('hide');$('hud').classList.add('hide');$('menu').classList.remove('hide');renderMenu()}}
 $('pauseB').onclick=(re)=>{if(!game&&re!=='re')return;game=false;SND.mute();const b=$('mbox');b.innerHTML='<h2>⏸ '+T('Paused')+'</h2><div class="row" style="justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="pRes">'+T('Resume')+'</button><button class="btn g" id="pGar">🏠 '+T('Garage')+'</button><button class="btn g" id="pSet">⚙️ '+LL('Ayarlar','Settings')+'</button><button class="btn g" id="pMenu">'+T('Cities')+'</button></div>';$('modal').classList.remove('hide');$('pSet').onclick=()=>openSettings(()=>$('pauseB').onclick.call(null,'re'));$('pGar').onclick=()=>{openGarage();$('gClose').onclick=()=>{$('modal').classList.add('hide');game=true}};
@@ -683,8 +702,9 @@ async function startAir(from,to){AIR.from=from;AIR.to=to;const km=kmBetween(from
  job.time=Math.round(AIR.D/70+60);$('hBox').textContent='📦 '+LL('Hava','Air');toast('✈️ '+LL('▲ basılı tut: hızlan ve kalk!','Hold ▲ to accelerate and take off!'))}
 function endAir(win,msg){AIR.on=false;game=false;SND.mute();const b=$('mbox');let stars=0,earn=0;if(win){const vs=Math.abs(AIR.touchVy||0);stars=vs<2.5?3:vs<5?2:1;earn=Math.round(AIR.pay*(1+.12*AIR.got)*[0,.8,1,1.3][stars]);ST.coins+=earn;ST.xp+=20+10*stars;save()}
  b.innerHTML=`<h2>${win?'🛬 '+LL('Teslim edildi!','Delivered!'):'💥 '+(msg||LL('Uçuş başarısız','Flight failed'))}</h2>${win?`<div style="font-size:22px">${'⭐'.repeat(stars)}</div><div style="margin:6px 0">${LL('Halkalar','Rings')}: <b>${AIR.got}/${AIR.rings.length}</b> · ${LL('Kazanç','Earned')}: <b>🪙 ${earn}</b></div>`:''}
- <div class="row" style="justify-content:center;gap:10px;margin-top:10px"><button class="btn" id="aAgain">${win?LL('Yeni uçuş','New flight'):LL('Tekrar dene','Retry')}</button><button class="btn g" id="aMenu">${T('Cities')}</button></div>`;$('modal').classList.remove('hide');updHud();
- $('aAgain').onclick=()=>{$('modal').classList.add('hide');if(win)openAirMenu();else startAir(AIR.from,AIR.to)};$('aMenu').onclick=()=>{$('modal').classList.add('hide');leaveAir();$('hud').classList.add('hide');$('menu').classList.remove('hide');renderMenu()}}
+ <div class="row" style="justify-content:center;gap:10px;margin-top:10px">${win&&earn>0?`<button class="btn" id="aX2" style="background:#2fbf5a">🎬 x2 · +${earn} 🪙</button>`:''}<button class="btn" id="aAgain">${win?LL('Yeni uçuş','New flight'):LL('Tekrar dene','Retry')}</button><button class="btn g" id="aMenu">${T('Cities')}</button></div>`;$('modal').classList.remove('hide');updHud();
+ x2Btn('aX2',earn,()=>{});
+ $('aAgain').onclick=()=>{maybeInter();$('modal').classList.add('hide');if(win)openAirMenu();else startAir(AIR.from,AIR.to)};$('aMenu').onclick=()=>{$('modal').classList.add('hide');leaveAir();$('hud').classList.add('hide');$('menu').classList.remove('hide');renderMenu()}}
 function leaveAir(){AIR.on=false;if(AIR.grp){S.remove(AIR.grp);AIR.grp=null}if(AIR.plane){S.remove(AIR.plane);AIR.plane=null}world.visible=true;for(const c of traffic)c.obj.visible=true;if(pedMesh)pedMesh.forEach(m=>m.visible=true);van.grp.visible=true;if(depotMk)depotMk.visible=true;cam.far=1400;cam.updateProjectionMatrix();SND.setVehicle(ST.veh);if(CD&&city){const hz=S.background;S.fog=new THREE.Fog(hz,190,620)}}
 const _aq=new THREE.Quaternion(),_ae=new THREE.Euler(0,0,0,'YXZ');
 function airTick(dt,t){const A=AIR;if(!A.plane||!game)return;const climb=IN.g?1:0,dive=IN.b?1:0,st=(IN.r?1:0)-(IN.l?1:0);A.t+=dt;
@@ -729,5 +749,5 @@ let last=performance.now();function loop(now){requestAnimationFrame(loop);const 
  else{cam.position.set(Math.cos(t/4)*40,25,Math.sin(t/4)*40);cam.lookAt(0,0,0)}
  if(window.__FC){cam.position.set(...__FC[0]);cam.lookAt(...__FC[1]);if(SKY)SKY.position.copy(cam.position)}R.render(S,cam)}
 requestAnimationFrame(loop);applyGfx();
-window.PR={startAir,AIR,useVehicle,openGarage,openSettings,VEH,lmdbg:()=>{const o=world.children.filter(c=>c.userData&&c.userData.size);return o.map(c=>{const b=new THREE.Box3().setFromObject(c);return [c.position.toArray().map(Math.round),c.scale.x,b.min.toArray().map(Math.round),b.max.toArray().map(Math.round),c.visible]})},lm:()=>LANDMARKS,traffic:()=>traffic,drawLivery,ST,IN,van,job,CAMO,start:k=>{tab=(CITY_LIST.find(c=>c.k===k)||{}).tr?'tr':'w';renderMenu();const el=document.querySelector('.city[data-k="'+k+'"]');el&&el.click()},stops:()=>stops,busStops:()=>busStops,peds:()=>peds.length,tp:(x,z,y)=>{van.x=x;van.z=z;if(y!=null)van.yaw=y}};
+window.PR={ADS,x2Btn,endTrip,endAir,depot:()=>depot,cities:()=>CITY_LIST,game:()=>game,startAir,AIR,useVehicle,openGarage,openSettings,VEH,lmdbg:()=>{const o=world.children.filter(c=>c.userData&&c.userData.size);return o.map(c=>{const b=new THREE.Box3().setFromObject(c);return [c.position.toArray().map(Math.round),c.scale.x,b.min.toArray().map(Math.round),b.max.toArray().map(Math.round),c.visible]})},lm:()=>LANDMARKS,traffic:()=>traffic,drawLivery,ST,IN,van,job,CAMO,start:k=>{tab=(CITY_LIST.find(c=>c.k===k)||{}).tr?'tr':'w';renderMenu();const el=document.querySelector('.city[data-k="'+k+'"]');el&&el.click()},stops:()=>stops,busStops:()=>busStops,peds:()=>peds.length,tp:(x,z,y)=>{van.x=x;van.z=z;if(y!=null)van.yaw=y}};
 })();
