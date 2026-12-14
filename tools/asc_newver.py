@@ -15,6 +15,19 @@ def req(m, path, body=None, ok=(200, 201, 204)):
 vs = req('GET', f'/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=10')['data']
 for x in vs: print('Var:', x['attributes']['versionString'], x['attributes']['appStoreState'])
 v = next((x for x in vs if x['attributes']['versionString'] == VER), None)
+if not v and SUBMIT == 'replace':  # incelemede bekleyen eski sürümü geri çek, numarasını VER yap (yenisi onun yerine geçer)
+    old = next((x for x in vs if x['attributes']['appStoreState'] in ('WAITING_FOR_REVIEW', 'IN_REVIEW', 'PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
+    if old:
+        if old['attributes']['appStoreState'] in ('WAITING_FOR_REVIEW', 'IN_REVIEW'):
+            for sb in req('GET', f'/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=10')['data']:
+                if sb['attributes']['state'] in ('WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES'):
+                    req('PATCH', f"/reviewSubmissions/{sb['id']}", {'data': {'type': 'reviewSubmissions', 'id': sb['id'], 'attributes': {'canceled': True}}}); print('İnceleme geri çekildi', sb['id'])
+            for _ in range(30):
+                st0 = req('GET', f"/appStoreVersions/{old['id']}")['data']['attributes']['appStoreState']; print('Eski sürüm durumu', st0)
+                if st0 not in ('WAITING_FOR_REVIEW', 'IN_REVIEW'): break
+                time.sleep(10)
+        req('PATCH', f"/appStoreVersions/{old['id']}", {'data': {'type': 'appStoreVersions', 'id': old['id'], 'attributes': {'versionString': VER}}})
+        print('Sürüm numarası değişti:', old['attributes']['versionString'], '->', VER); v = req('GET', f"/appStoreVersions/{old['id']}")['data']
 if not v:
     v = req('POST', '/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': VER},
         'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']
@@ -38,7 +51,7 @@ if b['attributes'].get('usesNonExemptEncryption') is None:
 req('PATCH', f"/appStoreVersions/{v['id']}/relationships/build", {'data': {'type': 'builds', 'id': b['id']}})
 print('Derleme bağlandı', b['attributes']['version'])
 
-if SUBMIT != 'yes': print('Gönderilmedi (submit=yes değil).'); sys.exit(0)
+if SUBMIT not in ('yes', 'replace'): print('Gönderilmedi (submit=yes değil).'); sys.exit(0)
 sub = None
 subs = req('GET', f'/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5')['data']
 sub = subs[0] if subs else req('POST', '/reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'}, 'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']
