@@ -35,7 +35,7 @@ if not v:
 st = v['attributes']['appStoreState']; print('Sürüm', VER, st)
 
 for loc in req('GET', f"/appStoreVersions/{v['id']}/appStoreVersionLocalizations")['data']:
-    req('PATCH', f"/appStoreVersionLocalizations/{loc['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id'], 'attributes': {'whatsNew': NOTES}}})
+    req('PATCH', f"/appStoreVersionLocalizations/{loc['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id'], 'attributes': {'whatsNew': NOTES, 'marketingUrl': 'https://siirtehliyet-spec.github.io/'}}})  # AdMob app-ads.txt için geliştirici web sitesi
     print('Yenilikler yazıldı:', loc['attributes']['locale'])
 
 for _ in range(40):
