@@ -140,7 +140,7 @@ function startList(list,title,mode,back){if(!list.length){toast("Bu bölümde so
 function tick(){clearInterval(tick.h);tick.h=setInterval(function(){if(!T||T.mode!=="exam"||cur.r!=="test"){clearInterval(tick.h);return;}
  var s=Math.max(0,Math.round((T.end-Date.now())/1000));var e=document.getElementById("tm");if(e)e.textContent=mmss(s);if(s<=0){clearInterval(tick.h);finish();}},1000);}
 function test(){var x=T.list[T.i],n=T.list.length,a=T.ans[T.i],ex=T.mode==="exam",shown=!ex&&a!==undefined;
- var h='<div class="nav"><button class="bk" data-act="quit" aria-label="Çık">'+ic("back")+'</button><h2>'+esc(T.title)+'</h2><span class="sp"></span></div><div class="wrap qwrap fade">';
+ var h='<div class="nav"><button class="bk" data-act="quit" aria-label="Çık">'+ic("back")+'</button><h2>'+esc(T.title)+'</h2>'+(ex?'<button class="endb" data-act="finish">Sınavı bitir</button>':'<span class="sp"></span>')+'</div><div class="wrap qwrap fade">';
  h+='<div class="qtop"><span class="muted">Soru '+(T.i+1)+' / '+n+'</span>'+(ex?'<span class="timer" id="tm" style="color:#fff">'+mmss(Math.max(0,Math.round((T.end-Date.now())/1000)))+'</span>':"")+'</div><div class="bar" style="margin:8px 0 16px"><i style="width:'+Math.round((T.i+1)/n*100)+'%"></i></div>';
  h+='<div class="qk">'+KN[x.k]+'</div>';
  if(x.anim)h+='<div class="anim">'+x.anim+'</div>';
