@@ -2093,8 +2093,9 @@
 
           this.raycaster.setFromCamera(this.pointer, this.camera);
           const hits = this.raycaster.intersectObjects(this.vehiclesGroup.children, true);
-          if (hits.length > 0) {
-            let obj = hits[0].object;
+          const vis = hits.filter(h => { let o = h.object; while (o && !o.userData.vehicleId) o = o.parent; return o && o.visible; });
+          if (vis.length > 0) {
+            let obj = vis[0].object;
             while (obj && !obj.userData.vehicleId) {
               obj = obj.parent;
             }

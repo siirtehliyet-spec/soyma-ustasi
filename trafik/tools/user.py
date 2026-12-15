@@ -37,6 +37,7 @@ with sync_playwright() as p:
       if visible(pg,'#modal-primary-btn'): tapsel('#modal-primary-btn')
       continue
     if pg.evaluate('state.isRoundOver'): pg.wait_for_timeout(300); continue
+    pg.wait_for_function('!engine3D.activeAnimations.some(a=>a.type==="drop")',timeout=20000)
     mv=pg.evaluate('state.movesLeft')
     mode='bad' if random.random()<0.12 else 'good'
     id=pg.evaluate(PICK,mode)
