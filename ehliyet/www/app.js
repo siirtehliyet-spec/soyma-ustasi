@@ -7,7 +7,7 @@ var EXAM_N=50,EXAM_MIN=45,PASS=70;
 var C=window.EC||{konu:{},signs:[],anims:[]};
 /* --- sorular --- */
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36);}
-var Q=(window.EQ||[]).map(function(r){return{id:hash(r[1]),k:r[0],q:r[1],o:[r[2],r[3],r[4],r[5]],a:0,e:r[6]||""};});
+var EVV=window.EV||{};var NEQ=(window.EQ||[]).length;var Q=(window.EQ||[]).concat(window.EQ2||[]).map(function(r,ri){var x={id:ri<NEQ?hash(r[1]):hash(r[1]+"|"+r[2]+"|"+(r[7]||"")),k:r[0],q:r[1],o:[r[2],r[3],r[4],r[5]],a:0,e:r[6]||""};if(r[7]&&EVV[r[7]]){x.img=EVV[r[7]];x.fix=/^[A-D1-4] (noktası|numaralı)/.test(r[2])&&x.o.every(function(o){return/^[A-D1-4] /.test(o);});}return x;});
 (C.anims||[]).forEach(function(x){Q.push({id:hash(x.q+x.o[0]),k:x.k,q:x.q,o:x.o.slice(),a:0,e:x.e||"",anim:x.svg});});
 var BYID={};Q.forEach(function(x){BYID[x.id]=x;});
 /* --- kayit --- */
@@ -26,7 +26,7 @@ function weakest(){var w=null,wr=2;Object.keys(KN).forEach(function(k){var s=S.s
 /* --- yardimcilar --- */
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function mix(x){var ix=shuf([0,1,2,3]);return{id:x.id,k:x.k,q:x.q,e:x.e,anim:x.anim,o:ix.map(function(j){return x.o[j];}),a:ix.indexOf(x.a)};}
+function mix(x){var ix=x.fix?[0,1,2,3].sort(function(p,q){return x.o[p]<x.o[q]?-1:1;}):shuf([0,1,2,3]);return{id:x.id,k:x.k,q:x.q,e:x.e,anim:x.anim,img:x.img,o:ix.map(function(j){return x.o[j];}),a:ix.indexOf(x.a)};}
 function mmss(s){return("0"+Math.floor(s/60)).slice(-2)+":"+("0"+s%60).slice(-2);}
 var app=document.getElementById("app");
 function toast(t){var e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on");},2200);}
@@ -144,6 +144,7 @@ function test(){var x=T.list[T.i],n=T.list.length,a=T.ans[T.i],ex=T.mode==="exam
  h+='<div class="qtop"><span class="muted">Soru '+(T.i+1)+' / '+n+'</span>'+(ex?'<span class="timer" id="tm" style="color:#fff">'+mmss(Math.max(0,Math.round((T.end-Date.now())/1000)))+'</span>':"")+'</div><div class="bar" style="margin:8px 0 16px"><i style="width:'+Math.round((T.i+1)/n*100)+'%"></i></div>';
  h+='<div class="qk">'+KN[x.k]+'</div>';
  if(x.anim)h+='<div class="anim">'+x.anim+'</div>';
+ if(x.img){var vt=x.img.slice(0,x.img.indexOf('>'));if(/viewBox="0 0 (100 100|120 120|140 80)"/.test(vt))h+='<div class="qimg">'+x.img.replace('<svg','<svg style="width:'+(/140 80/.test(vt)?'170px;height:97px':'130px;height:130px')+'"')+'</div>';else h+='<div class="anim">'+x.img+'</div>';}
  if(x.sign)h+='<div style="text-align:center;margin-bottom:10px">'+x.sign.replace('<svg','<svg style="width:130px;height:130px"')+'</div>';
  h+='<p class="qt">'+esc(x.q)+'</p>';
  x.o.forEach(function(o,j){var c="";if(shown){if(j===x.a)c="ok";else if(j===a)c="no";}else if(a===j)c="sel";
