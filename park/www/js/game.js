@@ -1447,7 +1447,11 @@ const AD=(()=>{const C=window.Capacitor,AM=C&&C.Plugins&&C.Plugins.AdMob;const p
  let ok=false,ready=false,done=0,last=0,bOn=false;const t0=Date.now();
  async function init(){if(!AM||!IDS)return;try{const st=AM.trackingAuthorizationStatus&&await AM.trackingAuthorizationStatus();if(st&&st.status==='notDetermined'&&AM.requestTrackingAuthorization)await AM.requestTrackingAuthorization();await AM.initialize({maxAdContentRating:'General'});ok=true;prep();sync()}catch(e){}}
  function prep(){if(ok)AM.prepareInterstitial({adId:IDS.inter}).then(()=>ready=true).catch(()=>{})}
- function banner(on){if(!ok)return;if(on&&!bOn){bOn=true;document.body.classList.add('adb');AM.showBanner({adId:IDS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0}).catch(()=>{bOn=false;document.body.classList.remove('adb')})}else if(!on&&bOn){bOn=false;document.body.classList.remove('adb');AM.hideBanner().catch(()=>{})}}
+ let bWant=false,bShown=false,bBusy=false;
+ function banner(on){bWant=!!on;syncB()}
+ function syncB(){if(!ok||bBusy)return;
+  if(bWant&&!bShown){bBusy=true;AM.showBanner({adId:IDS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0}).then(()=>{bShown=true;document.body.classList.add('adb')}).catch(()=>{}).then(()=>{bBusy=false;if(bWant!==bShown)syncB()})}
+  else if(!bWant&&bShown){bBusy=true;document.body.classList.remove('adb');AM.removeBanner().catch(()=>{}).then(()=>{bShown=false;bBusy=false;if(bWant!==bShown)syncB()})}}
  function sync(){banner(state.mode==='menu'||state.mode==='garage')}
  // parkur bitince: her 3 parkurda bir, en az 2 dk arayla, ilk 3 dk hiç
  function levelDone(){done++;const now=Date.now();if(!ok||!ready||done%3||now-t0<180000||now-last<120000)return;last=now;ready=false;setTimeout(()=>AM.showInterstitial().catch(()=>{}).then(()=>setTimeout(prep,1500)),900)}

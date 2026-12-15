@@ -109,10 +109,14 @@ async function canvasBytes(c, t, q) { return new Uint8Array(await (await toBlob(
 /* ---------- reklam (AdMob) ---------- */
 const AD = { banner: 'ca-app-pub-9944945984155251/3603846159', inter: 'ca-app-pub-9944945984155251/4852726523' };
 const AM = CAP.AdMob; let adOK = false, interReady = false, uses = 0;
-async function adInit() { if (!AM) return; try { const st = AM.trackingAuthorizationStatus && await AM.trackingAuthorizationStatus(); if (st && st.status === 'notDetermined' && AM.requestTrackingAuthorization) await AM.requestTrackingAuthorization(); await AM.initialize({ maxAdContentRating: 'General' }); adOK = true; prep(); banner(true); } catch (e) {} }
+async function adInit() { if (!AM) return; try { const st = AM.trackingAuthorizationStatus && await AM.trackingAuthorizationStatus(); if (st && st.status === 'notDetermined' && AM.requestTrackingAuthorization) await AM.requestTrackingAuthorization(); await AM.initialize({ maxAdContentRating: 'General' }); adOK = true; prep(); syncB(); } catch (e) {} }
 function prep() { if (adOK) AM.prepareInterstitial({ adId: AD.inter }).then(() => interReady = true).catch(() => {}); }
 function showInter() { uses++; if (!adOK || !interReady || uses % 2) return; interReady = false; setTimeout(() => AM.showInterstitial().catch(() => {}).then(() => setTimeout(prep, 1000)), 700); }
-let bOn = false; function banner(on) { if (!adOK) return; if (on && !bOn) { bOn = true; AM.showBanner({ adId: AD.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: innerWidth >= 700 ? 0 : 76 }).catch(() => bOn = false); } else if (!on && bOn) { bOn = false; AM.hideBanner().catch(() => {}); } }
+let bWant = false, bShown = false, bBusy = false;
+function banner(on) { bWant = !!on; syncB(); }
+function syncB() { if (!adOK || bBusy) return;
+  if (bWant && !bShown) { bBusy = true; AM.showBanner({ adId: AD.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: innerWidth >= 700 ? 0 : 76 }).then(() => { bShown = true; }).catch(() => {}).then(() => { bBusy = false; if (bWant !== bShown) syncB(); }); }
+  else if (!bWant && bShown) { bBusy = true; AM.removeBanner().catch(() => {}).then(() => { bShown = false; bBusy = false; if (bWant !== bShown) syncB(); }); } }
 
 /* ---------- yönlendirme ---------- */
 let cur = 'home', P = {};

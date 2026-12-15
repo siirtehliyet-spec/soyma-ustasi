@@ -53,7 +53,7 @@ var KI={i:"aid",t:"road",m:"engine",a:"hand"};
 /* --- reklam (AdMob) --- */
 var AD={banner:"ca-app-pub-9944945984155251/5769086902",inter:"ca-app-pub-9944945984155251/8284016719"};
 var AM=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob,adOK=false,interReady=false,examsSinceAd=0;
-function startAds(){if(adOK)return;AM.initialize({initializeForTesting:false,maxAdContentRating:"General"}).then(function(){adOK=true;prepInter();banner(true);}).catch(function(){});}
+function startAds(){if(adOK)return;AM.initialize({initializeForTesting:false,maxAdContentRating:"General"}).then(function(){adOK=true;prepInter();syncB();}).catch(function(){});}
 var attTry=0;
 function askATT(){/* iOS: izin penceresi ancak uygulama tamamen aktifken gösterilir; açılıştan sonra kısa bir gecikmeyle iste */
  if(!AM.trackingAuthorizationStatus||!AM.requestTrackingAuthorization)return Promise.resolve();
@@ -64,9 +64,12 @@ function adInit(){if(!AM)return;
  if(document.readyState==="complete")go();else window.addEventListener("load",go);document.addEventListener("visibilitychange",go);}
 function prepInter(){if(!adOK)return;AM.prepareInterstitial({adId:AD.inter}).then(function(){interReady=true;}).catch(function(){interReady=false;});}
 function showInter(){if(!adOK||!interReady)return;examsSinceAd++;if(examsSinceAd<1)return;examsSinceAd=0;interReady=false;AM.showInterstitial().catch(function(){}).then(function(){setTimeout(prepInter,1000);});}
-var bannerOn=false;
-function banner(on){if(!adOK)return;if(on&&!bannerOn){bannerOn=true;AM.showBanner({adId:AD.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:window.innerWidth>=768?0:84}).catch(function(){bannerOn=false;});}
- else if(!on&&bannerOn){bannerOn=false;AM.hideBanner().catch(function(){});}}
+var bWant=false,bShown=false,bBusy=false;
+/* reklam bandı sadece ana sayfada; sınav/çalışma ekranında asla görünmez */
+function banner(on){bWant=!!on;syncB();}
+function syncB(){if(!adOK||bBusy)return;
+ if(bWant&&!bShown){bBusy=true;AM.showBanner({adId:AD.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:window.innerWidth>=768?0:84}).then(function(){bShown=true;}).catch(function(){}).then(function(){bBusy=false;if(bWant!==bShown)syncB();});}
+ else if(!bWant&&bShown){bBusy=true;AM.removeBanner().catch(function(){}).then(function(){bShown=false;bBusy=false;if(bWant!==bShown)syncB();});}}
 /* --- bildirim --- */
 var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 var NB=["Bugün daha soru çözmedin. 10 soruluk hızlı test 2 dakika sürer.","Serini bozma! Bugünün hedefi seni bekliyor.","Sınava bir adım daha yaklaş: bir deneme çöz."];
