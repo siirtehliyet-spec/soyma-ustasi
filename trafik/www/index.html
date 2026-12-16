@@ -1095,6 +1095,42 @@
   <script src="three.min.js"></script>
   <style>
     .hidden { display: none !important; }
+    /* ---- Ana ekran: trafik tabelası teması (B) ---- */
+    body.home-open #hud-root { visibility: hidden; }
+    #screen.home-mode { background: linear-gradient(180deg, rgba(15,23,42,.18), rgba(15,23,42,.42)); backdrop-filter: none; padding: 0; align-items: stretch; }
+    #screen.home-mode #screen-box { max-width: 480px; margin: 0 auto; max-height: none; height: 100%; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)); animation: fadeIn .25s ease-out both; }
+    .hb { height: 100%; display: flex; flex-direction: column; align-items: center; }
+    .hb-top { width: 100%; display: flex; justify-content: space-between; }
+    .hb-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.94); border-radius: 999px; padding: 5px 13px 5px 6px; font: 600 16px 'Fredoka', sans-serif; color: #1e293b; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+    .hb-pill em { font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: #fde68a; } .hb-pill em.r { background: #fecaca; }
+    .hb-sign { margin-top: 22px; background: #15803d; border: 5px solid #fff; outline: 3px solid #15803d; border-radius: 20px; padding: 14px 26px 12px; text-align: center;
+      box-shadow: 0 10px 0 #14532d, 0 18px 30px rgba(0,0,0,.35); animation: signSwing 4s ease-in-out infinite; transform-origin: 50% 120%; }
+    .hb-title { color: #fff; font: 600 44px/.95 'Fredoka', sans-serif; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.18); }
+    .hb-exit { display: inline-block; margin-top: 8px; background: #facc15; color: #1e293b; font: 600 18px 'Fredoka', sans-serif; border-radius: 8px; padding: 1px 12px; }
+    .hb-post { width: 7px; height: 38px; background: linear-gradient(90deg, #94a3b8, #e2e8f0, #94a3b8); border-radius: 0 0 3px 3px; }
+    @keyframes signSwing { 0%,100% { transform: rotate(-2.2deg) } 50% { transform: rotate(-0.6deg) translateY(-2px) } }
+    .hb-fill { flex: 1; min-height: 20px; }
+    .hb-city { display: flex; align-items: center; gap: 14px; background: #fff; border: 0; border-radius: 22px; padding: 10px 16px; width: 92%; box-shadow: 0 5px 0 #cbd5e1; font-family: 'Fredoka', sans-serif; text-align: left; }
+    .hb-city .f { font-size: 38px; } .hb-city .n { flex: 1; } .hb-city b { display: block; font: 600 20px 'Fredoka', sans-serif; color: #1e293b; }
+    .hb-city .p { font: 600 15px 'Fredoka', sans-serif; color: #64748b; }
+    .hb-city .road { display: block; height: 12px; border-radius: 8px; background: #e2e8f0; margin-top: 6px; overflow: hidden; }
+    .hb-city .road i { display: block; height: 100%; min-width: 4px; background: repeating-linear-gradient(90deg, #1e293b 0 14px, #facc15 14px 22px); }
+    .hb-go { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+    .hb-light { background: #1e293b; border-radius: 22px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+    .hb-light i { width: 22px; height: 22px; border-radius: 50%; display: block; background: #7f1d1d; } .hb-light i:nth-child(2) { background: #78350f; }
+    .hb-light i.g { background: #22c55e; box-shadow: 0 0 14px #22c55e; animation: glow 1.6s ease-in-out infinite; }
+    @keyframes glow { 0%,100% { box-shadow: 0 0 8px #22c55e } 50% { box-shadow: 0 0 20px #4ade80 } }
+    .hb-play { border: 0; border-radius: 24px; padding: 16px 44px 14px; font: 600 30px/1 'Fredoka', sans-serif; color: #1e293b; background: linear-gradient(#fde047, #f59e0b);
+      box-shadow: 0 7px 0 #b45309, 0 14px 26px rgba(0,0,0,.35); animation: breathe 1.8s ease-in-out infinite; }
+    .hb-play small { display: block; font-size: 14px; font-weight: 500; margin-top: 4px; }
+    .hb-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 96%; margin-top: 22px; }
+    .hb-t { position: relative; background: var(--c); border: 3px solid #fff; border-radius: 16px; padding: 8px 2px 7px; font-size: 26px; box-shadow: 0 4px 0 rgba(0,0,0,.25); animation: tileIn .5s cubic-bezier(.2,.9,.3,1.3) both; }
+    .hb-t:nth-child(2) { animation-delay: .07s } .hb-t:nth-child(3) { animation-delay: .14s } .hb-t:nth-child(4) { animation-delay: .21s }
+    .hb-t span { display: block; color: #fff; font: 600 11px 'Fredoka', sans-serif; margin-top: 2px; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hb-t .badge { top: -8px; right: -6px; border: 2px solid #fff; }
+    @media (max-height: 700px) { .hb-sign { margin-top: 8px; padding: 10px 20px 9px } .hb-title { font-size: 36px } .hb-post { height: 22px } .hb-go { margin-top: 12px } .hb-tiles { margin-top: 14px } }
+
     #hud-root { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
     #screen { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -3240,7 +3276,7 @@
         tut: '👆 Tippe ein Auto an, es fährt in Pfeilrichtung hinaus!', sound: 'Ton', camera: 'Kamera zentrieren', locked: 'Schaffe zuerst dieses Level!',
         cars: { sedan: 'Auto', taxi: 'Taxi', bus: 'Bus', truck: 'Lkw' },
         names: ['Leichter Start', 'Kreuzungsknoten', 'Enge Gasse', 'Falsche Wege', 'Rushhour', 'Großer Knoten', 'Totaler Stau', 'Profi-Fahrer', 'Verkehrsmeister'] },
-      nl: { moves: 'Zetten', level: 'LEVEL', undo: 'Terug', siren: 'Politiesirene', restart: 'Opnieuw', left: 'nog {n}',
+      nl: { moves: 'Zetten', level: 'LEVEL', undo: 'Ongedaan', siren: 'Politiesirene', restart: 'Opnieuw', left: 'nog {n}',
         sirenOn: '🚨 SIRENE AAN: tik op een auto om hem weg te halen!', blocked: 'Geblokkeerd! Er staat een {v} in de weg.', restarted: 'Level herstart.',
         winT: 'Level voltooid!', winD: 'Je hebt de file in level {n} opgelost.', coins: '+{n} munten', next: 'Volgend level →', replay: 'Opnieuw spelen',
         failT: 'Geen zetten meer!', failD: 'Je zetten zijn op.', tryAgain: 'Probeer opnieuw', plus3: '🎬 +3 zetten', x2: '🎬 Munten verdubbelen',
@@ -3250,31 +3286,31 @@
         cars: { sedan: 'auto', taxi: 'taxi', bus: 'bus', truck: 'vrachtwagen' },
         names: ['Makkelijke start', 'Kruispuntknoop', 'Smalle steeg', 'Verkeerde kant', 'Spitsuur', 'Grote knoop', 'Totale file', 'Prochauffeur', 'Verkeersmeester'] },
       fr: { moves: 'Coups', level: 'NIVEAU', undo: 'Annuler', siren: 'Sirène de police', restart: 'Rejouer', left: 'reste {n}',
-        sirenOn: '🚨 SIRÈNE ACTIVE : touche une voiture pour la retirer !', blocked: 'Bloqué ! Un(e) {v} gêne le passage.', restarted: 'Niveau relancé.',
+        sirenOn: '🚨 SIRÈNE ACTIVE : touche une voiture pour la retirer !', blocked: 'Bloqué ! Il y a {v} sur le chemin.', restarted: 'Niveau relancé.',
         winT: 'Niveau réussi !', winD: 'Tu as débloqué le trafic du niveau {n}.', coins: '+{n} pièces', next: 'Niveau suivant →', replay: 'Rejouer le niveau',
         failT: 'Plus de coups !', failD: 'Tu n’as plus de coups.', tryAgain: 'Réessayer', plus3: '🎬 +3 coups', x2: '🎬 Doubler les pièces',
         noSirenT: 'Plus de sirènes', noSirenD: 'Obtiens une sirène pour retirer n’importe quelle voiture.', watchSiren: '🎬 Pub : +1 sirène', buySiren: 'Acheter {n} 🪙', close: 'Fermer',
         notEnough: 'Pas assez de pièces 🪙', adFail: 'Aucune pub disponible, réessaie plus tard', daily: '🎁 Bonus du jour : +{n} pièces (jour {d})',
         tut: '👆 Touche une voiture : elle sort dans le sens de la flèche !', sound: 'Son', camera: 'Centrer la caméra', locked: 'Termine d’abord ce niveau !',
-        cars: { sedan: 'voiture', taxi: 'taxi', bus: 'bus', truck: 'camion' },
+        cars: { sedan: 'une voiture', taxi: 'un taxi', bus: 'un bus', truck: 'un camion' },
         names: ['Départ facile', 'Carrefour bloqué', 'Couloir étroit', 'Sens interdits', 'Heure de pointe', 'Gros nœud', 'Embouteillage', 'Pilote pro', 'Maître du trafic'] },
       es: { moves: 'Movimientos', level: 'NIVEL', undo: 'Deshacer', siren: 'Sirena policial', restart: 'Reiniciar', left: 'quedan {n}',
         sirenOn: '🚨 SIRENA ACTIVA: ¡toca un coche para sacarlo!', blocked: '¡Bloqueado! Hay un {v} en medio.', restarted: 'Nivel reiniciado.',
-        winT: '¡Nivel completado!', winD: 'Resolviste el atasco del nivel {n}.', coins: '+{n} monedas', next: 'Siguiente nivel →', replay: 'Repetir nivel',
-        failT: '¡Sin movimientos!', failD: 'Te quedaste sin movimientos.', tryAgain: 'Reintentar', plus3: '🎬 +3 movimientos', x2: '🎬 Doblar monedas',
+        winT: '¡Nivel completado!', winD: 'Has resuelto el atasco del nivel {n}.', coins: '+{n} monedas', next: 'Siguiente nivel →', replay: 'Repetir nivel',
+        failT: '¡Sin movimientos!', failD: 'Te has quedado sin movimientos.', tryAgain: 'Reintentar', plus3: '🎬 +3 movimientos', x2: '🎬 Doblar monedas',
         noSirenT: 'Sin sirenas', noSirenD: 'Consigue otra sirena para sacar cualquier coche al instante.', watchSiren: '🎬 Ver anuncio: +1 sirena', buySiren: 'Comprar por {n} 🪙', close: 'Cerrar',
-        notEnough: 'No tienes monedas suficientes 🪙', adFail: 'Anuncio no disponible, inténtalo luego', daily: '🎁 Premio diario: +{n} monedas (día {d})',
+        notEnough: 'No tienes monedas suficientes 🪙', adFail: 'Anuncio no disponible, inténtalo más tarde', daily: '🎁 Premio diario: +{n} monedas (día {d})',
         tut: '👆 ¡Toca un coche y saldrá en la dirección de su flecha!', sound: 'Sonido', camera: 'Centrar cámara', locked: '¡Termina primero este nivel!',
         cars: { sedan: 'coche', taxi: 'taxi', bus: 'autobús', truck: 'camión' },
         names: ['Inicio fácil', 'Cruce bloqueado', 'Pasillo estrecho', 'Sentidos contrarios', 'Hora punta', 'Gran nudo', 'Atasco total', 'Piloto pro', 'Maestro del tráfico'] },
-      it: { moves: 'Mosse', level: 'LIVELLO', undo: 'Annulla', siren: 'Sirena', restart: 'Ricomincia', left: 'ne restano {n}',
-        sirenOn: '🚨 SIRENA ATTIVA: tocca un’auto per toglierla!', blocked: 'Bloccato! C’è un {v} in mezzo.', restarted: 'Livello ricominciato.',
+      it: { moves: 'Mosse', level: 'LIVELLO', undo: 'Annulla', siren: 'Sirena polizia', restart: 'Ricomincia', left: 'ne restano {n}',
+        sirenOn: '🚨 SIRENA ATTIVA: tocca un’auto per toglierla!', blocked: 'Bloccato! C’è {v} in mezzo.', restarted: 'Livello ricominciato.',
         winT: 'Livello completato!', winD: 'Hai sbloccato il traffico del livello {n}.', coins: '+{n} monete', next: 'Livello successivo →', replay: 'Rigioca',
         failT: 'Mosse finite!', failD: 'Hai finito le mosse.', tryAgain: 'Riprova', plus3: '🎬 +3 mosse', x2: '🎬 Raddoppia monete',
         noSirenT: 'Sirene finite', noSirenD: 'Prendi una nuova sirena per togliere subito qualsiasi auto.', watchSiren: '🎬 Guarda pubblicità: +1 sirena', buySiren: 'Compra per {n} 🪙', close: 'Chiudi',
         notEnough: 'Monete insufficienti 🪙', adFail: 'Pubblicità non disponibile, riprova più tardi', daily: '🎁 Premio giornaliero: +{n} monete (giorno {d})',
         tut: '👆 Tocca un’auto: uscirà nella direzione della freccia!', sound: 'Audio', camera: 'Centra la visuale', locked: 'Prima completa questo livello!',
-        cars: { sedan: 'auto', taxi: 'taxi', bus: 'autobus', truck: 'camion' },
+        cars: { sedan: 'un’auto', taxi: 'un taxi', bus: 'un autobus', truck: 'un camion' },
         names: ['Inizio facile', 'Incrocio bloccato', 'Corridoio stretto', 'Sensi opposti', 'Ora di punta', 'Grande nodo', 'Ingorgo', 'Pilota pro', 'Maestro del traffico'] }
     };
     const LANG = (() => {
@@ -3714,7 +3750,7 @@
       de: { play: 'Spielen', journey: 'Städtereise', garage: 'Garage', tasks: 'Tagesaufgaben', spin: 'Glücksrad', spinGo: 'DREHEN!', spinAd: '🎬 Nochmal drehen', spinWon: 'Gewonnen: {p}',
         free: 'Gratis', owned: 'Gekauft', equip: 'Nutzen', equipped: 'Aktiv', claim: 'Abholen', done: 'Fertig', tomorrow: 'Komm morgen wieder!',
         newCity: 'Willkommen in {c}!', newCityD: 'Neue Stadt freigeschaltet. Neue Straßen, neue Staus!', cityProg: '{a}/{b} Level', lockedCity: 'Gesperrt',
-        boss: 'BOSS-LEVEL', bossD: 'Ein riesiger Stau! Schaffe ihn für eine Schatztruhe.', rush: 'EILE-LEVEL', rushD: 'Befreie alle Autos, bevor die Zeit abläuft!',
+        boss: 'BOSS-LEVEL', bossD: 'Ein riesiger Stau! Schaffe ihn für eine Schatztruhe.', rush: 'ZEIT-LEVEL', rushD: 'Befreie alle Autos, bevor die Zeit abläuft!',
         amb: 'KRANKENWAGEN', ambD: 'Bring den Krankenwagen in {n} Zügen raus!', ambBadge: '🚑 {n}', ambFail: 'Der Krankenwagen kam zu spät!', timeUp: 'Zeit abgelaufen!',
         chest: '🎁 Truhe: +{n} Münzen & +1 Sirene', go: 'Los geht’s!', skinsT: 'Lackierung', mapT: 'Städtereise',
         t_win: 'Schaffe {n} Level', t_cars: 'Befreie {n} Autos', t_siren: 'Nutze eine Sirene', t_star: '{n}× 3 Sterne holen', t_special: 'Schaffe ein Spezial-Level',
@@ -3722,31 +3758,31 @@
       nl: { play: 'Spelen', journey: 'Stedenreis', garage: 'Garage', tasks: 'Dagtaken', spin: 'Gelukswiel', spinGo: 'DRAAI!', spinAd: '🎬 Nog eens draaien', spinWon: 'Gewonnen: {p}',
         free: 'Gratis', owned: 'In bezit', equip: 'Gebruik', equipped: 'Actief', claim: 'Ophalen', done: 'Klaar', tomorrow: 'Kom morgen terug!',
         newCity: 'Welkom in {c}!', newCityD: 'Nieuwe stad ontgrendeld. Nieuwe straten, nieuwe files!', cityProg: '{a}/{b} levels', lockedCity: 'Op slot',
-        boss: 'BAAS-LEVEL', bossD: 'Een enorme file! Win voor een schatkist.', rush: 'HAAST-LEVEL', rushD: 'Haal alle auto’s weg voor de tijd op is!',
+        boss: 'BOSS-LEVEL', bossD: 'Een enorme file! Win voor een schatkist.', rush: 'TIJDRIT-LEVEL', rushD: 'Haal alle auto’s weg voor de tijd op is!',
         amb: 'AMBULANCE', ambD: 'Krijg de ambulance eruit in {n} zetten!', ambBadge: '🚑 {n}', ambFail: 'De ambulance was te laat!', timeUp: 'Tijd is op!',
-        chest: '🎁 Kist: +{n} munten & +1 sirene', go: 'Starten!', skinsT: 'Autolak', mapT: 'Stedenreis',
+        chest: '🎁 Kist: +{n} munten & +1 sirene', go: 'Daar gaan we!', skinsT: 'Autolak', mapT: 'Stedenreis',
         t_win: 'Voltooi {n} levels', t_cars: 'Haal {n} auto’s weg', t_siren: 'Gebruik een sirene', t_star: '{n}× 3 sterren', t_special: 'Win een speciaal level',
         skins: ['Klassiek', 'Pastel', 'Neon', 'Middernacht', 'Goud'], home: 'Home' },
       fr: { play: 'Jouer', journey: 'Tour des villes', garage: 'Garage', tasks: 'Défis du jour', spin: 'Roue de la chance', spinGo: 'TOURNER !', spinAd: '🎬 Tourner encore', spinWon: 'Gagné : {p}',
         free: 'Gratuit', owned: 'Acquis', equip: 'Utiliser', equipped: 'Actif', claim: 'Récupérer', done: 'Fait', tomorrow: 'Reviens demain !',
         newCity: 'Bienvenue à {c} !', newCityD: 'Nouvelle ville débloquée. Nouvelles rues, nouveaux bouchons !', cityProg: '{a}/{b} niveaux', lockedCity: 'Verrouillé',
-        boss: 'NIVEAU BOSS', bossD: 'Un énorme bouchon ! Gagne pour ouvrir un coffre.', rush: 'NIVEAU EXPRESS', rushD: 'Libère toutes les voitures avant la fin du temps !',
+        boss: 'NIVEAU BOSS', bossD: 'Un énorme bouchon ! Gagne pour ouvrir un coffre.', rush: 'NIVEAU CHRONO', rushD: 'Libère toutes les voitures avant la fin du temps !',
         amb: 'AMBULANCE', ambD: 'Fais sortir l’ambulance en {n} coups !', ambBadge: '🚑 {n}', ambFail: 'L’ambulance est arrivée trop tard !', timeUp: 'Temps écoulé !',
         chest: '🎁 Coffre : +{n} pièces et +1 sirène', go: 'C’est parti !', skinsT: 'Peinture', mapT: 'Tour des villes',
         t_win: 'Termine {n} niveaux', t_cars: 'Libère {n} voitures', t_siren: 'Utilise une sirène', t_star: '3 étoiles {n} fois', t_special: 'Réussis un niveau spécial',
         skins: ['Classique', 'Pastel', 'Néon', 'Minuit', 'Or'], home: 'Accueil' },
-      es: { play: 'Jugar', journey: 'Viaje por ciudades', garage: 'Garaje', tasks: 'Tareas diarias', spin: 'Ruleta', spinGo: '¡GIRAR!', spinAd: '🎬 Girar otra vez', spinWon: 'Ganaste: {p}',
+      es: { play: 'Jugar', journey: 'Viaje por ciudades', garage: 'Garaje', tasks: 'Tareas diarias', spin: 'Ruleta', spinGo: '¡GIRAR!', spinAd: '🎬 Girar otra vez', spinWon: 'Has ganado: {p}',
         free: 'Gratis', owned: 'Tuyo', equip: 'Usar', equipped: 'En uso', claim: 'Recoger', done: 'Hecho', tomorrow: '¡Vuelve mañana!',
         newCity: '¡Bienvenido a {c}!', newCityD: 'Nueva ciudad desbloqueada. ¡Nuevas calles, nuevos atascos!', cityProg: '{a}/{b} niveles', lockedCity: 'Bloqueado',
         boss: 'NIVEL JEFE', bossD: '¡Un atasco enorme! Gánalo para abrir un cofre.', rush: 'NIVEL CONTRARRELOJ', rushD: '¡Saca todos los coches antes de que acabe el tiempo!',
-        amb: 'AMBULANCIA', ambD: '¡Saca la ambulancia en {n} movimientos!', ambBadge: '🚑 {n}', ambFail: '¡La ambulancia llegó tarde!', timeUp: '¡Se acabó el tiempo!',
+        amb: 'AMBULANCIA', ambD: '¡Saca la ambulancia en {n} movimientos!', ambBadge: '🚑 {n}', ambFail: '¡La ambulancia ha llegado tarde!', timeUp: '¡Se acabó el tiempo!',
         chest: '🎁 Cofre: +{n} monedas y +1 sirena', go: '¡Vamos!', skinsT: 'Pintura', mapT: 'Viaje por ciudades',
         t_win: 'Completa {n} niveles', t_cars: 'Saca {n} coches', t_siren: 'Usa una sirena', t_star: '3 estrellas {n} veces', t_special: 'Gana un nivel especial',
         skins: ['Clásico', 'Pastel', 'Neón', 'Medianoche', 'Oro'], home: 'Inicio' },
       it: { play: 'Gioca', journey: 'Viaggio in città', garage: 'Garage', tasks: 'Missioni del giorno', spin: 'Ruota della fortuna', spinGo: 'GIRA!', spinAd: '🎬 Gira ancora', spinWon: 'Hai vinto: {p}',
         free: 'Gratis', owned: 'Tuo', equip: 'Usa', equipped: 'In uso', claim: 'Riscuoti', done: 'Fatto', tomorrow: 'Torna domani!',
         newCity: 'Benvenuto a {c}!', newCityD: 'Nuova città sbloccata. Nuove strade, nuovi ingorghi!', cityProg: '{a}/{b} livelli', lockedCity: 'Bloccato',
-        boss: 'LIVELLO BOSS', bossD: 'Un ingorgo enorme! Vincilo per aprire un forziere.', rush: 'LIVELLO VELOCE', rushD: 'Libera tutte le auto prima che scada il tempo!',
+        boss: 'LIVELLO BOSS', bossD: 'Un ingorgo enorme! Vincilo per aprire un forziere.', rush: 'LIVELLO A TEMPO', rushD: 'Libera tutte le auto prima che scada il tempo!',
         amb: 'AMBULANZA', ambD: 'Fai uscire l’ambulanza entro {n} mosse!', ambBadge: '🚑 {n}', ambFail: 'L’ambulanza è arrivata tardi!', timeUp: 'Tempo scaduto!',
         chest: '🎁 Forziere: +{n} monete e +1 sirena', go: 'Via!', skinsT: 'Vernice', mapT: 'Viaggio in città',
         t_win: 'Completa {n} livelli', t_cars: 'Libera {n} auto', t_siren: 'Usa una sirena', t_star: '3 stelle {n} volte', t_special: 'Vinci un livello speciale',
@@ -3754,6 +3790,9 @@
     };
     Object.keys(I18N2).forEach(k => Object.assign(I18N[k], I18N2[k]));
     const cityName = (c) => c.name[LANG] || c.name.en;
+    const SHORT = {"en": ["CITIES", "GARAGE", "TASKS", "SPIN"], "tr": ["ŞEHİRLER", "GARAJ", "GÖREVLER", "ÇARK"], "de": ["STÄDTE", "GARAGE", "AUFGABEN", "DREHEN"], "nl": ["STEDEN", "GARAGE", "TAKEN", "RAD"], "fr": ["VILLES", "GARAGE", "DÉFIS", "ROUE"], "es": ["CIUDADES", "GARAJE", "TAREAS", "RULETA"], "it": ["CITTÀ", "GARAGE", "MISSIONI", "RUOTA"]};
+    const shortL = (i) => (SHORT[LANG] || SHORT.en)[i];
+
 
     // ---------------- Garaj: araç boyaları ----------------
     const SKINS = [
@@ -3809,9 +3848,11 @@
       if (!pendingModals.length || !scr.classList.contains('hidden') || !els.modalBackdrop.classList.contains('hidden')) return;
       const f = pendingModals.shift(); const lv = state.levelNum; setTimeout(() => { if (state.levelNum === lv) f(); }, 250);
     }
-    function closeScreen() { scr.classList.add('hidden'); flushModals(); }
-    function openScreen(html, onReady) {
+    function closeScreen() { scr.classList.add('hidden'); document.body.classList.remove('home-open'); flushModals(); }
+    function openScreen(html, onReady, home) {
       if (!state.isRoundOver) els.modalBackdrop.classList.add('hidden');
+      scr.classList.toggle('home-mode', !!home);
+      document.body.classList.toggle('home-open', !!home);
       scrBox.innerHTML = html;
       scr.classList.remove('hidden');
       scrBox.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { audio.playTap(); closeScreen(); });
@@ -3830,35 +3871,37 @@
       const lv = save.maxLevel;
       const c = cityOf(lv);
       const inCity = ((lv - 1) % LEVELS_PER_CITY) + 1;
+      const pct = Math.round((inCity - 1) / LEVELS_PER_CITY * 100);
+      const up = (t) => t.toLocaleUpperCase(LANG);
       openScreen(`
-        <div class="home">
-          <div class="logo"><span>GRIDLOCK</span><b>GETAWAY</b><i>3D</i></div>
-          <div class="citycard">
-            <div class="cflag">${c.flag}</div>
-            <div class="cinfo"><b>${cityName(c)}</b><small>${tr('cityProg', { a: inCity - 1, b: LEVELS_PER_CITY })}</small>
-              <div class="cbar"><i style="width:${Math.round((inCity - 1) / LEVELS_PER_CITY * 100)}%"></i></div></div>
+        <div class="hb">
+          <div class="hb-top"><span class="hb-pill"><em>🪙</em>${state.coins.toLocaleString(LANG)}</span><span class="hb-pill"><em class="r">🚨</em>${state.sirenCharges}</span></div>
+          <div class="hb-sign"><div class="hb-title">GRIDLOCK<br>GETAWAY</div><div class="hb-exit">3D ➜ EXIT</div></div>
+          <div class="hb-post"></div>
+          <div class="hb-fill"></div>
+          <button id="h-city" class="hb-city"><span class="f">${c.flag}</span><span class="n"><b>${cityName(c)}</b><i class="road"><i style="width:${pct}%"></i></i></span><span class="p">${inCity - 1}/${LEVELS_PER_CITY}</span></button>
+          <div class="hb-go"><div class="hb-light"><i></i><i></i><i class="g"></i></div>
+            <button id="h-play" class="hb-play">▶ ${up(tr('play'))}<small>${up(tr('level'))} ${lv}</small></button></div>
+          <div class="hb-tiles">
+            <button id="h-map" class="hb-t" style="--c:#2563eb">🗺️<span>${shortL(0)}</span></button>
+            <button id="h-garage" class="hb-t" style="--c:#dc2626">🚗<span>${shortL(1)}</span></button>
+            <button id="h-tasks" class="hb-t" style="--c:#7c3aed">📋<span>${shortL(2)}</span><em id="home-task-badge" class="badge hidden">0</em></button>
+            <button id="h-spin" class="hb-t" style="--c:#ea580c">🎡<span>${shortL(3)}</span><em id="home-spin-badge" class="badge hidden">!</em></button>
           </div>
-          <button id="h-play" class="sb play">▶ ${tr('play')} · ${tr('level')} ${lv}</button>
-          <div class="hrow">
-            <button id="h-map" class="tile">🗺️<span>${tr('journey')}</span></button>
-            <button id="h-garage" class="tile">🚗<span>${tr('garage')}</span></button>
-            <button id="h-tasks" class="tile">📋<span>${tr('tasks')}</span><em id="home-task-badge" class="badge hidden">0</em></button>
-            <button id="h-spin" class="tile">🎡<span>${tr('spin')}</span><em id="home-spin-badge" class="badge hidden">!</em></button>
-          </div>
-          <div class="hcoins">🪙 ${state.coins.toLocaleString(LANG)} · 🚨 ${state.sirenCharges}</div>
         </div>`, () => {
         document.getElementById('h-play').onclick = () => {
           audio.playTap();
           const cont = state.levelNum === save.maxLevel && !state.isRoundOver;
-          if (!cont) { pendingModals = []; scr.classList.add('hidden'); loadLevel(save.maxLevel); }
+          if (!cont) { pendingModals = []; scr.classList.add('hidden'); document.body.classList.remove('home-open'); loadLevel(save.maxLevel); }
           else closeScreen();
         };
         document.getElementById('h-map').onclick = () => { audio.playTap(); showMap(); };
         document.getElementById('h-garage').onclick = () => { audio.playTap(); showGarage(); };
         document.getElementById('h-tasks').onclick = () => { audio.playTap(); showTasks(); };
         document.getElementById('h-spin').onclick = () => { audio.playTap(); showSpin(); };
+        document.getElementById('h-city').onclick = () => { audio.playTap(); showMap(); };
         updateHomeBadges();
-      });
+      }, true);
     }
 
     function showMap() {
@@ -3874,7 +3917,7 @@
         scrBox.querySelectorAll('.mapc[data-l]').forEach(b => b.onclick = () => {
           if (b.disabled) return; audio.playTap();
           const first = +b.dataset.l;
-          pendingModals = []; scr.classList.add('hidden'); loadLevel(Math.min(save.maxLevel, first + LEVELS_PER_CITY - 1 >= save.maxLevel ? save.maxLevel : first));
+          pendingModals = []; scr.classList.add('hidden'); document.body.classList.remove('home-open'); loadLevel(Math.min(save.maxLevel, first + LEVELS_PER_CITY - 1 >= save.maxLevel ? save.maxLevel : first));
         });
         document.getElementById('m-back').onclick = () => { audio.playTap(); showHome(); };
       });
