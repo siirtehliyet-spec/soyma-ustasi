@@ -52,7 +52,7 @@ const posterTex=ctex(128,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
 // ---------- world ----------
 let BIRDS=[],city=null,CD=null,world=new THREE.Group(),SKY=null,LANDMARKS=[];S.add(world);
 let SIGS=[];const sigState=(gp,now)=>{const t=now%14;return gp?(t<7?2:t<13?0:1):(t<6?0:t<7?1:2)};
-let HOUSES=[];let grid=new Map();const GC=24;const gkey=(i,j)=>i+','+j;let bpolys=[],drive=[],stops=[],busStops=[],peds=[],signalMats=[];
+let HOUSES=[],SIGNPL=[];let grid=new Map();const GC=24;const gkey=(i,j)=>i+','+j;let bpolys=[],drive=[],stops=[],busStops=[],peds=[],signalMats=[];
 function addToGrid(poly,idx){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<poly.length;i+=2){x0=Math.min(x0,poly[i]);x1=Math.max(x1,poly[i]);z0=Math.min(z0,poly[i+1]);z1=Math.max(z1,poly[i+1])}
  for(let i=Math.floor(x0/GC);i<=Math.floor(x1/GC);i++)for(let j=Math.floor(z0/GC);j<=Math.floor(z1/GC);j++){const k=gkey(i,j);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(idx)}}
 function pip(x,z,p){let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const xi=p[i],zi=p[i+1],xj=p[j],zj=p[j+1];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c}return c}
@@ -256,28 +256,28 @@ function dressStreets(){const lamps=[],trees=[],sigs=[],benches=[],bins=[];const
  // ---- boş arsalara küçük bahçeli evler ----
  {const RC=2,mask=new Set(),mk=(i,j)=>i*100003+j;for(const r of CD.r_){const pad=r.w/2+3.5,p=r.p;for(let i=0;i<p.length-2;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3],L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/RC));for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;const c0=Math.floor((x-pad)/RC),c1=Math.floor((x+pad)/RC),r0=Math.floor((z-pad)/RC),r1=Math.floor((z+pad)/RC);for(let a=c0;a<=c1;a++)for(let b=r0;b<=r1;b++)mask.add(mk(a,b))}}}
   const roadNear=(x,z,rad)=>{const c0=Math.floor((x-rad)/RC),c1=Math.floor((x+rad)/RC),r0=Math.floor((z-rad)/RC),r1=Math.floor((z+rad)/RC);for(let a=c0;a<=c1;a++)for(let b=r0;b<=r1;b++)if(mask.has(mk(a,b)))return true;return false};
-  const keep=[depot,...stops,...busStops].filter(Boolean),LM=LANDMARKS||[];const houses=[];const HS=5.6,lim=CD.r-25;
-  for(let gx=-lim;gx<=lim;gx+=12)for(let gz=-lim;gz<=lim;gz+=12){if(houses.length>=160)break;const x=gx+(rnd()-.5)*5,z=gz+(rnd()-.5)*5;if(Math.hypot(x,z)>lim)continue;if(roadNear(x,z,HS+.5))continue;
+  const keep=[depot,...stops,...busStops].filter(Boolean),LM=LANDMARKS||[];const houses=[];const HS=7.1,lim=CD.r-20;
+  for(let gx=-lim;gx<=lim;gx+=8)for(let gz=-lim;gz<=lim;gz+=8){if(houses.length>=420)break;const x=gx+(rnd()-.5)*4,z=gz+(rnd()-.5)*4;if(Math.hypot(x,z)>lim)continue;if(roadNear(x,z,HS+.5))continue;
    let ok=true;for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1&&ok;b++)if(hitBuilding(x+a*(HS+1.5),z+b*(HS+1.5))>=0)ok=false;if(!ok)continue;
-   if(keep.some(k=>Math.hypot(k.x-x,k.z-z)<18)||LM.some(l=>Math.hypot(l.x-x,l.z-z)<(l.r||0)+14)||houses.some(h=>Math.hypot(h.x-x,h.z-z)<13)||!free(x,z,6))continue;
-   const nr=nearestRoad(x,z,0);if(!nr||nr.d>34)continue;const ry=Math.atan2(nr.x-x,nr.z-z);houses.push({x,z,ry})}
+   if(keep.some(k=>Math.hypot(k.x-x,k.z-z)<18)||LM.some(l=>Math.hypot(l.x-x,l.z-z)<(l.r||0)+14)||houses.some(h=>Math.hypot(h.x-x,h.z-z)<15.2)||!free(x,z,7))continue;
+   const nr=nearestRoad(x,z,0);if(!nr||nr.d>40)continue;const ry=Math.atan2(nr.x-x,nr.z-z);houses.push({x,z,ry})}
   HOUSES=houses;  const walls=[],roofs2=[],doors=[],wins=[],frames=[],chim=[],lawn=[],fence=[],path=[],flow=[],bush=[],fpost=[];
   const LN=h=>'#'+new THREE.Color(h).convertSRGBToLinear().getHexString();
   const PAST=['#f3d9b1','#f6e7c8','#e9c8c0','#cfe0d2','#d6e3ef','#f1e3a7','#efd2b2','#e4d6ee','#fbf3e4','#d9e8c6'],ROOF=['#b5562e','#a84a2a','#8f4f3a','#6d5b52','#c06a3a','#5e6b74'],FL=['#e8365a','#ff7fb0','#ffd24d','#c13cff','#ffffff','#ff8a3d'];
   for(const h of houses){const c=Math.cos(h.ry),sn=Math.sin(h.ry);const P=(ox,oz)=>[h.x+ox*c+oz*sn,h.z-ox*sn+oz*c];const at=(o,ox,oy,oz)=>{const [x,z]=P(ox,oz);return Object.assign({x,y:oy,z,ry:h.ry},o)};
-   const w=4.6+rnd()*1.4,d=4.2+rnd()*1.2,hh=2.8+rnd()*.6,hz=-1.2;const wc=PAST[(rnd()*PAST.length)|0],rc=ROOF[(rnd()*ROOF.length)|0];
-   walls.push(at({sx:w,sy:hh,sz:d,c:LN(wc)},0,0,hz));roofs2.push(at({sx:w/2+.3,sy:.9+rnd()*.35,sz:(d/2+.4)/.866,c:LN(rc)},0,hh,hz));
-   doors.push(at({sx:.95,sy:1.95,sz:.08,c:LN(['#6b4226','#2f5d8a','#7a2f2f','#3d6b45'][(rnd()*4)|0])},w*.18,0,hz+d/2+.03));
-   for(const wx of [-w*.25,w*.38]){if(wx>0&&w<5)continue;frames.push(at({sx:1.15,sy:1.05,sz:.06},wx-(wx>0?.6:0),1.05,hz+d/2+.03));wins.push(at({sx:.95,sy:.85,sz:.07},wx-(wx>0?.6:0),1.15,hz+d/2+.04))}
-   for(const sd of [-1,1]){frames.push(at({sx:.06,sy:1.05,sz:1.15},sd*(w/2+.02),1.05,hz));wins.push(at({sx:.07,sy:.85,sz:.95},sd*(w/2+.03),1.15,hz))}frames.push(at({sx:1.15,sy:1.05,sz:.06},0,1.05,hz-d/2-.03));wins.push(at({sx:.95,sy:.85,sz:.07},0,1.15,hz-d/2-.04));
-   if(rnd()<.6)chim.push(at({sx:.45,sy:1.3,sz:.45,c:LN('#8a7f78')},w*.25,hh+.6,hz-d*.15));
-   lawn.push(at({sx:11.2,sy:.06,sz:11.2,c:LN(['#5f8a3c','#6a9644','#56813a'][(rnd()*3)|0])},0,.02,0));
-   const F=5.5,fc=LN(rnd()<.7?'#f4f1ea':'#8a6a4a');for(const [ox,oz,sx,sz] of [[0,-F,11,.08],[-F,0,.08,11],[F,0,.08,11],[-3.6,F,3.8,.08],[3.6,F,3.8,.08]]){fence.push(at({sx,sy:.15,sz,c:fc},ox,.55,oz));fence.push(at({sx,sy:.12,sz,c:fc},ox,.28,oz))}
-   for(let k=-F;k<=F;k+=.9){fpost.push(at({c:fc},k,0,-F));fpost.push(at({c:fc},-F,0,k));fpost.push(at({c:fc},F,0,k));if(Math.abs(k)>1.7)fpost.push(at({c:fc},k,0,F))}
+   const two=rnd()<.45,w=7+rnd()*2.4,d=6.2+rnd()*1.6,hh=two?6.2+rnd()*.5:3.3+rnd()*.4,hz=-1.6;const wc=PAST[(rnd()*PAST.length)|0],rc=ROOF[(rnd()*ROOF.length)|0];
+   walls.push(at({sx:w,sy:hh,sz:d,c:LN(wc)},0,0,hz));roofs2.push(at({sx:w/2+.35,sy:1.25+rnd()*.45,sz:(d/2+.5)/.866,c:LN(rc)},0,hh,hz));
+   doors.push(at({sx:1.05,sy:2.15,sz:.08,c:LN(['#6b4226','#2f5d8a','#7a2f2f','#3d6b45'][(rnd()*4)|0])},w*.18,0,hz+d/2+.03));
+   const FW=(wx,wy)=>{frames.push(at({sx:1.35,sy:1.35,sz:.06},wx,wy-.1,hz+d/2+.03));wins.push(at({sx:1.15,sy:1.15,sz:.07},wx,wy,hz+d/2+.04))};FW(-w*.27,1.05);FW(w*.4-.2,1.05);if(two){FW(-w*.27,4.1);FW(w*.12,4.1);FW(w*.38,4.1);frames.push(at({sx:w+.1,sy:.18,sz:.12},0,3.25,hz+d/2+.04))}
+   for(const yy of two?[1.05,4.1]:[1.05]){for(const sd of [-1,1]){frames.push(at({sx:.06,sy:1.35,sz:1.35},sd*(w/2+.02),yy-.1,hz));wins.push(at({sx:.07,sy:1.15,sz:1.15},sd*(w/2+.03),yy,hz))}frames.push(at({sx:1.35,sy:1.35,sz:.06},0,yy-.1,hz-d/2-.03));wins.push(at({sx:1.15,sy:1.15,sz:.07},0,yy,hz-d/2-.04))}
+   if(rnd()<.6)chim.push(at({sx:.6,sy:1.8,sz:.6,c:LN('#8a7f78')},w*.25,hh+.6,hz-d*.15));
+   lawn.push(at({sx:14.2,sy:.06,sz:14.2,c:LN(['#5f8a3c','#6a9644','#56813a'][(rnd()*3)|0])},0,.02,0));
+   const F=7,fc=LN(rnd()<.7?'#f4f1ea':'#8a6a4a');for(const [ox,oz,sx,sz] of [[0,-F,14,.08],[-F,0,.08,14],[F,0,.08,14],[-4.3,F,5.4,.08],[4.3,F,5.4,.08]]){fence.push(at({sx,sy:.15,sz,c:fc},ox,.55,oz));fence.push(at({sx,sy:.12,sz,c:fc},ox,.28,oz))}
+   for(let k=-F;k<=F;k+=.9){fpost.push(at({c:fc},k,0,-F));fpost.push(at({c:fc},-F,0,k));fpost.push(at({c:fc},F,0,k));if(Math.abs(k)>1.6)fpost.push(at({c:fc},k,0,F))}
    for(let t=hz+d/2+.3;t<F;t+=.7)path.push(at({sx:.75,sy:.05,sz:.45,c:LN('#b9ae9b')},w*.18,.04,t));
-   for(let k=-w/2+.4;k<w/2-.3;k+=.42){if(Math.abs(k-w*.18)<.7)continue;flow.push(at({c:LN(FL[(rnd()*FL.length)|0]),sx:1,sy:1,sz:1},k,.25,hz+d/2+.45))}
-   for(let q=0;q<3;q++){const [x,z]=P((rnd()<.5?-1:1)*(3.8+rnd()*1),-4+rnd()*8);bush.push({x,y:0,z,sx:.8+rnd()*.5,sy:.7+rnd()*.4,sz:.8+rnd()*.5,c:LN(['#4f7d39','#5c8a3e','#6b9446'][(rnd()*3)|0])})}
-   if(rnd()<.75){const [x,z]=P(-3.6,3.4);trees.push({x,z,s:.55+rnd()*.25})}
+   for(let k=-w/2+.4;k<w/2-.3;k+=.42){if(Math.abs(k-w*.18)<.8)continue;flow.push(at({c:LN(FL[(rnd()*FL.length)|0]),sx:1,sy:1,sz:1},k,.25,hz+d/2+.45))}
+   for(let q=0;q<3;q++){const [x,z]=P((rnd()<.5?-1:1)*(w/2+1.2+rnd()*.8),-5+rnd()*10);bush.push({x,y:0,z,sx:.8+rnd()*.5,sy:.7+rnd()*.4,sz:.8+rnd()*.5,c:LN(['#4f7d39','#5c8a3e','#6b9446'][(rnd()*3)|0])})}
+   if(rnd()<.8){const [x,z]=P(-5,5.2);trees.push({x,z,s:.6+rnd()*.3})}
    const poly=[];for(const [ox,oz] of [[-F,-F],[F,-F],[F,F],[-F,F]]){const [x,z]=P(ox,oz);poly.push(x,z)}bpolys.push(poly);addToGrid(poly,bpolys.length-1);occupied.push([h.x,h.z])}
   if(houses.length){const B=new THREE.BoxGeometry(1,1,1);B.translate(0,.5,0);const Bc=new THREE.BoxGeometry(1,1,1);
    instanced(B,M('#ffffff',{roughness:.85}),walls,true);
@@ -286,6 +286,43 @@ function dressStreets(){const lamps=[],trees=[],sigs=[],benches=[],bins=[];const
    instanced(B,M('#ffffff',{roughness:.6}),doors,false);instanced(B,M('#f4f4f0',{roughness:.6}),frames,false);instanced(B,M('#9fc3dd',{roughness:.1,metalness:.2,emissive:'#2a3a44',emissiveIntensity:.25}),wins,false);instanced(B,M('#ffffff',{roughness:.8}),chim,true);
    instanced(B,M('#ffffff',{roughness:.95}),lawn,false);instanced(Bc,M('#ffffff',{roughness:.8}),fence,false);const pg=new THREE.BoxGeometry(.09,.8,.09);pg.translate(0,.4,0);instanced(pg,M('#ffffff',{roughness:.8}),fpost,false);
    instanced(B,M('#ffffff',{roughness:.9}),path,false);instanced(new THREE.IcosahedronGeometry(.17,0),M('#ffffff',{roughness:.6}),flow,false);const bg=new THREE.IcosahedronGeometry(.75,1);bg.translate(0,.55,0);instanced(bg,M('#ffffff',{roughness:.9,flatShading:true}),bush,true)}}
+ // ---- işletme tabelaları (OSM'deki gerçek işletmenin türü) ----
+ {const K={restaurant:['RESTORAN','RESTAURANT','#b3261e'],fast_food:['BÜFE','FAST FOOD','#d84315'],food_court:['YEMEK','FOOD COURT','#d84315'],cafe:['KAFE','CAFÉ','#6d4c41'],coffee:['KAHVECİ','COFFEE','#5d4037'],tea:['ÇAYCI','TEA SHOP','#2e7d32'],
+  hotel:['OTEL','HOTEL','#1a237e'],motel:['MOTEL','MOTEL','#1a237e'],guest_house:['PANSİYON','GUEST HOUSE','#283593'],hostel:['HOSTEL','HOSTEL','#283593'],bar:['BAR','BAR','#4a148c'],pub:['PUB','PUB','#3e2723'],
+  pharmacy:['ECZANE','PHARMACY','#c62828'],chemist:['ECZANE','CHEMIST','#c62828'],jewelry:['KUYUMCU','JEWELLER','#8d6e00'],watches:['SAATÇİ','WATCHES','#37474f'],gold_buyer:['KUYUMCU','GOLD','#8d6e00'],
+  clothes:['GİYİM','CLOTHING','#ad1457'],boutique:['BUTİK','BOUTIQUE','#ad1457'],fashion_accessories:['AKSESUAR','ACCESSORIES','#ad1457'],shoes:['AYAKKABI','SHOES','#6a1b9a'],bag:['ÇANTA','BAGS','#6a1b9a'],leather:['DERİ','LEATHER','#5d4037'],
+  hairdresser:['KUAFÖR','HAIR SALON','#00838f'],beauty:['GÜZELLİK SALONU','BEAUTY SALON','#c2185b'],cosmetics:['KOZMETİK','COSMETICS','#c2185b'],perfumery:['PARFÜMERİ','PERFUMERY','#7b1fa2'],
+  convenience:['BAKKAL','MINI MARKET','#2e7d32'],grocery:['BAKKAL','GROCERY','#2e7d32'],general:['MARKET','STORE','#2e7d32'],variety_store:['TUHAFİYE','VARIETY STORE','#2e7d32'],supermarket:['SÜPERMARKET','SUPERMARKET','#1b5e20'],
+  bakery:['FIRIN','BAKERY','#e65100'],pastry:['PASTANE','PATISSERIE','#d81b60'],confectionery:['ŞEKERCİ','SWEETS','#d81b60'],dessert:['TATLICI','DESSERTS','#d81b60'],chocolate:['ÇİKOLATA','CHOCOLATE','#4e342e'],ice_cream:['DONDURMA','ICE CREAM','#0288d1'],
+  books:['KİTABEVİ','BOOKSHOP','#33691e'],stationery:['KIRTASİYE','STATIONERY','#0277bd'],newsagent:['GAZETE BAYİ','NEWSAGENT','#455a64'],kiosk:['BÜFE','KIOSK','#455a64'],tobacco:['TEKEL BAYİ','TOBACCO','#455a64'],
+  optician:['OPTİK','OPTICIAN','#00695c'],gift:['HEDİYELİK EŞYA','GIFTS','#c2185b'],travel_agency:['TURİZM ACENTESİ','TRAVEL AGENCY','#0277bd'],theatre:['TİYATRO','THEATRE','#880e4f'],cinema:['SİNEMA','CINEMA','#b71c1c'],
+  museum:['MÜZE','MUSEUM','#5d4037'],gallery:['SANAT GALERİSİ','ART GALLERY','#37474f'],art:['SANAT','ART SHOP','#37474f'],mobile_phone:['TELEFONCU','MOBILE PHONES','#1565c0'],electronics:['ELEKTRONİK','ELECTRONICS','#1565c0'],computer:['BİLGİSAYAR','COMPUTERS','#1565c0'],
+  bank:['BANKA','BANK','#0d47a1'],bureau_de_change:['DÖVİZ','EXCHANGE','#1b5e20'],dentist:['DİŞ HEKİMİ','DENTIST','#00838f'],doctors:['MUAYENEHANE','DOCTOR','#00838f'],clinic:['KLİNİK','CLINIC','#00838f'],hospital:['HASTANE','HOSPITAL','#c62828'],
+  post_office:['PTT','POST OFFICE','#f9a825'],butcher:['KASAP','BUTCHER','#b71c1c'],greengrocer:['MANAV','GREENGROCER','#2e7d32'],florist:['ÇİÇEKÇİ','FLORIST','#ad1457'],tailor:['TERZİ','TAILOR','#4e342e'],dry_cleaning:['KURU TEMİZLEME','DRY CLEANING','#0277bd'],laundry:['ÇAMAŞIRHANE','LAUNDRY','#0277bd'],
+  copyshop:['FOTOKOPİ','PRINT SHOP','#455a64'],furniture:['MOBİLYA','FURNITURE','#6d4c41'],hardware:['HIRDAVAT','HARDWARE','#455a64'],doityourself:['YAPI MARKET','DIY STORE','#e65100'],pet:['PET SHOP','PET SHOP','#00897b'],toys:['OYUNCAK','TOYS','#f57c00'],
+  sports:['SPOR','SPORTS','#1565c0'],tyres:['LASTİKÇİ','TYRES','#212121'],car_parts:['OTO YEDEK PARÇA','CAR PARTS','#212121'],car_wash:['OTO YIKAMA','CAR WASH','#0277bd'],car_rental:['ARAÇ KİRALAMA','CAR RENTAL','#0277bd'],driving_school:['SÜRÜCÜ KURSU','DRIVING SCHOOL','#c62828'],
+  carpet:['HALICI','CARPETS','#8d1c1c'],carpet_store:['HALICI','CARPETS','#8d1c1c'],deli:['ŞARKÜTERİ','DELI','#6d4c41'],seafood:['BALIKÇI','FISHMONGER','#01579b'],spices:['BAHARATÇI','SPICES','#bf360c'],mall:['AVM','SHOPPING MALL','#283593'],department_store:['MAĞAZA','DEPARTMENT STORE','#283593'],
+  marketplace:['PAZAR YERİ','MARKET','#2e7d32'],music:['MÜZİK MARKET','MUSIC','#4a148c'],musical_instrument:['MÜZİK ALETLERİ','INSTRUMENTS','#4a148c'],photo:['FOTOĞRAFÇI','PHOTO STUDIO','#37474f'],camera:['FOTOĞRAF','CAMERAS','#37474f'],photo_studio:['FOTOĞRAFÇI','PHOTO STUDIO','#37474f'],
+  massage:['MASAJ SALONU','MASSAGE','#6a1b9a'],turkish_bath:['HAMAM','HAMMAM','#5d4037'],public_bath:['HAMAM','BATHS','#5d4037'],police:['POLİS','POLICE','#0d47a1'],fire_station:['İTFAİYE','FIRE STATION','#b71c1c'],library:['KÜTÜPHANE','LIBRARY','#33691e'],
+  school:['OKUL','SCHOOL','#1565c0'],kindergarten:['ANAOKULU','NURSERY','#f57c00'],college:['KOLEJ','COLLEGE','#1565c0'],university:['ÜNİVERSİTE','UNIVERSITY','#0d47a1'],language_school:['DİL KURSU','LANGUAGE SCHOOL','#1565c0'],prep_school:['DERSHANE','TUTORING','#1565c0'],
+  veterinary:['VETERİNER','VET','#00897b'],estate_agent:['EMLAKÇI','ESTATE AGENT','#e65100'],locksmith:['ANAHTARCI','LOCKSMITH','#455a64'],shoe_repair:['KUNDURACI','SHOE REPAIR','#4e342e'],fabric:['KUMAŞÇI','FABRICS','#6a1b9a'],interior_decoration:['DEKORASYON','INTERIORS','#6d4c41'],
+  antiques:['ANTİKACI','ANTIQUES','#5d4037'],wine:['ŞARAP','WINE SHOP','#880e4f'],dairy:['SÜTÇÜ','DAIRY','#0277bd'],cheese:['PEYNİRCİ','CHEESE','#f9a825'],health_food:['ORGANİK','HEALTH FOOD','#2e7d32'],honey:['BALCI','HONEY','#f9a825'],olive_oil:['ZEYTİNYAĞI','OLIVE OIL','#558b2f'],
+  internet_cafe:['İNTERNET KAFE','INTERNET CAFÉ','#1565c0'],hookah_lounge:['NARGİLE KAFE','SHISHA LOUNGE','#4e342e'],ferry_terminal:['İSKELE','FERRY','#01579b'],bus_station:['OTOGAR','BUS STATION','#0277bd'],tattoo:['DÖVME','TATTOO','#212121'],
+  dancing_school:['DANS OKULU','DANCE SCHOOL','#ad1457'],music_school:['MÜZİK OKULU','MUSIC SCHOOL','#4a148c'],cinema_:0};
+  const nameK=(n,c)=>{const t=(n||'').toLocaleLowerCase('tr');if(c==='hairdresser'&&/berber|barber/.test(t))return city.tr?'BERBER':'BARBER';if(city.tr&&(c==='restaurant'||c==='fast_food')){if(/büryan/.test(t))return 'BÜRYAN SALONU';if(/kebap|kebab/.test(t))return 'KEBAPÇI';if(/lokanta/.test(t))return 'LOKANTA';if(/pide/.test(t))return 'PİDECİ';if(/döner/.test(t))return 'DÖNERCİ';if(/balık/.test(t))return 'BALIK RESTORAN';if(/köfte/.test(t))return 'KÖFTECİ';if(/çorba/.test(t))return 'ÇORBACI'}if(city.tr&&c==='cafe'&&/pastane|pasta/.test(t))return 'PASTANE';return null};
+  const sg=new Map();const placed=[];SIGNPL=placed;let cnt=0;const POI=(CD.poi||[]).slice().sort((a,b)=>Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]));
+  for(const q of POI){if(cnt>=520)break;const k=K[q[3]];if(!k)continue;const label=nameK(q[2],q[3])||(city.tr?k[0]:k[1]);const nr=nearestRoad(q[0],q[1],0);if(!nr||nr.d>45)continue;
+   let dx=nr.x-q[0],dz=nr.z-q[1];const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;let x=q[0],z=q[1],bi=hitBuilding(x,z);
+   if(bi<0){for(let t=1;t<14&&bi<0;t+=.5){x=q[0]-dx*t;z=q[1]-dz*t;bi=hitBuilding(x,z)}if(bi<0)continue}
+   let ex=x,ez=z;for(let t=0;t<60;t+=.35){const tx=x+dx*t,tz=z+dz*t;if(hitBuilding(tx,tz)!==bi){ex=tx;ez=tz;break}}
+   const bp=bpolys[bi];let best=1e9,nx=dx,nz=dz,BE=null;for(let a=0,b=bp.length-2;a<bp.length;b=a,a+=2){const ax=bp[b],az=bp[b+1],cx=bp[a],cz=bp[a+1],ux=cx-ax,uz=cz-az,l2=ux*ux+uz*uz||1;const tt=clamp(((ex-ax)*ux+(ez-az)*uz)/l2,0,1);const d=Math.hypot(ex-(ax+ux*tt),ez-(az+uz*tt));if(d<best){best=d;const l=Math.sqrt(l2);let mx=uz/l,mz=-ux/l;if(mx*dx+mz*dz<0){mx=-mx;mz=-mz}nx=mx;nz=mz;BE=[ax,az,ux/l,uz/l,l,tt*l]}}
+   {const sw0=Math.max(2.2,Math.min(1024,label.length*60*.62+90)/104*.95)+.6;if(!BE||BE[4]<sw0)continue;const u=clamp(BE[5],sw0/2,BE[4]-sw0/2);ex=BE[0]+BE[2]*u;ez=BE[1]+BE[3]*u;if(hitBuilding(ex+nx*.8,ez+nz*.8)>=0)continue}
+   if(placed.some(o=>Math.hypot(o[0]-ex,o[1]-ez)<4.5))continue;placed.push([ex,ez,nx,nz]);cnt++;
+   if(!sg.has(label))sg.set(label,{c:(k[2]||'#333'),L:[]});const bh=(CD.b[bi]&&CD.b[bi].h)||8;sg.get(label).L.push({x:ex+nx*.16,y:Math.min(3.35,Math.max(2.5,bh-1.2)),z:ez+nz*.16,ry:Math.atan2(nx,nz)})}
+  const pg=new THREE.PlaneGeometry(1,1),bk=new THREE.BoxGeometry(1,1,1);pg.translate(0,0,.015);bk.translate(0,0,-.5);const bkM=M('#2b2f33',{roughness:.6});
+  for(const [label,o] of sg){const fs=60,cw=Math.min(1024,Math.ceil(label.length*fs*.62+90));const t=ctex(cw,104,(q,w,h)=>{q.fillStyle=o.c;q.fillRect(0,0,w,h);q.strokeStyle='rgba(255,255,255,.9)';q.lineWidth=6;q.strokeRect(7,7,w-14,h-14);q.fillStyle='#fff';let f=fs;q.font='800 '+f+'px Barlow,Arial';while(q.measureText(label).width>w-40&&f>26){f-=2;q.font='800 '+f+'px Barlow,Arial'}q.textAlign='center';q.textBaseline='middle';q.fillText(label,w/2,h/2+3)});
+   const sw=Math.max(2.2,cw/104*.95);const L=o.L.map(e=>Object.assign({},e,{sx:sw,sy:.95,sz:1}));instanced(pg,new THREE.MeshStandardMaterial({map:t,roughness:.5,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.25}),L,false);
+   instanced(bk,bkM,L.map(e=>Object.assign({},e,{sx:sw+.12,sy:1.07,sz:.12})),false)}}
  const tl=trees.map(t=>({x:t.x,z:t.z,sx:t.s,sy:t.s,sz:t.s,ry:rnd()*PI*2,v:(rnd()*3)|0,c:['#5c8a3e','#4f7d39','#6b9446','#577f34','#79a04e'][(rnd()*5)|0]}));
  if(TREEM.length){TREEM.forEach((parts,vi)=>{const L=tl.filter(t=>t.v%TREEM.length===vi).map(t=>Object.assign({},t,{c:null}));parts.forEach(([g,m])=>instanced(g,m,L,true))})}else{instanced(trunkG,M('#6b4d34',{roughness:.9}),tl,true);instanced(crownG,M('#ffffff',{roughness:.85,flatShading:true}),tl,true)}
  // sokak tabelaları (mavi Türk sokak levhası tarzı)
