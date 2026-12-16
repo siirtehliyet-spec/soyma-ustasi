@@ -392,7 +392,7 @@ const MODL={};let MOSQ=null,VANM=null;const VMOD={};
 const VEH={scooter:{ic:'🛵',tr:'Moto Kurye',en:'Courier Scooter',m:'v_scooter',L:1.95,W:.8,cap:2,vmax:21,acc:10,steer:.6,cost:400,cam:7.5,col:'#9bd12a',rider:1,paint:/Material\.001/,wb:2.1},
  car:{ic:'🚗',tr:'Binek Araç',en:'Hatchback',m:'c_kiri',L:4.3,W:1.76,cap:3,vmax:23.5,acc:8.6,steer:.72,cost:900,cam:10,col:'#b5121b',paint:/Bodymat/i,wb:2.5},
  van:{ic:'🚐',tr:'Kargo Kamyoneti',en:'Delivery Van',m:'v_shvan',L:5.4,W:2.1,cap:5,vmax:18,acc:7,steer:.62,cost:0,cam:12,col:'#f4f4f1',liv:1,paint:/bodymat/i,wb:3.2},
- drone:{ic:'🚁',tr:'Kargo Dronu',en:'Cargo Drone',proc:1,L:1.7,W:1.7,cap:1,vmax:25,acc:12,steer:1.15,cost:1800,cam:10,col:'#eef0f2',air:1,wb:.5},
+ drone:{ic:'🚁',tr:'Kargo Helikopteri',en:'Cargo Helicopter',proc:1,L:1.7,W:1.7,cap:1,vmax:27,acc:9,steer:.55,cost:1800,cam:14,col:'#d8382a',air:1,wb:3},
  truck:{ic:'🚚',tr:'Kamyon',en:'Box Truck',m:'v_truck',L:7.2,W:2.45,cap:9,vmax:15.5,acc:5.2,steer:.52,cost:3000,cam:15.5,col:'#f2f2ee',liv:1,paint:/Bodymat/i,wb:4.2}};
 const VK=()=>VEH[ST.veh]||VEH.van;
 const PAINTS=['#f4f4f1','#1c1f24','#b5121b','#1f5fd1','#f2c230','#2f8f4a','#e0701e','#7b8790','#6a2c91','#9bd12a','#0e7c86','#d94b8a'];
@@ -404,18 +404,37 @@ async function loadExtras(c){const jobs=[];
  if(!MOSQ&&CD.b.some(b=>b.m))jobs.push(ldM('models/l_mosque.json').then(g=>{if(!g)return;g.scene.traverse(m=>{if(m.isMesh){m.material.transparent=false;m.material.alphaTest=.5;m.material.depthWrite=true;m.material.emissiveIntensity=.35}});MOSQ=norm(g.scene)}));
  for(const L of (LMK[c.k]||[]))if(!MODL[L[0]])jobs.push(ldM('models/l_'+L[0]+'.json').then(g=>{if(g){const w=norm(g.scene);if(L[0]==='galata'){w.children[0].position.y=-w.userData.size.y*.07;w.userData.size.y*=.93}if(L[0]==='eiffel')w.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.set('#6e5a44');m.material.metalness=.5;m.material.roughness=.5}});MODL[L[0]]=w}}));
  await Promise.all(jobs)}
-function buildDrone(){const g=van.grp,bg=van.body;bg.children.slice().forEach(o=>bg.remove(o));g.children.slice().forEach(o=>{if(o!==bg)g.remove(o)});van.wheels=[];van.fw=[];van.rider=null;van.rotors=[];
- const col=new THREE.Color(ST.paint.drone||VEH.drone.col).convertSRGBToLinear();const shell=M(col,{roughness:.3,metalness:.25}),dark=M('#1b1e22',{roughness:.5}),carbon=M('#2a2d31',{roughness:.35,metalness:.4}),glass=M('#0e1a24',{roughness:.05,metalness:.6});van.paintMat=shell;
+function buildDrone(){const g=van.grp,bg=van.body;bg.children.slice().forEach(o=>bg.remove(o));g.children.slice().forEach(o=>{if(o!==bg)g.remove(o)});van.wheels=[];van.fw=[];van.rider=null;van.rotors=[];van.trot=null;
+ const col=new THREE.Color(ST.paint.drone||VEH.drone.col).convertSRGBToLinear();const shell=M(col,{roughness:.28,metalness:.3}),dark=M('#22262b',{roughness:.5,metalness:.3}),stripe=M('#f4f4f2',{roughness:.4}),glass=M('#13283a',{roughness:.04,metalness:.7,transparent:true,opacity:.88}),steel=M('#9aa2ab',{roughness:.35,metalness:.8});van.paintMat=shell;
  const add=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;(p||bg).add(o);return o};
- const body=add(new THREE.SphereGeometry(.42,24,14),shell,0,.55,0);body.scale.set(1,.42,1.25);add(new THREE.SphereGeometry(.2,16,10,0,PI*2,0,PI/2),glass,0,.55,-.38).rotation.x=PI/2;
- add(new THREE.BoxGeometry(.5,.08,.7),dark,0,.42,0);
- for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const arm=add(new THREE.BoxGeometry(.07,.05,.95),carbon,sx*.38,.55,sz*.38);arm.rotation.y=Math.atan2(sx,sz);
-  const mx=sx*.72,mz=sz*.72;add(new THREE.CylinderGeometry(.07,.08,.14,14),dark,mx,.6,mz);const led=add(new THREE.SphereGeometry(.03,8,6),M(sz<0?'#ffffff':'#ff2a2a',{emissive:sz<0?'#ffffff':'#ff2a2a',emissiveIntensity:1.5}),mx,.53,mz);
-  const rot=new THREE.Group();rot.position.set(mx,.69,mz);bg.add(rot);for(let b=0;b<2;b++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.62,.012,.06),M('#15181b',{transparent:true,opacity:.85}));bl.rotation.y=b*PI/2+.3;rot.add(bl)}
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(.33,24),new THREE.MeshBasicMaterial({color:'#222',transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));disc.rotation.x=-PI/2;rot.add(disc);van.rotors.push(rot);
-  add(new THREE.CylinderGeometry(.012,.012,.38,6),carbon,sx*.22,.24,sz*.25)}
- for(const sx of [-1,1])add(new THREE.BoxGeometry(.03,.03,.7),carbon,sx*.22,.06,0);
- const box=add(new THREE.BoxGeometry(.42,.32,.42),M('#c79a5b',{roughness:.85}),0,.22,0);add(new THREE.BoxGeometry(.43,.05,.1),M('#e8d7a8'),0,.385,0);van.dbox=box;
+ // fuselage (front = -z)
+ const fus=add(new THREE.SphereGeometry(1,32,20),shell,0,1.55,-.2);fus.scale.set(1.05,1.05,2.05);
+ const nose=add(new THREE.SphereGeometry(1,28,16,0,PI*2,0,PI*.55),glass,0,1.62,-1.15);nose.scale.set(.98,.92,1.25);nose.rotation.x=-PI/2.25;
+ add(new THREE.BoxGeometry(2.08,.16,2.6),stripe,0,1.3,-.1).scale.set(1,1,1);
+ for(const sx of [-1,1]){const win=add(new THREE.BoxGeometry(.04,.5,.75),glass,sx*1.0,1.75,.15);win.rotation.z=sx*.12}
+ const boom=add(new THREE.CylinderGeometry(.16,.36,4.6,16),shell,0,1.85,3.6);boom.rotation.x=PI/2-.06;
+ const fin=add(new THREE.BoxGeometry(.1,1.5,.9),shell,0,2.55,5.75);fin.rotation.x=-.35;
+ add(new THREE.BoxGeometry(1.5,.07,.45),shell,0,1.95,5.2);
+ add(new THREE.BoxGeometry(.12,1.35,.82),stripe,0,2.58,5.78).rotation.x=-.35;
+ // engine hump + mast
+ const hump=add(new THREE.SphereGeometry(.7,20,12),shell,0,2.45,.35);hump.scale.set(.9,.55,1.6);
+ add(new THREE.CylinderGeometry(.09,.12,.45,12),dark,0,2.9,.15);add(new THREE.CylinderGeometry(.22,.22,.14,16),dark,0,3.12,.15);
+ // skids
+ for(const sx of [-1,1]){const sk=add(new THREE.CylinderGeometry(.06,.06,3.6,10),steel,sx*.95,.08,-.1);sk.rotation.x=PI/2;
+  for(const z of [-1,.8]){const st=add(new THREE.CylinderGeometry(.05,.05,.95,8),steel,sx*.82,.5,z);st.rotation.z=sx*.3}
+  const tip=add(new THREE.CylinderGeometry(.06,.06,.4,10),steel,sx*.95,.2,-2);tip.rotation.x=PI/2+.6}
+ // main rotor
+ const rot=new THREE.Group();rot.position.set(0,3.2,.15);bg.add(rot);const bm=M('#2b2f35',{roughness:.45,metalness:.35});
+ for(let b=0;b<4;b++){const bl=new THREE.Mesh(new THREE.BoxGeometry(3.7,.04,.26),bm);bl.position.x=1.9;const a=new THREE.Group();a.rotation.y=b*PI/2;a.add(bl);bl.castShadow=true;rot.add(a);
+  const tipc=new THREE.Mesh(new THREE.BoxGeometry(.35,.045,.27),stripe);tipc.position.x=3.6;a.add(tipc)}
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(3.85,40),new THREE.MeshBasicMaterial({color:'#20242a',transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));disc.rotation.x=-PI/2;disc.position.y=.02;rot.add(disc);van.rotors.push(rot);van.rdisc=disc;
+ // tail rotor
+ const tr=new THREE.Group();tr.position.set(.16,2.75,5.95);bg.add(tr);for(let b=0;b<2;b++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.03,1.05,.13),bm);bl.rotation.x=b*PI/2;tr.add(bl)}van.trot=tr;
+ // lights
+ for(const [x,y,z,c] of [[-1.03,1.55,-.3,'#ff2a2a'],[1.03,1.55,-.3,'#2aff5a'],[0,2.05,6.2,'#ffffff'],[0,.55,.2,'#ff3a2a']])add(new THREE.SphereGeometry(.07,10,8),M(c,{emissive:c,emissiveIntensity:2}),x,y,z);
+ // hanging cargo
+ const cab=add(new THREE.CylinderGeometry(.02,.02,1.1,6),dark,0,-.35,.2);const box=add(new THREE.BoxGeometry(1.1,.8,1.1),M('#c79a5b',{roughness:.85}),0,-1.25,.2);add(new THREE.BoxGeometry(1.12,.12,.25),M('#e8d7a8'),0,-.85,.2);van.dbox=box;
+ bg.scale.setScalar(1);
  van.tail=M('#000');ST.veh='drone';SND.setVehicle('drone');CAMO.dist=VEH.drone.cam*(ST.set.cam||1)}
 async function useVehicle(k){const V0=VEH[k];if(V0&&V0.proc){buildDrone();return}const V=VEH[k]||VEH.van;if(!VMOD[V.m])VMOD[V.m]=await ldM('models/'+V.m+'.json');if(VMOD[V.m])swapVehicle(k)}
 function swapVehicle(k){const V=VEH[k]||VEH.van,G=VMOD[V.m];if(!G)return;const g=van.grp,bg=van.body;const sv=[g.position.clone(),g.rotation.clone(),bg.rotation.clone(),bg.position.clone()];g.position.set(0,0,0);g.rotation.set(0,0,0);bg.rotation.set(0,0,0);bg.position.set(0,0,0);g.updateMatrixWorld(true);bg.children.slice().forEach(o=>bg.remove(o));g.children.slice().forEach(o=>{if(o!==bg)g.remove(o)});van.wheels=[];van.fw=[];van.rider=null;
@@ -730,12 +749,12 @@ function step(dt){const eng=ST.up.eng,hand=ST.up.hand,V=VK();const vmax=V.vmax+e
  const st=(IN.r?1:0)-(IN.l?1:0);van.steer=lerp(van.steer,st*steerMax,Math.min(1,dt*(V.rider?(st?3:5):(st?5:8))));
  const turn=van.steer*van.v/(V.wb+1.4)*(1-Math.min(.45,Math.abs(van.v)/60));van.yaw-=turn*dt;
  const fx=-Math.sin(van.yaw),fz=-Math.cos(van.yaw);let nx=van.x+fx*van.v*dt,nz=van.z+fz*van.v*dt;let hit=false;
- if(V.air){van.alt=lerp(van.alt||0,(job.cur&&Math.hypot(van.x-job.cur.x,van.z-job.cur.z)<14&&Math.abs(van.v)<5)?7:34,dt*1.2)}else van.alt=0;
+ if(V.air){{const tgt=(job.cur&&Math.hypot(van.x-job.cur.x,van.z-job.cur.z)<16&&Math.abs(van.v)<6)?9:42;van.alt=(van.alt||0)+clamp(tgt-(van.alt||0),-8*dt,7*dt)}}else van.alt=0;
  const hl=V.L/2,hw=V.W/2;const probes=V.air?[]:[[0,-hl],[0,hl],[hw,-hl*.8],[-hw,-hl*.8],[hw,hl*.75],[-hw,hl*.75]];const cs=Math.cos(van.yaw),sn=Math.sin(van.yaw);
  for(const [ox,oz] of probes){const px=nx+ox*cs+oz*sn,pz=nz-ox*sn+oz*cs;const bi=hitBuilding(px,pz);if(bi>=0){const o=pushOut(px,pz,bi);nx+=o.x-px;nz+=o.z-pz;hit=true}}
  if(hit){if(Math.abs(van.v)>6){SND.hit();toast(T('Bump! 💥'));job.bumps++}van.v*=.35;van.stuckT=(van.stuckT||0)+dt}else van.stuckT=Math.max(0,(van.stuckT||0)-dt*2);
  const rr=CD.r+40,d0=Math.hypot(nx,nz);if(d0>rr){nx*=rr/d0;nz*=rr/d0;van.v*=.5}
- van.x=nx;van.z=nz;van.grp.position.set(van.x,(van.alt||0)+(V.air?Math.sin(performance.now()/420)*.15:0),van.z);if(van.rotors)for(const r of van.rotors)r.rotation.y+=dt*(38+Math.abs(van.v)*2);if(V.air){van.body.rotation.x=lerp(van.body.rotation.x,-clamp(van.v/V.vmax,-.5,1)*.22,dt*4)}van.grp.rotation.y=van.yaw;const accl0=(van.v-(van.pv||0))/Math.max(dt,.001);van.pv=van.v;van.acc=lerp(van.acc||0,clamp(accl0,-25,25),Math.min(1,dt*3));if(van.rider){const lean=clamp(-Math.atan(turn*van.v/9.8)*.8,-.3,.3);van.body.rotation.z=lerp(van.body.rotation.z,lean,Math.min(1,dt*3.5));van.body.rotation.x=lerp(van.body.rotation.x,clamp(van.acc*.0025,-.03,.02),Math.min(1,dt*4));van.body.position.y=0}else{van.body.rotation.x=lerp(van.body.rotation.x,clamp(van.acc*.004,-.04,.03),Math.min(1,dt*5));van.body.rotation.z=lerp(van.body.rotation.z,van.steer*Math.abs(van.v)/vmax*.07,Math.min(1,dt*5));van.body.position.y=Math.abs(van.body.rotation.x)*.4}
+ van.x=nx;van.z=nz;van.grp.position.set(van.x,(van.alt||0)+(V.air?Math.sin(performance.now()/420)*.15:0),van.z);if(van.rotors)for(const r of van.rotors)r.rotation.y+=dt*(30+Math.abs(van.v)*.6);if(van.trot)van.trot.rotation.x+=dt*60;if(van.dbox)van.dbox.visible=(van.alt||0)>2.5;van.grp.rotation.y=van.yaw;const accl0=(van.v-(van.pv||0))/Math.max(dt,.001);van.pv=van.v;van.acc=lerp(van.acc||0,clamp(accl0,-25,25),Math.min(1,dt*3));if(V.air){van.body.rotation.z=lerp(van.body.rotation.z,clamp(-Math.atan(turn*van.v/9.8)*.7,-.38,.38),Math.min(1,dt*2.5));van.body.rotation.x=lerp(van.body.rotation.x,-clamp(van.v/V.vmax,-.5,1)*.2+clamp(van.acc*.01,-.08,.08)*-1,Math.min(1,dt*2.5));van.body.position.y=0}else if(van.rider){const lean=clamp(-Math.atan(turn*van.v/9.8)*.8,-.3,.3);van.body.rotation.z=lerp(van.body.rotation.z,lean,Math.min(1,dt*3.5));van.body.rotation.x=lerp(van.body.rotation.x,clamp(van.acc*.0025,-.03,.02),Math.min(1,dt*4));van.body.position.y=0}else{van.body.rotation.x=lerp(van.body.rotation.x,clamp(van.acc*.004,-.04,.03),Math.min(1,dt*5));van.body.rotation.z=lerp(van.body.rotation.z,van.steer*Math.abs(van.v)/vmax*.07,Math.min(1,dt*5));van.body.position.y=Math.abs(van.body.rotation.x)*.4}
  for(const w of van.wheels)w.rotation.x-=van.v*dt/.42;for(const p of van.fw)p.rotation.y=-van.steer*.9;if(van.tail)van.tail.emissiveIntensity=brk&&van.v>0?2.2:.3;
  if(job.state!=='idle'){job.time-=dt;job.legT+=dt;if(job.expT>0)job.expT-=dt;if(job.time<=0&&game){endTrip(false);return}
   if(redCD>0)redCD-=dt;else if(Math.abs(van.v)>5&&!V.air){const now=performance.now()/1000;for(const sg of SIGS){const dx=sg.x-van.x,dz=sg.z-van.z;if(dx*dx+dz*dz>20)continue;const al=Math.abs(-Math.sin(van.yaw)*Math.sin(sg.ry)-Math.cos(van.yaw)*Math.cos(sg.ry));if(al>.8&&sigState(sg.gp,now)===2){redCD=6;job.time=Math.max(0,job.time-3);SND.hit();toast('🚦 '+T('Red light! −3s'));break}}}
