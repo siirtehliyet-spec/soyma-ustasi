@@ -110,6 +110,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
  .msb{height:7px;border-radius:4px;background:rgba(255,255,255,.14);margin:7px 0;overflow:hidden}.msb i{display:block;height:100%;background:linear-gradient(90deg,#ffb21a,#ffd36a);border-radius:4px}
 }
 @media (orientation:landscape) and (max-height:420px){#mStats{padding:7px 10px;font-size:13px;margin-top:6px}#menu .sub{display:none}}
+
+#resetB{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 158px);right:calc(max(12px,env(safe-area-inset-right)) + 52px);pointer-events:auto;width:44px;height:44px;border-radius:12px;font-size:20px;display:flex;align-items:center;justify-content:center;color:#fff}
+#resetB.pulse{animation:rsP 1s infinite;background:rgba(255,178,26,.6)}@keyframes rsP{50%{transform:scale(1.12)}}
+@media (max-height:430px){#resetB{top:max(10px,env(safe-area-inset-top));width:40px;height:40px;right:calc(max(12px,env(safe-area-inset-right)) + 172px)}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="menu">
@@ -125,7 +129,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;font-family:Ba
  <div id="task" class="glass"></div>
  <div id="arrow" class="glass"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#ffb21a" stroke="#fff" stroke-width="1.2"/></svg><span id="dist">0 m</span></div>
  <canvas id="mm" width="300" height="300"></canvas>
- <div id="pauseB" class="glass">⏸</div><div id="camB" class="glass hide">🎥</div>
+ <div id="pauseB" class="glass">⏸</div><div id="camB" class="glass hide">🎥</div><div id="resetB" class="glass" title="Reset">🔄</div>
  <div id="speed">0<small>km/h</small></div>
  <div class="ctl" id="cL">◀</div><div class="ctl" id="cR">▶</div><div class="ctl" id="cB">⏴</div><div class="ctl" id="cG">▲</div><div class="ctl" id="cH">📯</div>
 </div>
