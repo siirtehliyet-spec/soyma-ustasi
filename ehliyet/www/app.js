@@ -133,8 +133,8 @@ function profil(){var tot=S.hist.length,best=tot?Math.max.apply(null,S.hist.map(
  h+='<p class="muted" style="text-align:center;padding:4px 10px 10px">Bu uygulama Lider Sürücü Kursu katkısıyla hazırlanmıştır.<br>Uygulama MEB veya herhangi bir resmi kurumla bağlantılı değildir; sorular sınava hazırlık amaçlıdır.<br>Sürüm 1.0</p></div>'+tabs("profil");return h;}
 /* --- test motoru --- */
 var T=null;
-function pick(k,n){return shuf(Q.filter(function(x){return x.k===k;})).slice(0,n);}
-function startExam(){var list=[];Object.keys(DIST).forEach(function(k){list=list.concat(pick(k,DIST[k]));});
+var ANIM_EXAM={t:4,i:2,m:1,a:1};function pick(k,n,na){var a=na?shuf(Q.filter(function(x){return x.k===k&&x.anim;})).slice(0,na):[];return shuf(a.concat(shuf(Q.filter(function(x){return x.k===k&&!x.anim;})).slice(0,n-a.length)));}function pickAny(n,na){var a=shuf(Q.filter(function(x){return x.anim;})).slice(0,na);return shuf(a.concat(shuf(Q.filter(function(x){return !x.anim;})).slice(0,n-a.length)));}
+function startExam(){var list=[];Object.keys(DIST).forEach(function(k){list=list.concat(pick(k,DIST[k],ANIM_EXAM[k]||0));});
  T={list:list.map(mix),i:0,ans:{},mode:"exam",title:"Deneme sınavı",back:"home",end:Date.now()+EXAM_MIN*60000};banner(false);go("test");tick();}
 function startList(list,title,mode,back){if(!list.length){toast("Bu bölümde soru yok.");return;}T={list:list,i:0,ans:{},mode:mode||"prac",title:title,back:back||"home"};banner(false);go("test");}
 function tick(){clearInterval(tick.h);tick.h=setInterval(function(){if(!T||T.mode!=="exam"||cur.r!=="test"){clearInterval(tick.h);return;}
@@ -173,15 +173,15 @@ function anim(){var list=Q.filter(function(x){return x.anim;});var h=nav("Animas
 /* --- sayfa --- */
 function sheet(html){var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="sheet fade">'+html+'</div>';o.addEventListener("click",function(e){if(e.target===o||e.target.closest('[data-act="close"]'))o.remove();});document.body.appendChild(o);}
 var V={home:home,konular:konular,study:study,isaret:isaret,yanlis:yanlis,profil:profil,test:test,sonuc:sonuc,inceleme:inceleme,anim:anim};
-function render(){app.innerHTML=(V[cur.r]||home)();banner(cur.r==="home");}
+function render(){app.innerHTML=(V[cur.r]||home)();banner(cur.r==="home");var as=app.querySelectorAll(".anim svg");for(var i=0;i<as.length;i++){try{as[i].setCurrentTime(0);as[i].unpauseAnimations();}catch(e){}}}
 app.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;hap();var d=b.dataset;
  if(d.go){go(d.go,{k:d.k,i:d.i});return;}
  if(d.op!==undefined){var j=+d.op;if(T.mode!=="exam"){if(T.ans[T.i]!==undefined)return;T.ans[T.i]=j;var x=T.list[T.i];if(!x.sign)mark(BYID[x.id]||x,j===x.a);save();}else T.ans[T.i]=j;render();return;}
  if(d.jump!==undefined){T.i=+d.jump;render();return;}
  switch(d.act){
  case"deneme":startExam();break;
- case"hizli":startList(shuf(Q).slice(0,10).map(mix),"Hızlı 10 soru");break;
- case"konu":startList(pick(d.k,20).map(mix),KN[d.k],"prac",cur.r==="study"?"konular":cur.r);break;
+ case"hizli":startList(pickAny(10,2).map(mix),"Hızlı 10 soru");break;
+ case"konu":startList(pick(d.k,20,3).map(mix),KN[d.k],"prac",cur.r==="study"?"konular":cur.r);break;
  case"wrongtest":startList(S.wrong.slice(0,20).map(function(id){return BYID[id];}).filter(Boolean).map(mix),"Yanlışlarım","prac","yanlis");break;
  case"animtest":startList(shuf(Q.filter(function(x){return x.anim;})).map(mix),"Animasyonlu sorular","prac","anim");break;
  case"signquiz":signQuiz();break;case"sign":signSheet(+d.i);break;
