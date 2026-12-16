@@ -1,0 +1,23 @@
+K = 'm'
+D = [
+("Motorun ilk çalıştırılmasında yağ basınç lambasının birkaç saniye sonra sönmesi neyi gösterir?", "Yağlama sisteminin normal çalıştığını", ["Yağın bittiğini", "Motorun arızalı olduğunu", "Akünün bittiğini"], "Kontak açılınca yanan lambalar motor çalışınca söner."),
+("Kontak açıldığında gösterge panelindeki uyarı lambalarının kısa süre yanması neden olur?", "Sistemlerin ve lambaların kontrol edilmesi için", ["Arıza olduğu için", "Akü bittiği için", "Yakıt az olduğu için"], "Bu bir ön kontroldür; motor çalışınca lambalar sönmelidir."),
+("Benzinli araca yanlışlıkla motorin konulursa ne yapılmalıdır?", "Motor çalıştırılmadan araç servise çekilmeli, depo boşaltılmalıdır", ["Hemen çalıştırılıp sürülmelidir", "Üzerine benzin eklenmelidir", "Bir şey olmaz"], "Yanlış yakıtla çalıştırmak motora zarar verir."),
+("Dizel motorun kışın yakıtının donmasını önlemek için ne yapılır?", "Kış tipi (soğuğa dayanıklı) motorin kullanılır", ["Depoya su eklenir", "Depo boş bırakılır", "Motor sürekli çalışır bırakılır"], "Düşük sıcaklıkta yaz motorini parafinleşebilir."),
+("Aracın yakıt deposunu sürekli rezervde kullanmak neye yol açabilir?", "Depo dibindeki tortunun yakıt sistemine çekilmesine", ["Yakıt tasarrufuna", "Motor gücünün artmasına", "Frenlerin iyileşmesine"], "Yakıt pompası ve filtreler zarar görebilir."),
+("Motor rölantide düzensiz çalışıyor ve titriyorsa sebebi ne olabilir?", "Buji, ateşleme veya yakıt sistemi arızası", ["Lastik basıncı", "Cam suyu eksikliği", "Silecek arızası"], "Düzensiz rölanti kontrol ettirilmelidir."),
+("Motor yağı değişiminde hangi parça da genellikle birlikte değiştirilir?", "Yağ filtresi", ["Buji", "Akü", "Fren balatası"], "Yeni yağ eski filtre ile kirlenir."),
+("Uygun motor yağı nasıl seçilir?", "Aracın kullanım kılavuzunda belirtilen özelliklere göre", ["En ucuz yağ alınarak", "Rengine göre", "Rastgele"], "Viskozite ve standart üreticiye göre seçilir."),
+("Motor yağının viskozitesi neyi ifade eder?", "Yağın akışkanlığını (kıvamını)", ["Yağın rengini", "Yağın fiyatını", "Yağın kokusunu"], "Viskozite yağın farklı sıcaklıklardaki akışkanlığıdır."),
+("Fren balatalarının aşınma derecesi neye bağlıdır?", "Sürüş tarzına ve kullanım şartlarına", ["Aracın rengine", "Yakıt türüne", "Radyo kullanımına"], "Sert frenleme balatayı hızlı aşındırır."),
+("Disk frenlerde disk yüzeyinin çizilmesi neyi gösterir?", "Balataların tamamen bitip metalin diske sürtündüğünü", ["Frenlerin yeni olduğunu", "Normal bir durumu", "Hidroliğin fazla olduğunu"], "Balata zamanında değiştirilmelidir."),
+("Islak frenlerin kurutulması için ne yapılır?", "Su geçişinden sonra hafifçe frene basılarak frenler kurutulur", ["Fren hiç kullanılmaz", "El freni çekili sürülür", "Hızlanılır"], "Islak balata daha az tutar."),
+("Lastik üzerindeki 'TWI' işareti neyi gösterir?", "Diş derinliği aşınma göstergesinin yerini", ["Lastik markasını", "Hava basıncını", "Üretim yerini"], "Diş aşınma göstergesine ulaşan lastik değiştirilir."),
+("Lastiklerin ön veya arka aksa farklı tip takılması neden önerilmez?", "Yol tutuşu dengesizleşir ve araç savrulabilir", ["Yakıt tasarrufu sağlar", "Daha güvenlidir", "Fark etmez"], "Aynı aks üzerinde aynı tip lastik olmalıdır."),
+("Stepne (yedek lastik) kontrolü hakkında hangisi doğrudur?", "Hava basıncı ve durumu düzenli kontrol edilmelidir", ["Kontrol gerekmez", "Havasız tutulmalıdır", "Sadece satarken kontrol edilir"], "İhtiyaç anında kullanılabilir olmalıdır."),
+("Aracın far ampulü değiştirilirken hangisi doğrudur?", "Halojen ampulün camına çıplak elle dokunulmamalıdır", ["Ampul camı yağlanmalıdır", "Çalışırken değiştirilmelidir", "Rastgele watt kullanılmalıdır"], "Elin yağı ampulün ömrünü kısaltır."),
+("Aracın marş basmaması ve gösterge ışıklarının çok sönük yanması neyi gösterir?", "Akünün boşaldığını", ["Yakıtın bittiğini", "Frenin bozulduğunu", "Lastiğin patladığını"], "Akü şarj edilmeli veya takviye yapılmalıdır."),
+("Marşa basıldığında 'tık' sesi gelip motor dönmüyorsa sebep ne olabilir?", "Akü zayıflığı veya marş motoru arızası", ["Lastik basıncı", "Silecek arızası", "Klima arızası"], "Elektrik sistemi kontrol edilmelidir."),
+("Araç uzun süre kullanılmayacaksa akü için ne yapılabilir?", "Akü kutup başı sökülebilir veya düzenli şarj edilebilir", ["Hiçbir şey yapılmaz", "Akü suya batırılır", "Kutup başları kısa devre yaptırılır"], "Akü kendi kendine boşalabilir."),
+("Motorun aşırı yakıt tüketmesinin nedenlerinden hangisidir?", "Tıkalı hava filtresi ve düşük lastik basıncı", ["Temiz hava filtresi", "Doğru lastik basıncı", "Düzenli bakım"], "Bakımsız araç daha fazla yakıt tüketir."),
+]
