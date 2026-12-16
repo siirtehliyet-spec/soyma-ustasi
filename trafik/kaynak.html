@@ -2269,7 +2269,7 @@
     const AMB = CAPP && CAPP.isNativePlatform && CAPP.isNativePlatform() && CAPP.Plugins && CAPP.Plugins.AdMob;
     const ADU = (CAPP && CAPP.getPlatform && CAPP.getPlatform() === 'android')
       ? { inter: 'ca-app-pub-9944945984155251/ANDROID_INTER', reward: 'ca-app-pub-9944945984155251/ANDROID_REWARD' }
-      : { inter: 'ca-app-pub-9944945984155251/IOS_INTER', reward: 'ca-app-pub-9944945984155251/IOS_REWARD' };
+      : { inter: 'ca-app-pub-9944945984155251/7594764302', reward: 'ca-app-pub-9944945984155251/2677479545' };
     const ADS = { ok: false, ready: {}, busy: {}, last: Date.now(), on: false };
     // Reklam birim kimlikleri henüz girilmediyse reklam sistemi hiç başlatılmaz (izin isteği de gösterilmez)
     const ADS_CONFIGURED = !/_(INTER|REWARD)$/.test(ADU.inter + ADU.reward);
@@ -2297,13 +2297,21 @@
       ADS.ready[k] = false; ADS.on = true;
       if (audio.ctx) audio.ctx.suspend().catch(() => {});
       (k === 'reward' ? AMB.showRewardVideoAd() : AMB.showInterstitial())
-        .then(() => done(true)).catch(() => done(false))
+        .then(() => { if (k === 'reward') state.rewardWatched = true; done(true); }).catch(() => done(false))
         .finally(() => { ADS.on = false; ADS.last = Date.now(); if (audio.ctx) audio.ctx.resume().catch(() => {}); setTimeout(() => adPrep(k), 800); });
     }
-    function maybeInterstitial() {
-      // 3 seviyede bir, en az 90 sn arayla; ilk 3 seviyede hiç gösterme
-      if (!AMB || save.maxLevel <= 3) return;
-      if (save.wins % 3 === 0 && Date.now() - ADS.last > 90000) showAd('inter', () => {});
+    // Geçiş reklamı: oyuncuyu rahatsız etmeyecek kurallar
+    // - sadece seviye bittikten sonra, "Sonraki Seviye"ye basınca (seviye ortasında asla)
+    // - ilk 5 seviyede ve oturumun ilk 2 dakikasında hiç yok
+    // - 4 galibiyette bir, son reklamdan (ödüllü dahil) en az 2,5 dk sonra
+    // - oyuncu o turda ödüllü reklam izlediyse gösterilmez
+    const SESSION_START = Date.now();
+    function maybeInterstitial(then) {
+      const ok = AMB && ADS_CONFIGURED && ADS.ok && ADS.ready.inter && save.maxLevel > 5 &&
+        Date.now() - SESSION_START > 120000 && save.wins % 4 === 0 &&
+        Date.now() - ADS.last > 150000 && !state.rewardWatched;
+      if (!ok) { then(); return; }
+      showAd('inter', () => then());
     }
     adInit();
 
@@ -2397,6 +2405,7 @@
       state.sirenActive = false;
       state.isRoundOver = false;
       state.adUsedThisRound = false;
+      state.rewardWatched = false;
       state.history = [];
       state.vehicles = data.vehicles.map(v => ({ ...v, cleared: false }));
       els.modalBackdrop.classList.add('hidden');
@@ -2562,7 +2571,7 @@
             else { b.disabled = false; showToast(tr('adFail')); }
           });
         } },
-        primary: { label: tr('next'), fn: () => { loadLevel(state.levelNum + 1); maybeInterstitial(); } },
+        primary: { label: tr('next'), fn: () => { els.modalBackdrop.classList.add('hidden'); maybeInterstitial(() => loadLevel(state.levelNum + 1)); } },
         secondary: { label: tr('replay'), fn: () => loadLevel(state.levelNum) }
       });
     }

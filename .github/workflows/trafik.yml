@@ -10,13 +10,13 @@ jobs:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       # AdMob iOS uygulama kimligi (AdMob > Uygulamalar > Gridlock Getaway). Bos ise derleme durur.
-      ADMOB_APP_ID: ""
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~4182132901
     steps:
       - uses: actions/checkout@v4
       - name: AdMob kimligi kontrolu
         run: |
           if [ -z "$ADMOB_APP_ID" ]; then echo "::error::ADMOB_APP_ID girilmedi (trafik.yml)"; exit 1; fi
-          if grep -q "_INTER'\|_REWARD'" www/index.html; then echo "::error::www/index.html icinde reklam birim kimlikleri girilmedi"; exit 1; fi
+          if grep -q "IOS_INTER\|IOS_REWARD" www/index.html; then echo "::error::www/index.html icinde reklam birim kimlikleri girilmedi"; exit 1; fi
       - uses: maxim-lobanov/setup-xcode@v1
         with: { xcode-version: latest-stable }
       - uses: actions/setup-node@v4
