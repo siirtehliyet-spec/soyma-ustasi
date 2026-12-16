@@ -91,7 +91,7 @@ Loading 'trafik/store/metadata/copyright.txt'...
 Loading 'trafik/store/metadata/primary_category.txt'...
 Loading 'trafik/store/metadata/primary_first_sub_category.txt'...
 Loading 'trafik/store/metadata/primary_second_sub_category.txt'...
-Activating version languages de-DE, es-ES, fr-FR, it, nl-NL, tr...
+No changes to localized App Info detected. Skipping upload.
 Will begin uploading metadata for '1.0' on App Store Connect
 Release type will not be set because neither `automatic_release` nor `auto_release_date` were provided. Please explicitly set one of these options if you need a release type set
 Uploading metadata to App Store Connect for version
@@ -99,81 +99,49 @@ Uploading metadata to App Store Connect for localized version 'de-DE'
 Uploading metadata to App Store Connect for localized version 'fr-FR'
 Uploading metadata to App Store Connect for localized version 'es-ES'
 Uploading metadata to App Store Connect for localized version 'nl-NL'
-Uploading metadata to App Store Connect for localized version 'en-US'
 Uploading metadata to App Store Connect for localized version 'tr'
 Uploading metadata to App Store Connect for localized version 'it'
-Uploading metadata to App Store Connect for localized info 'es-ES'
-Uploading metadata to App Store Connect for localized info 'en-US'
-Uploading metadata to App Store Connect for localized info 'tr'
-Uploading metadata to App Store Connect for localized info 'de-DE'
-Uploading metadata to App Store Connect for localized info 'fr-FR'
-Uploading metadata to App Store Connect for localized info 'it'
-Uploading metadata to App Store Connect for localized info 'nl-NL'
-Looking for related GitHub issues on fastlane/fastlane...
-➡️  Google Play Data Safety Automation
-    https://github.com/fastlane/fastlane/issues/20521 [open] 10 💬
-    24 Dec 2024
-➡️  No screenshots were detected (although they are on the emulator)
-    https://github.com/fastlane/fastlane/issues/21272 [open] 5 💬
-    10 Jan 2025
-➡️  No doc for ionic + react + capacitor
-    https://github.com/fastlane/fastlane/issues/21320 [open] 3 💬
-    24 May 2024
-and 5682 more at: https://github.com/fastlane/fastlane/search?q=No%20data&type=Issues&utf8=✓
-🔗  You can ⌘ + double-click on links to open them directly in your browser.
-/usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/spaceship/lib/spaceship/connect_api/model.rb:82:in 'Spaceship::ConnectAPI::Models.parse': [!] No data (RuntimeError)
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/spaceship/lib/spaceship/connect_api/response.rb:62:in 'Spaceship::ConnectAPI::Response#to_models'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/spaceship/lib/spaceship/connect_api/models/app_store_version.rb:186:in 'Spaceship::ConnectAPI::AppStoreVersion#fetch_app_store_review_detail'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/upload_metadata.rb:749:in 'Deliver::UploadMetadata#review_attachment_file'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/upload_metadata.rb:359:in 'Deliver::UploadMetadata#upload'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/runner.rb:167:in 'Deliver::Runner#upload_metadata'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/runner.rb:65:in 'Deliver::Runner#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/upload_to_app_store.rb:25:in 'Fastlane::Actions::UploadToAppStoreAction.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:261:in 'block (2 levels) in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/actions_helper.rb:69:in 'Fastlane::Actions.execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:253:in 'block in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:227:in 'Dir.chdir'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:227:in 'Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/one_off.rb:42:in 'Fastlane::OneOff.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/one_off.rb:22:in 'Fastlane::OneOff.execute'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/commands_generator.rb:232:in 'block (2 levels) in Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:187:in 'Commander::Command#call'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:157:in 'Commander::Command#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/runner.rb:444:in 'Commander::Runner#run_active_command'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:129:in 'Commander::Runner#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/delegates.rb:18:in 'Commander::Delegates#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/commands_generator.rb:369:in 'Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/commands_generator.rb:43:in 'Fastlane::CommandsGenerator.start'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/cli_tools_distributor.rb:140:in 'Fastlane::CLIToolsDistributor.take_off'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/bin/fastlane:25:in '<top (required)>'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:306:in 'Kernel#load'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:306:in 'Gem.activate_and_load_bin_path'
-	from /usr/local/lib/ruby/gems/3.4.0/bin/fastlane:25:in '<main>'
-/usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/spaceship/lib/spaceship/connect_api/model.rb:82:in 'Spaceship::ConnectAPI::Models.parse': No data (RuntimeError)
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/spaceship/lib/spaceship/connect_api/response.rb:62:in 'Spaceship::ConnectAPI::Response#to_models'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/spaceship/lib/spaceship/connect_api/models/app_store_version.rb:186:in 'Spaceship::ConnectAPI::AppStoreVersion#fetch_app_store_review_detail'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/upload_metadata.rb:749:in 'Deliver::UploadMetadata#review_attachment_file'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/upload_metadata.rb:359:in 'Deliver::UploadMetadata#upload'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/runner.rb:167:in 'Deliver::Runner#upload_metadata'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/deliver/lib/deliver/runner.rb:65:in 'Deliver::Runner#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/upload_to_app_store.rb:25:in 'Fastlane::Actions::UploadToAppStoreAction.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:261:in 'block (2 levels) in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/actions_helper.rb:69:in 'Fastlane::Actions.execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:253:in 'block in Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:227:in 'Dir.chdir'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/runner.rb:227:in 'Fastlane::Runner#execute_action'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/one_off.rb:42:in 'Fastlane::OneOff.run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/one_off.rb:22:in 'Fastlane::OneOff.execute'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/commands_generator.rb:232:in 'block (2 levels) in Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:187:in 'Commander::Command#call'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/command.rb:157:in 'Commander::Command#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/runner.rb:444:in 'Commander::Runner#run_active_command'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:129:in 'Commander::Runner#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/commander-4.6.0/lib/commander/delegates.rb:18:in 'Commander::Delegates#run!'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/commands_generator.rb:369:in 'Fastlane::CommandsGenerator#run'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/commands_generator.rb:43:in 'Fastlane::CommandsGenerator.start'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/fastlane/lib/fastlane/cli_tools_distributor.rb:140:in 'Fastlane::CLIToolsDistributor.take_off'
-	from /usr/local/lib/ruby/gems/3.4.0/gems/fastlane-2.242.0/bin/fastlane:25:in '<top (required)>'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:306:in 'Kernel#load'
-	from /usr/local/lib/ruby/site_ruby/3.4.0/rubygems.rb:306:in 'Gem.activate_and_load_bin_path'
-	from /usr/local/lib/ruby/gems/3.4.0/bin/fastlane:25:in '<main>'
+Uploading metadata to App Store Connect for localized version 'en-US'
+Will begin uploading snapshots for '1.0' on App Store Connect
+Starting with the upload of screenshots...
+Number of screenshots not deleted: 0
+Successfully deleted all screenshots
+Uploaded 'trafik/store/screenshots/de-DE/4_iphone69_4.png'... (2.6898 secs)
+Uploaded 'trafik/store/screenshots/en-US/1_iphone69_1.png'... (2.709111 secs)
+Uploaded 'trafik/store/screenshots/en-US/4_iphone69_4.png'... (2.719061 secs)
+Uploaded 'trafik/store/screenshots/de-DE/2_iphone69_2.png'... (2.740195 secs)
+Uploaded 'trafik/store/screenshots/de-DE/5_iphone69_5.png'... (2.739611 secs)
+Uploaded 'trafik/store/screenshots/en-US/3_iphone69_3.png'... (2.762014 secs)
+Uploaded 'trafik/store/screenshots/en-US/5_iphone69_5.png'... (2.797347 secs)
+Uploaded 'trafik/store/screenshots/en-US/2_iphone69_2.png'... (2.828688 secs)
+Uploaded 'trafik/store/screenshots/de-DE/3_iphone69_3.png'... (2.882409 secs)
+Uploaded 'trafik/store/screenshots/de-DE/1_iphone69_1.png'... (2.900726 secs)
+Uploaded 'trafik/store/screenshots/es-ES/2_iphone69_2.png'... (2.571051 secs)
+Uploaded 'trafik/store/screenshots/es-ES/5_iphone69_5.png'... (2.566249 secs)
+Uploaded 'trafik/store/screenshots/es-ES/1_iphone69_1.png'... (2.617575 secs)
+Uploaded 'trafik/store/screenshots/fr-FR/2_iphone69_2.png'... (2.554295 secs)
+Uploaded 'trafik/store/screenshots/es-ES/3_iphone69_3.png'... (2.687073 secs)
+Uploaded 'trafik/store/screenshots/es-ES/4_iphone69_4.png'... (2.70986 secs)
+Uploaded 'trafik/store/screenshots/fr-FR/5_iphone69_5.png'... (2.657623 secs)
+Uploaded 'trafik/store/screenshots/fr-FR/3_iphone69_3.png'... (2.741142 secs)
+Uploaded 'trafik/store/screenshots/fr-FR/1_iphone69_1.png'... (2.837609 secs)
+Uploaded 'trafik/store/screenshots/fr-FR/4_iphone69_4.png'... (2.730601 secs)
+Uploaded 'trafik/store/screenshots/it/3_iphone69_3.png'... (2.678016 secs)
+Uploaded 'trafik/store/screenshots/it/1_iphone69_1.png'... (2.754208 secs)
+Uploaded 'trafik/store/screenshots/it/5_iphone69_5.png'... (2.639345 secs)
+Uploaded 'trafik/store/screenshots/it/2_iphone69_2.png'... (2.756145 secs)
+Uploaded 'trafik/store/screenshots/it/4_iphone69_4.png'... (2.781033 secs)
+Uploaded 'trafik/store/screenshots/nl-NL/1_iphone69_1.png'... (2.834892 secs)
+Uploaded 'trafik/store/screenshots/nl-NL/2_iphone69_2.png'... (2.779717 secs)
+Uploaded 'trafik/store/screenshots/nl-NL/5_iphone69_5.png'... (2.756505 secs)
+Uploaded 'trafik/store/screenshots/nl-NL/3_iphone69_3.png'... (2.824799 secs)
+Uploaded 'trafik/store/screenshots/nl-NL/4_iphone69_4.png'... (2.930861 secs)
+Uploaded 'trafik/store/screenshots/tr/1_iphone69_1.png'... (2.547559 secs)
+Uploaded 'trafik/store/screenshots/tr/4_iphone69_4.png'... (2.609251 secs)
+Uploaded 'trafik/store/screenshots/tr/5_iphone69_5.png'... (2.581739 secs)
+Uploaded 'trafik/store/screenshots/tr/2_iphone69_2.png'... (2.688378 secs)
+Uploaded 'trafik/store/screenshots/tr/3_iphone69_3.png'... (2.683841 secs)
+Waiting for all the screenshots to finish being processed...
+Successfully uploaded all screenshots
+Sorting screenshots uploaded...
+Successfully uploaded screenshots to App Store Connect
