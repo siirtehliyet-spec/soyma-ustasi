@@ -18,6 +18,10 @@ jobs:
           BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
           KEY=$(printf -- '-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----\n' "$(printf '%s' "$BODY" | fold -w 64)")
           python3 -c 'import json,os,sys; json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":sys.stdin.read(),"in_house":False}, open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))' <<< "$KEY"
+      - name: Inceleme bilgisi (yoksa olustur)
+        run: |
+          pip3 install --break-system-packages -q pyjwt cryptography requests || pip3 install -q pyjwt cryptography requests
+          python3 tools/asc_review_init.py 6848011746 6844022881 6841924238 6841688045 6842365246 6841643037 6839672646
       - name: Ekran goruntuleri ve metinleri yukle (fastlane deliver)
         env:
           FASTLANE_SKIP_UPDATE_CHECK: "1"
