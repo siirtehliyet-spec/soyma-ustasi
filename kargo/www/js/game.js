@@ -425,14 +425,15 @@ function spawnTraffic(){for(const c of traffic)S.remove(c.obj);traffic=[];carsRe
  ADJ=new Map();for(const r of rs){const n=r.p.length/2;for(let i=0;i<n;i++){const k=Math.round(r.p[i*2]/2)+','+Math.round(r.p[i*2+1]/2);if(!ADJ.has(k))ADJ.set(k,[]);ADJ.get(k).push([r,i])}}
  for(let i=0;i<26;i++){const r=rs[(rnd()*rs.length)|0];const n=carNames[i%4];if(!CARS[n])continue;const o=CARS[n].clone(true);const col=PAINT[(rnd()*PAINT.length)|0];
   o.traverse(m=>{if(m.isMesh&&/Bodymat/.test(m.material.name)){m.material=m.material.clone();m.material.map=null;m.material.color.set(col).convertSRGBToLinear()}});S.add(o);
-  traffic.push({obj:o,r,seg:(rnd()*(r.p.length/2-1))|0,t:rnd(),dir:rnd()<.5?1:-1,sp:7+rnd()*4,x:0,z:0,yaw:0,wait:0,len:4.3})}
+  traffic.push({obj:o,r,seg:(rnd()*(r.p.length/2-1))|0,t:rnd(),dir:r.o?1:rnd()<.5?1:-1,sp:7+rnd()*4,x:0,z:0,yaw:0,wait:0,len:4.3})}
  const wide=drive.filter(r=>r.w>=10&&r.p.length>=4&&r.c!=='service');for(let i=0;i<22&&wide.length;i++){const r=wide[(rnd()*wide.length)|0];const n=carNames[(i+1)%4];if(!CARS[n])continue;const si=(rnd()*(r.p.length/2-1))|0,t=.2+rnd()*.6;const x0=r.p[si*2],z0=r.p[si*2+1],x1=r.p[si*2+2],z1=r.p[si*2+3],L=Math.hypot(x1-x0,z1-z0);if(L<14)continue;
   const ux=(x1-x0)/L,uz=(z1-z0)/L,sd=rnd()<.5?1:-1,off=r.w/2-1.15;const x=lerp(x0,x1,t)-uz*off*sd,z=lerp(z0,z1,t)+ux*off*sd;if(Math.hypot(x,z)>CD.r||hitBuilding(x,z)>=0||traffic.some(c=>c.parked&&Math.hypot(c.x-x,c.z-z)<7))continue;
-  const o=CARS[n].clone(true);const col=PAINT[(rnd()*PAINT.length)|0];o.traverse(m=>{if(m.isMesh&&/Bodymat/.test(m.material.name)){m.material=m.material.clone();m.material.map=null;m.material.color.set(col).convertSRGBToLinear()}});const yaw=Math.atan2(-ux*sd,-uz*sd);o.position.set(x,0,z);o.rotation.y=yaw;S.add(o);traffic.push({obj:o,parked:1,x,z,yaw,len:4.3,r})}
+  const o=CARS[n].clone(true);const col=PAINT[(rnd()*PAINT.length)|0];o.traverse(m=>{if(m.isMesh&&/Bodymat/.test(m.material.name)){m.material=m.material.clone();m.material.map=null;m.material.color.set(col).convertSRGBToLinear()}});const yaw=r.o?Math.atan2(-ux,-uz):Math.atan2(-ux*sd,-uz*sd);o.position.set(x,0,z);o.rotation.y=yaw;S.add(o);traffic.push({obj:o,parked:1,x,z,yaw,len:4.3,r})}
  const big=drive.filter(r=>r.w>=9&&r.p.length>=4);const bcol=city.tr?['#1f7a8c','#d33f49','#2a6fdb']:['#d32f2f','#1565c0','#2e7d32'];
- for(let i=0;i<Math.min(4,big.length);i++){const r=big[(rnd()*big.length)|0];const o=makeBus(bcol[i%bcol.length]);S.add(o);traffic.push({obj:o,r,seg:(rnd()*(r.p.length/2-1))|0,t:rnd(),dir:rnd()<.5?1:-1,sp:6.5,x:0,z:0,yaw:0,wait:0,bus:1,len:11,lastStop:null})}})}
-function nextRoad(c,vi){const p=c.r.p;const k=Math.round(p[vi*2]/2)+','+Math.round(p[vi*2+1]/2);const L=(ADJ.get(k)||[]).filter(([r])=>r!==c.r);if(!L.length)return false;const [r,i]=L[(Math.random()*L.length)|0];const n=r.p.length/2;
- let dir=i===0?1:i===n-1?-1:(Math.random()<.5?1:-1);c.r=r;c.dir=dir;if(dir>0){c.seg=Math.min(i,n-2);c.t=0}else{c.seg=Math.max(0,i-1);c.t=1}return true}
+ for(let i=0;i<Math.min(4,big.length);i++){const r=big[(rnd()*big.length)|0];const o=makeBus(bcol[i%bcol.length]);S.add(o);traffic.push({obj:o,r,seg:(rnd()*(r.p.length/2-1))|0,t:rnd(),dir:r.o?1:rnd()<.5?1:-1,sp:6.5,x:0,z:0,yaw:0,wait:0,bus:1,len:11,lastStop:null})}})}
+function nextRoad(c,vi){const p=c.r.p;const k=Math.round(p[vi*2]/2)+','+Math.round(p[vi*2+1]/2);const L=(ADJ.get(k)||[]).filter(([r,i])=>r!==c.r&&(!r.o||i<r.p.length/2-1));if(!L.length)return false;const [r,i]=L[(Math.random()*L.length)|0];const n=r.p.length/2;
+ let dir=r.o?1:i===0?1:i===n-1?-1:(Math.random()<.5?1:-1);c.r=r;c.dir=dir;if(dir>0){c.seg=Math.min(i,n-2);c.t=0}else{c.seg=Math.max(0,i-1);c.t=1}return true}
+function respawnCar(c){const rs=drive.filter(r=>r.w>=7&&r.p.length>=4&&r.c!=='service'&&(!c.bus||r.w>=9));for(let k=0;k<20;k++){const r=rs[(Math.random()*rs.length)|0];const sg=(Math.random()*(r.p.length/2-1))|0,x=r.p[sg*2],z=r.p[sg*2+1];if(Math.hypot(x-van.x,z-van.z)<60)continue;c.r=r;c.seg=sg;c.t=0;c.dir=r.o?1:Math.random()<.5?1:-1;if(c.dir<0)c.t=1;c.yaw=Math.atan2(-(r.p[sg*2+2]-x)*c.dir,-(r.p[sg*2+3]-z)*c.dir);return}c.dir=1;c.t=0;c.seg=0}
 function tickTraffic(dt,now){signalMats.forEach((ms,gp)=>{const st=sigState(gp,now);ms.forEach((m,i)=>m.emissiveIntensity=(i===2-st)?2.4:0)});
  const bump=(c)=>{if(VK().air)return;const rad=(c.len+VK().L)/2*.72+.6;const ddx=van.x-c.x,ddz=van.z-c.z,dd=Math.hypot(ddx,ddz);if(dd<rad&&dd>.01){const k=(rad-dd)/dd;van.x+=ddx*k*.6;van.z+=ddz*k*.6;if(Math.abs(van.v)>4){SND.hit();van.v*=-.25;job.bumps++;job.time=Math.max(0,job.time-2);toast(T('Careful! −2s ⏱'))}}};
  for(const c of traffic){if(c.parked){bump(c);continue}if(c.id==null)c.id=CID++;const p=c.r.p,n=p.length/2;let sp=c.sp;
@@ -442,11 +443,11 @@ function tickTraffic(dt,now){signalMats.forEach((ms,gp)=>{const st=sigState(gp,n
    if(a>0&&a<rr+6&&l<2.4){sp=Math.min(sp,Math.max(0,(a-rr-1)*1.2));block=1}
    else if(dd<rr*.9+1&&(a>.3||(Math.abs(a)<=.3&&c.id>o.id))){sp=0;block=1}}
   for(const q of peds){const qx=q.x-c.x,qz=q.z-c.z;if(Math.abs(qx)>9||Math.abs(qz)>9)continue;const a=qx*-fx+qz*-fz;if(a>0&&a<c.len/2+4&&Math.abs(qx*fz-qz*fx)<1.6){sp=0;block=1}}
-  c.stuck=sp<.2&&block?(c.stuck||0)+dt:0;if(c.stuck>7&&Math.hypot(van.x-c.x,van.z-c.z)>45){const rs=drive.filter(r=>r.w>=7&&r.p.length>=4&&r.c!=='service');const r=rs[(Math.random()*rs.length)|0];c.r=r;c.seg=(Math.random()*(r.p.length/2-1))|0;c.t=Math.random();c.stuck=0;continue}
+  c.stuck=sp<.2&&block?(c.stuck||0)+dt:0;if(c.stuck>7&&Math.hypot(van.x-c.x,van.z-c.z)>45){const rs=drive.filter(r=>r.w>=7&&r.p.length>=4&&r.c!=='service');const r=rs[(Math.random()*rs.length)|0];c.r=r;c.seg=(Math.random()*(r.p.length/2-1))|0;c.t=Math.random();c.dir=r.o?1:c.dir;c.stuck=0;continue}
   if(c.bus){for(const b of busStops){if(b===c.lastStop)continue;if(Math.hypot(b.x-c.x,b.z-c.z)<7){c.lastStop=b;c.wait=4}}}
   if(c.wait>0){c.wait-=dt;sp=0}
   let i=c.seg,x0=p[i*2],z0=p[i*2+1],x1=p[i*2+2],z1=p[i*2+3];const Ls=Math.hypot(x1-x0,z1-z0)||1;c.t+=c.dir*sp*dt/Ls;
-  if(c.t>1){if(c.seg<n-2){c.seg++;c.t=0}else if(!nextRoad(c,n-1)){c.dir=-1;c.t=1;c.wait=.5}}else if(c.t<0){if(c.seg>0){c.seg--;c.t=1}else if(!nextRoad(c,0)){c.dir=1;c.t=0;c.wait=.5}}
+  if(c.t>1){if(c.seg<n-2){c.seg++;c.t=0}else if(!nextRoad(c,n-1)){if(c.r.o){respawnCar(c);continue}c.dir=-1;c.t=1;c.wait=.5}}else if(c.t<0){if(c.seg>0){c.seg--;c.t=1}else if(!nextRoad(c,0)){if(c.r.o){respawnCar(c);continue}c.dir=1;c.t=0;c.wait=.5}}
   i=c.seg;x0=p[i*2];z0=p[i*2+1];x1=p[i*2+2];z1=p[i*2+3];const L2=Math.hypot(x1-x0,z1-z0)||1;const nx=-(z1-z0)/L2,nz=(x1-x0)/L2,off=c.r.o?0:c.dir*Math.min(c.r.w/4,2.4);
   c.x=lerp(x0,x1,c.t)+nx*off;c.z=lerp(z0,z1,c.t)+nz*off;const ty=Math.atan2(-(x1-x0)*c.dir,-(z1-z0)*c.dir);let d=ty-c.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));c.yaw+=d*Math.min(1,dt*5);c.obj.position.set(c.x,0,c.z);c.obj.rotation.y=c.yaw;
   bump(c)}}
