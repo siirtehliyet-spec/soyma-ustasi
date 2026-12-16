@@ -119,6 +119,12 @@ function buildCity(){world.children.slice().forEach(c=>world.remove(c));grid=new
  const LMP=[];{const ce=CEN[city.k];if(ce)for(const L of (LMK[city.k]||[])){const W=MODL[L[0]];if(!W)continue;const kx=111320*Math.cos(ce[0]*PI/180);let x=(L[2]-ce[1])*kx,z=-(L[1]-ce[0])*110540;const d=Math.hypot(x,z);const s=L[3]/W.userData.size.y;let f=1,ex=1;if(d>CD.r-30){const D=Math.min(d,720);f=D/d;x*=f;z*=f;ex=Math.min(1/f,2.5)}
    const o=W.clone(true);o.scale.setScalar(s*f*ex);o.position.set(x,0,z);o.rotation.y=L[4]||0;if(f<1)o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.fog=false;m.castShadow=false}});world.add(o);LMP.push({x,z,r:f<1?0:Math.max(W.userData.size.x,W.userData.size.z)*s*.55,k:L[0]})}}
  LANDMARKS=LMP;
+ if(!CD._fx){CD._fx=1;const SG=16,sh=new Map(),sk=(i,j)=>i*100003+j;
+  for(const r of CD.r_){if(r.c==='service'&&r.w<6)continue;const hw=r.c==='pedestrian'?r.w/2:r.w/2+(r.w<8?.5:1.2),p=r.p;for(let i=0;i<p.length-2;i+=2){const seg=[p[i],p[i+1],p[i+2],p[i+3],hw];const x0=Math.floor((Math.min(p[i],p[i+2])-hw)/SG),x1=Math.floor((Math.max(p[i],p[i+2])+hw)/SG),z0=Math.floor((Math.min(p[i+1],p[i+3])-hw)/SG),z1=Math.floor((Math.max(p[i+1],p[i+3])+hw)/SG);for(let a=x0;a<=x1;a++)for(let b=z0;b<=z1;b++){const k=sk(a,b);let L=sh.get(k);if(!L)sh.set(k,L=[]);L.push(seg)}}}
+  const onRd=(x,z)=>{const L=sh.get(sk(Math.floor(x/SG),Math.floor(z/SG)));if(!L)return false;for(const [ax,az,bx,bz,hw] of L){const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;const t=clamp(((x-ax)*dx+(z-az)*dz)/l2,0,1);if((x-ax-dx*t)**2+(z-az-dz*t)**2<hw*hw)return true}return false};
+  const bad=p=>{for(let q=0;q<p.length;q+=2){const q2=(q+2)%p.length;for(const u of [0,.25,.5,.75])if(onRd(p[q]+(p[q2]-p[q])*u,p[q+1]+(p[q2+1]-p[q+1])*u))return true}return false};
+  let drop=0,shr=0;CD.b=CD.b.filter(b=>{const p=b.p;let mx=0,mz=0;for(let q=0;q<p.length;q+=2){mx+=p[q];mz+=p[q+1]}mx/=p.length/2;mz/=p.length/2;if(onRd(mx,mz)){drop++;return false}
+   if(!bad(p))return true;for(let it=1;it<=7;it++){const f=1-it*.07;const np=p.map((v,q)=>q%2?mz+(v-mz)*f:mx+(v-mx)*f);if(!bad(np)){b.p=np;shr++;return true}}drop++;return false});CD._fix=[drop,shr,CD.b.length]}
  CD.b.forEach((b,i)=>{const p=b.p;bpolys.push(p);addToGrid(p,i);
   {let mx=0,mz=0;for(let q=0;q<p.length;q+=2){mx+=p[q];mz+=p[q+1]}mx/=p.length/2;mz/=p.length/2;if(LMP.some(l=>l.r&&Math.hypot(l.x-mx,l.z-mz)<l.r))return;
    if(b.m&&MOSQ){let best=0,ang=0;for(let k=0;k<p.length;k+=2){const k2=(k+2)%p.length,L=Math.hypot(p[k2]-p[k],p[k2+1]-p[k+1]);if(L>best){best=L;ang=Math.atan2(p[k2+1]-p[k+1],p[k2]-p[k])}}const ux=Math.cos(ang),uz=Math.sin(ang);let a0=1e9,a1=-1e9,c0=1e9,c1=-1e9;for(let k=0;k<p.length;k+=2){const a=p[k]*ux+p[k+1]*uz,c=-p[k]*uz+p[k+1]*ux;a0=Math.min(a0,a);a1=Math.max(a1,a);c0=Math.min(c0,c);c1=Math.max(c1,c)}
@@ -383,7 +389,7 @@ const CEN={istanbul:[41.0378331,28.9850165],sultanahmet:[41.0065157,28.9759773],
 const BOS=['bogazkoprusu',41.0456,29.0343,165,1.39],GAL=['galata',41.0256,28.9742,67];
 const LMK={paris:[['eiffel',48.8584,2.2945,330]],london:[['bigben',51.5007,-0.1246,96],['londoneye',51.5033,-0.1196,135],['towerbridge',51.5055,-0.0754,65]],newyork:[['liberty',40.6892,-74.0445,93]],tokyo:[['tokyotower',35.6586,139.7454,333]],berlin:[['tvturm',52.5208,13.4094,368],['brandenburg',52.5163,13.3777,26]],istanbul:[GAL,BOS],sultanahmet:[GAL,BOS],kadikoy:[BOS,GAL]};
 const MODL={};let MOSQ=null,VANM=null;const VMOD={};
-const VEH={scooter:{ic:'🛵',tr:'Moto Kurye',en:'Courier Scooter',m:'v_scooter',L:1.95,W:.8,cap:2,vmax:21,acc:10,steer:.95,cost:400,cam:7.5,col:'#9bd12a',rider:1,paint:/Material\.001/,wb:1.3},
+const VEH={scooter:{ic:'🛵',tr:'Moto Kurye',en:'Courier Scooter',m:'v_scooter',L:1.95,W:.8,cap:2,vmax:21,acc:10,steer:.6,cost:400,cam:7.5,col:'#9bd12a',rider:1,paint:/Material\.001/,wb:2.1},
  car:{ic:'🚗',tr:'Binek Araç',en:'Hatchback',m:'c_kiri',L:4.3,W:1.76,cap:3,vmax:23.5,acc:8.6,steer:.72,cost:900,cam:10,col:'#b5121b',paint:/Bodymat/i,wb:2.5},
  van:{ic:'🚐',tr:'Kargo Kamyoneti',en:'Delivery Van',m:'v_shvan',L:5.4,W:2.1,cap:5,vmax:18,acc:7,steer:.62,cost:0,cam:12,col:'#f4f4f1',liv:1,paint:/bodymat/i,wb:3.2},
  drone:{ic:'🚁',tr:'Kargo Dronu',en:'Cargo Drone',proc:1,L:1.7,W:1.7,cap:1,vmax:25,acc:12,steer:1.15,cost:1800,cam:10,col:'#eef0f2',air:1,wb:.5},
@@ -721,7 +727,7 @@ let camInit=true;const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function step(dt){const eng=ST.up.eng,hand=ST.up.hand,V=VK();const vmax=V.vmax+eng*2.6,acc=V.acc+eng*1.4,steerMax=V.steer+hand*.06;
  const gas=IN.g,brk=IN.b;if(gas)van.v+=acc*dt*(van.v<0?2.2:1);else if(brk)van.v-=(van.v>0?16:5)*dt;else van.v*=1-dt*.55;
  van.v=clamp(van.v,-6,vmax);if(!gas&&!brk&&Math.abs(van.v)<.15)van.v=0;
- const st=(IN.r?1:0)-(IN.l?1:0);van.steer=lerp(van.steer,st*steerMax,Math.min(1,dt*(st?5:8)));
+ const st=(IN.r?1:0)-(IN.l?1:0);van.steer=lerp(van.steer,st*steerMax,Math.min(1,dt*(V.rider?(st?3:5):(st?5:8))));
  const turn=van.steer*van.v/(V.wb+1.4)*(1-Math.min(.45,Math.abs(van.v)/60));van.yaw-=turn*dt;
  const fx=-Math.sin(van.yaw),fz=-Math.cos(van.yaw);let nx=van.x+fx*van.v*dt,nz=van.z+fz*van.v*dt;let hit=false;
  if(V.air){van.alt=lerp(van.alt||0,(job.cur&&Math.hypot(van.x-job.cur.x,van.z-job.cur.z)<14&&Math.abs(van.v)<5)?7:34,dt*1.2)}else van.alt=0;
@@ -885,8 +891,8 @@ let PF={n:0,s:0,done:0};function loop(now){requestAnimationFrame(loop);if(++LH%6
  if(CD){tickTraffic(game?dt:0,t);tickPeds(dt,t);if(mk&&mk.visible){mk.userData.box.position.y=3+Math.sin(t*3)*.4;mk.userData.box.rotation.y=t;mk.children[1].scale.setScalar(1+Math.sin(t*4)*.06)}
   CAMO.idle+=dt;if(CAMO.idle>2&&Math.abs(van.v)>1){CAMO.yaw*=1-Math.min(1,dt*1.8);CAMO.pitch=lerp(CAMO.pitch,.42,dt*1.5)}
   const yaw=van.yaw+CAMO.yaw,fx=-Math.sin(yaw),fz=-Math.cos(yaw);const dist=CAMO.dist+Math.abs(van.v)*.1;const hd=Math.cos(CAMO.pitch)*dist,up=1.5+(van.alt||0)+Math.sin(CAMO.pitch)*dist;
-  const want=new THREE.Vector3(van.x-fx*hd,up,van.z-fz*hd);let k=1;while(!(van.alt>12)&&hitBuilding(want.x,want.z)>=0&&k>.3){k-=.12;want.set(van.x-fx*hd*k,up+(1-k)*5,van.z-fz*hd*k)}
-  if(camInit){camPos.copy(want);camInit=false}else camPos.lerp(want,Math.min(1,dt*(ptr.size?12:4)));cam.position.copy(camPos);{const fv=(innerWidth/innerHeight<1.5?68:58)+Math.min(12,Math.abs(van.v)*.45);if(Math.abs(cam.fov-fv)>.05){cam.fov=lerp(cam.fov,fv,Math.min(1,dt*3));cam.updateProjectionMatrix()}}camLook.set(van.x-Math.sin(van.yaw)*3,1.4+(van.alt||0),van.z-Math.cos(van.yaw)*3);cam.lookAt(camLook);
+  const want=new THREE.Vector3(van.x-fx*hd,up,van.z-fz*hd);let k=1;if(!(van.alt>12)){for(let t=.12;t<=1.001;t+=.08){if(hitBuilding(van.x-fx*hd*t,van.z-fz*hd*t)>=0){k=Math.max(.22,t-.1);break}}if(k<1){const h=1.6+(van.alt||0)+(up-1.5-(van.alt||0))*k*.8;want.set(van.x-fx*hd*k,h,van.z-fz*hd*k)}}van._occ=k<1;
+  if(camInit){camPos.copy(want);camInit=false}else camPos.lerp(want,Math.min(1,dt*(ptr.size||van._occ?12:4)));if(!(van.alt>12)){const cx=camPos.x,cz=camPos.z;if(hitBuilding(cx,cz)>=0)camPos.copy(want)}cam.position.copy(camPos);{const fv=(innerWidth/innerHeight<1.5?68:58)+Math.min(12,Math.abs(van.v)*.45);if(Math.abs(cam.fov-fv)>.05){cam.fov=lerp(cam.fov,fv,Math.min(1,dt*3));cam.updateProjectionMatrix()}}camLook.set(van.x-Math.sin(van.yaw)*3,1.4+(van.alt||0),van.z-Math.cos(van.yaw)*3);cam.lookAt(camLook);
   if(SKY){SKY.position.copy(cam.position);SKY.material.uniforms.tm.value=t}sun.position.set(van.x+60,120,van.z+40);
   for(const fl of BIRDS){const a=t*fl.sp+fl.ph,cx=van.x+Math.cos(a)*fl.r,cz=van.z+Math.sin(a)*fl.r,hd=Math.atan2(-Math.sin(a)*Math.sign(fl.sp),Math.cos(a)*Math.sign(fl.sp));const fx=Math.sin(hd),fz=Math.cos(hd);
    for(const b of fl.birds){const x=cx-fx*b.oz+fz*b.ox,z=cz-fz*b.oz-fx*b.ox;b.g.position.set(x,fl.h+Math.sin(t*.7+b.fp)*1.5,z);b.g.rotation.y=hd;const w=Math.sin(t*b.fs+b.fp)*.6;b.L.rotation.z=w;b.R.rotation.z=-w}}sun.target.position.set(van.x,0,van.z)}
