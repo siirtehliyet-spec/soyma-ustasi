@@ -567,11 +567,11 @@ for(const [id,key] of [['cL','l'],['cR','r'],['cG','g'],['cB','b']]){const el=$(
  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off)}
 {const hb=$('cH');if(hb)hb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SND.unlock();SND.horn();hb.classList.add('on');setTimeout(()=>hb.classList.remove('on'),250);for(const p of peds){if(p.stand||!p.r)continue;if(Math.hypot(p.x-van.x,p.z-van.z)<14)p.lane=3.2}})}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h'&&game){SND.horn()}});
-const CAMO={yaw:0,pitch:.42,dist:12,idle:9};const ptr=new Map();
-cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});CAMO.idle=0;SND.unlock()});
-addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;if(ptr.size===1){CAMO.yaw-=(e.clientX-p.x)*.008;CAMO.pitch=clamp(CAMO.pitch+(e.clientY-p.y)*.005,.08,1.25)}else if(ptr.size===2){const o=[...ptr.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);CAMO.dist=clamp(CAMO.dist*d0/(d1||1),6,40)}p.x=e.clientX;p.y=e.clientY;CAMO.idle=0});
+const CAMO={yaw:0,pitch:.42,dist:12,idle:9};const ACAM={yaw:0,pitch:.2,zoom:1,idle:9};const ptr=new Map();
+cv.addEventListener('dblclick',()=>{if(AIR.on){ACAM.yaw=0;ACAM.pitch=.2;ACAM.zoom=1}});cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});CAMO.idle=0;SND.unlock()});
+addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;if(AIR.on&&ptr.size===1){ACAM.yaw-=(e.clientX-p.x)*.008;ACAM.pitch=clamp(ACAM.pitch+(e.clientY-p.y)*.005,-.35,1.3);ACAM.idle=0}else if(AIR.on&&ptr.size===2){const o=[...ptr.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);ACAM.zoom=clamp(ACAM.zoom*d0/(d1||1),.45,2.6);ACAM.idle=0}else if(ptr.size===1){CAMO.yaw-=(e.clientX-p.x)*.008;CAMO.pitch=clamp(CAMO.pitch+(e.clientY-p.y)*.005,.08,1.25)}else if(ptr.size===2){const o=[...ptr.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);CAMO.dist=clamp(CAMO.dist*d0/(d1||1),6,40)}p.x=e.clientX;p.y=e.clientY;CAMO.idle=0});
 const upP=e=>{ptr.delete(e.pointerId)};addEventListener('pointerup',upP);addEventListener('pointercancel',upP);
-cv.addEventListener('wheel',e=>{CAMO.dist=clamp(CAMO.dist*(1+e.deltaY*.001),6,40);CAMO.idle=0},{passive:true});
+cv.addEventListener('wheel',e=>{if(AIR.on){ACAM.zoom=clamp(ACAM.zoom*(1+e.deltaY*.001),.45,2.6);ACAM.idle=0;return}CAMO.dist=clamp(CAMO.dist*(1+e.deltaY*.001),6,40);CAMO.idle=0},{passive:true});
 // ---------- sound ----------
 const SND=(()=>{let ctx=null,master=null,engBus=null,fxBus=null,ambBus=null,eng=null,road=null,wind=null,amb=null,prof=null,lastShift=0,gearRpm=0;
  const S0=()=>ST.set||{};
@@ -650,7 +650,7 @@ function x2Btn(id,amt,onDone){const e=$(id);if(!e)return;if(!(amt>0)){e.remove()
  e.onclick=()=>{e.disabled=true;showAd('reward',ok=>{if(ok){ST.coins+=amt;save();updHud();SND.coin();toast('🎬 +'+amt+' 🪙');e.textContent='✅ x2';onDone&&onDone()}else{e.disabled=false;toast(LL('Reklam yüklenemedi, sonra dene','Ad failed, try later'))}})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!ADS.on&&$('pauseB'))$('pauseB').onclick()});
 adInit();
-{const CN=[['Takip','Chase'],['Uzak takip','Far chase'],['Kokpit','Cockpit'],['Kanat','Wing'],['Sinematik','Cinematic']];$('camB').onclick=e=>{e.stopPropagation();ST.set.airCam=((ST.set.airCam|0)+1)%CN.length;save();toast('🎥 '+LL(...CN[ST.set.airCam]))}}
+{const CN=[['Takip','Chase'],['Uzak takip','Far chase'],['Kanat','Wing'],['Sinematik','Cinematic']];$('camB').onclick=e=>{e.stopPropagation();ST.set.airCam=(((ST.set.airCam|0)%4)+1)%CN.length;ACAM.yaw=0;ACAM.pitch=.2;save();toast('🎥 '+LL(...CN[ST.set.airCam])+' · '+LL('ekranı sürükle: açı, iki parmak: yakınlaştır','drag to look around, pinch to zoom'))}}
 
 // ---------- hud ----------
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1700)}
@@ -811,7 +811,7 @@ async function startAir(from,to){AIR.from=from;AIR.to=to;const km=kmBetween(from
  if(!AIR.pmodel)AIR.pmodel=await ldM('models/v_plane.json');$('menu').classList.add('hide');$('hud').classList.remove('hide');
  world.visible=false;for(const c of traffic)c.obj.visible=false;if(pedMesh)pedMesh.forEach(m=>m.visible=false);RIGPOOL.forEach(r=>r.h.visible=false);van.grp.visible=false;if(mk)mk.visible=false;if(depotMk)depotMk.visible=false;
  S.fog=new THREE.Fog(new THREE.Color('#cfdbe6'),1500,6500);S.background=new THREE.Color('#cfdbe6');if(!SKY)makeSky();SKY.material.uniforms.top.value.set('#3f7fc4').convertSRGBToLinear();SKY.material.uniforms.hor.value.set('#d4e0ea').convertSRGBToLinear();cam.far=9000;cam.updateProjectionMatrix();buildAirWorld();if(AIR.plane)S.remove(AIR.plane);AIR.plane=planeModel();S.add(AIR.plane);
- $('camB').classList.remove('hide');$('cH').classList.add('hide');AIR.x=0;AIR.z=900;AIR.y=0;AIR.yaw=0;AIR.pitch=0;AIR.roll=0;AIR.v=0;AIR.vy=0;AIR.phase='ground';AIR.ri=0;AIR.got=0;AIR.t=0;AIR.crash=0;AIR.on=true;game=true;SND.setVehicle('plane');
+ $('camB').classList.remove('hide');ACAM.yaw=0;ACAM.pitch=.2;ACAM.zoom=1;ACAM.idle=9;if(!ST.set.camHint){ST.set.camHint=1;save();setTimeout(()=>toast('🎥 '+LL('Ekranı sürükleyerek kamera açısını ayarla','Drag the screen to move the camera')),5200)}$('cH').classList.add('hide');AIR.x=0;AIR.z=900;AIR.y=0;AIR.yaw=0;AIR.pitch=0;AIR.roll=0;AIR.v=0;AIR.vy=0;AIR.phase='ground';AIR.ri=0;AIR.got=0;AIR.t=0;AIR.crash=0;AIR.on=true;game=true;SND.setVehicle('plane');
  job.time=Math.round(AIR.D/70+60);$('hBox').textContent='📦 '+LL('Hava','Air');toast('✈️ '+LL('▲ basılı tut: hızlan ve kalk!','Hold ▲ to accelerate and take off!'))}
 function endAir(win,msg){setTimeout(layoutHud,50);$('camB').classList.add('hide');$('cH').classList.remove('hide');AIR.on=false;AIR._md=null;$('cG').textContent='▲';$('cB').textContent='⏴';game=false;SND.mute();const b=$('mbox');let stars=0,earn=0;if(win){const vs=Math.abs(AIR.touchVy||0);stars=vs<2.5?3:vs<5?2:1;earn=Math.round(AIR.pay*(1+.12*AIR.got)*[0,.8,1,1.3][stars]);ST.coins+=earn;ST.xp+=20+10*stars;save()}
  b.innerHTML=`<h2>${win?'🛬 '+LL('Teslim edildi!','Delivered!'):'💥 '+(msg||LL('Uçuş başarısız','Flight failed'))}</h2>${win?`<div style="font-size:22px">${'⭐'.repeat(stars)}</div><div style="margin:6px 0">${LL('Halkalar','Rings')}: <b>${AIR.got}/${AIR.rings.length}</b> · ${LL('Kazanç','Earned')}: <b>🪙 ${earn}</b></div>`:''}
@@ -836,16 +836,15 @@ function airTick(dt,t){const A=AIR;if(!A.plane||!game)return;const climb=IN.g?1:
  const r=A.rings[A.ri];if(r){const dx=A.x-r.position.x,dy=A.y+6-r.position.y,dz=A.z-r.position.z;if(Math.abs(dz)<8){if(Math.hypot(dx,dy)<28){A.got++;SND.coin();toast('⭕ '+LL('Halka','Ring')+' '+A.got+'/'+A.rings.length+' +6s');job.time+=6;r.material.color.set('#3aff7a');r.material.emissive.set('#00c040')}else r.material.opacity=.25;A.ri++}else if(A.z<r.position.z-20){r.material.opacity=.25;A.ri++}}
  A.rings.forEach((q,i)=>{q.rotation.z=t*.6+i});if(AIR.sock)AIR.sock.rotation.x=Math.sin(t*1.3)*.15;
  _ae.set(A.pitch,A.yaw,A.roll,'YXZ');A.plane.quaternion.setFromEuler(_ae);A.plane.position.set(A.x,A.y+(A.phase==='crash'?0:0),A.z);
- // kamera (modlar: 0 takip, 1 uzak takip, 2 kokpit, 3 kanat, 4 sinematik)
- const cm=ST.set.airCam|0,_pq=A.plane.quaternion;let want,look;
- if(cm===2){want=new THREE.Vector3(0,7.2,-37.5).applyQuaternion(_pq).add(A.plane.position);look=new THREE.Vector3(0,4,-400).applyQuaternion(_pq).add(A.plane.position)}
- else if(cm===3){want=new THREE.Vector3(19,7.5,9).applyQuaternion(_pq).add(A.plane.position);look=new THREE.Vector3(0,3,-60).applyQuaternion(_pq).add(A.plane.position)}
- else if(cm===4){const ang=A.t*.18;want=new THREE.Vector3(A.x+Math.sin(ang)*95,A.y+18+Math.sin(A.t*.3)*8,A.z+Math.cos(ang)*95);look=new THREE.Vector3(A.x,A.y+5,A.z)}
- else{const far=cm===1;const back=new THREE.Vector3(0,far?24:14,far?135:72).applyQuaternion(_aq.setFromEuler(new THREE.Euler(A.pitch*.5,A.yaw,A.roll*.25,'YXZ')));want=new THREE.Vector3(A.x,A.y,A.z).add(back);look=new THREE.Vector3(A.x-Math.sin(A.yaw)*30,A.y+8,A.z-Math.cos(A.yaw)*30)}
- want.y=Math.max(want.y,terrH(want.x,want.z)+(cm===2?1:6));
- if(A.t<.1||A._cm!==cm){camPos.copy(want);A._cm=cm}else camPos.lerp(want,Math.min(1,dt*(cm===2||cm===3?12:3)));cam.position.copy(camPos);
- if(cm===2||cm===3){cam.up.set(0,1,0).applyQuaternion(_pq)}else cam.up.set(0,1,0);cam.lookAt(look);
- {const fov=(cm===2?72:cam.aspect<1.5?68:58)+(A.phase==='air'?Math.min(8,Math.max(0,(A.v-80)*.12)):0);if(Math.abs(cam.fov-fov)>.05){cam.fov=lerp(cam.fov,fov,Math.min(1,dt*2));cam.updateProjectionMatrix()}}
+ // kamera (modlar: 0 takip, 1 uzak takip, 2 kanat, 3 sinematik) — ekranı sürükle: açı, iki parmak: yakınlaştır
+ const cm=(ST.set.airCam|0)%4,_pq=A.plane.quaternion;let want,look;ACAM.idle+=dt;
+ if(cm===2){want=new THREE.Vector3(24,9,14).applyQuaternion(_pq).add(A.plane.position);look=new THREE.Vector3(0,4,-70).applyQuaternion(_pq).add(A.plane.position)}
+ else if(cm===3){const ang=A.t*.18+ACAM.yaw;want=new THREE.Vector3(A.x+Math.sin(ang)*105*ACAM.zoom,A.y+18+Math.sin(A.t*.3)*8,A.z+Math.cos(ang)*105*ACAM.zoom);look=new THREE.Vector3(A.x,A.y+5,A.z)}
+ else{if(ACAM.idle>5){ACAM.yaw*=1-Math.min(1,dt*.8)}const d=(cm===1?140:78)*ACAM.zoom,py=ACAM.pitch,yw=A.yaw+ACAM.yaw;want=new THREE.Vector3(A.x+Math.sin(yw)*Math.cos(py)*d,A.y+8+Math.sin(py)*d,A.z+Math.cos(yw)*Math.cos(py)*d);look=new THREE.Vector3(A.x-Math.sin(A.yaw)*(ACAM.idle<5?0:25),A.y+7,A.z-Math.cos(A.yaw)*(ACAM.idle<5?0:25))}
+ want.y=Math.max(want.y,terrH(want.x,want.z)+6);
+ if(A.t<.1||A._cm!==cm){camPos.copy(want);A._cm=cm}else camPos.lerp(want,Math.min(1,dt*(cm===2?12:ACAM.idle<.3?10:3)));cam.position.copy(camPos);
+ if(cm===2){cam.up.set(0,1,0).applyQuaternion(_pq)}else cam.up.set(0,1,0);cam.lookAt(look);
+ {const fov=(cam.aspect<1.5?68:58)+(A.phase==='air'?Math.min(8,Math.max(0,(A.v-80)*.12)):0);if(Math.abs(cam.fov-fov)>.05){cam.fov=lerp(cam.fov,fov,Math.min(1,dt*2));cam.updateProjectionMatrix()}}
  if(SKY){SKY.position.copy(cam.position);SKY.material.uniforms.tm.value=t}
  airFx(dt,t);
  sun.position.set(A.x+80,A.y+200,A.z+60);sun.target.position.set(A.x,A.y,A.z);
@@ -862,11 +861,11 @@ function planeFx(g,root){const b=new THREE.Box3().setFromObject(root),sz=b.getSi
  const sL=glow('#ffffff',9),sR=glow('#ffffff',9);sL.position.copy(L.position);sR.position.copy(Rr.position);const bea=glow('#ff3030',6);bea.position.set(0,sz.y*.62,-6);const bea2=glow('#ff3030',6);bea2.position.set(0,-.2,2);
  const land=glow('#fff6d8',10);land.position.set(0,1.5,-30);[L,Rr,tail,sL,sR,bea,bea2,land].forEach(o=>g.add(o));
  const gear=[];root.traverse(m=>{if(m.isMesh&&/^wheel$/.test(m.material&&m.material.name))gear.push(m)});
- g.userData.fx={sL,sR,bea,bea2,land,gear,tipL:new THREE.Vector3(-hx+1,wy,wz+1),tipR:new THREE.Vector3(hx-1,wy,wz+1)}}
+ g.userData.fx={sL,sR,Rr,bea,bea2,land,gear,tipL:new THREE.Vector3(-hx+1,wy,wz+1),tipR:new THREE.Vector3(hx-1,wy,wz+1)}}
 const TRAIL={pool:[],i:0,acc:0};
 function airFx(dt,t){const A=AIR;const fx=A.plane&&A.plane.userData.fx;if(!fx)return;
- const st=(t*1.1)%1;fx.sL.visible=fx.sR.visible=st<.06;fx.bea.material.opacity=fx.bea2.material.opacity=.4+.6*Math.max(0,Math.sin(t*6.3));
- const gearDown=A.phase!=='air'||A.y<70;for(const m of fx.gear)m.visible=gearDown;fx.land.visible=A.y<300&&A.phase!=='crash'&&(ST.set.airCam|0)!==2;
+ const st=(t*1.1)%1;fx.sL.visible=fx.sR.visible=st<.06;const wingCam=(ST.set.airCam|0)%4===2;if(wingCam)fx.sR.visible=false;fx.Rr.visible=!wingCam;fx.bea.material.opacity=fx.bea2.material.opacity=.4+.6*Math.max(0,Math.sin(t*6.3));
+ const gearDown=A.phase!=='air'||A.y<70;for(const m of fx.gear)m.visible=gearDown;fx.land.visible=A.y<300&&A.phase!=='crash';
  if(!TRAIL.pool.length){for(let i=0;i<70;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT,color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));s.visible=false;S.add(s);TRAIL.pool.push({s,age:9})}}
  TRAIL.acc+=dt;const emit=A.phase==='air'&&A.v>95&&A.y>40;while(TRAIL.acc>.05){TRAIL.acc-=.05;if(!emit)continue;for(const tip of [fx.tipL,fx.tipR]){const p=TRAIL.pool[TRAIL.i++%TRAIL.pool.length];p.s.position.copy(tip).applyMatrix4(A.plane.matrixWorld);p.age=0;p.s.visible=true}}
  for(const p of TRAIL.pool){if(p.age>=1.7){p.s.visible=false;continue}p.age+=dt;p.s.material.opacity=Math.max(0,.55*(1-p.age/1.7));p.s.scale.setScalar(1.2+p.age*3.5)}}
