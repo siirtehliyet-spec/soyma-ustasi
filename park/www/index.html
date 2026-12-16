@@ -34,7 +34,7 @@ body.adb #menu .mwrap{padding-bottom:58px}body.adb #gar .garp{bottom:60px;top:au
 /* VOICE: proud driving-school game, calm instructor tone, short Turkish lines
    IDEA: the exam ground seen like the course videos: drone view, painted lines, cones, instructor beside you
    PICTURE: full-screen live 3D sınav alanı behind every screen
-   COLOUR and TYPE: sign blue #0b57c6, road yellow #ffc21a, Lider red #e3262e on dark glass; Barlow Condensed + Barlow
+   COLOUR and TYPE: sign blue #0b57c6, road yellow #ffc21a, accent red #e3262e on dark glass; Barlow Condensed + Barlow
    LAYOUT: landscape game HUD: info top, instructor left, steering bottom-left, pedals bottom-right */
 :root{--blue:#0b57c6;--yel:#ffc21a;--red:#e3262e;--grn:#22c55e;--ink:#f4f6f8;--mut:#b7c0cc;--glass:rgba(14,18,24,.72);--line:rgba(255,255,255,.14);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -276,7 +276,7 @@ button{font:inherit;color:inherit}
 <div class="load" id="load">
  <div class="lroad"><i></i></div>
  <div class="in">
-  <div class="lsub">LİDER SÜRÜCÜ KURSU <span>sunar</span></div>
+  <div class="lsub">HOZAN ÇELEPKOLU <span>gururla sunar</span></div>
   <img src="logo.svg" alt="" class="llogo">
   <div class="ltitle"><b>Park</b> <em>Ustası</em> <small>3D</small></div>
   <div class="ltag">Direksiyon sınavına gerçek parkurlarda hazırlan</div>
@@ -294,8 +294,7 @@ button{font:inherit;color:inherit}
   <div class="brand">
    <div class="logo"><img src="logo.svg" alt="Park Ustası logosu"><h1>Park <b>Ustası</b><small>Direksiyon Sınavı 3D</small></h1></div>
    <p>Gerçek sınav parkurlarında, hocanın püf noktalarıyla adım adım öğren. Sonra sınav modunda komisyonun değerlendirme formuyla kendini dene.</p>
-   <div class="kurs"><i>L</i><span>Eğitim içeriği: <b>Lider Sürücü Kursu · Siirt</b></span></div>
-   <button class="igb pe" id="igBtn"><span class="igi"></span><span><b>Bizi Instagram'da takip et</b><small>@lidersurucukursu56 · sınav püf noktaları</small></span></button>
+   
   </div>
   <div class="mright">
    <div class="tabs">
@@ -329,7 +328,7 @@ button{font:inherit;color:inherit}
  <div><label>Saat ve hava</label><div class="seg" id="sTod"><button data-v="o">Öğle güneşi</button><button data-v="a">Akşam</button><button data-v="w">Yağmur sonrası</button></div></div>
  <div><label>Direksiyon hassasiyeti</label><div class="seg" id="sSens"><button data-v="d">Hassas (yavaş)</button><button data-v="n">Normal</button><button data-v="y">Hızlı</button></div></div>
  <div><label>Eğitim modunda yardım çizgileri</label><div class="seg" id="sGuide"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
- <p style="margin:0;font-size:12px;opacity:.6">Araç 3D modelleri: Daniel Zhabotinsky (Sketchfab) · CC BY 4.0</p>
+ <p style="margin:0;font-size:12px;opacity:.6">Araç 3D modelleri: Daniel Zhabotinsky, motosiklet: Sidra (Sketchfab) · CC BY 4.0</p>
  <div class="brow"><button class="btn yl" id="setClose">Tamam</button></div>
 </div></div>
 
@@ -338,7 +337,7 @@ button{font:inherit;color:inherit}
  <h2>Araç seç</h2>
  <h3>Gövde tipi</h3><div class="gbody" id="garBody"></div>
  <h3>Renk · <span id="garColName"></span></h3><div class="gcol" id="garCol"></div>
- <p class="gnote">Tüm araçlar sınavda aynı ölçülerle değerlendirilir. Aracı çevirmek için ekranı sürükle.<br><small style="opacity:.6">3D modeller: Daniel Zhabotinsky (Sketchfab) · CC BY 4.0</small></p>
+ <p class="gnote">Tüm araçlar sınavda aynı ölçülerle değerlendirilir. Aracı çevirmek için ekranı sürükle.<br><small style="opacity:.6">3D modeller: Daniel Zhabotinsky, Sidra (Sketchfab) · CC BY 4.0</small></p>
  <div class="brow"><button class="btn yl" id="garOk">Tamam</button></div>
 </div></div>
 <div class="scr" id="hud">

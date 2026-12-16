@@ -1,4 +1,4 @@
-/* Park Ustası 3D — Direksiyon Sınavı eğitim oyunu (Lider Sürücü Kursu) */
+/* Park Ustası 3D — Direksiyon Sınavı eğitim oyunu (Hozan Çelepkolu) */
 (function(){
 'use strict';
 const PI=Math.PI,TAU=PI*2;
@@ -9,7 +9,7 @@ const adiff=(a,b)=>{let d=(a-b)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d};
 const rnd=(()=>{let s=1234567;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}})();
 const TOD=(()=>{try{return localStorage.getItem('pu3tod2')||'a'}catch(e){return 'a'}})();
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const SET={body:(b=>['r2','fh','ng','kr','ls'].includes(b)?b:(LS.set('pu3body','r2'),'r2'))(LS.get('pu3body','r2')),color:(LS.get('pu3colv2','')?LS.get('pu3color','#1f5fd1'):(LS.set('pu3colv2','1'),LS.set('pu3color','#1f5fd1'),'#1f5fd1')),sens:LS.get('pu3sens','n'),voice:LS.get('pu3voice','1'),ctl:LS.get('pu3ctl','wheel'),cam:LS.get('pu3cam','chase'),gfx:LS.get('pu3gfx',/Android/i.test(navigator.userAgent)?'m':'h'),snd:LS.get('pu3snd','1'),guide:LS.get('pu3guide','1')};
+const SET={body:(b=>['r2','fh','ng','kr','ls'].includes(b)&&LS.get('pu3bodyv2','')?b:(LS.set('pu3bodyv2','1'),LS.set('pu3body','kr'),'kr'))(LS.get('pu3body','kr')),color:(LS.get('pu3colv3','')?LS.get('pu3color','#a30c14'):(LS.set('pu3colv3','1'),LS.set('pu3color','#a30c14'),'#a30c14')),sens:LS.get('pu3sens','n'),voice:LS.get('pu3voice','1'),ctl:LS.get('pu3ctl','wheel'),cam:LS.get('pu3cam','chase'),gfx:LS.get('pu3gfx',/Android/i.test(navigator.userAgent)?'m':'h'),snd:LS.get('pu3snd','1'),guide:LS.get('pu3guide','1')};
 const lbar=$('lbar'),lmsg=$('lmsg');
 const prog=(p,m)=>{lbar.style.width=(p*100|0)+'%';if(m)lmsg.textContent=m};
 
@@ -272,7 +272,7 @@ function buildWorld(){
  for(let i=0;i<28;i++){const a=i/28*TAU+rnd()*.2,r=760+rnd()*260;const h=70+rnd()*150,w=200+rnd()*200;const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,7,1),M(['#b39a72','#a48a63','#c2a97c','#9b8560'][i%4],{flatShading:true,roughness:1}));m.position.set(165+Math.cos(a)*r,h/2-4,210+Math.sin(a)*r);m.rotation.y=rnd()*TAU;add(m)}
  // aydınlatma direkleri
  for(const [x,z] of [[-2,30],[-2,90],[60,-2],[130,-2],[174,40],[174,110],[60,118],[130,118],[186,30],[186,110],[240,-2],[298,50],[240,114]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,9,8),fm);p.position.set(x,4.5,z);p.castShadow=true;add(p);box(.9,.18,.4,M('#dfe3e6',{emissive:'#555'}),x,9,z)}
- // Lider tabelası (logo)
+ // park alanı tabelası (logo)
  const bt=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.45});const bb=new THREE.Mesh(new THREE.PlaneGeometry(16,5),bt);bb.position.set(120,6.2,-6.4);add(bb);box(16.6,5.6,.3,M('#2b2f35'),120,6.2,-6.65);box(.4,6,.4,fm,114,3,-6.7);box(.4,6,.4,fm,126,3,-6.7);
  {const c=document.createElement('canvas');c.width=1024;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1024,320);g.fillStyle='#1557d6';g.fillRect(0,0,1024,26);tri(g,0,290,1024,30);puMark(g,46,118,140,false);g.fillStyle='#1557d6';g.font='800 62px "Barlow Condensed",Arial';g.textBaseline='middle';g.textAlign='left';g.fillText('SÜRÜŞ EĞİTİM PARKURU',52,246);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;bt.map=t;bt.needsUpdate=true}
@@ -337,7 +337,7 @@ function buildParkurlar(){
   GSTEP=[6];stopMarker(42.2,14.3,'PARALEL OL – DUR',id,'#22c55e');
   GSTEP=[8];guidePath([[41.8,15.4],[39.5,15.6],[37.4,16.5],[35.6,17.7],[33.4,18.3],[27,18.3]],id,'#a3e635');guideArrow(36.2,17.3,-PI/2-.45,id);guideArrow(30,18.3,-PI/2,id);guideText('SOLA SİNYAL · ÇIKIŞ',32,20.4,3.4,.7,PI,'#a3e635',id);GSTEP=null}
  bayEnd();
- // ---- L PARK (Lider şeması: yol + dik cep) ----
+ // ---- L PARK (yol + dik cep) ----
  bayBegin('lpark');
  const LY=MAT.yel;paint(64,15,100,15,LY,'lpark',true);paint(64,21,78,21,LY,'lpark',true);paint(81.4,21,100,21,LY,'lpark',true);
  paint(78,21,78,27.5,LY,'lpark',true);paint(81.4,21,81.4,27.5,LY,'lpark',true);paint(78,27.5,81.4,27.5,LY,'lpark',true);paint(64,18,74,18,MAT.wht,null,false,.12,.8);
@@ -436,12 +436,13 @@ function realify2(g,paint_,nPre){const pre=g.children.slice(0,nPre);for(const o 
  projDecals(g,m=>m.material===g.paintM,.66,.1,2.1,.53);
  g.real=true}
 /* ---- ek gerçekçi araçlar (Sketchfab CC-BY, sıkıştırılmış) ---- */
-const XCARS={fh:{f:'c_fairheaven',L:4.25},ng:{f:'c_negotiator',L:4.3},kr:{f:'c_kiri',L:4.2},ls:{f:'c_lasley',L:3.75}};const XREAL={};
+// Tüm gövdeler fizik aracıyla (3,86 m) aynı boya ölçeklenir: parkur talimatları (ayna/duba hizaları) her araçta aynı noktaya denk gelir
+const XCARS={fh:{f:'c_fairheaven',L:4.2},ng:{f:'c_negotiator',L:4.2},kr:{f:'c_kiri',L:4.2},ls:{f:'c_lasley',L:4.2}};const XREAL={};
 function xbox(o){const b=new THREE.Box3();o.traverse(m=>{if(m.isMesh&&m.visible)b.expandByObject(m)});return b}
 function loadX(k){if(XREAL[k]||!XCARS[k]||!THREE.GLTFLoader)return;XREAL[k]='loading';new THREE.GLTFLoader().load('models/'+XCARS[k].f+'.glb',gl=>{const sc=gl.scene;const root=new THREE.Group();root.add(sc);root.updateMatrixWorld(true);
  let b=xbox(root),sz=b.getSize(new THREE.Vector3());if(sz.x>sz.z)sc.rotation.y=PI/2;root.updateMatrixWorld(true);
  let hz=0,hn=0;sc.traverse(m=>{if(m.isMesh&&/Headlights_UCB_Lights_and_Glass_0|_Headlights_/.test(m.name)&&!/Glass_UCB/.test(m.name)){hz+=xbox(m).getCenter(new THREE.Vector3()).z;hn++}});if(hn&&hz/hn>0){sc.rotation.y+=PI;root.updateMatrixWorld(true)}
- b=xbox(root);sz=b.getSize(new THREE.Vector3());root.scale.setScalar(XCARS[k].L/sz.z);root.updateMatrixWorld(true);b=xbox(root);const c=b.getCenter(new THREE.Vector3());root.position.set(-c.x,-b.min.y,-c.z);root.updateMatrixWorld(true);
+ b=xbox(root);sz=b.getSize(new THREE.Vector3());{const u=XCARS[k].L/sz.z,wx=Math.min(u,1.76/sz.x);root.scale.set(wx,u,u)}root.updateMatrixWorld(true);b=xbox(root);const c=b.getCenter(new THREE.Vector3());root.position.set(-c.x,-b.min.y,-c.z);root.updateMatrixWorld(true);
  XREAL[k]=root;if(SET.body===k){rebuildCar();if(state.mode==='garage')renderGar()}},undefined,()=>{XREAL[k]=null})}
 function splitX(m){const g0=m.geometry.index?m.geometry.toNonIndexed():m.geometry;const pa=g0.attributes.position,n=pa.count/3;const sides=[[],[]];const v=new THREE.Vector3();
  for(let t=0;t<n;t++){let x=0;for(let j=0;j<3;j++){v.fromBufferAttribute(pa,t*3+j).applyMatrix4(m.matrixWorld);x+=v.x}sides[x<0?0:1].push(t)}
@@ -743,6 +744,7 @@ function makeMoto(){
  g.tail=new THREE.MeshStandardMaterial({color:'#7a0b10',emissive:'#ff1a1a',emissiveIntensity:.35});const tl=new THREE.Mesh(new THREE.BoxGeometry(.14,.05,.03),g.tail);tl.position.set(0,.9,.97);lean.add(tl);
  g.ind=[[],[]];for(const sx of [-1,1])for(const z of [-.35,.95]){const m=new THREE.MeshStandardMaterial({color:'#5a3a00',emissive:'#000'});const b=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),m);b.position.set(sx*.13,z<0?.95:.88,z);lean.add(b);g.ind[sx<0?0:1].push(m)}
  g.rev=new THREE.MeshStandardMaterial({color:'#333'});
+ g.procN=lean.children.length;
  // sürücü
  const suit=M('#1e2a38',{roughness:.8}),jk=M('#e3262e',{roughness:.7});
  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.17,.15,.62,12),jk);torso.position.set(0,1.28,.28);torso.rotation.x=-.45;torso.castShadow=true;lean.add(torso);
@@ -753,6 +755,16 @@ function makeMoto(){
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.3),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false,opacity:.5}));sh.rotation.x=-PI/2;sh.position.y=.02;g.add(sh);
  return g}
 
+/* gerçek 3D motosiklet modeli (Sketchfab CC-BY: Sidra) — prosedürel gövdenin yerine geçer, sürücü korunur */
+function loadMoto3D(g){if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load('models/pu3_moto.glb',gl=>{try{const sc=gl.scene;const b2=sc.getObjectByName('Body_003');if(b2&&b2.parent)b2.parent.remove(b2);
+ const Rt=new THREE.Group();Rt.add(sc);Rt.rotation.y=PI;Rt.updateMatrixWorld(true);const wf=sc.getObjectByName('Wheel_F'),wb=sc.getObjectByName('Wheel_B'),stn=sc.getObjectByName('Steer');if(!wf||!wb||!stn)return;
+ const cen=o=>new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());let F=cen(wf),B=cen(wb);const s_=MOTO.WB/Math.abs(F.z-B.z);Rt.scale.setScalar(s_);Rt.updateMatrixWorld(true);F=cen(wf);B=cen(wb);
+ Rt.position.set(-(F.x+B.x)/2,.34-(F.y+B.y)/2,-(F.z+B.z)/2);const lean=g.lean;
+ for(let i=0;i<g.procN;i++){const o=lean.children[i];o.traverse(m=>{if(m.isMesh&&!g.ind.some(a=>a.includes(m.material))&&m.material!==g.tail)m.visible=false})}
+ lean.add(Rt);lean.updateMatrixWorld(true);F=cen(wf);B=cen(wb);const toL=v=>lean.worldToLocal(v.clone());
+ const sp=new THREE.Group();sp.position.copy(toL(F));lean.add(sp);lean.updateMatrixWorld(true);sp.attach(stn);const fs=new THREE.Group();fs.position.copy(sp.worldToLocal(F.clone()));sp.add(fs);sp.updateMatrixWorld(true);fs.attach(wf);
+ const rs=new THREE.Group();rs.position.copy(toL(B));lean.add(rs);lean.updateMatrixWorld(true);rs.attach(wb);
+ sc.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});g.wheels=[fs,rs];g.fwheels=[sp];g.real=true}catch(e){console.warn('moto3d',e)}},undefined,()=>{})}
 /* =================== AUDIO =================== */
 const AU={ctx:null,on:SET.snd==='1'};const volSfx=()=>+LS.get('pu3sfxv','45')/100,volVox=()=>+LS.get('pu3voxv','100')/100*1.6;
 function applyVol(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.sfx.gain.setTargetAtTime(volSfx(),t,.05);AU.vox.gain.setTargetAtTime(volVox(),t,.05)}const BUF={};
@@ -788,7 +800,7 @@ fetch('snd/v/list.json').then(r=>r.ok?r.json():[]).then(a=>{VOSET=new Set(a)}).c
 function voStop(){try{if(voSrc){voSrc.stop();voSrc=null}}catch(e){}try{TTS&&TTS.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function voPlay(h){const go=b=>{voStop();if(!AU.ctx)return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();g.gain.value=1;s.buffer=b;s.connect(g);g.connect(AU.vox||AU.ctx.destination);s.start();voSrc=s};
  if(VOBUF[h])return go(VOBUF[h]);fetch('snd/v/'+h+'.mp3').then(r=>r.arrayBuffer()).then(ab=>AU.ctx.decodeAudioData(ab)).then(b=>{VOBUF[h]=b;go(b)}).catch(()=>{})}
-let spkT=0;function speak(t){if(SET.voice!=='1'||!AU.on)return;t=ttsClean(t);if(!t)return;{const h=VOH(t);if(VOSET&&VOSET.has(h)&&AU.ctx){voPlay(h);return}if(HV[state.veh])return}
+let spkT=0;function speak(t){if(SET.voice!=='1'||!AU.on)return;t=ttsClean(t);if(!t)return;{const h=VOH(t);if(VOSET&&VOSET.has(h)&&AU.ctx){voPlay(h);return}}
  if(TTS){try{TTS.stop().catch(()=>{}).finally(()=>TTS.speak({text:t,lang:'tr-TR',rate:1.0,pitch:1.0,volume:Math.min(1,volVox()/1.6),category:'playback'}).catch(()=>{}))}catch(e){}return}
  try{if(!window.speechSynthesis)return;const ss=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trVoice)u.voice=trVoice;u.rate=.98;u.pitch=1;ss.speak(u)};clearTimeout(spkT);if(ss.speaking||ss.pending){ss.cancel();spkT=setTimeout(go,120)}else go()}catch(e){}}
 /* =================== DURUM =================== */
@@ -797,7 +809,7 @@ const IN={gas:0,brk:0,l:0,r:0,wheel:0};
 let V=null; // aktif araç durumu
 let E=null; // hatalar
 const carObj={car:null,moto:null,hv:{}};
-const BODIES=[['r2','Spor coupe','Gerçek 3D model, hafif ve hızlı'],['fh','Klasik sedan','80ler aile arabası, rahat sürüş'],['ng','Uzun sedan','Uzun gövde, parkı zorlaştırır'],['kr','Sportif sedan','80ler sportif, dengeli'],['ls','Klasik mini','Kısa ve çevik, dar alanda kolay']];
+const BODIES=[['kr','Sportif sedan','Dengeli ve şık, başlangıç aracı'],['r2','Spor coupe','Modern ve güçlü görünüm'],['fh','Klasik sedan','Rahat aile arabası'],['ng','Lüks sedan','Ağırbaşlı klasik gövde'],['ls','Klasik hatchback','Sevimli retro tasarım']];
 const COLORS=[['#a30c14','Kırmızı'],['#eceff1','Beyaz'],['#15171a','Siyah'],['#8d949b','Gümüş'],['#1f4fa3','Mavi'],['#d9661a','Turuncu']];
 function rebuildCar(){const o=carObj.car,vis=o?o.visible:true;if(o){scene.remove(o)}carObj.car=makeCar(SET.color,true,SET.body);carObj.car.scale.setScalar(CARK);carObj.car.visible=vis;scene.add(carObj.car);if(carObj.car.signZ!=null)seatSign(carObj.car,carObj.car.signZ);if(V)syncVeh(0)}
 const GPOS=[128,0,37];let garT=0;
@@ -842,17 +854,23 @@ function hvLevels(){const out=[];
    ist:'Yönetmelik (md. 34/2-ç): '+(veh==='tir'?'CE sınıfında park, römork (dorse) takılı olarak yapılır. Cep '+G.Ls+' m uzunluğunda':'İki araç ya da koniler arasındaki cep aracın 1,5 katı uzunluğunda ('+G.Ls+' m)')+' ve aracın genişliğinden 50 cm geniştir ('+G.Ws+' m). Kaldırıma mesafe en fazla 50 cm olmalı; cebe tek hamlede girip en fazla iki hamlede park etmelisin.',
    tips:['Sağa sinyal ver, aynadan kontrol et; aracın arkası öndeki konilerin 1–2 m ilerisine gelince dur.','Geri vitese tak; direksiyonu sağa çevirip aracın arkasını cebe sok.'+(veh==='tir'?' Dorsede direksiyon ters çalışır: dorsenin arkası sağa gitsin istiyorsan önce direksiyonu sola çevir.':''),'Araç cebe yaklaşık 45° girince direksiyonu sola çevir, cebe paralel ol.','Kaldırıma 50 cm’den yakın, konilere değmeden dur; el frenini çek.'],
    errs:[['r','Koniye, araca veya kaldırıma çarpmak'],['y','İkiden fazla hamle, sinyal vermemek'],['b','Kaldırıma 50 cm’den uzak durmak']],
-   setup(L){L.ex=0},tick(L){if(L.si===4&&!V.hb&&V.v>.3&&!L.exitChk){L.exitChk=1;if(V.sig!==-1&&!L.exSig)err('y','kalkis_sinyal',true)}if(L.si===4&&V.sig===-1)L.exSig=1},
+   setup(L){L.ex=0;L.exI=L.steps.findIndex(s=>s.exit)},tick(L){if(L.si===L.exI&&!V.hb&&V.v>.3&&!L.exitChk){L.exitChk=1;if(V.sig!==-1&&!L.exSig)err('y','kalkis_sinyal',true)}if(L.si===L.exI&&V.sig===-1)L.exSig=1},
    meter(L){const cs=corners(V);const g=P.zc-Math.max(...cs.map(q=>q[1]));return (Math.max(...cs.map(q=>q[1]))>P.zs?'Kaldırıma<b>'+(Math.max(0,g)*100|0)+' cm</b>':'Hız<b>'+(kmh()|0)+' km/sa</b>')+'Hamle '+(L.moves||0)+'/2'},
    steps:[
     {t:'Sağa sinyal ver ve ileri çık: aracın arkası cebin önündeki koniyi 1–2 m geçince dur.',x:'Sarı işaret durma yerini gösterir.',ok:()=>stopped()&&V.sigUsed[1]&&rearX()>P.x2-1&&rearX()<P.x2+8},
     {t:'Geri vitese tak ve aynalardan kontrol et.',x:'Ayna düğmesine dokun.',ok:()=>V.gear==='R'},
-    {t:'Geri geri cebe gir ve kaldırıma paralel dur (kaldırıma en fazla 50 cm).',x:'Sağ aynadan kaldırımı ve arkadaki koniyi izle.',mirror:1,
+    ...(veh==='tir'?[
+     {t:'Direksiyonu önce sola kır ve yavaşça geri gel; dorsenin arkası cebe doğru dönsün. Sol aynada dorse cebin arkasındaki koniye yönelince dur.',x:'Dorse cebe yaklaşık 30° açıyla dönmüş olmalı. Dorsede direksiyon ters çalışır.',mirror:'L',ok:L=>stopped()&&V.gear==='R'&&Math.abs(adiff(V.b,PI/2))*180/PI>=22&&V.odo-L.so>1}
+    ]:[
+     {t:'Direksiyonu tam sağa kır ve yavaşça geri gel; sol aynada cebin arkasındaki koniyi görünce dur.',x:'Araç cebe yaklaşık 35° açıyla girmiş olmalı.',mirror:'L',ok:L=>stopped()&&V.gear==='R'&&dev(PI/2)>=28&&V.odo-L.so>1},
+     {t:'Direksiyonu düzelt ve düz geri gel; aracın arka köşesi kaldırıma yaklaşınca dur.',x:'Sağ aynada kaldırım ile arka teker arasındaki boşluğu izle.',mirror:1,ok:L=>stopped()&&Math.abs(V.st)<.15&&V.odo-L.so>1.2&&Math.max(...corners(V).map(q=>q[1]))>P.zs+.6}
+    ]),
+    {t:veh==='tir'?'Direksiyonu sağa çevirerek dorseyi takip et; dorse ve çekici kaldırıma paralel olunca dur (kaldırıma en fazla 50 cm).':'Direksiyonu tam sola kır; sağ aynada kaldırım düz bir çizgi olunca dur. Araç kaldırıma paralel, en fazla 50 cm.',x:'Sağ aynadan kaldırımı ve arkadaki koniyi izle.',mirror:1,
      reach:()=>{const cs=corners(V);return stopped()&&dev(PI/2)<5&&cs.every(q=>q[0]>=P.x1-.05&&q[0]<=P.x2+.05&&q[1]>=P.zs-.1&&q[1]<=P.zc)},
      ok:()=>{const cs=corners(V);return stopped()&&dev(PI/2)<5&&cs.every(q=>q[0]>=P.x1-.05&&q[0]<=P.x2+.05&&q[1]>=P.zs-.1&&q[1]<=P.zc)},
      done:()=>{const g=P.zc-Math.max(...corners(V).map(q=>q[1]));if(g>.5)err('b','kaldirim_uzak',true)}},
     {t:'El frenini çek. Park tamam.',ok:()=>V.hb},
-    {t:'Sola sinyal ver, el frenini indir, aynadan kontrol et ve cepten çık.',x:'Önce aracın önünü yola çevir; arka köşe koniye ve kaldırıma sürtmesin.',ok:()=>!V.hb&&corners(V).every(q=>q[1]<P.zs-.05)&&dev(PI/2)<14&&frontX()>P.x2+4},
+    {t:'Sola sinyal ver, el frenini indir, aynadan kontrol et ve cepten çık.',exit:1,x:'Önce aracın önünü yola çevir; arka köşe koniye ve kaldırıma sürtmesin.',ok:()=>!V.hb&&corners(V).every(q=>q[1]<P.zs-.05)&&dev(PI/2)<14&&frontX()>P.x2+4},
     {t:'Şeridinde ilerle ve dur.',ok:()=>stopped()&&frontX()<99,stop:1}]});
   // 2) 25 M GERİ
   out.push({id:p+'geri',veh,name:'25 m geri gitme',icon:'geri',d:'Şerit ihlali yapmadan 25 metre geri git.',start:[Gr.front-G.d.FR,Gr.zc,PI/2],focus:[Gr.rear0-12,Gr.zc,30],area:[[107,Gr.zc-Gr.w/2,177,Gr.zc+Gr.w/2]],
@@ -1211,7 +1229,7 @@ function initScene(){
  hemi=new THREE.HemisphereLight(TOD==='a'?'#ffd7b8':'#dceeff','#6f6450',TOD==='w'?.45:.25);scene.add(hemi);
  sun=new THREE.DirectionalLight(TOD==='a'?'#ffb070':'#fff1dc',TOD==='a'?1.75:TOD==='w'?1.3:2.1);sun.position.set(40,60,20);sun.castShadow=SET.gfx!=='l';const sz=SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?2048:4096):SET.gfx==='m'?2048:1024;sun.shadow.mapSize.set(sz,sz);
  Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:200});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
- carObj.car=makeCar(SET.color,true,SET.body);carObj.car.scale.setScalar(CARK);scene.add(carObj.car);if(carObj.car.signZ!=null)seatSign(carObj.car,carObj.car.signZ);carObj.moto=makeMoto();scene.add(carObj.moto);carObj.moto.visible=false;carObj.hv={truck:makeTractor(),bus:makeBus(),tir:makeTractor(),trailer:makeTrailer()};for(const k in carObj.hv){scene.add(carObj.hv[k]);carObj.hv[k].visible=false}
+ carObj.car=makeCar(SET.color,true,SET.body);carObj.car.scale.setScalar(CARK);scene.add(carObj.car);if(carObj.car.signZ!=null)seatSign(carObj.car,carObj.car.signZ);carObj.moto=makeMoto();loadMoto3D(carObj.moto);scene.add(carObj.moto);carObj.moto.visible=false;carObj.hv={truck:makeTractor(),bus:makeBus(),tir:makeTractor(),trailer:makeTrailer()};for(const k in carObj.hv){scene.add(carObj.hv[k]);carObj.hv[k].visible=false}
  // hayalet hedef araç
  ghost=new THREE.Group();ghost.scale.setScalar(CARK);const gm=new THREE.MeshBasicMaterial({color:'#22c55e',transparent:true,opacity:.28,depthWrite:false});
  const gb=new THREE.Mesh(new THREE.BoxGeometry(1.74,.75,4.05),gm);gb.position.y=.62;ghost.add(gb);const gc=new THREE.Mesh(new THREE.BoxGeometry(1.4,.45,2.4),gm);gc.position.set(0,1.2,.3);ghost.add(gc);
@@ -1279,7 +1297,7 @@ function startLevel(){state.hoodOpen=state.trunkOpen=false;ORB.yaw=0;ORB.pitch=0
 function snap(){return {x:V.x,z:V.z,a:V.a,rx:V.rx,rz:V.rz,st:V.st,gear:V.gear}}
 function eduStop(key){state.run=false;const ex=EXPL[key]||['',''];speak(ex[0]+'. '+ex[1]);
  $('resIn').innerHTML=`<div><span class="tag sv">KIRMIZI HATA</span><h2 style="margin-top:10px">${ex[0]}</h2><p>Sınavda bu hata sınavı bitirirdi.</p><h3>Hoca diyor ki</h3><p>${ex[1]}</p></div>
- <div><h3>Ne yapmak istersin?</h3><div class="brow" style="flex-direction:column;align-items:stretch"><button class="btn yl" id="rCont">Son güvenli konumdan devam et</button><button class="btn" id="rRe">Parkuru baştan başlat</button><button class="btn" id="rMenu">Menü</button></div><button class="igl pe" onclick="PU.ig()"><span class="igi"></span>Daha fazla püf noktası için <b>@lidersurucukursu56</b>'yı takip et</button></div>`;
+ <div><h3>Ne yapmak istersin?</h3><div class="brow" style="flex-direction:column;align-items:stretch"><button class="btn yl" id="rCont">Son güvenli konumdan devam et</button><button class="btn" id="rRe">Parkuru baştan başlat</button><button class="btn" id="rMenu">Menü</button></div></div>`;
  show('res');$('rCont').onclick=()=>{const s=V.snap;Object.assign(V,s,{v:0});E.r=E.r.filter(e=>e.key!==key);delete E.keys[key];updErr();state.run=true;show('hud');last=performance.now()};
  $('rRe').onclick=()=>openBrief(state.lvl.id);$('rMenu').onclick=()=>toMenu()}
 function finish(pass){if(!state.run&&state.mode!=='play')return;state.run=false;state.mode='result';setTimeout(AD.levelDone,0);const L=state.lvl;
@@ -1457,7 +1475,7 @@ const AD=(()=>{const C=window.Capacitor,AM=C&&C.Plugins&&C.Plugins.AdMob;const p
  function levelDone(){done++;const now=Date.now();if(!ok||!ready||done%3||now-t0<180000||now-last<120000)return;last=now;ready=false;setTimeout(()=>AM.showInterstitial().catch(()=>{}).then(()=>setTimeout(prep,1500)),900)}
  return {init,sync,levelDone}})();
 /* =================== GİRİŞLER =================== */
-$('garBtn').onclick=()=>openGarage();$('igBtn').onclick=openIG;
+$('garBtn').onclick=()=>openGarage();if($('igBtn'))$('igBtn').onclick=openIG;
 $('garBody').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;SET.body=b.dataset.b;LS.set('pu3body',SET.body);rebuildCar();renderGar()};
 $('garCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;SET.color=b.dataset.c;LS.set('pu3color',SET.color);rebuildCar();renderGar()};
 $('garOk').onclick=()=>{toMenu()};
