@@ -363,7 +363,7 @@ function buildParkurlar(){
  // ---- U DÖNÜŞÜ ----
  bayBegin('udonus');
  paint(108,10,108,40,MAT.yel,'udonus',true);paint(116,10,116,40,MAT.yel,'udonus',true);paint(108,10,116,10,MAT.yel,'udonus',true);paint(112,21.4,112,40,MAT.wht,null,false,.12,1);
- for(const [x,z] of [[108,10],[116,10],[108,19],[116,19],[112,30],[112,34],[112,38]])cone(x,z,'udonus');
+ for(const [x,z] of [[108,10],[116,10],[108,19],[116,19],[112,26],[112,30],[112,32.5],[112,34],[112,38]])cone(x,z,'udonus');
  decal('8 m',112,11.3,2,1,0,'#ffc21a');decal('9 m',109.4,14.5,2,1,PI/2,'#ffc21a');
  bayEnd();
  // ---- ANİ FREN ----
