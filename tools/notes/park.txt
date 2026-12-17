@@ -6,6 +6,6 @@ External services: Google AdMob (Google Mobile Ads SDK) is the only third-party 
 
 Regional differences: None. The app functions identically in all regions.
 
-Third-party material: Course designs, cars and logos are original content made for this app; no real brands are used. The motorcycle 3D model is "Motorcycle" by Sidra on Sketchfab, licensed CC BY 4.0, credited in the app's Settings/credits screen.
+Third-party material: Course designs, cars and logos are original content made for this app; no real brands are used. The motorcycle 3D model is by Sidra on Sketchfab, licensed CC BY 4.0, credited in the app's Settings/credits screen.
 
 In-App Purchase: None. All levels are free.
