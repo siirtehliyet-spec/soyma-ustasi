@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import Capacitor
 import VisionKit
+import AVFoundation
 
 @objc(DocScannerPlugin)
 public class DocScannerPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCameraViewControllerDelegate {
@@ -19,11 +20,23 @@ public class DocScannerPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCameraView
 
     @objc func scan(_ call: CAPPluginCall) {
         guard VNDocumentCameraViewController.isSupported else { call.reject("unsupported"); return }
-        pending = call
-        DispatchQueue.main.async {
-            let vc = VNDocumentCameraViewController()
-            vc.delegate = self
-            self.bridge?.viewController?.present(vc, animated: true)
+        let go = {
+            DispatchQueue.main.async {
+                guard let host = self.bridge?.viewController else { call.reject("no_view"); return }
+                var top: UIViewController = host
+                while let p = top.presentedViewController { top = p }
+                self.pending = call
+                let vc = VNDocumentCameraViewController()
+                vc.delegate = self
+                vc.modalPresentationStyle = .fullScreen
+                top.present(vc, animated: true)
+            }
+        }
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: go()
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { ok in if ok { go() } else { call.reject("camera_denied") } }
+        default: call.reject("camera_denied")
         }
     }
 
