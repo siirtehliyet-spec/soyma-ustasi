@@ -1283,7 +1283,7 @@ function show(id){setTimeout(()=>AD.sync(),0);for(const s of ['menu','brief','re
 function startLevel(){state.hoodOpen=state.trunkOpen=false;ORB.yaw=0;ORB.pitch=0;ORB.zoom=1;const L=state.lvl;state.veh=L.veh;$('hud').classList.toggle('moto',L.veh==='moto');setShift(L.id);if(!L.quiz)setTimeout(SFX2.start,120);if(state.full&&!L.quiz)state.full.prep=Object.assign({},prepSel);setTimeout(showGuides,0);$('hud').classList.remove('qz');
  if(!state.full||state.full.i===0||!E)E=newErrors();
  V=makeV(L.start[0],L.start[1],L.start[2],{gear:L.veh==='moto'?'D':(L.gear||'D'),hb:false,autoHold:L.id==='rampa',sigUsed:{}});
- if(!L._keys){L._keys=new Set(Object.keys(L));L._keys.add('_keys')}for(const k of Object.keys(L))if(!L._keys.has(k))delete L[k];L.si=0;L.so=0;L.lineOn=false;L.parked=0;L.mStart=0;L.pd=0;L.pdo=0;L.lineT=0;L.lineOff=undefined;L.mv=0;L.moves=0;L.ld=0;L.sigDone=false;L.dirSeg=0;L.footT=0;L.footF=false;L.exitChk=0;L.chk=0;L.hbT=0;
+ for(const c of CIRC){if(c.down&&c.mesh){c.down=0;c.mesh.rotation.set(0,0,0);c.mesh.position.y-=.12}}if(!L._keys){L._keys=new Set(Object.keys(L));L._keys.add('_keys')}for(const k of Object.keys(L))if(!L._keys.has(k))delete L[k];L.si=0;L.so=0;L.lineOn=false;L.parked=0;L.mStart=0;L.pd=0;L.pdo=0;L.lineT=0;L.lineOff=undefined;L.mv=0;L.moves=0;L.ld=0;L.sigDone=false;L.dirSeg=0;L.footT=0;L.footF=false;L.exitChk=0;L.chk=0;L.hbT=0;
  if(L.setup)L.setup(L);
  state.t=0;state.run=true;state.mode='play';resize();
  $('hName').textContent=L.name;$('hMode').textContent=state.play==='egitim'?'EĞİTİM':'SINAV';$('hMode').className='md'+(state.play==='sinav'?' sv':'');
