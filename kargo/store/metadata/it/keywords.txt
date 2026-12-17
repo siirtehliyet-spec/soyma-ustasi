@@ -1,0 +1,1 @@
+consegne,corriere,guida,furgone,camion,città,pacco,cargo,aereo,simulatore,mappa,roma,london

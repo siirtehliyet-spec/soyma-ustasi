@@ -4,7 +4,7 @@
 • Süreye karşı teslimat: depodan paketleri yükle, oku takip et, doğru kapıya teslim et.
 • Ekspres ve kırılgan paketler: ekspreste acele et, kırılganda yavaş sür.
 • Seri ve yıldızlar: hızlı ve hasarsız teslimatla 3 yıldız ve kombo bonusu kazan.
-• Araçlar: moto kurye, binek araç, kargo kamyoneti, kamyon ve kargo dronu.
+• Araçlar: moto kurye, binek araç, kargo kamyoneti, kamyon ve kargo helikopteri.
 • Yükseltmeler: motor, yol tutuş ve kargo kapasitesi.
 • Kişiselleştir: firmana isim ver, aracının üzerinde gör.
 • Hava Kargo: şehirler arası kargo uçağı uçur, halkalardan geç, yumuşak iniş yap.

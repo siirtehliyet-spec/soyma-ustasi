@@ -1,0 +1,1 @@
+reparto,mensajero,conducir,furgoneta,camion,ciudad,paquete,carga,avion,simulador,mapa,madrid,london

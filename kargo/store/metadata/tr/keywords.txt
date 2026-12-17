@@ -1,1 +1,1 @@
-kargo,kurye,araba,sürüş,kamyon,minibüs,şehir,paket,uçak,dron,simülasyon,harita,istanbul,siirt
+kargo,kurye,araba,sürüş,kamyon,minibüs,şehir,paket,uçak,helikopter,simülasyon,harita,istanbul,siirt

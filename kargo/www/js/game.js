@@ -666,7 +666,7 @@ const ADU=CAPP&&CAPP.getPlatform&&CAPP.getPlatform()==='android'?{inter:'ca-app-
 const ADS={ok:false,ready:{},busy:{},last:Date.now(),on:false,n:0};
 function adPrep(k){if(!AMB||!ADS.ok||ADS.ready[k]||ADS.busy[k])return;ADS.busy[k]=1;(k==='reward'?AMB.prepareRewardVideoAd({adId:ADU.reward}):AMB.prepareInterstitial({adId:ADU.inter})).then(()=>ADS.ready[k]=true).catch(()=>{}).finally(()=>ADS.busy[k]=0)}
 function adInit(){if(!AMB)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:'authorized'}).then(r=>r&&r.status==='notDetermined'&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0).catch(()=>{})
- .then(()=>AMB.initialize({maxAdContentRating:'General'})).then(()=>{ADS.ok=true;adPrep('inter');adPrep('reward')}).catch(()=>{})},1500)}
+ .then(()=>AMB.initialize({maxAdContentRating:'General'})).then(async()=>{try{if(AMB.requestConsentInfo){const ci=await AMB.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED'&&AMB.showConsentForm)await AMB.showConsentForm()}}catch(e){}}).then(()=>{ADS.ok=true;adPrep('inter');adPrep('reward')}).catch(()=>{})},1500)}
 const rewardOK=()=>!AMB||!!ADS.ready.reward;
 function showAd(k,done){if(!AMB){done(k==='reward');return}if(!ADS.ready[k]){adPrep(k);done(false);return}ADS.ready[k]=false;ADS.on=true;SND.sus(true);
  (k==='reward'?AMB.showRewardVideoAd():AMB.showInterstitial()).then(()=>done(true)).catch(()=>done(false)).finally(()=>{ADS.on=false;ADS.last=Date.now();SND.sus(false);setTimeout(()=>adPrep(k),800)})}
