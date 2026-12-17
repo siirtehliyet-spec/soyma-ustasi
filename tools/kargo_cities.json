@@ -121,7 +121,8 @@
   "name": "New York",
   "sub": "Midtown Manhattan",
   "lat": 40.754,
-  "lon": -73.99
+  "lon": -73.99,
+  "us": 1
  },
  {
   "k": "london",
@@ -150,5 +151,77 @@
   "sub": "Mitte",
   "lat": 52.52,
   "lon": 13.405
+ },
+ {
+  "k": "chicago",
+  "name": "Chicago",
+  "sub": "The Loop",
+  "us": 1,
+  "lat": 41.882,
+  "lon": -87.629
+ },
+ {
+  "k": "sanfrancisco",
+  "name": "San Francisco",
+  "sub": "Union Square · Chinatown",
+  "us": 1,
+  "lat": 37.79,
+  "lon": -122.4075
+ },
+ {
+  "k": "losangeles",
+  "name": "Los Angeles",
+  "sub": "Downtown",
+  "us": 1,
+  "lat": 34.048,
+  "lon": -118.253
+ },
+ {
+  "k": "miami",
+  "name": "Miami",
+  "sub": "South Beach",
+  "us": 1,
+  "lat": 25.782,
+  "lon": -80.133
+ },
+ {
+  "k": "lasvegas",
+  "name": "Las Vegas",
+  "sub": "Downtown · Fremont",
+  "us": 1,
+  "lat": 36.17,
+  "lon": -115.143
+ },
+ {
+  "k": "boston",
+  "name": "Boston",
+  "sub": "Back Bay",
+  "us": 1,
+  "lat": 42.351,
+  "lon": -71.0775
+ },
+ {
+  "k": "washington",
+  "name": "Washington, D.C.",
+  "sub": "Penn Quarter",
+  "us": 1,
+  "lat": 38.8985,
+  "lon": -77.027
+ },
+ {
+  "k": "seattle",
+  "name": "Seattle",
+  "sub": "Downtown · Pike Place",
+  "us": 1,
+  "lat": 47.609,
+  "lon": -122.337
+ },
+ {
+  "k": "neworleans",
+  "name": "New Orleans",
+  "sub": "French Quarter",
+  "us": 1,
+  "lat": 29.958,
+  "lon": -90.065
  }
 ]
