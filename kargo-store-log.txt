@@ -1,0 +1,189 @@
+[33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
+fastlane 2.242.0 (Ruby 3.4.10, gem)
+Sending anonymous analytics information
+Learn more at https://docs.fastlane.tools/#metrics
+No personal or sensitive data is sent.
+You can disable this by adding `opt_out_usage` at the top of your Fastfile
+---------------------------------
+--- Step: upload_to_app_store ---
+---------------------------------
++--------------------------------------------------------------------------+
+|                         deliver 2.242.0 Summary                          |
++--------------------------------------+-----------------------------------+
+| app_identifier                       | com.hozancelepkolu.parcelrush     |
+| platform                             | ios                               |
+| app_version                          | 1.0                               |
+| screenshots_path                     | kargo/store/screenshots           |
+| metadata_path                        | kargo/store/metadata              |
+| overwrite_screenshots                | true                              |
+| skip_binary_upload                   | true                              |
+| skip_metadata                        | false                             |
+| skip_app_version_update              | true                              |
+| submit_for_review                    | false                             |
+| run_precheck_before_submit           | false                             |
+| force                                | true                              |
+| edit_live                            | false                             |
+| use_live_version                     | false                             |
+| preview_frame_time_code              | 00:00:05:00                       |
+| overwrite_preview_videos             | false                             |
+| skip_screenshots                     | false                             |
+| screenshot_processing_timeout        | 3600                              |
+| sync_screenshots                     | false                             |
+| verify_only                          | false                             |
+| reject_if_possible                   | false                             |
+| version_check_wait_retry_limit       | 7                                 |
+| phased_release                       | false                             |
+| reset_ratings                        | false                             |
+| precheck_default_rule_level          | warn                              |
+| ignore_language_directory_validation | false                             |
+| precheck_include_in_app_purchases    | true                              |
++--------------------------------------+-----------------------------------+
+Loading 'kargo/store/metadata/de-DE/description.txt'...
+Loading 'kargo/store/metadata/de-DE/support_url.txt'...
+Loading 'kargo/store/metadata/de-DE/marketing_url.txt'...
+Loading 'kargo/store/metadata/de-DE/promotional_text.txt'...
+Loading 'kargo/store/metadata/de-DE/name.txt'...
+Loading 'kargo/store/metadata/de-DE/subtitle.txt'...
+Loading 'kargo/store/metadata/de-DE/privacy_url.txt'...
+Loading 'kargo/store/metadata/en-US/description.txt'...
+Loading 'kargo/store/metadata/en-US/support_url.txt'...
+Loading 'kargo/store/metadata/en-US/marketing_url.txt'...
+Loading 'kargo/store/metadata/en-US/promotional_text.txt'...
+Loading 'kargo/store/metadata/en-US/name.txt'...
+Loading 'kargo/store/metadata/en-US/subtitle.txt'...
+Loading 'kargo/store/metadata/en-US/privacy_url.txt'...
+Loading 'kargo/store/metadata/es-ES/description.txt'...
+Loading 'kargo/store/metadata/es-ES/support_url.txt'...
+Loading 'kargo/store/metadata/es-ES/marketing_url.txt'...
+Loading 'kargo/store/metadata/es-ES/promotional_text.txt'...
+Loading 'kargo/store/metadata/es-ES/name.txt'...
+Loading 'kargo/store/metadata/es-ES/subtitle.txt'...
+Loading 'kargo/store/metadata/es-ES/privacy_url.txt'...
+Loading 'kargo/store/metadata/fr-FR/description.txt'...
+Loading 'kargo/store/metadata/fr-FR/support_url.txt'...
+Loading 'kargo/store/metadata/fr-FR/marketing_url.txt'...
+Loading 'kargo/store/metadata/fr-FR/promotional_text.txt'...
+Loading 'kargo/store/metadata/fr-FR/name.txt'...
+Loading 'kargo/store/metadata/fr-FR/subtitle.txt'...
+Loading 'kargo/store/metadata/fr-FR/privacy_url.txt'...
+Loading 'kargo/store/metadata/it/description.txt'...
+Loading 'kargo/store/metadata/it/support_url.txt'...
+Loading 'kargo/store/metadata/it/marketing_url.txt'...
+Loading 'kargo/store/metadata/it/promotional_text.txt'...
+Loading 'kargo/store/metadata/it/name.txt'...
+Loading 'kargo/store/metadata/it/subtitle.txt'...
+Loading 'kargo/store/metadata/it/privacy_url.txt'...
+Loading 'kargo/store/metadata/nl-NL/description.txt'...
+Loading 'kargo/store/metadata/nl-NL/support_url.txt'...
+Loading 'kargo/store/metadata/nl-NL/marketing_url.txt'...
+Loading 'kargo/store/metadata/nl-NL/promotional_text.txt'...
+Loading 'kargo/store/metadata/nl-NL/name.txt'...
+Loading 'kargo/store/metadata/nl-NL/subtitle.txt'...
+Loading 'kargo/store/metadata/nl-NL/privacy_url.txt'...
+Loading 'kargo/store/metadata/tr/description.txt'...
+Loading 'kargo/store/metadata/tr/support_url.txt'...
+Loading 'kargo/store/metadata/tr/marketing_url.txt'...
+Loading 'kargo/store/metadata/tr/promotional_text.txt'...
+Loading 'kargo/store/metadata/tr/name.txt'...
+Loading 'kargo/store/metadata/tr/subtitle.txt'...
+Loading 'kargo/store/metadata/tr/privacy_url.txt'...
+Loading 'kargo/store/metadata/copyright.txt'...
+Loading 'kargo/store/metadata/primary_category.txt'...
+Loading 'kargo/store/metadata/primary_first_sub_category.txt'...
+Loading 'kargo/store/metadata/primary_second_sub_category.txt'...
+Activating version languages de-DE, es-ES, fr-FR, it, nl-NL, tr...
+Will begin uploading metadata for '1.0' on App Store Connect
+Release type will not be set because neither `automatic_release` nor `auto_release_date` were provided. Please explicitly set one of these options if you need a release type set
+Uploading metadata to App Store Connect for version
+Uploading metadata to App Store Connect for localized version 'nl-NL'
+Uploading metadata to App Store Connect for localized version 'en-US'
+Uploading metadata to App Store Connect for localized version 'it'
+Uploading metadata to App Store Connect for localized version 'fr-FR'
+Uploading metadata to App Store Connect for localized version 'tr'
+Uploading metadata to App Store Connect for localized version 'de-DE'
+Uploading metadata to App Store Connect for localized version 'es-ES'
+Uploading metadata to App Store Connect for localized info 'fr-FR'
+Uploading metadata to App Store Connect for localized info 'en-US'
+Uploading metadata to App Store Connect for localized info 'nl-NL'
+Uploading metadata to App Store Connect for localized info 'es-ES'
+Uploading metadata to App Store Connect for localized info 'de-DE'
+Uploading metadata to App Store Connect for localized info 'tr'
+Uploading metadata to App Store Connect for localized info 'it'
+Will begin uploading snapshots for '1.0' on App Store Connect
+Starting with the upload of screenshots...
+Number of screenshots not deleted: 0
+Successfully deleted all screenshots
+Uploaded 'kargo/store/screenshots/de-DE/7_ipad13_2.jpg'... (2.275405 secs)
+Uploaded 'kargo/store/screenshots/de-DE/6_ipad13_1.jpg'... (2.286043 secs)
+Uploaded 'kargo/store/screenshots/de-DE/1_iphone69_1.jpg'... (2.32354 secs)
+Uploaded 'kargo/store/screenshots/de-DE/5_iphone69_5.jpg'... (2.376287 secs)
+Uploaded 'kargo/store/screenshots/de-DE/4_iphone69_4.jpg'... (2.39866 secs)
+Uploaded 'kargo/store/screenshots/de-DE/9_ipad13_4.jpg'... (2.485405 secs)
+Uploaded 'kargo/store/screenshots/de-DE/3_iphone69_3.jpg'... (2.69328 secs)
+Uploaded 'kargo/store/screenshots/de-DE/8_ipad13_3.jpg'... (2.730434 secs)
+Uploaded 'kargo/store/screenshots/de-DE/2_iphone69_2.jpg'... (2.819546 secs)
+Uploaded 'kargo/store/screenshots/de-DE/10_ipad13_5.jpg'... (3.157882 secs)
+Uploaded 'kargo/store/screenshots/en-US/8_ipad13_3.jpg'... (2.110452 secs)
+Uploaded 'kargo/store/screenshots/en-US/10_ipad13_5.jpg'... (2.259605 secs)
+Uploaded 'kargo/store/screenshots/en-US/9_ipad13_4.jpg'... (2.145123 secs)
+Uploaded 'kargo/store/screenshots/en-US/7_ipad13_2.jpg'... (2.379691 secs)
+Uploaded 'kargo/store/screenshots/en-US/3_iphone69_3.jpg'... (2.070216 secs)
+Uploaded 'kargo/store/screenshots/en-US/1_iphone69_1.jpg'... (2.323576 secs)
+Uploaded 'kargo/store/screenshots/en-US/2_iphone69_2.jpg'... (2.243296 secs)
+Uploaded 'kargo/store/screenshots/en-US/6_ipad13_1.jpg'... (2.651981 secs)
+Uploaded 'kargo/store/screenshots/en-US/5_iphone69_5.jpg'... (2.065187 secs)
+Uploaded 'kargo/store/screenshots/en-US/4_iphone69_4.jpg'... (2.55078 secs)
+Uploaded 'kargo/store/screenshots/es-ES/10_ipad13_5.jpg'... (2.060154 secs)
+Uploaded 'kargo/store/screenshots/es-ES/7_ipad13_2.jpg'... (2.037023 secs)
+Uploaded 'kargo/store/screenshots/es-ES/6_ipad13_1.jpg'... (2.131646 secs)
+Uploaded 'kargo/store/screenshots/es-ES/9_ipad13_4.jpg'... (1.975093 secs)
+Uploaded 'kargo/store/screenshots/es-ES/8_ipad13_3.jpg'... (2.104184 secs)
+Uploaded 'kargo/store/screenshots/es-ES/3_iphone69_3.jpg'... (1.91321 secs)
+Uploaded 'kargo/store/screenshots/es-ES/1_iphone69_1.jpg'... (2.235682 secs)
+Uploaded 'kargo/store/screenshots/es-ES/5_iphone69_5.jpg'... (1.962557 secs)
+Uploaded 'kargo/store/screenshots/es-ES/2_iphone69_2.jpg'... (2.413807 secs)
+Uploaded 'kargo/store/screenshots/es-ES/4_iphone69_4.jpg'... (2.250549 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/6_ipad13_1.jpg'... (2.095121 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/8_ipad13_3.jpg'... (1.955079 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/1_iphone69_1.jpg'... (1.991181 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/7_ipad13_2.jpg'... (2.226928 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/10_ipad13_5.jpg'... (2.452881 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/9_ipad13_4.jpg'... (2.344131 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/2_iphone69_2.jpg'... (2.11437 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/3_iphone69_3.jpg'... (2.035327 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/4_iphone69_4.jpg'... (2.153826 secs)
+Uploaded 'kargo/store/screenshots/fr-FR/5_iphone69_5.jpg'... (2.393825 secs)
+Uploaded 'kargo/store/screenshots/it/6_ipad13_1.jpg'... (2.055601 secs)
+Uploaded 'kargo/store/screenshots/it/10_ipad13_5.jpg'... (2.257101 secs)
+Uploaded 'kargo/store/screenshots/it/8_ipad13_3.jpg'... (2.1397 secs)
+Uploaded 'kargo/store/screenshots/it/7_ipad13_2.jpg'... (2.481324 secs)
+Uploaded 'kargo/store/screenshots/it/2_iphone69_2.jpg'... (2.171007 secs)
+Uploaded 'kargo/store/screenshots/it/9_ipad13_4.jpg'... (2.373947 secs)
+Uploaded 'kargo/store/screenshots/it/3_iphone69_3.jpg'... (2.06834 secs)
+Uploaded 'kargo/store/screenshots/it/1_iphone69_1.jpg'... (2.495323 secs)
+Uploaded 'kargo/store/screenshots/it/4_iphone69_4.jpg'... (2.191196 secs)
+Uploaded 'kargo/store/screenshots/it/5_iphone69_5.jpg'... (2.403467 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/6_ipad13_1.jpg'... (1.949865 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/10_ipad13_5.jpg'... (2.187367 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/7_ipad13_2.jpg'... (2.019024 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/1_iphone69_1.jpg'... (1.836592 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/9_ipad13_4.jpg'... (2.070869 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/2_iphone69_2.jpg'... (1.984821 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/4_iphone69_4.jpg'... (1.978117 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/8_ipad13_3.jpg'... (2.370124 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/3_iphone69_3.jpg'... (2.531358 secs)
+Uploaded 'kargo/store/screenshots/nl-NL/5_iphone69_5.jpg'... (2.023082 secs)
+Uploaded 'kargo/store/screenshots/tr/6_ipad13_1.jpg'... (1.917456 secs)
+Uploaded 'kargo/store/screenshots/tr/10_ipad13_5.jpg'... (2.120063 secs)
+Uploaded 'kargo/store/screenshots/tr/8_ipad13_3.jpg'... (2.215827 secs)
+Uploaded 'kargo/store/screenshots/tr/7_ipad13_2.jpg'... (2.423242 secs)
+Uploaded 'kargo/store/screenshots/tr/1_iphone69_1.jpg'... (2.158334 secs)
+Uploaded 'kargo/store/screenshots/tr/2_iphone69_2.jpg'... (1.994924 secs)
+Uploaded 'kargo/store/screenshots/tr/9_ipad13_4.jpg'... (2.334145 secs)
+Uploaded 'kargo/store/screenshots/tr/3_iphone69_3.jpg'... (2.08391 secs)
+Uploaded 'kargo/store/screenshots/tr/4_iphone69_4.jpg'... (2.063633 secs)
+Uploaded 'kargo/store/screenshots/tr/5_iphone69_5.jpg'... (2.007277 secs)
+Waiting for all the screenshots to finish being processed...
+Successfully uploaded all screenshots
+Sorting screenshots uploaded...
+Successfully uploaded screenshots to App Store Connect
