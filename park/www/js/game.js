@@ -330,10 +330,10 @@ function buildParkurlar(){
   GSTEP=[2,3];tracks([[36.37,18.3],[36.6,18.37],[37.09,18.48],[37.64,18.51],[38.21,18.46],[38.79,18.32],[39.22,18.14]],'#22d3ee');guideText('TAM SAĞ',37.6,19.7,2.4,.8,PI,'#22d3ee',id);
   GSTEP=[4,5];tracks([[39.22,18.14],[39.5,17.85],[39.84,17.49],[40.21,17.11]],'#facc15');guideText('DÜZ',40.4,18.5,1.6,.8,PI,'#facc15',id);
   GSTEP=[6];tracks([[40.21,17.11],[40.31,16.91],[40.52,16.56],[40.84,16.16],[41.24,15.78],[41.73,15.44],[42.18,15.22]],'#22d3ee');guideText('TAM SOL',43.6,17.6,2.4,.8,PI,'#22d3ee',id);
-  GSTEP=[5,6,7];guideZone(38.1,14.02,45.6,14.55,'#22c55e',id);guideText('TEKERLER BURAYA (30–50 cm)',41.8,14.95,3.6,.45,PI,'#22c55e',id);
+  GSTEP=null;guideZone(38.1,14.02,45.6,14.55,'#facc15',id);guideText('TEKERLER BURAYA (30–50 cm)',41.8,14.95,3.6,.45,PI,'#facc15',id);
   GSTEP=[1];stopMarker(37.6,16.9,'KELEBEK CAM HİZASI – DUR',id);
   GSTEP=[3];stopMarker(46,14.35,'SOL AYNADA 2. DUBA – DUR',id,'#ff5a3c');
-  GSTEP=[5];stopMarker(37.6,16.9,'SAĞ AYNA DUBADA – DUR',id,'#ff5a3c');
+  GSTEP=[5];stopMarker(37.6,16.9,'DUBA SAĞ ÖN ÇAMURLUKTA – DUR',id,'#ff5a3c');
   GSTEP=[6];stopMarker(42.2,14.3,'PARALEL OL – DUR',id,'#22c55e');
   GSTEP=[8];tracks([[41.8,15.2],[42.6,15.2],[43.4,15.2]],'#facc15');guideArrow(43.0,15.2,PI/2,id);guideText('DÜZ GERİ',41.8,17.6,2.2,.8,PI,'#facc15',id);stopMarker(46,14.35,'ARKA DUBAYA YAKLAŞ – DUR',id,'#ff5a3c');GSTEP=[9];guidePath([[43.2,15.3],[40.5,15.4],[38.4,16.1],[36.6,17.2],[34.6,18.1],[32,18.3]],id,'#a3e635');guideArrow(38.6,16.1,-PI/2-.45,id);guideText('SOLA SİNYAL · TAM SOL · İLERİ',36,20.4,4.2,.7,PI,'#a3e635',id);GSTEP=[10];stopMarker(37.6,16.9,'SAĞ AYNA DUBAYI GEÇİNCE SAĞA DÜZELT',id,'#22c55e');guidePath([[36,18.2],[27,18.3]],id,'#a3e635');guideArrow(30,18.3,-PI/2,id);GSTEP=null}
  bayEnd();
@@ -1115,10 +1115,10 @@ const LV=[
    {t:'Ayağın frende, aracı sabit tut.',ok:()=>stopped()&&IN.brk,stop:1}]},
  {id:'paralel',veh:'car',name:'Paralel park',icon:'paralel',d:'4 duba arasına kaldırıma paralel park ve kontrollü çıkış (11 adım).',start:[58,18.3,-PI/2],focus:[41,17,17],area:[[20,14,64,23.2]],sig:{when:'enter',dir:1,sev:'r',key:'manevra_sinyal',rect:[38,14,45,16.5]},maxMoves:2,
   ist:'Kaldırım kenarındaki dört dubayla çevrili cebe, en fazla iki hamlede, dubalara ve kaldırıma çarpmadan, kaldırıma 50 cm’den yakın park etmen, ardından sola sinyal verip kontrollü şekilde çıkman istenir.',
-  tips:['Yanaş, sağ sinyal ver.','Ön dubayı kelebek camıyla hizala ve dur.','Geri vites al, direksiyonu tam sağa kır.','Geri gel; sol aynada arkadaki 2 dubayı görünce dur (~45°).','Direksiyonu düz yap.','Düz geri gel; sağ aynan öndeki dubayla hizalanınca dur.','Tam sola kır; sağ aynadan kaldırıma bakarak paralel olana kadar geri gel.','Dur, direksiyonu düzelt, ayağın frende kalsın.','Çıkış 1: direksiyon düz, arkadaki dubaya yaklaşana kadar düz geri gel.','Çıkış 2: vitesi D’ye al, sola sinyal ver, tam sola kır, yavaşça ileri çık.','Çıkış 3: sağ aynan öndeki dubayı geçince direksiyonu sağa düzelt.'],
+  tips:['Yanaş, sağ sinyal ver.','Ön dubayı kelebek camıyla hizala ve dur.','Geri vites al, direksiyonu tam sağa kır.','Geri gel; sol aynada arkadaki 2 dubayı görünce dur (~45°).','Direksiyonu düz yap.','Düz geri gel; ön duba sağ ön çamurluk hizasına gelince dur (hoca “Dur” der).','Tam sola kır; sağ aynadan kaldırıma bakarak paralel olana kadar geri gel.','Dur, direksiyonu düzelt, ayağın frende kalsın.','Çıkış 1: direksiyon düz, arkadaki dubaya yaklaşana kadar düz geri gel.','Çıkış 2: vitesi D’ye al, sola sinyal ver, tam sola kır, yavaşça ileri çık.','Çıkış 3: sağ aynan öndeki dubayı geçince direksiyonu sağa düzelt.'],
   errs:[['r','Dubaya veya kaldırıma çarpmak'],['r','Park öncesi sağa sinyal vermemek'],['y','İki hamlede park edememek'],['y','Kaldırıma 50 cm’den uzak park etmek'],['b','Geri giderken aynaya bakmamak']],
   setup(L){L.F=[37.6,16.9];L.B=[46,16.9]},
-  tick(L){if(V.gear!=='R'||V.v>-.05)return;if(L.si===3&&!L.dur3&&dev(-PI/2)>=33){L.dur3=1;toast('DUR – sol aynada 2 duba','i');speak('Dur')}if(L.si===5&&!L.dur5&&V.odo-L.so>.3&&(Math.abs(parPred())<.4||Math.abs(lzOf(37.6,16.9)+.8)<.3)){L.dur5=1;toast('DUR – sağ ayna dubada','i');speak('Dur')}},
+  tick(L){if(V.gear!=='R'||V.v>-.05)return;if(L.si===3&&!L.dur3&&dev(-PI/2)>=33){L.dur3=1;toast('DUR – sol aynada 2 duba','i');speak('Dur')}if(L.si===5&&!L.dur5&&V.odo-L.so>.3&&parPred()<.12){L.dur5=1;toast('DUR – duba sağ ön çamurlukta','i');speak('Dur')}},
   meter(L){const cz=Math.min(...corners(V).map(p=>p[1]))-14;const pp=L.si===5?'Durma noktasına<b>'+Math.max(0,parPred()/Math.max(.3,Math.sin(dev(-PI/2)*PI/180))).toFixed(1)+' m</b>':'';return pp+'Açı<b>'+(dev(-PI/2)|0)+'°</b>Kaldırıma<b>'+(cz<3?(Math.max(0,cz)*100|0)+' cm':'—')+'</b>Hamle '+L.moves+'/2'},
   steps:[
    {t:'Cebe yanaş ve sağa sinyal ver.',x:'Dubalarla aranda yaklaşık 50 cm–1 m olsun, yavaş ilerle.',ok:()=>V.sigUsed[1]&&V.x<50},
@@ -1126,7 +1126,7 @@ const LV=[
    {t:'Geri vites al ve direksiyonu tam sağa kır.',x:'Direksiyon simidini sağa 1,5 tur çevir.',ok:()=>V.gear==='R'&&V.st>.9},
    {t:'Yavaşça geri gel; sol aynada arkadaki 2 dubayı görünce dur.',x:'Sol aynada arka iki duba (kaldırım ve yol tarafı) görününce araç ~45° olmuştur.',ref:[46,16.9],mirror:'L',ok:()=>stopped()&&dev(-PI/2)>=30},
    {t:'Direksiyonu düzelt.',x:'1,5 tur sola çevirip tekerleri düzle.',ok:()=>Math.abs(V.st)<.12},
-   {t:'Düz geri gel; sağ aynan öndeki dubayla aynı hizaya gelince dur.',x:'Sağ aynada ön duba aynanın hizasına gelince frene bas; mesafe göstergesi 0’a yaklaşır.',ref:[37.6,16.9],mirror:1,ok:L=>stopped()&&V.odo-L.so>.3&&(Math.abs(parPred())<.35||Math.abs(lzOf(37.6,16.9)+.8)<.35)},
+   {t:'Düz geri gel; ön duba sağ ön çamurluk hizasına gelince dur.',x:'Hoca “Dur” der; sağ aynada kaldırım köşesi görünmeye başlar. Mesafe göstergesi 0 olunca dur, sonra tam sola kırınca tekerler sarı çizgiye gelir.',ref:[37.6,16.9],mirror:1,ok:L=>stopped()&&V.odo-L.so>.3&&Math.abs(parPred())<.3},
    {t:'Direksiyonu tam sola kır; araç kaldırıma paralel olana kadar geri gel.',x:'Sağ aynadan kaldırımı izle; kaldırım aynada düz çizgi olunca dur.',mirror:1,ok:()=>dev(-PI/2)<6&&stopped()&&allIn(V,[37.95,13.9,45.65,16.6])},
    {t:'Dur ve direksiyonu düzelt; ayağın frende kalsın.',reach:()=>stopped()&&dev(-PI/2)<6&&allIn(V,[37.95,13.9,45.65,16.6]),ok:()=>stopped()&&Math.abs(V.st)<.15&&allIn(V,[37.95,13.9,45.65,16.6]),stop:1,
     done:L=>{L.parked=1;const cz=Math.min(...corners(V).map(p=>p[1]))-14;if(cz>.65)err('y','kaldirim_uzak',true)}},
