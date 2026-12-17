@@ -106,7 +106,7 @@ function buildCity(){world.children.slice().forEach(c=>world.remove(c));grid=new
  const C=cstyle(city);const hz=new THREE.Color(C.sky).lerp(new THREE.Color('#e9eef2'),.45);S.background=hz;S.fog=new THREE.Fog(hz,190,620);
  if(!SKY)makeSky();
  SKY.material.uniforms.top.value.set(C.sky).lerp(new THREE.Color('#2f6db5'),.6).convertSRGBToLinear();SKY.material.uniforms.hor.value.copy(hz).convertSRGBToLinear();
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),city.tr?M('#c9c4b8',{map:PH.ground,normalMap:PH.groundN,normalScale:new THREE.Vector2(.8,.8),roughness:1}):M('#c4c1ba',{map:(()=>{const t=PH.pave.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(600,600);return t})(),roughness:.95}));ground.rotation.x=-PI/2;ground.receiveShadow=true;world.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),city.tr?M('#c9c4b8',{map:PH.ground,normalMap:PH.groundN,normalScale:new THREE.Vector2(.8,.8),roughness:1}):M('#b4bfd0',{map:(()=>{const t=PH.pave.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(600,600);return t})(),roughness:.95}));if(!city.tr)ground.material.color.multiplyScalar(1.9);ground.rotation.x=-PI/2;ground.receiveShadow=true;world.add(ground);
  const gl=CD.g.map(p=>polyFill(p,.03)),wl=CD.w.map(p=>polyFill(p,.035));
  if(gl.length){const m=new THREE.Mesh(mergeBufs(gl),M('#ffffff',{map:PH.grass,roughness:1,side:THREE.DoubleSide}));m.receiveShadow=true;world.add(m)}
  if(wl.length)world.add(new THREE.Mesh(mergeBufs(wl),M('#4f86b0',{roughness:.2,metalness:.1,side:THREE.DoubleSide})));
@@ -120,7 +120,7 @@ function buildCity(){world.children.slice().forEach(c=>world.remove(c));grid=new
  for(const r of drive){if(r.w<7)continue;const n=r.p.length/2;for(const e of [0,n-1]){const x=r.p[e*2],z=r.p[e*2+1];if((ends.get(Math.round(x)+','+Math.round(z))||0)<2)continue;const o=e?n-2:1;const dx=r.p[o*2]-x,dz=r.p[o*2+1]-z,L=Math.hypot(dx,dz);if(L<14)continue;const ux=dx/L,uz=dz/L,nx=-uz,nz=ux;const cx=x+ux*(r.w/2+3),cz=z+uz*(r.w/2+3);
   for(let s=-r.w/2+.5;s<r.w/2-.4;s+=1.1){const px=cx+nx*s,pz=cz+nz*s;mergeInto(zb,stripGeo([px-ux*1.6,pz-uz*1.6,px+ux*1.6,pz+uz*1.6],.55,.076))}}}
  const am=M('#a8a8a8',{map:PH.asph,roughness:.92,side:THREE.DoubleSide});const rm=new THREE.Mesh(accGeo(ra),am);rm.receiveShadow=true;world.add(rm);
- const pm=M('#ffffff',{map:PH.pave,roughness:.9,side:THREE.DoubleSide});const swm=new THREE.Mesh(accGeo(sw),pm);swm.receiveShadow=true;world.add(swm);
+ const pm=M(city.tr?'#ffffff':'#d2dcec',{map:PH.pave,roughness:.9,side:THREE.DoubleSide});if(!city.tr)pm.color.multiplyScalar(1.9);const swm=new THREE.Mesh(accGeo(sw),pm);swm.receiveShadow=true;world.add(swm);
  world.add(new THREE.Mesh(accGeo(cb),M('#bdb7aa',{roughness:.85,side:THREE.DoubleSide})));
  if(pa.P.length){const m=new THREE.Mesh(accGeo(pa),pm);m.receiveShadow=true;world.add(m)}
  const lineM=new THREE.MeshBasicMaterial({color:'#f2efe4',side:THREE.DoubleSide});if(la.P.length)world.add(new THREE.Mesh(accGeo(la),lineM));if(ya.P.length)world.add(new THREE.Mesh(accGeo(ya),new THREE.MeshBasicMaterial({color:'#e8b21c',side:THREE.DoubleSide})));if(zb.P.length)world.add(new THREE.Mesh(accGeo(zb),lineM));

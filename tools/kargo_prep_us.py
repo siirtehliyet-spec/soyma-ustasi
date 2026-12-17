@@ -2,7 +2,7 @@
 import json,math,random,os
 W={'motorway':14,'trunk':13,'primary':12,'secondary':10,'tertiary':9,'residential':7,'unclassified':7,'living_street':6,'service':5,'pedestrian':6,'primary_link':8,'secondary_link':7,'tertiary_link':7}
 # 4+ yaş sınırı: bu tür işletmeler tabela/teslimat adresi olmaz
-BAD={'stripclub','nightclub','cannabis','casino','gambling','tobacco','e-cigarette','alcohol','erotic','brothel','weapons','hookah_lounge','bar','pub','swingerclub','love_hotel','adult_gaming_centre','betting','lottery','wine','toilets','parking','parking_space','bench','waste_basket','vending_machine'}
+BAD={'stripclub','nightclub','cannabis','casino','gambling','tobacco','e-cigarette','alcohol','erotic','brothel','weapons','hookah_lounge','bar','pub','swingerclub','love_hotel','adult_gaming_centre','betting','lottery','wine','toilets','parking','parking_space','bench','waste_basket','vending_machine','prison','atm','parking_entrance','charging_station','festival_grounds','bicycle_rental','tattoo','massage','pawnbroker','party','religion','photo_booth','money_transfer','smoking_area','yes','fuel'}
 R=480
 cs=json.load(open('tools/kargo_cities.json'))
 for c in cs:
@@ -63,3 +63,27 @@ for c in cs:
     print(k,{q:len(v) for q,v in o.items()},'sürülebilir',len(dr),round(os.path.getsize(f'kargo/www/data/{k}.json')/1024),'KB')
 us=[c for c in cs if c.get('us')];rest=[c for c in cs if not c.get('us')]
 json.dump([{'k':c['k'],'name':c['name'],'sub':c['sub'],'tr':c.get('tr',0),**({'us':1} if c.get('us') else {})} for c in us+rest if os.path.exists(f"kargo/www/data/{c['k']}.json")],open('kargo/www/data/cities.json','w'),ensure_ascii=False)
+
+# ABD şehirlerinde gerçek işletme/marka adları yerine "Coffee Shop · Pine Street" gibi genel adres; kamusal yerlerin adı kalır
+KEEP={'museum','library','theatre','attraction','university','college','school','place_of_worship','townhall','courthouse','fire_station','police','post_office','arts_centre','community_centre','public_building','viewpoint','artwork','marketplace','ferry_terminal','bus_station','fountain','kindergarten','aquarium','information'}
+LBL={'cafe':'Coffee Shop','fast_food':'Takeout','clothes':'Clothing Store','convenience':'Corner Store','hairdresser':'Hair Salon','beauty':'Beauty Salon','books':'Bookstore','shoes':'Shoe Store','jewelry':'Jewelry Store','gift':'Gift Shop','supermarket':'Grocery Store','pharmacy':'Pharmacy','chemist':'Drugstore','bank':'Bank','hotel':'Hotel','restaurant':'Restaurant','bakery':'Bakery','dentist':'Dentist','doctors':"Doctor's Office",'clinic':'Clinic','gallery':'Art Gallery','art':'Art Gallery','furniture':'Furniture Store','electronics':'Electronics Store','mobile_phone':'Phone Store','florist':'Flower Shop','ice_cream':'Ice Cream Shop','deli':'Deli','optician':'Optician','hospital':'Hospital','dry_cleaning':'Dry Cleaner','laundry':'Laundromat','hostel':'Hostel','toys':'Toy Store','sports':'Sporting Goods','fabric':'Fabric Store'}
+def near(rs,x,z):
+    b=(1e9,'')
+    for r in rs:
+        p=r['p']
+        for i in range(0,len(p)-3,2):
+            ax,az,dx,dz=p[i],p[i+1],p[i+2]-p[i],p[i+3]-p[i+1];l=dx*dx+dz*dz or 1
+            t=max(0,min(1,((x-ax)*dx+(z-az)*dz)/l));d=math.hypot(x-ax-dx*t,z-az-dz*t)
+            if d<b[0]:b=(d,r['n'])
+    return b[1]
+for c in us:
+    f=f"kargo/www/data/{c['k']}.json"
+    if not os.path.exists(f):continue
+    d=json.load(open(f));rs=[r for r in d['r_'] if r['n'] and r['c']!='service'];out=[]
+    for x,z,n,ty in d['poi']:
+        if ty in BAD or any(ord(ch)>0x24f and ch not in '’‘“”–—·' for ch in n):continue
+        if ty not in KEEP and ' · ' not in n:n=LBL.get(ty,'Store' if len(ty)<3 else ty.replace('_',' ').title())+' · '+near(rs,x,z)
+        out.append([x,z,n,ty])
+    d['poi']=out;d['bs']=[[b[0],b[1],b[2] if '&' in b[2] or '/' in b[2] else ''] for b in d['bs']]
+    json.dump(d,open(f,'w'),ensure_ascii=False,separators=(',',':'))
+    import collections;print(c['k'],len(out),[q[2] for q in out[:4]],[t for t,_ in collections.Counter(q[3] for q in out if q[3] not in KEEP and q[3] not in LBL).most_common(12)])
