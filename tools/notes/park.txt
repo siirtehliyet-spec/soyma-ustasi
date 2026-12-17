@@ -2,10 +2,10 @@ Purpose and audience: Park Ustası ("Parking Master") is an offline 3D driving a
 
 How to use: No account, login or setup is required. Launch the app, choose a level card and tap to start. Use the on-screen steering wheel, gear (D/R), pedals, handbrake and turn signal buttons. Camera and mirror views can be switched from the buttons at the top. Settings (sound, graphics quality, controls) are available from the gear icon.
 
-External services: None. The app works fully offline. No accounts, ads, analytics, AI services or third-party SDKs that send data. All graphics, sounds and instructor voice prompts are pre-recorded files bundled in the app; nothing is generated at runtime.
+External services: Google AdMob (Google Mobile Ads SDK) is the only third-party service. A small banner ad is shown only on the main menu and garage screens, never while driving. An interstitial ad may appear on the result screen after every 3rd completed course (at most once every 2 minutes, never in the first 3 minutes of play). The App Tracking Transparency prompt is shown before ads load, and Google's UMP consent form is shown to users in the EEA/UK. No accounts, logins, analytics or AI services. All gameplay works offline; graphics, sounds and instructor voice prompts are bundled in the app.
 
 Regional differences: None. The app functions identically in all regions.
 
-Third-party material: All vehicles, logos and course designs are original content created for this app. No real brands are used.
+Third-party material: Course designs, cars and logos are original content made for this app; no real brands are used. The motorcycle 3D model is "Motorcycle" by Sidra on Sketchfab, licensed CC BY 4.0, credited in the app's Settings/credits screen.
 
 In-App Purchase: None. All levels are free.
