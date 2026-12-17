@@ -109,7 +109,8 @@ async function canvasBytes(c, t, q) { return new Uint8Array(await (await toBlob(
 /* ---------- reklam (AdMob) ---------- */
 const AD = { banner: 'ca-app-pub-9944945984155251/3603846159', inter: 'ca-app-pub-9944945984155251/4852726523' };
 const AM = CAP.AdMob; let adOK = false, interReady = false, uses = 0;
-async function adInit() { if (!AM) return; try { const st = AM.trackingAuthorizationStatus && await AM.trackingAuthorizationStatus(); if (st && st.status === 'notDetermined' && AM.requestTrackingAuthorization) await AM.requestTrackingAuthorization(); await AM.initialize({ maxAdContentRating: 'General' }); adOK = true; prep(); syncB(); } catch (e) {} }
+async function attAsk() { try { if (!AM || !AM.trackingAuthorizationStatus) return; for (let i = 0; i < 3; i++) { if (document.visibilityState !== 'visible') await new Promise(r => document.addEventListener('visibilitychange', r, { once: true })); await sleep(1200); const st = await AM.trackingAuthorizationStatus(); if (!st || st.status !== 'notDetermined') return; await AM.requestTrackingAuthorization(); const s2 = await AM.trackingAuthorizationStatus(); if (!s2 || s2.status !== 'notDetermined') return; } } catch (e) {} }
+async function adInit() { if (!AM) return; try { await attAsk(); try { if (AM.requestConsentInfo) { const ci = await AM.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED' && AM.showConsentForm) await AM.showConsentForm(); } } catch (e) {} await AM.initialize({ maxAdContentRating: 'General' }); adOK = true; prep(); syncB(); } catch (e) {} }
 function prep() { if (adOK) AM.prepareInterstitial({ adId: AD.inter }).then(() => interReady = true).catch(() => {}); }
 function showInter() { uses++; if (!adOK || !interReady || uses % 2) return; interReady = false; setTimeout(() => AM.showInterstitial().catch(() => {}).then(() => setTimeout(prep, 1000)), 700); }
 let bWant = false, bShown = false, bBusy = false;
@@ -131,6 +132,7 @@ const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && windo
 const PT = NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin('PdfTools') : null;
 let PTI = null; const ptInfo = async () => PTI || (PTI = PT ? await PT.info().catch(() => ({})) : {});
 const fromB64 = s => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+const camDenied = e => { const m = String((e && (e.message || e.code)) || e || ''); if (/camera_denied/.test(m)) { toast('Kamera izni kapalı. Ayarlar › PDF Ustası › Kamera’yı aç.'); return true; } return false; };
 const onlyApp = () => toast('Bu özellik iPhone/iPad uygulamasında çalışır');
 const safeName = s => String(s).replace(/[\\/:*?"<>|]+/g, '_').trim().slice(0, 80) || 'Belge';
 const extOf = n => (String(n).match(/\.([a-z0-9]+)$/i) || [, 'pdf'])[1].toLowerCase();
@@ -485,10 +487,10 @@ function imgTool(title, scan) {
 async function imgAct(a, b) {
  const scan = cur === 'scan';
  if (a === 'add') {
-  if (scan && DS_OK) { try { const r = await DS.scan(); for (const b of (r.pages || [])) { const bl = await (await fetch('data:image/jpeg;base64,' + b)).blob(); IMGS.push({ f: P.f ?? true, doc: true, file: bl, url: URL.createObjectURL(bl) }); } render(); return; } catch (e) { /* yedek yola geç */ } }
+  if (scan && DS_OK) { try { const r = await DS.scan(); for (const b of (r.pages || [])) { const bl = await (await fetch('data:image/jpeg;base64,' + b)).blob(); IMGS.push({ f: P.f ?? true, doc: true, file: bl, url: URL.createObjectURL(bl) }); } render(); return; } catch (e) { if (camDenied(e)) return; /* yedek yola geç */ } }
   const fs = await pick('image/*', !scan, scan);
   if (!scan && (P.ac ?? true) && fs.length) busy('Sayfalar bulunuyor…');
-  for (const f of fs) { if (scan) { const src = await loadBitmap(f); const out = await cropEditor(src); if (!out) continue; const bl = await toBlob(out, 'image/jpeg', .9); IMGS.push({ f: P.f ?? true, doc: true, file: bl, url: URL.createObjectURL(bl) }); }
+  for (const f of fs) { if (scan) { let src; try { src = await loadBitmap(f); } catch (e) { toast('Fotoğraf açılamadı, tekrar dene'); continue; } const out = await cropEditor(src); if (!out) continue; const bl = await toBlob(out, 'image/jpeg', .9); IMGS.push({ f: P.f ?? true, doc: true, file: bl, url: URL.createObjectURL(bl) }); }
    else { let item = { f: P.f ?? false, file: f, orig: f, url: URL.createObjectURL(f) };
     if (P.ac ?? true) { try { await sleep(10); const src = await loadBitmap(f, 2400); const q = detectQuad(src); const full = q && q.every(([x, y], i) => Math.hypot(x - [0, 1, 1, 0][i], y - [0, 0, 1, 1][i]) < .04);
      if (q && !full) { const bl = await toBlob(warp(src, q), 'image/jpeg', .9); URL.revokeObjectURL(item.url); item = { f: P.f ?? false, doc: true, file: bl, orig: f, url: URL.createObjectURL(bl) }; } } catch (e) { } }
@@ -1161,8 +1163,10 @@ async function smartAct(a, b) { const k = P.k || 'sum';
  if (a === 'lg') { P.lg = b.dataset.v; render(); return; }
  if (a === 'rcp') { copyText(SMR.text); return; } if (a === 'rsh') { shareText(SMR.text); return; }
  if (a === 'rpdf') { busy('PDF oluşturuluyor…'); await sleep(20); await done(await canvasesToPdf(textPdfPages(SMART[k][0] + (ONE && k !== 'imgtext' ? ' – ' + ONE.name : ''), SMR.text)), safeName((ONE && k !== 'imgtext' ? ONE.name + '_' : '') + { sum: 'ozet', ask: 'cevap', points: 'onemli_noktalar', tr: 'ceviri_' + (P.lg || 'en'), imgtext: 'metin_' + stamp(), ocr: 'metin' }[k]) + '.pdf'); return; }
- if (a === 'cam' || a === 'gal') { if (!PT) { onlyApp(); return; } const fs = await pick('image/*', a === 'gal', a === 'cam'); if (!fs.length) return; busy('Yazılar tanınıyor…'); const imgs = []; for (const f of fs) { const c = await loadBitmap(f, 2600); imgs.push(b64(await canvasBytes(c, 'image/jpeg', .9))); }
-  try { const r = await PT.ocr({ images: imgs, pdf: false }); busy(); const t = (r.texts || []).join('\n\n').trim(); SMR = { k, text: t || 'Yazı bulunamadı.' }; hist(fs.length + ' resim', 'Resimdeki yazı'); render(); } catch (e) { busy(); toast('Yazı tanınamadı'); } return; }
+ if (a === 'cam' || a === 'gal') { if (!PT) { onlyApp(); return; } let imgs = [];
+  try { if (a === 'cam' && DS_OK) { try { const r = await DS.scan(); imgs = r.pages || []; if (!imgs.length) return; } catch (e) { if (camDenied(e)) return; imgs = []; } }
+   if (!imgs.length) { const fs = await pick('image/*', a === 'gal', a === 'cam'); if (!fs.length) return; busy('Yazılar tanınıyor…'); for (const f of fs) { try { const c = await loadBitmap(f, 2600); imgs.push(b64(await canvasBytes(c, 'image/jpeg', .9))); } catch (e) {} } if (!imgs.length) { busy(); toast('Fotoğraf açılamadı, tekrar dene'); return; } }
+   busy('Yazılar tanınıyor…'); const r = await PT.ocr({ images: imgs, pdf: false }); busy(); const t = (r.texts || []).join('\n\n').trim(); SMR = { k, text: t || 'Bu fotoğrafta okunabilir yazı bulunamadı. Yazının net ve düz göründüğü bir fotoğrafla tekrar dene.' }; hist(imgs.length + ' resim', 'Resimdeki yazı'); render(); } catch (e) { busy(); toast('Yazı tanınamadı, tekrar dene'); } return; }
  if (await oneCommon(a, b)) { SMR = null; return; } if (a !== 'go' || !ONE) return;
  if (k === 'copy') { textSheet(ONE.doc, ONE.text || (ONE.text = []), ONE.name); return; }
  if (k === 'tts') { const t = await getDocText(); if (t) speakSheet(t); return; }
