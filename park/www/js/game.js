@@ -335,7 +335,7 @@ function buildParkurlar(){
   GSTEP=[3];stopMarker(46,14.35,'SOL AYNADA 2. DUBA – DUR',id,'#ff5a3c');
   GSTEP=[5];stopMarker(37.6,16.9,'DUBA KAPI KOLUNDA – DUR',id,'#ff5a3c');
   GSTEP=[6];stopMarker(42.2,14.3,'PARALEL OL – DUR',id,'#22c55e');
-  GSTEP=[8];guidePath([[41.8,15.4],[39.5,15.6],[37.4,16.5],[35.6,17.7],[33.4,18.3],[27,18.3]],id,'#a3e635');guideArrow(36.2,17.3,-PI/2-.45,id);guideArrow(30,18.3,-PI/2,id);guideText('SOLA SİNYAL · ÇIKIŞ',32,20.4,3.4,.7,PI,'#a3e635',id);GSTEP=null}
+  GSTEP=[8];tracks([[41.8,15.2],[42.6,15.2],[43.4,15.2]],'#facc15');guideArrow(43.0,15.2,PI/2,id);guideText('DÜZ GERİ',41.8,17.6,2.2,.8,PI,'#facc15',id);stopMarker(46,14.35,'ARKA DUBAYA YAKLAŞ – DUR',id,'#ff5a3c');GSTEP=[9];guidePath([[43.2,15.3],[40.5,15.4],[38.4,16.1],[36.6,17.2],[34.6,18.1],[32,18.3]],id,'#a3e635');guideArrow(38.6,16.1,-PI/2-.45,id);guideText('SOLA SİNYAL · TAM SOL · İLERİ',36,20.4,4.2,.7,PI,'#a3e635',id);GSTEP=[10];stopMarker(37.6,16.9,'SAĞ AYNA DUBAYI GEÇİNCE SAĞA DÜZELT',id,'#22c55e');guidePath([[36,18.2],[27,18.3]],id,'#a3e635');guideArrow(30,18.3,-PI/2,id);GSTEP=null}
  bayEnd();
  // ---- L PARK (yol + dik cep) ----
  bayBegin('lpark');
@@ -1130,8 +1130,8 @@ const LV=[
    {t:'Dur ve direksiyonu düzelt; ayağın frende kalsın.',reach:()=>stopped()&&dev(-PI/2)<6&&allIn(V,[37.95,13.9,45.65,16.6]),ok:()=>stopped()&&Math.abs(V.st)<.15&&allIn(V,[37.95,13.9,45.65,16.6]),stop:1,
     done:L=>{L.parked=1;const cz=Math.min(...corners(V).map(p=>p[1]))-14;if(cz>.65)err('y','kaldirim_uzak',true)}},
    {t:'Çıkış: direksiyon düzken geri vitesle düz geri gel; arkadaki dubaya yaklaşınca dur.',x:'İç aynadan ve sağ aynadan arkadaki dubayı izle; dubaya değme.',mirror:1,ok:L=>stopped()&&V.gear==='R'&&Math.abs(V.st)<.2&&V.odo-L.so>.3},
-   {t:'Vitesi D’ye al, sola sinyal ver, direksiyonu tam sola kır ve yavaşça ileri çık.',x:'Aynadan arkayı kontrol et; ön sol köşe dubaya değmesin.',ok:()=>V.gear==='D'&&V.sigUsed[-1]&&V.st<-.75&&dev(-PI/2)>=10},
-   {t:'Sağ aynan öndeki dubayı geçince direksiyonu sağa doğru düzelt ve yola paralel devam et.',x:'Sağ arka köşe dubaya değmesin; araç yola paralel olunca direksiyon düz.',ref:[37.6,16.9],mirror:1,ok:()=>V.x+Math.sin(V.a)*.78<37.2&&V.z>17.3&&dev(-PI/2)<12&&V.st>-.35}]},
+   {t:'Vitesi D’ye al, sola sinyal ver, direksiyonu tam sola kır ve yavaşça ileri çık.',x:'Aynadan arkayı kontrol et; ön sol köşe dubaya değmesin.',reach:L=>L.parked&&V.gear==='D'&&V.v>.2&&dev(-PI/2)>=10,ok:()=>V.gear==='D'&&V.sigUsed[-1]&&V.st<-.75&&dev(-PI/2)>=10},
+   {t:'Sağ aynan öndeki dubayı geçince direksiyonu sağa doğru düzelt ve yola paralel devam et.',x:'Sağ arka köşe dubaya değmesin; araç yola paralel olunca direksiyon düz.',ref:[37.6,16.9],mirror:1,reach:L=>L.parked&&V.gear==='D'&&V.x+Math.sin(V.a)*.78<37.4&&V.z>17&&dev(-PI/2)<15,ok:()=>V.x+Math.sin(V.a)*.78<37.4&&V.z>17&&dev(-PI/2)<15&&V.st>-.4}]},
  {id:'lpark',veh:'car',name:'L park',icon:'lpark',d:'Yoldan dik cebe geri geri gir, kontrollü çık (6 adım).',start:[68,18.9,PI/2],focus:[81,21,19],area:[[64,15,100,21],[78,21,81.4,27.5]],sig:{when:'enter',dir:1,sev:'r',key:'manevra_sinyal',rect:[78,21.4,81.4,27.5]},
   ist:'Yol üzerinden ileri çıkıp, geri geri dik cebe girmen, durup vitese takman ve kontrollü şekilde sağa çıkman istenir. L parkta yalnızca iki düzeltme hakkın var.',
   tips:['Sağa sinyal ver, ileri çık: sağ ayna sağdaki dubayla hizalanınca dur.','Geri vitese tak, direksiyonu tam sağa kır.','Ayna takibi: sağ aynadan cebin köşesini izle.','Düz geri gir: direksiyonu düzelt, çizgiye 30-50 cm kala dur.','Dur & vites: ayağın frende, vitesi 1’e (D) al.','Kontrollü çıkış: sağa sinyal, ileri çık, sağa dön.'],
@@ -1336,7 +1336,7 @@ function levelTick(dt){const L=state.lvl,S=spec();
  // alan
  if(L.area){const cs=corners(V);const out=cs.some(p=>!L.area.some(r=>p[0]>=r[0]-.6&&p[0]<=r[2]+.6&&p[1]>=r[1]-.6&&p[1]<=r[3]+.6));if(out){err('r','cizgi_asma',true);return}}
  // çizgiler
- let on=false;const ASs=BX.map(B=>Object.assign({},B,{hx:B.hx-.07,hz:B.hz-.07}));for(const s of LINES){if(s.lvl!==L.id)continue;if(ASs.some(As=>segHit(As,s))){on=true;window.__lhit=[s,V.x,V.z,V.a];break}}L.lineT=on?(L.lineT||0)+dt:0;if(!on)L.lineOff=(L.lineOff||0)+dt;else if(L.lineT>.45&&!L.lineOn){if((L.lineOff===undefined||L.lineOff>1.2)){SFX2.line();err('y','cizgi',false)}L.lineOn=true;L.lineOff=0}if(!on&&L.lineOff>.3)L.lineOn=false;if(!state.run)return;
+ let on=false;const ASs=BX.map(B=>Object.assign({},B,{hx:B.hx-.07,hz:B.hz-.07}));for(const s of LINES){if(s.lvl!==L.id||L.parked)continue;if(ASs.some(As=>segHit(As,s))){on=true;window.__lhit=[s,V.x,V.z,V.a];break}}L.lineT=on?(L.lineT||0)+dt:0;if(!on)L.lineOff=(L.lineOff||0)+dt;else if(L.lineT>.45&&!L.lineOn){if((L.lineOff===undefined||L.lineOff>1.2)){SFX2.line();err('y','cizgi',false)}L.lineOn=true;L.lineOff=0}if(!on&&L.lineOff>.3)L.lineOn=false;if(!state.run)return;
  // el freni + gaz
  if(V.hb&&IN.gas&&state.veh!=='moto'){L.hbT+=dt;if(L.hbT>2)err('b','hb_gaz',true)}else L.hbT=0;
  // geri + ayna
@@ -1352,7 +1352,7 @@ function levelTick(dt){const L=state.lvl,S=spec();
  if(!state.run)return;
  if(L.tick)L.tick(L,dt);if(!state.run)return;
  // adımlar
- let guard=0;while(L.si<L.steps.length&&L.steps[L.si].ok(L)&&guard++<5){const s=L.steps[L.si];if(s.done)s.done(L);if(!state.run)return;L.si++;L.so=V.odo;SFX.step();updHoca()}
+ let guard=0;while(L.si<L.steps.length&&L.steps[L.si].ok(L)&&guard++<5){const s=L.steps[L.si];if(s.stop)L.parked=1;if(s.done)s.done(L);if(!state.run)return;L.si++;L.so=V.odo;SFX.step();updHoca()}
  for(let j=L.steps.length-1;j>L.si;j--){const s2=L.steps[j];if(s2.reach&&s2.reach(L)){L.si=j;L.so=V.odo;SFX.step();updHoca();toast('Araç yerinde ✓ Son adıma geçildi','i');break}}
  if(L.si>=L.steps.length)return finish(true);
  // güvenli konum
