@@ -5,14 +5,18 @@ Parmağını harflerin üzerinde kaydır, gizli kelimeyi yakala. Her bölüm kü
 NASIL OYNANIR
 • Harfleri yatay, dikey ya da çapraz kaydırarak kelimeleri bul
 • Kelimeler gizli: sadece kaç harfli olduklarını görürsün
+• Her bölümde 3 yanlış hakkın var, dikkatli ol!
 • Takıldığında ipucu kullan
 
 ÖZELLİKLER
-• 24 konu, 349 bölüm: Hayvanlar, Meyveler, Doğa, Şehirler, Ülkeler ve daha fazlası
+• 24 konu, 354 bölüm: Hayvanlar, Meyveler, Doğa, Şehirler, Ülkeler ve daha fazlası
 • Gizli konular: oynadıkça yeni konuların kilidi açılır
 • Aynı kelime iki kez sorulmaz
 • Küçük tablolarla başla, büyük tablolara yüksel
 • Yıldız topla, altın kazan
+• Her 5 bölümde bir taçlı Büyük Bölüm, 2 kat ödül
+• Günlük giriş ödülü: her gün gir, ödülün büyüsün
+• iPhone ve iPad ile uyumlu
 • İnternetsiz oyna
 
 Kelimelerin ustası olmaya hazır mısın?

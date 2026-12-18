@@ -72,7 +72,7 @@ platform :ios do
       export_method: "app-store",
       output_directory: "build",
       output_name: "KelimeUstasi.ipa",
-      xcargs: "DEVELOPMENT_TEAM=#{team} MARKETING_VERSION=#{ENV['APP_VERSION']} CURRENT_PROJECT_VERSION=#{ENV['BUILD_NUMBER']} TARGETED_DEVICE_FAMILY=1",
+      xcargs: "DEVELOPMENT_TEAM=#{team} MARKETING_VERSION=#{ENV['APP_VERSION']} CURRENT_PROJECT_VERSION=#{ENV['BUILD_NUMBER']} TARGETED_DEVICE_FAMILY=1,2",
       export_options: { provisioningProfiles: { app_id => profile } }
     )
     upload_to_testflight(
