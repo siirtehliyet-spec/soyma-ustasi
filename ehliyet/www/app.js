@@ -8,7 +8,7 @@ var C=window.EC||{konu:{},signs:[],anims:[]};
 /* --- sorular --- */
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36);}
 var EVV=window.EV||{};var NEQ=(window.EQ||[]).length;var Q=(window.EQ||[]).concat(window.EQ2||[]).concat(window.EQ3||[]).map(function(r,ri){var x={id:ri<NEQ?hash(r[1]):hash(r[1]+"|"+r[2]+"|"+(r[7]||"")),k:r[0],q:r[1],o:[r[2],r[3],r[4],r[5]],a:0,e:r[6]||""};if(r[7]&&EVV[r[7]]){x.img=EVV[r[7]];x.fix=/^[A-D1-4] (noktası|numaralı)/.test(r[2])&&x.o.every(function(o){return/^[A-D1-4] /.test(o);});}return x;});
-(C.anims||[]).forEach(function(x){Q.push({id:hash(x.q+x.o[0]),k:x.k,q:x.q,o:x.o.slice(),a:0,e:x.e||"",anim:x.svg});});
+var SEENID={};Q.forEach(function(x){SEENID[x.id]=1;});(C.anims||[]).forEach(function(x,ai){var id=hash(x.q+x.o[0]);if(SEENID[id])id=hash(x.q+x.o[0]+"|"+(x.svg||"").length+"|"+ai);SEENID[id]=1;Q.push({id:id,k:x.k,q:x.q,o:x.o.slice(),a:0,e:x.e||"",anim:x.svg});});
 var BYID={};Q.forEach(function(x){BYID[x.id]=x;});
 /* --- kayit --- */
 var KEY="ehliyet.v1";
