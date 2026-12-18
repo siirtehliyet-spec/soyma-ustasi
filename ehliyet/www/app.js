@@ -90,11 +90,11 @@ function home(){var r=ready(),w=weakest(),st=streak(),td=S.day[today()]||0,gp=Ma
  var h='<div class="hd"><div class="deco"><span class="sign">50</span><span class="tri"></span></div><p>Hoş geldin</p><h1>Ehliyet<br>Çıkmış Sorular</h1></div><div class="wrap fade"><div class="home2"><div>';
  h+='<div class="card hero"><small>E-sınav provası</small><h3>Deneme sınavı</h3><div style="opacity:.7;font-size:14px;margin-bottom:14px">'+EXAM_N+' soru · '+EXAM_MIN+' dk · Geçme puanı '+PASS+'</div><button class="btn b-red" data-act="deneme">Sınava başla</button></div>';
  h+='<div class="grid" style="grid-template-columns:1fr 1fr"><button class="tile" data-act="hizli"><div class="ic" style="background:var(--r)">'+ic("bolt")+'</div><b>Hızlı 10 soru</b><span>2 dakikada</span></button>';
- h+='<button class="tile" data-go="anim"><div class="ic" style="background:var(--g)">'+ic("play")+'</div><b>Animasyonlu</b><span>'+(C.anims||[]).length+' soru</span></button></div>';
+ h+='<button class="tile" data-go="anim"><div class="ic" style="background:var(--g)">'+ic("play")+'</div><b>Animasyonlu</b><span>Hareketli sorular</span></button></div>';
  h+='</div><div>';
  h+='<div class="card"><div class="row"><div class="ring" style="--p:'+(r||0)+'"><b>'+(r===null?"–":"%"+r)+'</b></div><div><b>Sınava hazırlık</b><div class="muted">'+(r===null?"Bir deneme çöz, hazırlık oranını görelim.":(r>=PASS?"Harika gidiyorsun, sınava hazır gibisin.":"Biraz daha çalışmalısın."))+'</div>'+(w?'<div style="margin-top:6px"><span class="pill r">En zayıf: '+KN[w]+'</span></div>':"")+'</div></div></div>';
  h+='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b>Günlük hedef</b><span class="pill">'+ic("fire").replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')+' '+st+' gün seri</span></div><div class="bar"><i style="width:'+gp+'%"></i></div><div class="muted" style="margin-top:6px">'+td+' / '+S.goal+' soru</div></div>';
- h+='</div></div><div class="sec">Konu testleri</div><div class="grid">'+Object.keys(KN).map(function(k){var n=Q.filter(function(x){return x.k===k;}).length;return'<button class="tile" data-act="konu" data-k="'+k+'"><div class="ic" style="background:'+KC[k]+'">'+ic(KI[k])+'</div><b>'+KN[k]+'</b><span>'+n+' soru</span></button>';}).join("")+'</div>';
+ h+='</div></div><div class="sec">Konu testleri</div><div class="grid">'+Object.keys(KN).map(function(k){var n=Q.filter(function(x){return x.k===k;}).length;return'<button class="tile" data-act="konu" data-k="'+k+'"><div class="ic" style="background:'+KC[k]+'">'+ic(KI[k])+'</div><b>'+KN[k]+'</b><span>Konu testi</span></button>';}).join("")+'</div>';
  h+='<div id="adspace" style="height:'+(adOK?70:0)+'px"></div></div>'+tabs("home");return h;}
 /* --- konular --- */
 function konular(){var h='<div class="hd"><h1>Konular</h1><p>Konu çalış, sonra test çöz</p></div><div class="wrap fade">';
@@ -141,7 +141,7 @@ function tick(){clearInterval(tick.h);tick.h=setInterval(function(){if(!T||T.mod
  var s=Math.max(0,Math.round((T.end-Date.now())/1000));var e=document.getElementById("tm");if(e)e.textContent=mmss(s);if(s<=0){clearInterval(tick.h);finish();}},1000);}
 function test(){var x=T.list[T.i],n=T.list.length,a=T.ans[T.i],ex=T.mode==="exam",shown=!ex&&a!==undefined;
  var h='<div class="nav"><button class="bk" data-act="quit" aria-label="Çık">'+ic("back")+'</button><h2>'+esc(T.title)+'</h2>'+(ex?'<button class="endb" data-act="finish">Sınavı bitir</button>':'<span class="sp"></span>')+'</div><div class="wrap qwrap fade">';
- h+='<div class="qtop"><span class="muted">Soru '+(T.i+1)+' / '+n+'</span>'+(ex?'<span class="timer" id="tm" style="color:#fff">'+mmss(Math.max(0,Math.round((T.end-Date.now())/1000)))+'</span>':"")+'</div><div class="bar" style="margin:8px 0 16px"><i style="width:'+Math.round((T.i+1)/n*100)+'%"></i></div>';
+ h+='<div class="qtop"><span class="muted">Soru '+(T.i+1)+(n<=50?' / '+n:'')+'</span>'+(ex?'<span class="timer" id="tm" style="color:#fff">'+mmss(Math.max(0,Math.round((T.end-Date.now())/1000)))+'</span>':"")+'</div><div class="bar" style="margin:8px 0 16px"><i style="width:'+Math.round((T.i+1)/n*100)+'%"></i></div>';
  h+='<div class="qk">'+KN[x.k]+'</div>';
  if(x.anim)h+='<div class="anim">'+x.anim+'</div>';
  if(x.img){var vt=x.img.slice(0,x.img.indexOf('>'));if(/viewBox="0 0 (100 100|120 120|140 80)"/.test(vt))h+='<div class="qimg">'+x.img.replace('<svg','<svg style="width:'+(/140 80/.test(vt)?'170px;height:97px':'130px;height:130px')+'"')+'</div>';else h+='<div class="anim">'+x.img+'</div>';}
@@ -169,7 +169,7 @@ function inceleme(){var h=nav("Cevaplar","sonuc")+'<div class="wrap qwrap fade">
   if(!ok&&a!==undefined)h+='<div style="color:var(--r);font-size:15px">Senin cevabın: '+esc(x.o[a])+'</div>';
   h+='<div style="color:#1f9d55;font-size:15px">Doğru cevap: '+esc(x.o[x.a])+'</div>'+(x.e?'<div class="exp" style="margin-top:8px">'+esc(x.e)+'</div>':"")+'</div>';});
  return h+'</div>';}
-function anim(){var list=Q.filter(function(x){return x.anim;});var h=nav("Animasyonlu sorular")+'<div class="wrap fade qwrap"><div class="card"><b>E-sınavdaki gibi hareketli sorular</b><p class="muted">Animasyonu izle, sonra doğru davranışı seç. Kavşaklar, sollama, ilk yardım ve daha fazlası.</p><button class="btn b-red" data-act="animtest">'+list.length+' animasyonlu soruyu çöz</button></div></div>';return h;}
+function anim(){var list=Q.filter(function(x){return x.anim;});var h=nav("Animasyonlu sorular")+'<div class="wrap fade qwrap"><div class="card"><b>E-sınavdaki gibi hareketli sorular</b><p class="muted">Animasyonu izle, sonra doğru davranışı seç. Kavşaklar, sollama, ilk yardım ve daha fazlası.</p><button class="btn b-red" data-act="animtest">Animasyonlu soruları çöz</button></div></div>';return h;}
 /* --- sayfa --- */
 function sheet(html){var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="sheet fade">'+html+'</div>';o.addEventListener("click",function(e){if(e.target===o||e.target.closest('[data-act="close"]'))o.remove();});document.body.appendChild(o);}
 var V={home:home,konular:konular,study:study,isaret:isaret,yanlis:yanlis,profil:profil,test:test,sonuc:sonuc,inceleme:inceleme,anim:anim};
