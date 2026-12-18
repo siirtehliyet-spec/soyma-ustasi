@@ -26,7 +26,7 @@ function weakest(){var w=null,wr=2;Object.keys(KN).forEach(function(k){var s=S.s
 /* --- yardimcilar --- */
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function mix(x){var ix=x.fix?[0,1,2,3].sort(function(p,q){return x.o[p]<x.o[q]?-1:1;}):shuf([0,1,2,3]);return{id:x.id,k:x.k,q:x.q,e:x.e,anim:x.anim,img:x.img,o:ix.map(function(j){return x.o[j];}),a:ix.indexOf(x.a)};}
+function mix(x){var ix=x.fix?[0,1,2,3].sort(function(p,q){return x.o[p]<x.o[q]?-1:1;}):shuf([0,1,2,3]);return{id:x.id,k:x.k,q:x.q,e:x.e,anim:x.anim,img:x.img,sign:x.sign,o:ix.map(function(j){return x.o[j];}),a:ix.indexOf(x.a)};}
 function mmss(s){return("0"+Math.floor(s/60)).slice(-2)+":"+("0"+s%60).slice(-2);}
 var app=document.getElementById("app");
 function toast(t){var e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on");},2200);}
