@@ -605,6 +605,110 @@ Q('a', 'Beyaz bastonlu (görme engelli) yaya karşıya geçerken sürücü ne ya
   ['Durup yayanın güvenle geçmesini sabırla beklemelidir', 'Korna çalarak yayayı uyarmalıdır', 'Yayanın önünden hızla geçmelidir', 'Selektör yaparak geçmelidir'],
   'Beyaz baston görme engelli yayayı gösterir. Sürücü durur, korna çalmadan yayanın güvenle karşıya geçmesini bekler.', svg('img/a/yaya.webp', b))
 
+# ================= EK ANİMASYONLU SORULAR (Aralık 2026) =================
+# ----- Gösterge paneli
+Q('m', 'Sürüş sırasında gösterge panelinde bu uyarı ışığı (akü / şarj) yanarsa ne anlaşılır?',
+  ['Şarj sisteminde (alternatör veya kayış) arıza olduğu', 'Yakıtın azaldığı', 'Farların açık unutulduğu', 'Motor yağının fazla olduğu'],
+  'Akü (şarj) ışığı sürüşte yanıyorsa akü şarj edilmiyor demektir; alternatör ya da kayış arızası olabilir, servise başvurulmalıdır.',
+  dash('d_aku', 'Uyarı ışığı yandı'))
+Q('m', 'Sürüş sırasında fren sistemi uyarı ışığı yanıyorsa aşağıdakilerden hangisi olabilir?',
+  ['El freni çekili kalmış ya da fren hidroliği azalmıştır', 'Lastik basıncı fazladır', 'Klima arızalıdır', 'Sis farları açıktır'],
+  'Fren uyarı ışığı el freninin çekili olduğunu veya fren hidrolik seviyesinin düştüğünü gösterir; güvenli yerde durulup kontrol edilir.',
+  dash('d_fren', 'Uyarı ışığı yandı'))
+Q('m', 'Gösterge panelinde bu uyarı ışığı yanıp sesli uyarı geliyorsa ne anlaşılır?',
+  ['Emniyet kemeri takılmamıştır', 'Kapı açık kalmıştır', 'Hava yastığı açılmıştır', 'Motor aşırı ısınmıştır'],
+  'Kemer uyarısı sürücü veya yolcunun emniyet kemerini takmadığını gösterir; araç hareket etmeden kemerler takılmalıdır.',
+  dash('d_kemer', 'Uyarı ışığı yandı'))
+Q('m', 'ABS uyarı ışığı sürüş sırasında sürekli yanıyorsa ne anlaşılır?',
+  ['ABS sisteminde arıza vardır; frenler çalışır ama kilitlenme önleme devre dışı olabilir', 'Frenler tamamen boşalmıştır', 'El freni çekilidir', 'Araç kış lastiğine ihtiyaç duymaktadır'],
+  'ABS ışığı sürekli yanıyorsa ABS devre dışı olabilir. Normal fren çalışır ancak ani frende tekerlekler kilitlenebilir; servise gidilmelidir.',
+  dash('d_abs', 'Uyarı ışığı yandı'))
+Q('m', 'Gösterge panelinde lastik basıncı uyarı ışığı yanarsa sürücü ne yapmalıdır?',
+  ['Güvenli yerde durup lastiklerin havasını kontrol etmelidir', 'Hızlanarak yola devam etmelidir', 'Lastiklerin havasını tamamen indirmelidir', 'Işığı görmezden gelmelidir'],
+  'Bu ışık lastiklerden birinin havasının düştüğünü gösterir. Düşük basınçlı lastik yol tutuşunu bozar; durup kontrol edilmelidir.',
+  dash('d_lastik', 'Uyarı ışığı yandı'))
+Q('m', 'Dizel motorlu araçta kontak açılınca yanan bu ışık (kızdırma bujisi) için sürücü ne yapmalıdır?',
+  ['Işık sönene kadar bekleyip sonra marşa basmalıdır', 'Işık yanarken hemen marşa basmalıdır', 'Motoru gaza basarak çalıştırmalıdır', 'Akünün kutup başlarını sökmelidir'],
+  'Dizel araçlarda kızdırma ışığı silindirlerin ısıtıldığını gösterir; ışık sönünce marşa basılırsa motor kolay çalışır.',
+  dash('d_kizdirma', 'Kontak açıldı'))
+Q('m', 'Sürüş sırasında bu uyarı ışığı (yakıt rezervi) yanarsa ne anlaşılır?',
+  ['Yakıt azalmıştır, en kısa sürede yakıt alınmalıdır', 'Motor yağı azalmıştır', 'Yakıt deposu tamamen boşalmıştır, motor hemen durur', 'Yakıt filtresi tıkalıdır'],
+  'Yakıt ışığı deponun rezerve düştüğünü gösterir. Yakıtın tamamen bitmesi yakıt pompasına zarar verebilir; en kısa sürede yakıt alınır.',
+  dash('d_yakit', 'Uyarı ışığı yandı'))
+Q('m', 'Hava yastığı (airbag) uyarı ışığı sürüş sırasında sürekli yanıyorsa ne yapılmalıdır?',
+  ['Hava yastığı sisteminde arıza olabileceğinden servise gidilmelidir', 'Hava yastığı açılacağı için araç durdurulup terk edilmelidir', 'Emniyet kemeri çıkarılmalıdır', 'Hiçbir şey yapılmasına gerek yoktur'],
+  'Bu ışık sürekli yanıyorsa hava yastığı kaza anında açılmayabilir; sistem en kısa sürede serviste kontrol ettirilmelidir.',
+  dash('d_airbag', 'Uyarı ışığı yandı'))
+
+# ----- İlk yardım
+x, y = mp(500, 380)
+gauze = (f'<g transform="translate({x+70},{y-150})"><rect x="-55" y="-35" width="110" height="70" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>'
+         f'<animateTransform attributeName="transform" type="translate" values="{x+70},{y-170};{x+5},{y-20};{x+5},{y-20}" keyTimes="0;.45;1" dur="3s" repeatCount="indefinite"/></g>')
+Q('i', 'Kanayan yaraya bastırılan ilk bez kanla ıslanırsa ne yapılmalıdır?',
+  ['Bez kaldırılmadan üzerine yeni bez konup baskıya devam edilir', 'Islak bez çıkarılıp yara açıkta bırakılır', 'Yara suyla yıkanıp kurutulur', 'Baskı bırakılıp kanamanın durması beklenir'],
+  'Islanan bez kaldırılırsa oluşmaya başlayan pıhtı bozulur. Bez yerinde bırakılır, üzerine yeni bez konur ve baskıya devam edilir.',
+  fa('img/f/f_kanama_bas.webp', ring(x, y, 60, '#ef4444') + drops(x+40, y+40, fall=60) + gauze, 'Bez kanla ıslandı'))
+x, y = mp(360, 300); x2, y2 = mp(720, 420)
+Q('i', 'Turnike uygulamasıyla ilgili aşağıdakilerden hangisi doğrudur?',
+  ['Uygulama saati not edilir ve sağlık ekibi gelene kadar gevşetilmez', 'Her 5 dakikada bir gevşetilip sıkılır', 'Doğrudan yaranın üzerine uygulanır', 'İnce bir iple sıkıca bağlanır'],
+  'Turnike yalnızca durdurulamayan uzuv kanamalarında, yaranın üst kısmına uygulanır; saati not edilir ve sağlık ekibine kadar gevşetilmez.',
+  fa('img/f/f_turnike.webp', ring(x, y, 60) + ring(x2, y2, 50, '#ef4444') + hud('Saat: 14:32', 20, 74, "rgba(220,38,38,.8)", 22), 'Turnike uygulaması'))
+x, y = mp(500, 400)
+hands = (f'<g transform="translate({x},{y-60})"><path d="M0 -60 V-6 M-20 -26 L0 -4 L20 -26" fill="none" stroke="#fde047" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'
+         f'<animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;0,20;0,0" dur=".55s" repeatCount="indefinite"/></g>')
+Q('i', 'Yetişkine kalp masajı yaparken eller göğsün neresine yerleştirilir?',
+  ['Göğüs kemiğinin alt yarısına (göğsün ortası)', 'Karın boşluğuna', 'Göğsün sol üst kısmına', 'Boyunun hemen altına'],
+  'Yetişkinde kalp masajı için el topuğu göğüs kemiğinin alt yarısına konur; diğer el üzerine kenetlenir ve dirsekler bükülmez.',
+  fa('img/f/f_gogus.webp', ring(x, y, 46) + hands, 'Kalp masajı – el pozisyonu'))
+x, y = mp(500, 330)
+Q('i', 'Karın yaralanmasında organları dışarı çıkmış kazazedeye ne yapılır?',
+  ['Organlar içeri sokulmaz, üzeri nemli temiz bezle örtülür', 'Organlar hemen içeri itilir', 'Kazazedeye bol su içirilir', 'Kazazede yüzüstü yatırılır'],
+  'Dışarı çıkan organlar içeri sokulmaya çalışılmaz; üzeri nemli temiz bir bezle örtülür, kazazede sırtüstü dizleri bükük pozisyona alınır.',
+  fa('img/f/f_karin.webp', ring(x, y, 80, '#ef4444') + hud('Organlar dışarı çıkmış', 20, 74, "rgba(220,38,38,.8)", 22), 'Karın yaralanması'))
+
+# ----- Okul taşıtı
+dur = 8; L = 112; BL = 160; bw_ = BL * RATIO['c_otobus']
+b = car('c_otobus', BL, P(640, 385).L(641, 385).mark('end'), dur, [(0, 'start'), (8, 'end')], inner=hazard(BL, bw_, dur))
+b += (f'<g transform="translate(640,385)"><rect x="-44" y="-16" width="88" height="32" rx="8" fill="#facc15" stroke="#111" stroke-width="3"/>'
+      f'<text y="9" text-anchor="middle" {FONT} font-size="20" font-weight="900" fill="#111">OKUL</text></g>')
+b += person(0, 0, '#ef4444', dur, "600,470;600,470;600,540;600,540", kt(0, 1.5, 4.5, 8, dur=dur), size=.7)
+b += person(0, 0, '#3b82f6', dur, "670,470;670,470;670,540;670,540", kt(0, 2.2, 5.2, 8, dur=dur), size=.7)
+g = P(-120, 385).L(420, 385).mark('stop').L(421, 385).mark('end')
+b += car('c_yesil', L, g, dur, [(0, 'start'), (2.4, 'stop'), (8, 'stop')], label='SİZ')
+b += dashes + hud('Okul taşıtı öğrenci indiriyor')
+Q('t', 'Öğrenci indirip bindirmek için durmuş okul taşıtının arkasındaki sürücü ne yapmalıdır?',
+  ['Okul taşıtını geçmeden durup beklemelidir', 'Hızlanarak okul taşıtını sollamalıdır', 'Korna çalarak taşıtın hareket etmesini istemelidir', 'Sağından geçerek yoluna devam etmelidir'],
+  'Öğrenci indirip bindirmek için duran okul taşıtları geçilmez; çocuklar aniden yola çıkabileceğinden sürücü durup bekler.',
+  svg('img/b/yol.webp', b))
+
+# ----- Emniyet şeridi
+dur = 8; L = 110
+b = ''
+for sp, y0, x0, x1 in (('c_mavi', 360, 120, 330), ('c_kirmizi', 360, 380, 590), ('c_mor', 360, 640, 850), ('c_turuncu', 242, 60, 260), ('c_kirmizi', 242, 330, 530), ('c_mavi', 242, 600, 800)):
+    b += car(sp, L, P(x0, y0).L(x1, y0).mark('end'), dur, [(0, 'start'), (8, 'end')])
+g = P(-140, 452).L(1100, 452).mark('end')
+b += car('c_yesil', L, g, dur, [(0, 'start'), (5.5, 'end'), (8, 'end')], label='?')
+b += (f'<g transform="translate(860,100)"><circle r="44" fill="#dc2626" stroke="#fff" stroke-width="6"/><text y="18" text-anchor="middle" {FONT} font-size="52" font-weight="900" fill="#fff">!</text>'
+      f'<animate attributeName="opacity" values="1;.3;1" dur="1s" repeatCount="indefinite"/></g>')
+b += hud('Otoyolda trafik sıkışık')
+Q('t', 'Trafik sıkıştığında emniyet şeridinden ilerleyen yeşil araç için ne söylenebilir?',
+  ['Emniyet şeridini kullanması yasaktır', 'Doğru yapmıştır, trafiği rahatlatmıştır', 'Dörtlü flaşör yakarsa kullanabilir', 'Hızlı geçtiği için sorun yoktur'],
+  'Emniyet şeridi yalnızca acil durumlar, arıza ve ambulans gibi geçiş üstünlüğü olan araçlar içindir; trafik sıkışıklığında kullanılamaz.',
+  svg('img/a/otoyol.webp', b))
+
+# ----- Yaya geçidinde duran araç
+dur = 8; L = 112
+bl = P(-60, 375).L(330, 375).mark('stop').L(1100, 375).mark('end')
+b = car('c_mavi', L, bl, dur, [(0, 'start'), (1.6, 'stop'), (5.6, 'stop'), (7.4, 'end'), (8, 'end')])
+g = P(-260, 375).L(180, 375).mark('stop').L(1100, 375).mark('end')
+b += car('c_yesil', L, g, dur, [(0, 'start'), (2.0, 'stop'), (5.9, 'stop'), (8, 'end')], label='SİZ')
+b += person(0, 0, '#a855f7', dur, "475,470;475,470;475,130;475,130", kt(0, 1.4, 5.4, 8, dur=dur))
+b += hud('Yaya geçidi')
+Q('t', 'Yaya geçidinde yaya için durmuş aracın arkasındaki sürücü ne yapmalıdır?',
+  ['Öndeki aracı geçmeden durmalı, yayanın geçmesini beklemelidir', 'Karşı şeride geçip öndeki aracı sollamalıdır', 'Korna çalarak öndeki aracı uyarmalıdır', 'Yayanın önünden hızla geçmelidir'],
+  'Yaya geçidi önünde duran araç, geçmekte olan bir yaya olduğunu gösterir. Arkadaki sürücü onu geçmeden durur ve yayanın geçmesini bekler.',
+  svg('img/a/yaya.webp', b))
+
 out = "/* animreal.js - gerçekçi animasyonlu soru sahneleri (Gemini arka planları) */\n(function(){var C=window.EC;if(!C||!C.anims)return;var S=" + json.dumps({str(k): v for k, v in S.items()}, ensure_ascii=False) + ",N=" + json.dumps(NEW, ensure_ascii=False) + ";C.anims.forEach(function(x,i){if(S[i])x.svg=S[i];});N.forEach(function(x){C.anims.push(x);});})();\n"
 open(sys.argv[1], 'w').write(out)
 print(len(S), 'scenes', len(out), 'bytes')
