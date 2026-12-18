@@ -7,7 +7,7 @@ var EXAM_N=50,EXAM_MIN=45,PASS=70;
 var C=window.EC||{konu:{},signs:[],anims:[]};
 /* --- sorular --- */
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36);}
-var EVV=window.EV||{};var NEQ=(window.EQ||[]).length;var Q=(window.EQ||[]).concat(window.EQ2||[]).map(function(r,ri){var x={id:ri<NEQ?hash(r[1]):hash(r[1]+"|"+r[2]+"|"+(r[7]||"")),k:r[0],q:r[1],o:[r[2],r[3],r[4],r[5]],a:0,e:r[6]||""};if(r[7]&&EVV[r[7]]){x.img=EVV[r[7]];x.fix=/^[A-D1-4] (noktası|numaralı)/.test(r[2])&&x.o.every(function(o){return/^[A-D1-4] /.test(o);});}return x;});
+var EVV=window.EV||{};var NEQ=(window.EQ||[]).length;var Q=(window.EQ||[]).concat(window.EQ2||[]).concat(window.EQ3||[]).map(function(r,ri){var x={id:ri<NEQ?hash(r[1]):hash(r[1]+"|"+r[2]+"|"+(r[7]||"")),k:r[0],q:r[1],o:[r[2],r[3],r[4],r[5]],a:0,e:r[6]||""};if(r[7]&&EVV[r[7]]){x.img=EVV[r[7]];x.fix=/^[A-D1-4] (noktası|numaralı)/.test(r[2])&&x.o.every(function(o){return/^[A-D1-4] /.test(o);});}return x;});
 (C.anims||[]).forEach(function(x){Q.push({id:hash(x.q+x.o[0]),k:x.k,q:x.q,o:x.o.slice(),a:0,e:x.e||"",anim:x.svg});});
 var BYID={};Q.forEach(function(x){BYID[x.id]=x;});
 /* --- kayit --- */
@@ -133,7 +133,7 @@ function profil(){var tot=S.hist.length,best=tot?Math.max.apply(null,S.hist.map(
  h+='<p class="muted" style="text-align:center;padding:4px 10px 10px">Bu uygulama Lider Sürücü Kursu katkısıyla hazırlanmıştır.<br>Uygulama MEB veya herhangi bir resmi kurumla bağlantılı değildir; sorular sınava hazırlık amaçlıdır.<br>Sürüm 1.0</p></div>'+tabs("profil");return h;}
 /* --- test motoru --- */
 var T=null;
-var ANIM_EXAM={t:4,i:2,m:1,a:1};function pick(k,n,na){var a=na?shuf(Q.filter(function(x){return x.k===k&&x.anim;})).slice(0,na):[];return shuf(a.concat(shuf(Q.filter(function(x){return x.k===k&&!x.anim;})).slice(0,n-a.length)));}function pickAny(n,na){var a=shuf(Q.filter(function(x){return x.anim;})).slice(0,na);return shuf(a.concat(shuf(Q.filter(function(x){return !x.anim;})).slice(0,n-a.length)));}
+var ANIM_EXAM={t:6,i:3,m:2,a:1};function pick(k,n,na){var a=na?shuf(Q.filter(function(x){return x.k===k&&x.anim;})).slice(0,na):[];return shuf(a.concat(shuf(Q.filter(function(x){return x.k===k&&!x.anim;})).slice(0,n-a.length)));}function pickAny(n,na){var a=shuf(Q.filter(function(x){return x.anim;})).slice(0,na);return shuf(a.concat(shuf(Q.filter(function(x){return !x.anim;})).slice(0,n-a.length)));}
 function startExam(){var list=[];Object.keys(DIST).forEach(function(k){list=list.concat(pick(k,DIST[k],ANIM_EXAM[k]||0));});
  T={list:list.map(mix),i:0,ans:{},mode:"exam",title:"Deneme sınavı",back:"home",end:Date.now()+EXAM_MIN*60000};banner(false);go("test");tick();}
 function startList(list,title,mode,back){if(!list.length){toast("Bu bölümde soru yok.");return;}T={list:list,i:0,ans:{},mode:mode||"prac",title:title,back:back||"home"};banner(false);go("test");}
