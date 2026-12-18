@@ -5,6 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: ehliyet } }
     env:
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~4138040493
       KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
       KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -15,10 +16,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm install
-      - name: Android eklentisi (reklam Android'de sonra eklenecek)
-        run: |
-          npm uninstall @capacitor-community/admob
-          npm install @capacitor/android@7
+      - name: Android eklentisi
+        run: npm install @capacitor/android@7
       - run: npx cap add android
       - run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#004225' --splashBackgroundColor '#004225' --splashBackgroundColorDark '#004225'
       - run: npx cap sync android
@@ -27,9 +26,11 @@ jobs:
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/; s/compileSdkVersion = [0-9]*/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle
           echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
           grep -n 'SdkVersion' android/variables.gradle
-      - name: Manifest (dikey ekran) ve sürüm
+      - name: Manifest (dikey ekran, AdMob) ve sürüm
         run: |
           M=android/app/src/main/AndroidManifest.xml
+          sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/></application>#" $M
+          grep -n "APPLICATION_ID" $M
           sed -i "s#<application#<application android:hardwareAccelerated=\"true\"#" $M
           sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="portrait"#' $M
           grep -n "screenOrientation" $M

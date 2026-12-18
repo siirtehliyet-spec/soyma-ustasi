@@ -51,9 +51,14 @@ gear:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.
 function ic(n,c){return'<svg viewBox="0 0 24 24" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>';}
 var KI={i:"aid",t:"road",m:"engine",a:"hand"};
 /* --- reklam (AdMob) --- */
-var AD={banner:"ca-app-pub-9944945984155251/5769086902",inter:"ca-app-pub-9944945984155251/8284016719"};
+var IS_AND=!!(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==="android");
+var AD=IS_AND?{banner:"ca-app-pub-9944945984155251/9022701511",inter:"ca-app-pub-9944945984155251/3739932742"}:{banner:"ca-app-pub-9944945984155251/5769086902",inter:"ca-app-pub-9944945984155251/8284016719"};
 var AM=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob,adOK=false,interReady=false,examsSinceAd=0;
-function startAds(){if(adOK)return;AM.initialize({initializeForTesting:false,maxAdContentRating:"General"}).then(function(){adOK=true;prepInter();syncB();}).catch(function(){});}
+function askConsent(){/* AB/AEA kullanıcıları için Google izin formu (UMP) */
+ if(!AM.requestConsentInfo)return Promise.resolve();
+ return AM.requestConsentInfo().then(function(ci){if(ci&&ci.isConsentFormAvailable&&ci.status==="REQUIRED"&&AM.showConsentForm)return AM.showConsentForm();}).catch(function(){});}
+var adStarting=false;
+function startAds(){if(adOK||adStarting)return;adStarting=true;askConsent().then(function(){return AM.initialize({initializeForTesting:false,maxAdContentRating:"General"});}).then(function(){adOK=true;prepInter();syncB();}).catch(function(){adStarting=false;});}
 var attTry=0;
 function askATT(){/* iOS: izin penceresi ancak uygulama tamamen aktifken gösterilir; açılıştan sonra kısa bir gecikmeyle iste */
  if(!AM.trackingAuthorizationStatus||!AM.requestTrackingAuthorization)return Promise.resolve();
