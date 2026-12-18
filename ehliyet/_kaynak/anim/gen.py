@@ -709,6 +709,155 @@ Q('t', 'Yaya geçidinde yaya için durmuş aracın arkasındaki sürücü ne yap
   'Yaya geçidi önünde duran araç, geçmekte olan bir yaya olduğunu gösterir. Arkadaki sürücü onu geçmeden durur ve yayanın geçmesini bekler.',
   svg('img/a/yaya.webp', b))
 
+# ================= EK ANİMASYONLAR – 3. paket (kavşak üreticisi, gösterge, polis) =================
+# Kavşak geometrisi (kavsak.webp, 960x600): kuzeye giden şerit x=520, güneye giden x=440, batıya giden y=250, doğuya giden y=350
+APP = {  # yaklaşım: (başlangıç, durma noktası, düz çıkış), sağ dönüş çıkışı, sol dönüş çıkışı
+ 'S': dict(st=(520, 720), stop=(520, 470), out=(520, -130), sign=(600, 470)),
+ 'N': dict(st=(440, -120), stop=(440, 130), out=(440, 730), sign=(360, 130)),
+ 'E': dict(st=(1090, 250), stop=(640, 250), out=(-130, 250), sign=(735, 150)),
+ 'W': dict(st=(-130, 350), stop=(320, 350), out=(1090, 350), sign=(240, 450)),
+}
+RIGHT_OF = {'S': 'E', 'E': 'N', 'N': 'W', 'W': 'S'}
+OPP = {'S': 'N', 'N': 'S', 'E': 'W', 'W': 'E'}
+def jpath(a, mv):
+    d = APP[a]; p = P(*d['st']).L(*d['stop']).mark('stop')
+    if mv == 'straight': p.L(*d['out'])
+    elif mv == 'left':   # sola dönüş: hedef yön
+        tgt = {'S': 'W', 'N': 'E', 'E': 'S', 'W': 'N'}[a]  # S'den gelen sola dönünce batıya gider
+        o = APP[OPP[tgt]]['out'] if False else None
+        ex = {'S': (-130, 250), 'N': (1090, 350), 'E': (440, 730), 'W': (520, -130)}[a]
+        c = {'S': (520, 250), 'N': (440, 350), 'E': (440, 250), 'W': (520, 350)}[a]
+        p.Q(c[0], c[1], (c[0] + ex[0]) / 2 if a in 'SN' else c[0], (c[1] + ex[1]) / 2 if a in 'EW' else c[1]).L(*ex)
+    elif mv == 'right':
+        ex = {'S': (1090, 350), 'N': (-130, 250), 'E': (520, -130), 'W': (440, 730)}[a]
+        c = {'S': (520, 350), 'N': (440, 250), 'E': (520, 250), 'W': (440, 350)}[a]
+        p.Q(c[0], c[1], ex[0] if a in 'SN' else c[0], ex[1] if a in 'EW' else c[1]) if False else p.Q(c[0], c[1], (c[0] + 120 if a == 'S' else c[0] - 120) if a in 'SN' else c[0], (c[1] - 120 if a == 'E' else c[1] + 120) if a in 'EW' else c[1])
+        p.L(*ex)
+    p.mark('end'); return p
+def jsign(a, kind):
+    x, y = APP[a]['sign']
+    if kind == 'dur': return stopsign(x, y, 0.7)
+    if kind == 'yolver': return (f'<g transform="translate({x},{y})"><rect x="-4" y="10" width="8" height="60" fill="#9ca3af"/>'
+                                 f'<polygon points="-46,-36 46,-36 0,44" fill="#fff" stroke="#dc2626" stroke-width="9" stroke-linejoin="round"/></g>')
+    if kind == 'anayol': return (f'<g transform="translate({x},{y})"><rect x="-4" y="10" width="8" height="60" fill="#9ca3af"/>'
+                                 f'<rect x="-30" y="-30" width="60" height="60" transform="rotate(45)" fill="#fff" stroke="#111" stroke-width="3"/>'
+                                 f'<rect x="-19" y="-19" width="38" height="38" transform="rotate(45)" fill="#facc15"/></g>')
+    return ''
+def jlight(a, col, dur):
+    x, y = APP[a]['sign']
+    seq = [(0, col), (1, col)]
+    return tlight(x - 30, y - 90, [(0, col)], dur).replace('translate(', 'transform="scale(.55)" data-x="').replace('data-x="', 'translate(', 1) if False else (
+        f'<g transform="translate({x - 26},{y - 70}) scale(.52)">' + tlight(0, 0, [(0, col)], dur) + '</g>')
+def jscene(cars, signs, lights, title):
+    """cars: [(yaklaşım, hareket, sprite, etiket, sıra)] sıra 0 önce geçer"""
+    dur = 8; L = 112; b = ''
+    for k, v in lights.items(): b += jlight(k, v, dur)
+    for k, v in signs.items(): b += jsign(k, v)
+    for a, mv, sp, lab, order in cars:
+        pth = jpath(a, mv)
+        gap = 2.6 if len(cars) == 2 else 2.0; trav = 2.2 if len(cars) == 2 else 1.8
+        t0 = 1.6 + order * gap; t1 = t0 + trav
+        b += car(sp, L if sp != 'c_otobus' else 150, pth, dur, [(0, 'start'), (1.4, 'stop'), (t0, 'stop'), (t1, 'end'), (dur, 'end')], label=lab)
+    return svg('img/b/kavsak.webp', b + hud(title))
+JQ = ["Animasyondaki kavşakta ilk geçiş hakkı hangi aracındır?", "Animasyona göre kavşaktan ilk önce hangi araç geçmelidir?", "Animasyondaki durumda önce hangi araç geçer?"]
+cols = ['c_yesil', 'c_kirmizi', 'c_mavi', 'c_mor', 'c_turuncu']
+def jq(cars_spec, signs, lights, winner, title, e, qi):
+    random.shuffle(cols)
+    labs = ['1', '2', '3'][:len(cars_spec)]; random.shuffle(labs)
+    cars = []
+    order = {winner: 0}; nxt = 1
+    for i in range(len(cars_spec)):
+        if i not in order: order[i] = nxt; nxt += 1
+    for i, (a, mv, kind) in enumerate(cars_spec):
+        sp = {'amb': 'c_ambulans', 'bus': 'c_otobus'}.get(kind, cols[i])
+        cars.append((a, mv, sp, labs[i], order[i]))
+    c = '%s numaralı araç' % labs[winner]
+    w = ['%s numaralı araç' % l for j, l in enumerate(labs) if j != winner] + ['Kavşağa önce ulaşan araç', 'Hızı yüksek olan araç', 'Hepsi aynı anda geçebilir']
+    Q('t', JQ[qi % 3], [c] + w[:3], e, jscene(cars, signs, lights, title)) if False else Q('t', JQ[qi % 3], [c] + w[:3], e, jscene(cars, signs, lights, title))
+import random
+random.seed(1218)
+qi = 0
+for a in 'SWNE':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'car')], {}, {}, 1, 'Kontrolsüz kavşak',
+       'İşaret ve ışık bulunmayan kavşakta her sürücü sağından gelen araca geçiş hakkı verir.', qi); qi += 1
+for a in 'SWNE':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'car')], {b_: 'dur'}, {}, 0, 'DUR levhalı kavşak',
+       'DUR levhası bulunan yoldaki sürücü, sağdan gelse bile tam durup diğer yoldaki araçlara yol verir.', qi); qi += 1
+for a in 'SWNE':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'car')], {b_: 'yolver', a: 'anayol'}, {}, 0, 'Ana yol – yol ver',
+       'Ana yol üzerindeki araç önceliklidir; yol ver levhası olan yoldan gelen araç bekler.', qi); qi += 1
+for a in 'SN':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'car')], {}, {a: 'g', b_: 'r'}, 0, 'Işıklı kavşak',
+       'Işıklı kavşakta yeşil ışıktaki araç geçer; kırmızı ışıktaki araç sağdan gelse bile durur.', qi); qi += 1
+for a in 'EW':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'amb')], {}, {}, 1, 'Ambulans geliyor',
+       'Işıklı ve sesli uyarı veren ambulans geçiş üstünlüğüne sahiptir; diğer araçlar ona yol verir.', qi); qi += 1
+for a in 'SW':
+    b_ = RIGHT_OF[a]
+    jq([(b_, 'straight', 'car'), (a, 'straight', 'amb')], {}, {}, 1, 'Ambulans geliyor',
+       'Geçiş üstünlüğü olan araç, sağdan gelme kuralına bakılmaksızın önce geçer.', qi); qi += 1
+for a in 'SE':
+    jq([(a, 'left', 'car'), (OPP[a], 'straight', 'car')], {}, {}, 1, 'Sola dönüş',
+       'Sola dönecek araç, karşı yönden düz gelen araca geçiş hakkı verir.', qi); qi += 1
+for a in 'SN':
+    b_ = RIGHT_OF[a]; c_ = RIGHT_OF[b_]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'car'), (c_, 'straight', 'car')], {}, {}, 2, 'Üç araç',
+       'Her araç sağından gelene yol verir; sağı boş olan araç ilk geçer.', qi); qi += 1
+
+for a in 'SWNE':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'right', 'car')], {}, {}, 1, 'Kontrolsüz kavşak',
+       'Kontrolsüz kavşakta sağdan gelen araç önceliklidir; sağa dönüyor olması bu hakkı değiştirmez.', qi); qi += 1
+for a in 'SE':
+    jq([(a, 'left', 'car'), (OPP[a], 'right', 'car')], {}, {}, 1, 'Sola dönüş',
+       'Sola dönecek araç, karşı yönden gelip sağa dönen araca da geçiş hakkı verir.', qi); qi += 1
+for a in 'EW':
+    jq([(a, 'left', 'car'), (OPP[a], 'straight', 'car')], {}, {a: 'g', OPP[a]: 'g'}, 1, 'Yeşil ışıkta sola dönüş',
+       'Yeşil ışıkta sola dönecek araç, karşı yönden düz gelen araca yol vermelidir.', qi); qi += 1
+for a in 'EW':
+    b_ = RIGHT_OF[a]; c_ = RIGHT_OF[b_]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'car'), (c_, 'straight', 'car')], {}, {}, 2, 'Üç araç',
+       'Her araç sağından gelene yol verir; sağı boş olan araç ilk geçer.', qi); qi += 1
+for a in 'EW':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'straight', 'car')], {}, {a: 'g', b_: 'r'}, 0, 'Işıklı kavşak',
+       'Işıklı kavşakta yeşil ışıktaki araç geçer; kırmızı ışıktaki araç sağdan gelse bile durur.', qi); qi += 1
+for a in 'SN':
+    b_ = RIGHT_OF[a]
+    jq([(a, 'straight', 'car'), (b_, 'right', 'car')], {b_: 'yolver'}, {}, 0, 'Yol ver levhası',
+       'Yol ver levhası olan yoldaki sürücü, dönüş yapsa bile kavşaktaki diğer araçlara geçiş hakkı vermelidir.', qi); qi += 1
+
+# ----- Kalan gösterge lambaları
+for icon, q_, c_, w_, e_ in (
+ ('d_motor', 'Sürüş sırasında bu uyarı ışığı (motor arıza) yanarsa ne yapılmalıdır?', 'Motor yönetim sisteminde arıza vardır; en kısa sürede servise gidilmelidir', ['Işık sönene kadar hızlanılmalıdır', 'Motor yağı boşaltılmalıdır', 'Hiçbir şey yapılmasına gerek yoktur'], 'Motor arıza lambası motor yönetim sistemindeki bir arızayı gösterir; ihmal edilirse motor zarar görebilir.'),
+ ('d_esp', 'Virajda bu ışık (ESP) yanıp sönüyorsa ne anlaşılır?', 'Sistem aracın kaymasını önlemek için devrededir; hız azaltılmalıdır', ['ESP arızalanmıştır, araç durdurulmalıdır', 'Lastikler patlamıştır', 'Yakıt bitmiştir'], 'ESP, savrulmayı önlemek için tekerleklere ayrı ayrı fren uygular; yanıp sönmesi sistemin çalıştığını gösterir.'),
+ ('d_direksiyon', 'Direksiyon (EPS) uyarı ışığı yanarsa ne olabilir?', 'Direksiyon yardım sistemi devre dışı kalıp direksiyon ağırlaşabilir', ['Direksiyon daha hafifler', 'Frenler tutmaz', 'Farlar söner'], 'Elektrikli direksiyon arızasında direksiyon çevirmek zorlaşır; servise başvurulmalıdır.'),
+ ('d_servis', 'Gösterge panelinde bu ışık (servis/bakım) yanıyorsa ne anlaşılır?', 'Periyodik bakım zamanı gelmiştir', ['Motor yağı tamamen bitmiştir', 'Lastik patlamıştır', 'Akü boşalmıştır'], 'Servis lambası planlı bakım zamanını hatırlatır.'),
+ ('d_uzunfar', 'Gösterge panelinde bu mavi ışık yanarken karşıdan araç gelirse ne yapılmalıdır?', 'Uzun farlar kısa fara çevrilmelidir', ['Uzun farla devam edilmelidir', 'Farlar tamamen kapatılmalıdır', 'Sis farları yakılmalıdır'], 'Mavi lamba uzun farların açık olduğunu gösterir; karşılaşmada kısa fara geçilir.'),
+ ('d_arkasis', 'Görüş düzeldiği hâlde bu ışık (arka sis) yanıyorsa ne yapılmalıdır?', 'Arka sis lambası kapatılmalıdır', ['Açık bırakılmalıdır', 'Uzun far da yakılmalıdır', 'Dörtlüler yakılmalıdır'], 'Arka sis lambası gereksiz kullanılırsa arkadaki sürücüleri kamaştırır.'),
+ ('d_sinyal', 'Sinyal gösterge lambası normalden çok hızlı yanıp sönüyorsa ne anlaşılır?', 'Sinyal ampullerinden biri yanmış olabilir', ['Akü tam doludur', 'Motor aşırı ısınmıştır', 'Frenler aşınmıştır'], 'Hızlı yanıp sönme genellikle sinyal ampulü arızasını gösterir.'),
+):
+    Q('m', q_, [c_] + w_, e_, dash(icon, 'Uyarı ışığı yandı' if icon not in ('d_uzunfar', 'd_sinyal') else 'Gösterge paneli'))
+
+# ----- Trafik görevlisi
+arrowsY = (f'<g opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1.4s" repeatCount="indefinite"/>'
+           f'<path d="M120 300 H300 M270 272 L300 300 L270 328" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+           f'<path d="M840 300 H660 M690 272 L660 300 L690 328" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
+Q('t', 'Animasyondaki trafik görevlisinin göğsüne doğru (karşısından) gelen sürücü ne yapmalıdır?',
+  ['Durmalıdır', 'Düz devam etmelidir', 'Sağa dönerek geçmelidir', 'Korna çalıp geçmelidir'],
+  'Görevli kollarını yana açtığında önünden ve arkasından gelenler durur; sağından ve solundan gelenler geçer.',
+  fa('img/f/p_yan.webp', arrowsY + hud('Yanlardan gelenler geçer', 20, 74, "rgba(22,163,74,.85)", 22), 'Trafik görevlisi'))
+upr = ring(*mp(412, 40), 34)
+Q('t', 'Trafik görevlisinin animasyondaki gibi kolunu dikey olarak yukarı kaldırması ne anlama gelir?',
+  ['Dikkat; kavşak içindekiler hariç tüm yönler durmalıdır', 'Bütün yönler serbestçe geçebilir', 'Sadece yayalar durmalıdır', 'Sadece sağa dönülebilir'],
+  'Kolun dikey kaldırılması "dikkat-dur" anlamına gelir; kavşak içinde olanlar kavşağı boşaltır, diğerleri durur.',
+  fa('img/f/p_yukari.webp', upr, 'Trafik görevlisi'))
+
 out = "/* animreal.js - gerçekçi animasyonlu soru sahneleri (Gemini arka planları) */\n(function(){var C=window.EC;if(!C||!C.anims)return;var S=" + json.dumps({str(k): v for k, v in S.items()}, ensure_ascii=False) + ",N=" + json.dumps(NEW, ensure_ascii=False) + ";C.anims.forEach(function(x,i){if(S[i])x.svg=S[i];});N.forEach(function(x){C.anims.push(x);});})();\n"
 open(sys.argv[1], 'w').write(out)
 print(len(S), 'scenes', len(out), 'bytes')

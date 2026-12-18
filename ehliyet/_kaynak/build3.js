@@ -2,7 +2,7 @@
 const fs=require('fs');global.window=global;const W='/tmp/k10/ehliyet/www/';
 for(const f of ['content.js','visuals.js','visreal.js','questions2.js'])eval(fs.readFileSync(W+f,'utf8'));
 const ev=JSON.parse(fs.readFileSync('/home/claude/eq2/ev3.json','utf8'));
-const Q=JSON.parse(fs.readFileSync('/home/claude/eq2/q3.json','utf8'));
+const Q=JSON.parse(fs.readFileSync('/home/claude/eq2/q3.json','utf8')).concat(JSON.parse(fs.readFileSync('/home/claude/eq2/q3_text.json','utf8')));
 let miss=new Set();
 for(const k in ev){ev[k]=ev[k].replace(/<g transform="translate\(([\d.-]+),([\d.-]+)\)">%SIGN:(\w+):(\d+)%<\/g>/g,(m,x,y,key,sz)=>{const g=EV[key];if(!g){miss.add(key);return '';}const vb=(g.match(/viewBox="([^"]+)"/)||[])[1];
   // clipPath kimliklerini tekilleştir
