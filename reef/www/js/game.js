@@ -257,8 +257,8 @@ const SPECIES={
  tang:{name:'Blue Tang',rar:'RARE',len:1.25,h:.8,w:.22,tail:'fork',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1240c8');gr.addColorStop(1,'#2d7bff');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='#0a0f2a';g.beginPath();g.moveTo(w*.75,h*.32);g.bezierCurveTo(w*.55,h*.08,w*.3,h*.2,w*.12,h*.45);g.bezierCurveTo(w*.3,h*.38,w*.35,h*.5,w*.5,h*.62);g.bezierCurveTo(w*.42,h*.42,w*.62,h*.36,w*.75,h*.32);g.fill();
   g.fillStyle='#ffd21a';g.fillRect(0,h*.3,w*.07,h*.4)},fin:'#1747d6',finEdge:'#0a0f2a',tailCol:'#ffd21a'},
- gold:{name:'Goldfish',rar:'COMMON',len:1.0,h:.62,w:.4,tail:'veil',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#e0560f');gr.addColorStop(.6,'#ffa22e');gr.addColorStop(1,'#ffe0a6');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  const r=seeded(11);for(let i=0;i<260;i++){g.strokeStyle='rgba(255,240,200,.18)';g.beginPath();g.arc(r()*w,r()*h,6,PI*.2,PI*.8);g.stroke()}},fin:'#ff8a2a',finEdge:'#ffd9a0'},
+ gold:{name:'Goldfish',rar:'COMMON',len:.85,h:.62,w:.44,fancy:1,tail:'veil',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#e0560f');gr.addColorStop(.6,'#ffa22e');gr.addColorStop(1,'#ffe0a6');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const r=seeded(11);for(let i=0;i<260;i++){g.strokeStyle='rgba(255,240,200,.18)';g.beginPath();g.arc(r()*w,r()*h,6,PI*.2,PI*.8);g.stroke()}},fin:'#ff7a1a',finEdge:'#ffc070',tailCol:'#ff8c2a'},
  angel:{name:'Angelfish',rar:'UNCOMMON',len:.9,h:1.35,w:.16,tail:'fork',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#c9d4dc');gr.addColorStop(.5,'#f4f7f9');gr.addColorStop(1,'#d8dde0');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='rgba(20,20,25,.85)';for(const x of [.72,.48,.22])g.fillRect(w*x,0,w*.045,h);g.fillStyle='rgba(255,200,80,.25)';g.fillRect(w*.75,0,w*.25,h*.35)},fin:'#e8eef2',finEdge:'#222',tall:1},
  neon:{name:'Neon Tetra',rar:'COMMON',len:.42,h:.16,w:.1,tail:'fork',draw:(g,w,h)=>{g.fillStyle='#c9d6e6';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#19e3ff');gr.addColorStop(1,'#2a7bff');
@@ -306,6 +306,23 @@ const FSHOP=[{k:'gold',price:100,grow:180,base:240},{k:'guppy',price:120,grow:15
  {k:'damsel',price:300,grow:200,base:350},{k:'clown',price:600,grow:360,base:850},{k:'gramma',price:550,grow:300,base:700},{k:'butterfly',price:800,grow:380,base:900},{k:'mandarin',price:2200,grow:660,base:2400},{k:'yellow',price:700,grow:360,base:640},{k:'powder',price:950,grow:420,base:1000},{k:'tang',price:1200,grow:480,base:1200},{k:'seahorse',price:1400,grow:540,base:1500},{k:'moonjelly',price:1800,grow:600,base:1900},{k:'cownose',price:2600,grow:720,base:2800},{k:'crystal',price:3500,grow:780,base:3900},{k:'eagle',price:5000,grow:900,base:5600}];
 const FS={};for(const x of FSHOP)FS[x.k]=x;
 const LVREQ={molly:1,gold:1,platy:1,wguppy:1,danio:2,guppy:2,neon:2,gourami:3,betta:3,angel:4,discus:6,koi:8,damsel:3,clown:4,gramma:5,yellow:5,butterfly:6,powder:7,tang:8,seahorse:9,moonjelly:10,mandarin:11,cownose:12,crystal:14,eagle:16};
+Object.assign(SPECIES,{
+ ryukin:{name:'Calico Ryukin',rar:'UNCOMMON',len:.85,h:.72,w:.44,fancy:1,tail:'veil',draw:(g,w,h)=>{g.fillStyle='#fff4ea';g.fillRect(0,0,w,h);const r=seeded(31);const cs=['#ff5a1f','#e8320c','#1b1b22','#ff9a3c'];for(let i=0;i<34;i++){g.fillStyle=cs[i%4];g.globalAlpha=.75;g.beginPath();g.ellipse(r()*w,r()*h,8+r()*22,6+r()*14,r()*3,0,TAU);g.fill()}g.globalAlpha=1},fin:'#ffe2cc',finEdge:'#ff6a2a',tailCol:'#fff0e2'},
+ moor:{name:'Black Moor',rar:'UNCOMMON',len:.85,h:.66,w:.46,fancy:1,bigEye:1.7,tail:'veil',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#050507');gr.addColorStop(.6,'#16161d');gr.addColorStop(1,'#2c2c38');g.fillStyle=gr;g.fillRect(0,0,w,h);const r=seeded(7);for(let i=0;i<200;i++){g.strokeStyle='rgba(160,170,200,.10)';g.beginPath();g.arc(r()*w,r()*h,6,PI*.2,PI*.8);g.stroke()}},fin:'#101016',finEdge:'#3d3d52'},
+ oranda:{name:'Red Cap Oranda',rar:'RARE',len:.9,h:.7,w:.46,fancy:1,cap:'#e3180f',tail:'veil',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f4f4f6');gr.addColorStop(1,'#ffffff');g.fillStyle=gr;g.fillRect(0,0,w,h);const r=seeded(3);for(let i=0;i<260;i++){g.strokeStyle='rgba(200,210,225,.35)';g.beginPath();g.arc(r()*w,r()*h,6,PI*.2,PI*.8);g.stroke()}},fin:'#ffffff',finEdge:'#dfe6f0'},
+ tigerbarb:{name:'Tiger Barb',rar:'COMMON',len:.5,h:.3,w:.14,tail:'fork',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#c98a2a');gr.addColorStop(1,'#ffe2a0');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#101014';for(const x of [.12,.38,.62,.85])g.fillRect(w*x,0,w*.07,h)},fin:'#ff4a1a',finEdge:'#111'},
+ rainbow:{name:'Boeseman Rainbow',rar:'UNCOMMON',len:.7,h:.36,w:.14,tail:'fork',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#ff8a1a');gr.addColorStop(.45,'#ffb43a');gr.addColorStop(.55,'#4c6fd8');gr.addColorStop(1,'#2a3fa8');g.fillStyle=gr;g.fillRect(0,0,w,h)},fin:'#ff7a1a',finEdge:'#ffd27a'},
+ swordtail:{name:'Red Swordtail',rar:'COMMON',len:.65,h:.26,w:.13,tail:'sword',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#d0140c');gr.addColorStop(1,'#ff7a50');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(30,0,0,.6)';g.fillRect(0,h*.55,w,h*.06)},fin:'#ff2a14',finEdge:'#2a0000'},
+ oscar:{name:'Tiger Oscar',rar:'RARE',len:1.15,h:.7,w:.3,tail:'round',draw:(g,w,h)=>{g.fillStyle='#24252b';g.fillRect(0,0,w,h);const r=seeded(17);for(let i=0;i<14;i++){g.fillStyle=i%3?'#ff6a1a':'#ff9a2a';g.beginPath();g.ellipse(r()*w,h*.45+r()*h*.5,10+r()*20,6+r()*10,r()*3,0,TAU);g.fill()}g.fillStyle='#ff5a10';g.beginPath();g.arc(w*.08,h*.4,12,0,TAU);g.fill();g.fillStyle='#111';g.beginPath();g.arc(w*.08,h*.4,6,0,TAU);g.fill()},fin:'#2a2b33',finEdge:'#ff7a2a'},
+ ram:{name:'Blue Ram',rar:'UNCOMMON',len:.5,h:.36,w:.14,tail:'round',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a6fd8');gr.addColorStop(.6,'#ffd04a');gr.addColorStop(1,'#ff8a2a');g.fillStyle=gr;g.fillRect(0,0,w,h);const r=seeded(5);for(let i=0;i<90;i++){g.fillStyle='rgba(120,220,255,.7)';g.beginPath();g.arc(r()*w,r()*h*.7,2.5,0,TAU);g.fill()}g.fillStyle='#111';g.fillRect(w*.72,h*.05,w*.06,h*.55)},fin:'#3a7ae8',finEdge:'#ff4a3a'},
+ flameangel:{name:'Flame Angelfish',rar:'RARE',len:.7,h:.5,w:.16,tail:'round',draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ff2a0a');gr.addColorStop(.6,'#ff6a10');gr.addColorStop(1,'#ffae2a');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#16080a';for(const x of [.3,.48,.66])g.fillRect(w*x,h*.15,w*.03,h*.7)},fin:'#ff3a0a',finEdge:'#1a40ff'},
+ regal:{name:'Regal Angelfish',rar:'RARE',len:.85,h:.6,w:.16,tail:'round',draw:(g,w,h)=>{g.fillStyle='#ffb21a';g.fillRect(0,0,w,h);for(let i=0;i<9;i++){g.fillStyle='#f4f6ff';g.fillRect(w*(.08+i*.1),0,w*.045,h);g.fillStyle='#2a3a9a';g.fillRect(w*(.08+i*.1)-2,0,2,h);g.fillRect(w*(.125+i*.1),0,2,h)}},fin:'#ffc21a',finEdge:'#2a3aa8'},
+ firegoby:{name:'Firefish Goby',rar:'UNCOMMON',len:.6,h:.2,w:.12,tail:'fork',draw:(g,w,h)=>{const gr=g.createLinearGradient(w,0,0,0);gr.addColorStop(0,'#fff6e8');gr.addColorStop(.5,'#ffd2b0');gr.addColorStop(.8,'#ff3a1a');gr.addColorStop(1,'#a0140a');g.fillStyle=gr;g.fillRect(0,0,w,h)},fin:'#ff2a14',finEdge:'#3a0a40'}
+});
+FSHOP.push({k:'tigerbarb',price:130,grow:150,pack:3,base:65},{k:'swordtail',price:140,grow:170,pack:3,base:70},{k:'ryukin',price:260,grow:230,base:360},{k:'moor',price:320,grow:240,base:420},{k:'ram',price:280,grow:200,base:340},{k:'rainbow',price:380,grow:260,pack:3,base:220},{k:'oranda',price:1100,grow:380,base:1300},{k:'oscar',price:1700,grow:480,base:1900},{k:'firegoby',price:420,grow:240,base:480},{k:'flameangel',price:1000,grow:360,base:1150},{k:'regal',price:2000,grow:450,base:2300});
+for(const x of FSHOP)FS[x.k]=x;
+Object.assign(WATER,{ryukin:'fresh',moor:'fresh',oranda:'fresh',tigerbarb:'fresh',rainbow:'fresh',swordtail:'fresh',oscar:'fresh',ram:'fresh',flameangel:'salt',regal:'salt',firegoby:'salt'});
+Object.assign(LVREQ,{tigerbarb:2,swordtail:2,ryukin:3,moor:4,ram:4,rainbow:5,oranda:7,oscar:9,firegoby:5,flameangel:8,regal:12});
 const MTIER=[5,15,40];function mastery(k){const n=(ST.sold&&ST.sold[k])||0;return n>=MTIER[2]?3:n>=MTIER[1]?2:n>=MTIER[0]?1:0}
 function mastTxt(k){const m=mastery(k),n=(ST.sold&&ST.sold[k])||0;return 'Mastery '+'★'.repeat(m)+'☆'.repeat(3-m)+(m<3?' · '+n+'/'+MTIER[m]:'')}const CAP_BASE=30;function capOf(){return Math.min(80,CAP_BASE+5*Math.max(0,(ST.lv||1)-1))}
 const NAMES=['Sunny','Mango','Peach','Bubbles','Coco','Kiwi','Luna','Pip','Nemo2','Skye','Ziggy','Olive','Biscuit','Mochi','Jelly','Pebble','Finn','Rosie','Toffee','Blu','Sprinkle','Waffles','Zuzu','Marlo'].filter(n=>n!=='Nemo2');
@@ -313,7 +330,8 @@ function growP(rec){return clamp(((Date.now()-rec.b)/1000+(rec.fb||0))/FS[rec.k]
 function fishValue(rec){return Math.round(FS[rec.k].base*(.25+.75*growP(rec))*(.7+rec.st*.15)*(1+.1*mastery(rec.k)))}
 function finShape(type){const s=new THREE.Shape();
  if(type==='fork'){s.moveTo(0,0);s.quadraticCurveTo(-.25,.15,-.5,.55);s.quadraticCurveTo(-.32,.1,-.35,0);s.quadraticCurveTo(-.32,-.1,-.5,-.55);s.quadraticCurveTo(-.25,-.15,0,0)}
- else if(type==='veil'){s.moveTo(0,0);s.bezierCurveTo(-.3,.4,-.9,.7,-1.05,.35);s.bezierCurveTo(-.8,.1,-.85,-.1,-1.05,-.4);s.bezierCurveTo(-.85,-.7,-.3,-.4,0,0)}
+ else if(type==='veil'){s.moveTo(0,.06);s.bezierCurveTo(-.25,.45,-.75,.85,-1.1,.55);s.bezierCurveTo(-1.0,.3,-.92,.12,-.78,0);s.bezierCurveTo(-.92,-.12,-1.0,-.3,-1.1,-.55);s.bezierCurveTo(-.75,-.85,-.25,-.45,0,-.06);s.lineTo(0,.06)}
+ else if(type==='sword'){s.moveTo(0,0);s.bezierCurveTo(-.2,.4,-.5,.45,-.55,.1);s.lineTo(-1.25,-.32);s.lineTo(-1.2,-.42);s.bezierCurveTo(-.7,-.42,-.2,-.35,0,0)}
  else{s.moveTo(0,0);s.bezierCurveTo(-.2,.35,-.55,.45,-.55,0);s.bezierCurveTo(-.55,-.45,-.2,-.35,0,0)}return s}
 let fishList=[];const texCache={};
 const WIG=`#include <begin_vertex>
@@ -331,23 +349,28 @@ function makeFish(kind,scale,name,rec){const sp=SPECIES[kind],L=sp.len*scale,Hh=
   hb.userData.fish=f;newTarget(f);S.add(grp);fishList.push(f);return f}
  const g=new THREE.SphereGeometry(1,40,24);g.rotateZ(-PI/2);const p=g.attributes.position,uv=g.attributes.uv,v=new THREE.Vector3();
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const t=v.x;const k=t<0?1+t*.62:1-Math.pow(t,3)*.15;
-  let y=v.y*k;const z=v.z*k;if(sp.tall)y*=1+(1-Math.abs(t))*.2;v.set(t*L*.5,y*Hh*.5,z*Ww*.5);p.setXYZ(i,v.x,v.y,v.z);uv.setXY(i,(t+1)/2,(v.y/(Hh*.5))*.5+.5)}
+  let y=v.y*k;let z=v.z*k;if(sp.tall)y*=1+(1-Math.abs(t))*.2;if(sp.fancy){const b=1+.28*Math.max(0,1-Math.abs(t+.05)*1.3);y*=b*(y<0?1.12:1);z*=b}v.set(t*L*.5,y*Hh*.5,z*Ww*.5);p.setXYZ(i,v.x,v.y,v.z);uv.setXY(i,(t+1)/2,(v.y/(Hh*.5))*.5+.5)}
  g.computeVertexNormals();
  const tex=texCache[kind]||(texCache[kind]=ctex(256,128,sp.draw));
  const body=new THREE.Mesh(g,fishMat(new THREE.MeshPhysicalMaterial({map:tex,roughness:.35,clearcoat:.6,clearcoatRoughness:.3}),fu));body.castShadow=true;grp.add(body);
- const finT=texCache[kind+'f']||(texCache[kind+'f']=ctex(128,128,(c,w,h)=>{c.fillStyle=sp.tailCol||sp.fin;c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=2;for(let i=0;i<14;i++){c.beginPath();c.moveTo(w,h/2);c.lineTo(0,i/13*h);c.stroke()}
-  c.strokeStyle=sp.finEdge;c.lineWidth=8;c.strokeRect(0,0,w,h)}));
- const fm=fishMat(new THREE.MeshStandardMaterial({map:finT,side:THREE.DoubleSide,transparent:true,opacity:.88,roughness:.5}),fu);
- const tg=new THREE.ShapeGeometry(finShape(sp.tail),12);tg.scale(L*.55,Hh*.6*(sp.tall?.8:1),1);tg.translate(-L*.42,0,0);
- {const tp=tg.attributes.position,tuv=tg.attributes.uv;for(let i=0;i<tp.count;i++)tuv.setXY(i,(tp.getX(i)+L)/L,(tp.getY(i)/Hh)+.5)}grp.add(new THREE.Mesh(tg,fm));
- const ds=new THREE.Shape();ds.moveTo(.3,0);ds.quadraticCurveTo(.1,sp.tall?1.1:.55,-.45,sp.tall?.9:.25);ds.lineTo(-.5,0);ds.lineTo(.3,0);
+ const finT=texCache[kind+'f']||(texCache[kind+'f']=ctex(256,256,(c,w,h)=>{const gr=c.createLinearGradient(w,0,0,0);gr.addColorStop(0,sp.tailCol||sp.fin);gr.addColorStop(.55,sp.tailCol||sp.fin);gr.addColorStop(1,sp.finEdge||'#fff');c.fillStyle=gr;c.fillRect(0,0,w,h);
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2.2;for(let i=0;i<26;i++){c.beginPath();c.moveTo(w,h/2);c.quadraticCurveTo(w*.5,h/2+(i/25-.5)*h*.6,0,i/25*h);c.stroke()}
+  c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=1;for(let i=0;i<26;i++){c.beginPath();c.moveTo(w,h/2+2);c.quadraticCurveTo(w*.5,h/2+(i/25-.5)*h*.6+2,0,i/25*h+2);c.stroke()}
+  const a=c.createLinearGradient(w,0,0,0);a.addColorStop(0,'rgba(0,0,0,1)');a.addColorStop(.7,'rgba(0,0,0,.92)');a.addColorStop(1,'rgba(0,0,0,.45)');c.globalCompositeOperation='destination-in';c.fillStyle=a;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'}));
+ const fm=fishMat(new THREE.MeshPhysicalMaterial({map:finT,side:THREE.DoubleSide,transparent:true,opacity:.95,roughness:.35,clearcoat:.4,depthWrite:false}),fu);
+ const tsx=sp.fancy?L*.95:L*.55,tsy=Hh*(sp.fancy?.95:.6)*(sp.tall?.8:1);
+ const mkTail=(ry)=>{const tg=new THREE.ShapeGeometry(finShape(sp.tail),24);tg.scale(tsx,tsy,1);{const tp=tg.attributes.position,tuv=tg.attributes.uv;for(let i=0;i<tp.count;i++){tuv.setXY(i,1+tp.getX(i)/tsx,tp.getY(i)/tsy*.5+.5);if(sp.fancy){const x=tp.getX(i),y=tp.getY(i);tp.setY(i,y*(1+Math.sin(x/tsx*9)*.06));tp.setZ(i,Math.sin(y/tsy*7+x/tsx*5)*tsy*.05)}}}
+  tg.rotateX(ry);tg.translate(-L*.42,0,0);grp.add(new THREE.Mesh(tg,fm))};
+ if(sp.fancy){mkTail(.42);mkTail(-.42)}else mkTail(0);
+ const ds=new THREE.Shape();const dh=sp.fancy?.95:sp.tall?1.1:.55;ds.moveTo(.3,0);ds.quadraticCurveTo(.1,dh,-.45,sp.tall?.9:sp.fancy?.55:.25);ds.lineTo(-.5,0);ds.lineTo(.3,0);
  const dg=new THREE.ShapeGeometry(ds,10);dg.scale(L*.5,Hh*.55,1);dg.translate(0,Hh*.38,0);grp.add(new THREE.Mesh(dg,fm));
  const ag=dg.clone();ag.scale(.8,-.8,1);ag.translate(-L*.05,-Hh*.05,0);grp.add(new THREE.Mesh(ag,fm));
  for(const s of [-1,1]){const pg=new THREE.ShapeGeometry(finShape('round'),6);pg.scale(L*.22,Hh*.22,1);pg.rotateY(s*.9);pg.translate(L*.12,-Hh*.12,s*Ww*.42);grp.add(new THREE.Mesh(pg,fm))}
  const em=new THREE.MeshPhysicalMaterial({color:'#05070a',roughness:.05,clearcoat:1}),wm=new THREE.MeshBasicMaterial({color:'#fff'});
- for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(Hh*.085+.01,14,10),em);e.position.set(L*.33,Hh*.08,s*Ww*.36);grp.add(e);
-  const ring=new THREE.Mesh(new THREE.SphereGeometry(Hh*.11+.012,14,10),new THREE.MeshStandardMaterial({color:kind==='neon'?'#9ff':'#ffe8b0',roughness:.4}));ring.position.copy(e.position);ring.position.z-=s*.01;ring.scale.z=.5;grp.add(ring);
+ for(const s of [-1,1]){const es=sp.bigEye||1;const e=new THREE.Mesh(new THREE.SphereGeometry((Hh*.085+.01)*es,14,10),em);e.position.set(L*.33,Hh*.08,s*Ww*(.36+(es-1)*.25));grp.add(e);
+  const ring=new THREE.Mesh(new THREE.SphereGeometry((Hh*.11+.012)*(sp.bigEye||1),14,10),new THREE.MeshStandardMaterial({color:kind==='neon'?'#9ff':'#ffe8b0',roughness:.4}));ring.position.copy(e.position);ring.position.z-=s*.01;ring.scale.z=.5;grp.add(ring);
   const hl=new THREE.Mesh(new THREE.SphereGeometry(Hh*.025+.004,8,6),wm);hl.position.copy(e.position).add(new THREE.Vector3(Hh*.03,Hh*.035,s*Hh*.06));grp.add(hl)}
+ if(sp.cap){const cm=new THREE.MeshPhysicalMaterial({color:sp.cap,roughness:.6,clearcoat:.3});const r=seeded(9);for(let i=0;i<16;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(Hh*(.1+r()*.06),10,8),cm);const u=r(),v=(r()-.5);b.position.set(L*(.16+u*.24),Hh*(.3-u*.12)+r()*Hh*.05,v*Ww*.75);grp.add(b)}}
  grp.rotation.order='YZX';
  const f={grp,body,kind,L,fu,name:name||'',pers:PERS[(rnd()*5)|0],stars:2+((rnd()*3)|0),hunger:60+rnd()*35,happy:70+rnd()*28,
   pos:new THREE.Vector3((rnd()-.5)*12,2+rnd()*5,(rnd()-.5)*3),vel:new THREE.Vector3(rnd()-.5,0,0).setLength(.6),tgt:new THREE.Vector3(),tt:0,speed:.7+rnd()*.5,school:null};
@@ -435,10 +458,13 @@ $('tbOk').onclick=()=>{SND.thud();deselect();save();updateHud();toast('Looks gre
 function dockShow(on){const d=$('dock');d.classList.toggle('hid',!on);$('dockTab').classList.toggle('on',!on);try{localStorage.setItem('rk_dock',on?'1':'0')}catch(e){}setTimeout(()=>{try{resize();for(const f of fishList)newTarget(f)}catch(e){}},380)}
 $('dockHide').onclick=e=>{e.stopPropagation();SND.tap();closePanel();if(mode!=='clean'){mode='feed'}dockShow(false)};$('dockTab').onclick=()=>{SND.tap();dockShow(true)};
 try{if(localStorage.getItem('rk_dock')==='0')setTimeout(()=>dockShow(false),50)}catch(e){}
-function setDock(){document.querySelectorAll('#dock .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===mode))}
+function setDock(){document.querySelectorAll('#dock .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===mode&&(mode!=='feed'||FEED.on)));if(mode!=='feed'&&FEED.on)feedOn(false)}
+const FEED={on:false,t:0};function feedOn(v){FEED.on=v;FEED.t=7;const h=$('feedHint');if(h)h.classList.toggle('on',v);document.querySelectorAll('#dock .btn').forEach(b=>{if(b.dataset.m==='feed')b.classList.toggle('on',v)});if(v)SND.tap()}
+setInterval(()=>{if(FEED.on){FEED.t-=1;if(FEED.t<=0)feedOn(false)}},1000);
+function nearFish(e){const r=cv.getBoundingClientRect();let best=null,bd=46;const v=new THREE.Vector3();for(const f of fishList){v.copy(f.pos).project(cam);const x=(v.x+1)/2*r.width,y=(1-v.y)/2*r.height;const d=Math.hypot(x-(e.clientX-r.left),y-(e.clientY-r.top));const lim=bd+Math.min(40,(f.L||1)*18);if(d<lim&&(!best||d<best.d))best={f,d}}return best&&best.f}
 document.querySelectorAll('#dock .btn').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
  if(m==='decor'){deselect();openDecor()}
- else if(m==='feed'){deselect();closePanel();mode='feed';setDock()}
+ else if(m==='feed'){deselect();const was=mode==='feed'&&FEED.on;closePanel();mode='feed';setDock();feedOn(!was)}
  else if(m==='shop'){deselect();openShop()}
  else if(m==='breed'){deselect();openBreed()}else if(m==='clean'){deselect();closePanel();startClean()}else if(m==='col'){deselect();openCol()}});
 $('tank').onclick=()=>{deselect();openTanks()};
@@ -474,8 +500,10 @@ cv.addEventListener('pointerdown',e=>{setRay(e);
   if(hits.length){select(hits[0].object.userData.root);drag=true;return}
   if(sel){deselect();return}closePanel();mode='feed';setDock();return}
  {const chs=decorObjs.filter(o=>o.userData.inst&&o.userData.inst.t==='chest');const hc=chs.length?ray.intersectObjects(chs,true):[];if(hc.length){openChest();return}}
+ if(FEED.on){if(ray.ray.intersectPlane(fp,hit)){dropFood(clamp(hit.x,-7,7));FEED.t=7}return}
  const fh=ray.intersectObjects(fishList.map(f=>f.body));if(fh.length){showInfo(fh[0].object.userData.fish);return}
- if(ray.ray.intersectPlane(fp,hit))dropFood(clamp(hit.x,-7,7))});
+ {const nf=nearFish(e);if(nf){showInfo(nf);return}}
+ if(!FEED.hinted){FEED.hinted=1;toast('Tap 🍤 Feed, then tap the water to drop food')}});
 function moveSel(h){const d=sel.userData.inst;d.x=clamp(h.x,-7.4,7.4);d.z=clamp(h.z,-2.6,1.9);placeObj(sel,d)}
 let scrubbing=false;addEventListener('pointerup',()=>{scrubbing=false});cv.addEventListener('pointermove',e=>{if(scrubbing&&mode==='clean'){scrub(e);return}if(!drag||!sel)return;setRay(e);const h=groundHit();if(h)moveSel(h)});
 addEventListener('pointerup',()=>{if(drag){drag=false;save();updateHud()}});
@@ -591,6 +619,7 @@ function cleanTick(dt){if(!cleaning){cleanChk+=dt;if(cleanChk>30){cleanChk=0;con
 function openCol(){mode='col';setDock();panel.innerHTML=`<div class="ptabs"><span class="on">📖 Collection</span><span class="cap">${ST.col.length}/${FSHOP.length} species</span><span class="x" data-close>✕</span></div><div class="grid">`+FSHOP.map(x=>{const sp=SPECIES[x.k],got=ST.col.includes(x.k);
  return `<div class="card ${got?'':'unk'}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${got?sp.name:'???'}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span></div><div class="fact">${got?FACTS[x.k]:'Buy or breed this fish to discover it.'}</div>${got?'<div class="mast">'+mastTxt(x.k)+'</div>':''}</div>`}).join('')+'</div><div class="hint">Every new species you discover gives you a pearl.</div>';panel.insertAdjacentHTML('beforeend','<div class="hint" style="font-size:11px;opacity:.65">3D models (CC BY 4.0, via Sketchfab): Koi Fish by 7PLUS · Betta Splendens, Guppy Fish, Tetra Neon by BlueMesh · Guppy by NestaEric · Blue Powder Tang by Major · Seahorse, Cownose Ray, Eagle Stingray by kenchoo · Moon Jellyfish, Crystal Jellyfish by n-. Game © Hozan Çelepkolu.</div>');panel.classList.add('open')}
 const FACTS={molly:'Black mollies can live in fresh and slightly salty water.',platy:'Platies give birth to live babies instead of laying eggs.',danio:'Zebra danios are fast, tough little fish that love to swim in groups.',gourami:'Gouramis can breathe air from the surface with a special organ.',discus:'Discus parents feed their babies with a special skin secretion.',damsel:'Blue damsels are tiny but bravely defend their own patch of reef.',gramma:'Royal grammas often swim upside down under rocky ledges.',butterfly:'The dark spot near a butterflyfish tail looks like an eye to confuse predators.',mandarin:'Mandarinfish are among the most colourful fish in the sea.',koi:'Koi can live for more than 50 years and recognise the person who feeds them.',betta:'Betta males build bubble nests at the water surface to protect their eggs.',guppy:'Fancy guppies come in hundreds of colour varieties bred by hobbyists.',wguppy:'Wild guppies are much plainer than fancy ones so predators notice them less.',powder:'Powder blue tangs graze on algae all day and help keep reefs clean.',seahorse:'Seahorse fathers carry the eggs in a pouch until the babies hatch.',moonjelly:'Moon jellyfish have no brain, heart or bones and are about 95% water.',crystal:'Crystal jellies glow green, and their glowing protein is used in medical research.',cownose:'Cownose rays travel in big groups and flap their fins like wings.',eagle:'Spotted eagle rays can leap right out of the water.',gold:'Goldfish can recognise their owners and live for over 10 years.',neon:'Neon tetras glow so they can find each other in dark rivers.',angel:'Angelfish come from the Amazon and pair up for life.',clown:'Clownfish live safely inside stinging sea anemones.',yellow:'Yellow tangs graze on algae and keep reefs clean.',tang:'Blue tangs can change their colour to a paler shade when stressed.'};
+Object.assign(FACTS,{ryukin:'Ryukins have a tall hump behind the head and a flowing double tail.',moor:'Black moors have big bulging telescope eyes.',oranda:'The red cap on an oranda\'s head is called a wen and keeps growing for years.',tigerbarb:'Tiger barbs are playful and love to chase each other in groups.',rainbow:'Boeseman rainbowfish get brighter colours as they grow up.',swordtail:'Only male swordtails grow the long sword on their tail.',oscar:'Oscars are smart fish that can recognise the person who feeds them.',ram:'Blue rams are tiny cichlids that guard their eggs together as a pair.',flameangel:'Flame angelfish glow bright red-orange with dark blue fin edges.',regal:'Regal angelfish have bright stripes edged with thin blue lines.',firegoby:'Firefish gobies flick their tall front fin to talk to each other.'});
 // --- daily gift & tasks ---
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 const TASKS=[['feed','Feed your fish 5 times',5],['decor','Buy a decoration',1],['sell','Sell a fish',1],['clean','Clean the glass',1],['breed','Breed a pair',1]];
