@@ -531,11 +531,16 @@ function collectDrops(){let n=0;for(let c=0;c<COLS;c++){const r=bottomRow(c);con
 window.SM&&(window.SM.startLevel=(...a)=>window.startLevel(...a));
 // ---- reklamlar (web'de test reklamı; uygulamada AdMob)
 const AD={contUsed:0,wins:0,lastRw:0};
-function adNative(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob}
+const CAPP=window.Capacitor,AMB=CAPP&&CAPP.isNativePlatform&&CAPP.isNativePlatform()&&CAPP.Plugins&&CAPP.Plugins.AdMob;
+const ADID={rw:'ca-app-pub-9944945984155251/1411322304',in:'ca-app-pub-9944945984155251/6440966324'};
+const ADS={ok:false,ready:{},busy:{}};
+function adPrep(k){if(!AMB||!ADS.ok||ADS.ready[k]||ADS.busy[k])return;ADS.busy[k]=1;(k==='rw'?AMB.prepareRewardVideoAd({adId:ADID.rw}):AMB.prepareInterstitial({adId:ADID.in})).then(()=>{ADS.ready[k]=true}).catch(()=>{}).finally(()=>{ADS.busy[k]=0})}
+function adInit(){if(!AMB)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:'authorized'}).then(r=>(r&&r.status==='notDetermined'&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0)).catch(()=>{}).then(()=>AMB.initialize({maxAdContentRating:'General'})).then(()=>{ADS.ok=true;adPrep('rw');adPrep('in')}).catch(()=>{})},2500)}
+adInit();
+function adNative(){return AMB}
 function adDay(){const d=new Date().toDateString();if(SV.adDay!==d){SV.adDay=d;SV.adBoost=0}return SV}
-async function showRewarded(){const A=adNative();if(A){try{await A.prepareRewardVideoAd({adId:ADID.rw});const r=await A.showRewardVideoAd();AD.lastRw=Date.now();return !!r}catch(e){toast('Reklam şu an yok, sonra dene');return false}}return fakeAd(true)}
-async function showInter(){const A=adNative();if(A){try{await A.prepareInterstitial({adId:ADID.in});await A.showInterstitial()}catch(e){}return}return fakeAd(false)}
-const ADID={rw:'ca-app-pub-3940256099942544/1712485313',in:'ca-app-pub-3940256099942544/4411468910'};
+async function showRewarded(){if(!AMB)return fakeAd(true);if(!ADS.ready.rw){adPrep('rw');toast('Reklam hazırlanıyor, birazdan tekrar dene');return false}ADS.ready.rw=false;musStop&&musStop();try{await AMB.showRewardVideoAd();AD.lastRw=Date.now();return true}catch(e){return false}finally{MUS.on&&musStart&&musStart();setTimeout(()=>adPrep('rw'),800)}}
+async function showInter(){if(!AMB)return fakeAd(false);if(!ADS.ready.in){adPrep('in');return}ADS.ready.in=false;musStop&&musStop();try{await AMB.showInterstitial()}catch(e){}finally{MUS.on&&musStart&&musStart();setTimeout(()=>adPrep('in'),800)}}
 function fakeAd(rw){return new Promise(res=>{musStop&&musStop();const o=document.createElement('div');o.id='fakeAd';let t=rw?5:3;o.innerHTML=`<div class="fa"><div class="fat">TEST REKLAMI</div><div class="fab">${rw?'Ödüllü reklam':'Geçiş reklamı'}</div><div class="fac" id="fac">${t}</div><small>Uygulamada burada gerçek reklam çıkacak</small></div>`;document.body.appendChild(o);const iv=setInterval(()=>{t--;const e=document.getElementById('fac');if(e)e.textContent=t>0?t:'✓';if(t<=0){clearInterval(iv);setTimeout(()=>{o.remove();MUS.on&&musStart&&musStart();AD.lastRw=rw?Date.now():AD.lastRw;res(true)},350)}},1000)})}
 window.adDouble=async c=>{const b=$('ad2x');if(b)b.disabled=true;const ok=await showRewarded();if(ok){SV.coins+=c;save();if(b){b.textContent='✓ +'+c+' <img class="ic" src="img/i_coin.png"> eklendi';}SND.special();coinRain&&coinRain()}else if(b)b.disabled=false};
 window.adContinue=async()=>{closeModal();const ok=await showRewarded();if(ok){AD.contUsed=1;moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()}else lose()};
