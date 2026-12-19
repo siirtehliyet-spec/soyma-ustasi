@@ -108,8 +108,13 @@ const rim=new THREE.DirectionalLight('#3fc4ff',.5);rim.position.set(-6,4,-6);S.a
 
 // ================= BACKDROP =================
 const wallCache={};
+const BGIMG={};const BG_READY=Promise.all(Object.keys(WALLS).map(k=>new Promise(res=>{const im=new Image();im.onload=()=>{BGIMG[k]=im;res()};im.onerror=()=>res();im.src='img/bg/'+k+'.jpg'})));
+function paintBg(g,W2,H2,im){// Gemini art: centered, edges feathered into the gradient
+ const bw=W2*.62,bh=H2*.86,bx=(W2-bw)/2;const c=document.createElement('canvas');c.width=Math.round(bw);c.height=Math.round(bh);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+ x.globalCompositeOperation='destination-in';let gr=x.createLinearGradient(0,0,c.width,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.12,'#000');gr.addColorStop(.88,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);
+ gr=x.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,'#000');gr.addColorStop(.82,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);g.drawImage(c,bx,0)}
 function wallTex(id){if(wallCache[id])return wallCache[id];const w=WALLS[id];const r=seeded(id.length*991+7);
- const t=ctex(1024,512,(g,W2,H2)=>{const gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,w.stops[0]);gr.addColorStop(.55,w.stops[1]);gr.addColorStop(1,w.stops[2]);g.fillStyle=gr;g.fillRect(0,0,W2,H2);
+ const t=ctex(2048,740,(g,W2,H2)=>{const gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,w.stops[0]);gr.addColorStop(.55,w.stops[1]);gr.addColorStop(1,w.stops[2]);g.fillStyle=gr;g.fillRect(0,0,W2,H2);
   if(w.stars)for(let i=0;i<160;i++){g.fillStyle='rgba(160,230,255,'+(r()*.8)+')';g.beginPath();g.arc(r()*W2,r()*H2*.8,r()*1.8+.3,0,TAU);g.fill()}
   if(w.ruins){g.fillStyle='rgba(8,50,72,.55)';for(let i=0;i<9;i++){const x=r()*W2,cw=30+r()*60,ch=80+r()*170;g.fillRect(x,H2*.75-ch,cw,ch);g.beginPath();g.arc(x+cw/2,H2*.75-ch,cw/2,PI,0);g.fill()}
    for(let i=0;i<6;i++){const x=r()*W2;g.fillRect(x,H2*.45,10,H2*.3);g.fillRect(x+40,H2*.45,10,H2*.3);g.fillRect(x-6,H2*.43,62,12)}}
@@ -118,7 +123,7 @@ function wallTex(id){if(wallCache[id])return wallCache[id];const w=WALLS[id];con
   for(let l=0;l<3;l++){g.fillStyle=w.hills[l];g.beginPath();g.moveTo(0,H2);
    for(let x=0;x<=W2;x+=8){const y=H2*(.62+l*.09)-fbm(x*.006+l*7,l)*H2*(.32-l*.06);g.lineTo(x,y)}g.lineTo(W2,H2);g.fill()}
   if(w.stars)for(let i=0;i<40;i++){const c=['#6ff','#f6f','#ff8'][i%3];g.fillStyle=c;g.globalAlpha=.5;g.beginPath();g.arc(r()*W2,H2*(.55+r()*.4),r()*2.5+1,0,TAU);g.fill();g.globalAlpha=1}
-  for(let i=0;i<40;i++){g.fillStyle='rgba(180,235,255,'+(r()*.05)+')';g.beginPath();g.arc(r()*W2,r()*H2*.6,r()*40+10,0,TAU);g.fill()}});
+  for(let i=0;i<40;i++){g.fillStyle='rgba(180,235,255,'+(r()*.05)+')';g.beginPath();g.arc(r()*W2,r()*H2*.6,r()*40+10,0,TAU);g.fill()}if(BGIMG[id])paintBg(g,W2,H2,BGIMG[id])});
  wallCache[id]=t;return t}
 const back=new THREE.Mesh(new THREE.PlaneGeometry(W*2.8,H*1.8),new THREE.MeshBasicMaterial({fog:false}));back.position.set(0,H*.5,-D*.5-.2);S.add(back);
 function setWall(id){back.material.map=wallTex(id);back.material.needsUpdate=true;const f=new THREE.Color(WALLS[id].fog);S.fog.color.copy(f);S.background.copy(f)}
@@ -299,7 +304,7 @@ function modelBody(kind,L){const sp=SPECIES[kind],gl=MODELS[sp.model];const src=
 const PERS=['Playful','Shy','Greedy','Curious','Calm'];
 const FSHOP=[{k:'gold',price:100,grow:180,base:240},{k:'guppy',price:120,grow:150,pack:3,base:70},{k:'neon',price:150,grow:120,pack:5,base:60},{k:'wguppy',price:90,grow:140,pack:3,base:55},{k:'betta',price:350,grow:260,base:480},{k:'angel',price:400,grow:300,base:520},{k:'molly',price:80,grow:130,pack:3,base:55},{k:'platy',price:100,grow:130,pack:3,base:60},{k:'danio',price:110,grow:110,pack:5,base:45},{k:'gourami',price:300,grow:240,base:420},{k:'discus',price:900,grow:420,base:1000},{k:'koi',price:1500,grow:600,base:1600},
  {k:'damsel',price:300,grow:200,base:350},{k:'clown',price:600,grow:360,base:850},{k:'gramma',price:550,grow:300,base:700},{k:'butterfly',price:800,grow:380,base:900},{k:'mandarin',price:2200,grow:660,base:2400},{k:'yellow',price:700,grow:360,base:640},{k:'powder',price:950,grow:420,base:1000},{k:'tang',price:1200,grow:480,base:1200},{k:'seahorse',price:1400,grow:540,base:1500},{k:'moonjelly',price:1800,grow:600,base:1900},{k:'cownose',price:2600,grow:720,base:2800},{k:'crystal',price:3500,grow:780,base:3900},{k:'eagle',price:5000,grow:900,base:5600}];
-const FS={};for(const x of FSHOP)FS[x.k]=x;const CAP_BASE=20;function capOf(){return Math.min(40,CAP_BASE+4*Math.max(0,(ST.lv||1)-1))}
+const FS={};for(const x of FSHOP)FS[x.k]=x;const CAP_BASE=30;function capOf(){return Math.min(80,CAP_BASE+5*Math.max(0,(ST.lv||1)-1))}
 const NAMES=['Sunny','Mango','Peach','Bubbles','Coco','Kiwi','Luna','Pip','Nemo2','Skye','Ziggy','Olive','Biscuit','Mochi','Jelly','Pebble','Finn','Rosie','Toffee','Blu','Sprinkle','Waffles','Zuzu','Marlo'].filter(n=>n!=='Nemo2');
 function growP(rec){return clamp(((Date.now()-rec.b)/1000+(rec.fb||0))/FS[rec.k].grow,0,1)}
 function fishValue(rec){return Math.round(FS[rec.k].base*(.25+.75*growP(rec))*(.7+rec.st*.15))}
@@ -531,7 +536,7 @@ function step(dt){U.t.value+=dt;const t=U.t.value;
  R.render(S,cam)}
 // ================= GAMEPLAY: XP, coins, breed, clean, collection, gift, tasks =================
 function xpNeed(){return Math.round(40*Math.pow(ST.lv,1.45))}
-function addXp(n){ST.xp+=n;let up=false;while(ST.xp>=xpNeed()){ST.xp-=xpNeed();ST.lv++;ST.pearls+=2;up=true}if(up){setTimeout(()=>{toast('Level up! You are now level '+ST.lv+' 🎉 +2 pearls · Tank space +4 🐠');SND.buy()},300)}save();updateHud()}
+function addXp(n){ST.xp+=n;let up=false;while(ST.xp>=xpNeed()){ST.xp-=xpNeed();ST.lv++;ST.pearls+=2;up=true}if(up){setTimeout(()=>{toast('Level up! You are now level '+ST.lv+' 🎉 +2 pearls · Tank space +5 🐠');SND.buy()},300)}save();updateHud()}
 function discover(k){if(!ST.col.includes(k)){ST.col.push(k);ST.pearls+=1;setTimeout(()=>toast('New species in your collection! +1 pearl 📖'),1200)}}
 // --- coin drops from adult fish ---
 const coinTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(w*.38,h*.35,2,w/2,h/2,w/2);gr.addColorStop(0,'#fff6c2');gr.addColorStop(.5,'#f6b511');gr.addColorStop(1,'#a86a00');g.fillStyle=gr;g.beginPath();g.arc(w/2,h/2,w/2-2,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.beginPath();g.arc(w/2,h/2,w/2-9,0,TAU);g.stroke()});
@@ -629,8 +634,8 @@ function showRewarded(onReward){SND.tap();
   AMB.showRewardVideoAd().then(r=>{onReward()}).catch(()=>{}).finally(()=>setTimeout(adPrep,800));return}
  const ov=$('adov');let n=5;$('adT').textContent=n;$('adMsg').textContent='Playing video…';ov.classList.add('on');
  const it=setInterval(()=>{n--;$('adT').textContent=Math.max(n,0);if(n<=0){clearInterval(it);$('adMsg').textContent='Reward earned! 🎉';setTimeout(()=>{ov.classList.remove('on');onReward()},700)}},1000)}
-adInit();window.RK_ad=showRewarded;window.RK_dbg={freeLeft,growP};
-window.RK_ready=false;loadModels().then(()=>{makeThumbs();buildTank(TANKS[ST.cur]?ST.cur:'home');ensureTasks();badges();offline();last=performance.now()/1000;window.RK_ready=true;NOTI.plan();
+adInit();window.RK_ad=showRewarded;window.RK_dbg={freeLeft,growP,VIS,get W(){return typeof W!=="undefined"?W:null}};
+window.RK_ready=false;Promise.all([loadModels(),BG_READY]).then(()=>{for(const k in wallCache)delete wallCache[k];makeThumbs();buildTank(TANKS[ST.cur]?ST.cur:'home');ensureTasks();badges();offline();last=performance.now()/1000;window.RK_ready=true;NOTI.plan();
 (function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;step(Math.min(.05,now-last));last=now})()});
 window.RK_FIX=MODEL_FIX;window.RK={testAway:()=>{ST.seen=Date.now()-3*3600e3;offline()},openShop,dropFood,ST,buildTank,openDecor,openTanks,select:i=>select(decorObjs[i]),fishList:()=>fishList,showInfo:i=>showInfo(fishList[i]),
  setTab:(t,c)=>{decTab=t;if(c)decCat=c;renderDecor()},addCoins:n=>{ST.coins+=n;save();updateHud()},clickTank:id=>panel.querySelector('[data-tank="'+id+'"]').click()};

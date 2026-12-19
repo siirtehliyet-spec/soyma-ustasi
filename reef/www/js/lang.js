@@ -22,7 +22,7 @@ var P=[
 ["Royal grammas often swim upside down under rocky ledges.","Kraliyet grammaları kaya çıkıntılarının altında sık sık ters yüzer."],
 ["The dark spot near a butterflyfish tail looks like an eye to confuse predators.","Kelebek balığının kuyruğundaki koyu leke, avcıları şaşırtmak için göz gibi görünür."],
 ["Mandarinfish are among the most colourful fish in the sea.","Mandalina balıkları denizin en renkli balıkları arasındadır."],
-[" · Tank space +4 🐠"," · Akvaryum kapasitesi +4 🐠"],
+[" · Tank space +5 🐠"," · Akvaryum kapasitesi +5 🐠"],
 ["▴ Menu","▴ Menü"],
 ["▶ Watch video · 2× coins","▶ Video izle · 2× altın"],
 ["Video not ready yet, try again in a moment","Video henüz hazır değil, birazdan tekrar dene"],
