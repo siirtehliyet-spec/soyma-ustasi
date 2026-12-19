@@ -53,8 +53,17 @@ function rocket(g){gloss(g,g=>rr(g,-36,-17,64,34,15),['#ffb0a0','#ff3a2a','#8a0a
 function crate(g,c1,c2,iron){gloss(g,g=>rr(g,-52,-52,104,104,14),[c1,c1,c2,'#ffe0b0'],{bw:40,bh:14,inner:g=>{g.strokeStyle=c2;g.lineWidth=8;rr(g,-44,-44,88,88,8);g.stroke();g.beginPath();g.moveTo(-40,-40);g.lineTo(40,40);g.moveTo(40,-40);g.lineTo(-40,40);g.stroke();
  if(iron){g.fillStyle='#c8ccd6';for(const [x,y] of [[-38,-38],[38,-38],[-38,38],[38,38]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}g.fillStyle='#8a8f9a';g.fillRect(-52,-6,104,12)}}})}
 
-// sultan portrait (procedural, original character)
-function drawSultan(g,S,blink){g.save();g.scale(S/520,S/520);
+
+// Gemini art (high quality) — replaces procedural sprites when loaded
+const SIMG={};
+function loadArt(){const keys=['p0','p1','p2','p3','p4','rh','bomb','light','box1','box2','sultan','sultan_sad','sultan_win'];let n=0;
+ keys.forEach(k=>{const im=new Image();im.onload=()=>{SIMG[k]=im;
+  if(/^(p\d|rh|bomb|light|box\d)$/.test(k)){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const pad=k.startsWith('box')?0:(k==='light'?6:14);g.drawImage(im,pad,pad,256-2*pad,256-2*pad);SPRITE[k]=c;
+   if(k==='rh'){const v=document.createElement('canvas');v.width=v.height=256;const q=v.getContext('2d');q.translate(128,128);q.rotate(-Math.PI/2);q.drawImage(c,-128,-128);SPRITE.rv=v}}
+  if(++n===keys.length)artReady()};im.onerror=()=>{if(++n===keys.length)artReady()};im.src='img/'+k+'.png?v=2'})}
+function artReady(){const a=$('avatar').getContext('2d');a.clearRect(0,0,148,148);a.fillStyle='#2a6fb4';a.fillRect(0,0,148,148);drawSultan(a,148);if(typeof goals!=='undefined'&&goals&&goals.length)try{goals.forEach((g,i)=>{const c=$('gI'+i).getContext('2d');c.clearRect(0,0,72,72);c.drawImage(SPRITE[g.box?'box1':'p'+g.k],4,4,64,64)})}catch(e){}}
+// sultan portrait (procedural fallback)
+function drawSultan(g,S,blink){const si=SIMG.sultan;if(si&&si.complete&&si.naturalWidth){const h=S,w=h*si.naturalWidth/si.naturalHeight;g.drawImage(si,(S-w)/2,S-h,w,h);return}g.save();g.scale(S/520,S/520);
  g.fillStyle='#2a5fb5';g.beginPath();g.ellipse(260,560,230,170,0,0,7);g.fill();g.fillStyle='#f5c04a';g.fillRect(240,400,40,160);
  g.fillStyle='#f2b98a';g.beginPath();g.ellipse(260,290,120,130,0,0,7);g.fill();
  g.fillStyle='#e8a070';g.beginPath();g.ellipse(145,300,22,32,0,0,7);g.fill();g.beginPath();g.ellipse(375,300,22,32,0,0,7);g.fill();
@@ -209,7 +218,7 @@ let last=performance.now();
 function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
  if($('game').classList.contains('on')){cx.save();cx.clearRect(0,0,BW,BH);if(shake>0){cx.translate((rnd()-.5)*shake,(rnd()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
   // board bg
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){cx.fillStyle=(r+c)%2?'rgba(120,150,255,.55)':'rgba(150,175,255,.55)';cx.fillRect(c*CS,r*CS,CS,CS)}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){cx.fillStyle=(r+c)%2?'rgba(28,38,105,.78)':'rgba(48,64,150,.78)';cx.fillRect(c*CS,r*CS,CS,CS)}
   cx.strokeStyle='rgba(245,192,74,.9)';cx.lineWidth=3;rr(cx,1.5,1.5,BW-3,BH-3,10);cx.stroke();
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(box[r][c])cx.drawImage(SPRITE[box[r][c]>1?'box2':'box1'],c*CS+2,r*CS+2,CS-4,CS-4);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p)continue;
@@ -253,8 +262,8 @@ let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add(
 function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 window.closeModal=()=>$('modal').classList.remove('on');
 function win(){over=true;SND.win();const st=moves>=6?3:moves>=2?2:1;const coins=20+moves*5;SV.lvl++;SV.stars++;SV.coins+=coins;save();
- confettiBurst();modal(`<h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();startLevel(SV.lvl)">Sonraki Bölüm</button>`)}
-function lose(){over=true;SND.bad();modal(`<h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">▶ Reklam izle +5 hamle</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
+ confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();startLevel(SV.lvl)">Sonraki Bölüm</button>`)}
+function lose(){over=true;SND.bad();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">▶ Reklam izle +5 hamle</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
 window.extraMoves=()=>{toast('▶ Reklam…');setTimeout(()=>{moves+=5;over=false;setMoves()},1200)};
 window.startLevel=startLevel;window.goHome=goHome;
 const TASKS=[{id:'fountain',i:'⛲',n:'Avludaki çeşmeyi onar',c:1},{id:'carpet',i:'🧶',n:'Taht odasına halı ser',c:2},{id:'lamps',i:'🪔',n:'Kandilleri yak',c:2},{id:'tiles',i:'🟦',n:'İznik çinilerini yenile',c:3},{id:'garden',i:'🌷',n:'Lale bahçesini ek',c:3},{id:'throne',i:'👑',n:'Altın tahtı cilala',c:4},{id:'dome',i:'🕌',n:'Kubbeyi altınla kapla',c:5}];
@@ -264,8 +273,8 @@ function goHome(){show('home');$('hStars').textContent=SV.stars;$('hCoins').text
 $('tasks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const t=TASKS.find(x=>x.id===b.dataset.t);if(SV.stars<t.c)return;SV.stars-=t.c;SV.tasks[t.id]=1;save();SND.win();toast('Tamamlandı! '+t.i);goHome()});
 $('play').onclick=()=>startLevel(SV.lvl);
 
-buildSprites();{const a=$('avatar').getContext('2d');a.fillStyle='#2a6fb4';a.fillRect(0,0,148,148);a.save();a.translate(-10,0);drawSultan(a,170);a.restore()}
+buildSprites();loadArt();{const a=$('avatar').getContext('2d');a.fillStyle='#2a6fb4';a.fillRect(0,0,148,148);a.save();a.translate(-10,0);drawSultan(a,170);a.restore()}
 goHome();frame();
-(function homeAnim(){if($('home').classList.contains('on')){const g=$('sultan').getContext('2d');const t=performance.now()/1000;g.clearRect(0,0,520,520);g.save();g.translate(0,Math.sin(t*2)*6);g.translate(260,260);g.rotate(Math.sin(t*1.3)*.03);g.translate(-260,-260);drawSultan(g,520,(t%3.4)<.13);g.restore()}requestAnimationFrame(homeAnim)})();
+(function homeAnim(){if($('home').classList.contains('on')){const g=$('sultan').getContext('2d');const t=performance.now()/1000;g.clearRect(0,0,520,520);g.save();g.translate(0,Math.sin(t*2)*6);g.translate(260,260);g.rotate(Math.sin(t*1.3)*.03);g.translate(-260,-260);drawSultan(g,520,(t%3.4)<.13);g.restore();if(SIMG.sultan){g.save();g.globalCompositeOperation='source-atop';const x=((t*.35)%2.4-.6)*520;const gr=g.createLinearGradient(x-80,0,x+80,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,240,200,.28)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,520,520);g.restore()}}requestAnimationFrame(homeAnim)})();
 if(/[?&]lvl=(\d+)/.test(location.search))startLevel(+RegExp.$1);
 window.SM={get grid(){return grid},get busy(){return busy},startLevel,trySwap,tapSpecial,findGroups,hasMove};

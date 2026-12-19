@@ -75,13 +75,23 @@ body{background:radial-gradient(ellipse at 50% 20%,#7a2a5a 0%,#3a1150 55%,#1c083
 #goals,#avatar{box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 4px 0 #8a5a10}#movesBox{box-shadow:inset 0 -4px 0 #e0d0f0,0 4px 0 #8a5a10}
 .sparkle{position:fixed;pointer-events:none;color:#ffe48a;font-size:14px;animation:fl 6s linear infinite;opacity:0}
 @keyframes fl{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-60vh) scale(1.1);opacity:0}}
+#logo{width:min(330px,78vw);max-height:22vh;object-fit:contain;margin:4px 0 0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));animation:logoB 3s ease-in-out infinite}
+@keyframes logoB{50%{transform:translateY(-4px) scale(1.02)}}
+body{background:url(img/bg.jpg) center/cover no-repeat,#2a0f3a}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(30,8,45,.35),rgba(20,5,35,.15) 40%,rgba(20,5,35,.55));pointer-events:none}
+#bgPat{display:none}
+#sultan{width:min(250px,56vw,30vh)}
+#board{filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.msul{width:150px;margin:-90px auto -6px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+#mbox{margin-top:70px}
+#avatar{background:linear-gradient(#5aa0f0,#1c4c9a)}
 </style>
 </head>
 <body>
 <div id="bgPat"></div><span class="sparkle" style="left:0vw;top:60vh;animation-delay:0.0s">✦</span><span class="sparkle" style="left:37vw;top:73vh;animation-delay:0.7s">✦</span><span class="sparkle" style="left:74vw;top:86vh;animation-delay:1.4s">✦</span><span class="sparkle" style="left:11vw;top:99vh;animation-delay:2.1s">✦</span><span class="sparkle" style="left:48vw;top:72vh;animation-delay:2.8s">✦</span><span class="sparkle" style="left:85vw;top:85vh;animation-delay:3.5s">✦</span><span class="sparkle" style="left:22vw;top:98vh;animation-delay:4.2s">✦</span><span class="sparkle" style="left:59vw;top:71vh;animation-delay:4.9s">✦</span><span class="sparkle" style="left:96vw;top:84vh;animation-delay:5.6s">✦</span><span class="sparkle" style="left:33vw;top:97vh;animation-delay:6.3s">✦</span><span class="sparkle" style="left:70vw;top:70vh;animation-delay:7.0s">✦</span><span class="sparkle" style="left:7vw;top:83vh;animation-delay:7.7s">✦</span><span class="sparkle" style="left:44vw;top:96vh;animation-delay:8.4s">✦</span><span class="sparkle" style="left:81vw;top:69vh;animation-delay:9.1s">✦</span>
 <div id="home" class="scr on">
  <div id="homeTop"><div class="chip"><i>★</i><span id="hStars">0</span></div><div class="chip"><i>🪙</i><span id="hCoins">0</span></div><div class="chip" style="margin-left:auto"><i>♥</i><span>5</span></div></div>
- <div id="title">Sultan Match</div><div id="sub">Sarayı yeniden ihtişamına kavuştur!</div>
+ <img id="logo" src="img/logo.png" alt="Sultan Match"><div id="sub">Sarayı yeniden ihtişamına kavuştur!</div>
  <canvas id="sultan" width="520" height="520"></canvas>
  <button id="play">Bölüm 1</button>
  <div id="palace"><h3>🕌 Saray Görevleri</h3><div id="tasks"></div></div>
@@ -98,6 +108,6 @@ body{background:radial-gradient(ellipse at 50% 20%,#7a2a5a 0%,#3a1150 55%,#1c083
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js"></script>
+<script src="js/game.js?v=5"></script>
 </body>
 </html>
