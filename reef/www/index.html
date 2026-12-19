@@ -100,6 +100,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .dh{align-self:stretch;width:30px;border:0;border-radius:13px;background:rgba(255,255,255,.08);color:#fff;font:700 18px Barlow,sans-serif;cursor:pointer}
 #dockTab{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,160%);opacity:0;border:0;color:#fff;font:600 13px Barlow,sans-serif;padding:8px 18px;border-radius:16px;cursor:pointer;transition:transform .35s,opacity .3s;z-index:5}
 #dockTab.on{transform:translate(-50%,0);opacity:1}
+#away .adb{display:block;margin:10px auto 0;background:linear-gradient(160deg,#5ee7ff,#1f8bff);color:#04223a}
+.pr.adp{background:linear-gradient(160deg,#5ee7ff,#1f8bff)!important;color:#04223a!important;margin-left:6px}
+.keep.adk{background:linear-gradient(160deg,#5ee7ff,#1f8bff)!important;color:#04223a!important}
+#adov{position:fixed;inset:0;z-index:50;background:rgba(2,10,20,.92);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:700 18px Barlow,sans-serif;gap:10px}
+#adov.on{display:flex}#adov b{font-size:54px}
 </style>
 </head>
 <body>
@@ -120,7 +125,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="row"><span>Growth</span><span id="iHap"></span></div><div class="bar"><i id="iHapB" style="background:#ffc93d"></i></div>
   <div class="row"><span>💰 Sell</span><b id="iSell"></b></div>
   <div class="row"><span>🎟️ Income / day</span><b id="iInc"></b></div>
-  <div class="act"><span class="sell" id="iSellBtn">Sell</span><span class="keep" id="iBreedBtn">Breed</span><span class="keep" id="iRenBtn">Rename</span></div>
+  <div class="act"><span class="sell" id="iSellBtn">Sell</span><span class="keep" id="iBreedBtn">Breed</span><span class="keep" id="iRenBtn">Rename</span><span class="keep adk" id="iAdBtn">▶ Grow faster</span></div>
   <div id="iRenRow" style="display:none"><input id="iRen" maxlength="14"><span id="iRenOk">✓</span></div>
 </div>
 <div id="tool" class="glass"><b id="tbName">Item</b><button id="tbRot">⟳ Rotate</button><button id="tbSell" class="red">Sell</button><button id="tbOk" class="ok">✓</button></div>
@@ -137,7 +142,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="panel" class="glass"></div>
 <div id="welcome" class="glass"><div class="wf">🐠</div><h2>Welcome to Reef Keeper!</h2><p>Your tank is clean, warm and ready.<br>Buy your first fish to bring it to life.</p><button id="wBtn">🛒 Buy your first fish</button></div>
 <div id="toast" class="glass"></div>
-<div id="away" class="glass"><div class="wf">🐠💤</div><h2>Welcome back!</h2><p>Your grown-up fish kept earning while you were away.</p><div class="awc"><i class="ico coin"></i><b id="awayTxt">+0</b></div><button id="awayOk">Collect</button></div>
+<div id="away" class="glass"><div class="wf">🐠💤</div><h2>Welcome back!</h2><p>Your grown-up fish kept earning while you were away.</p><div class="awc"><i class="ico coin"></i><b id="awayTxt">+0</b></div><button id="awayOk">Collect</button><button id="away2x" class="adb">▶ Watch video · 2× coins</button></div>
 <div id="fade"></div>
 <div id="rot">📱↻<div>Rotate your phone to landscape</div></div>
 <script src="js/three.min.js"></script>
@@ -145,5 +150,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script src="js/SkeletonUtils.js"></script>
 <script src="js/game.js"></script>
 <script src="js/lang.js"></script>
+<div id="adov"><div id="adMsg">Playing video…</div><b id="adT">5</b><div style="opacity:.6;font-size:13px">Demo ad</div></div>
 </body>
 </html>

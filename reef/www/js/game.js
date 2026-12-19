@@ -436,8 +436,10 @@ document.querySelectorAll('#dock .btn').forEach(b=>b.onclick=()=>{const m=b.data
 $('tank').onclick=()=>{deselect();openTanks()};
 $('snd').onclick=()=>{SND.toggle();$('snd').firstChild.textContent=SND.on?'🔊':'🔇'};$('snd').firstChild.textContent=SND.on?'🔊':'🔇';
 function fishCount(){return ST.tanks[ST.cur].fish.reduce((a,r)=>a+(FS[r.k]&&FS[r.k].pack?.5:1),0)}
+function freeLeft(){return 3-(ST.fa&&ST.fa.d===today()?ST.fa.n:0)}
+function freeRow(){const l=freeLeft();return `<div class="brow gift"><div class="eggi">🎬</div><div class="bt"><b>Free coins</b><span>${l>0?'Watch a short video · '+l+' left today':'Come back tomorrow for more'}</span></div>${l>0?'<div class="pr adp" data-freead>▶ +120 <i class="ico coin"></i> +1 <i class="ico pearl"></i></div>':'<div class="pr lock">✓ Done</div>'}</div>`}
 function openShop(){mode='feed';setDock();const n=fishCount();
- panel.innerHTML=`<div class="ptabs"><span class="on">🐟 Fish Shop</span><span class="cap">${(TANKS[ST.cur].water||'fresh')==='salt'?'🌊 Saltwater':'💧 Freshwater'} · Tank ${Math.ceil(n)}/${capOf()}</span><span class="x" data-close>✕</span></div><div class="grid">`+FSHOP.filter(x=>WATER[x.k]===(TANKS[ST.cur].water||'fresh')).map(x=>{const sp=SPECIES[x.k];
+ panel.innerHTML=`<div class="ptabs"><span class="on">🐟 Fish Shop</span><span class="cap">${(TANKS[ST.cur].water||'fresh')==='salt'?'🌊 Saltwater':'💧 Freshwater'} · Tank ${Math.ceil(n)}/${capOf()}</span><span class="x" data-close>✕</span></div>${freeRow()}<div class="grid">`+FSHOP.filter(x=>WATER[x.k]===(TANKS[ST.cur].water||'fresh')).map(x=>{const sp=SPECIES[x.k];
   return `<div class="card" data-fish="${x.k}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${sp.name}${x.pack?' ×'+x.pack:''}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span> · grows in ${Math.round(x.grow/60)} min</div><div class="pr ${ST.coins<x.price?'no':''}"><i class="ico coin"></i>${fmt(x.price)}</div></div>`}).join('')+
   '</div><div class="hint">'+((TANKS[ST.cur].water||'fresh')==='fresh'?'Saltwater fish like clownfish, tangs, rays and jellies live in the Coral Reef tank. ':'')+'Babies grow in real time — feeding them makes them grow faster. Adults sell for the most.</div>';panel.classList.add('open')}
 panel.addEventListener('click',e=>{const t=e.target.closest('[data-fish]');if(!t)return;const k=t.dataset.fish,x=FS[k],tk=ST.tanks[ST.cur];
@@ -471,7 +473,8 @@ let infoT=0,infoF=null,sellArm=0;function showInfo(f){infoF=f;sellArm=0;SND.tap(
  const g=f.rec?growP(f.rec):1,stage=g>=1?'Adult':g>.5?'Juvenile':'Baby';const left=f.rec?Math.max(0,Math.ceil((1-g)*FS[f.kind].grow/60)):0;
  $('iName').textContent=(f.name||sp.name);$('iTag').textContent=sp.rar;$('iSub').textContent=sp.name+' · '+stage+(g<1?' (adult in ~'+left+' min)':'')+' · '+'★'.repeat(f.stars)+'☆'.repeat(5-f.stars)+' · '+f.pers;
  $('iHun').textContent=Math.round(f.hunger)+'%';$('iHunB').style.width=f.hunger+'%';$('iHap').textContent=Math.round(g*100)+'%';$('iHapB').style.width=(g*100)+'%';
- const v=f.rec?fishValue(f.rec):0;$('iSell').textContent=fmt(v);$('iInc').textContent=fmt(v*.14);$('iSellBtn').textContent='Sell +'+fmt(v)}
+ const v=f.rec?fishValue(f.rec):0;$('iSell').textContent=fmt(v);$('iInc').textContent=fmt(v*.14);$('iSellBtn').textContent='Sell +'+fmt(v);$('iAdBtn').style.display=(f.rec&&g<1)?'':'none'}
+$('iAdBtn').onclick=()=>{const f=infoF;if(!f||!f.rec)return;const rec=f.rec;showRewarded(()=>{rec.fb=(rec.fb||0)+FS[rec.k].grow*.5;save();toast('🎬 Growth boosted! 🐟⚡');if(infoF===f)showInfoQuiet(f)})};
 $('iSellBtn').onclick=()=>{const f=infoF;if(!f||!f.rec)return;if(!sellArm){sellArm=1;$('iSellBtn').textContent='Tap again to sell';infoT=8;return}
  const tk=ST.tanks[ST.cur];const v=fishValue(f.rec);tk.fish.splice(tk.fish.indexOf(f.rec),1);S.remove(f.grp);fishList.splice(fishList.indexOf(f),1);ST.coins+=v;addXp(6);task('sell');save();updateHud();SND.coin();
  toast('Sold '+f.name+' for '+fmt(v)+' 🪙');$('info').style.display='none';infoF=null;checkWelcome()};
@@ -550,11 +553,13 @@ function hatch(e){const tk=ST.tanks[ST.cur],rec=e.userData.rec;tk.eggs.splice(tk
 function adultsOf(k){return fishList.filter(f=>f.kind===k&&f.rec&&growP(f.rec)>=1)}
 function openBreed(){mode='breed';setDock();const tk=ST.tanks[ST.cur];
  const rows=FSHOP.filter(x=>WATER[x.k]===(TANKS[ST.cur].water||'fresh')).map(x=>{const a=adultsOf(x.k).length,cost=Math.round(x.price*.4),ok=a>=2;return `<div class="brow ${ok?'':'dim'}"><img src="${thumbs['f_'+x.k]}"><div class="bt"><b>${SPECIES[x.k].name}</b><span>${a} adult${a===1?'':'s'}${ok?'':' · needs 2 adults'}</span></div><div class="pr ${ok&&ST.coins<cost?'no':''}" ${ok?`data-breed="${x.k}"`:''}>🥚 <i class="ico coin"></i>${fmt(cost)}</div></div>`}).join('');
- const eg=tk.eggs.map((e,i)=>`<div class="brow"><div class="eggi">🥚</div><div class="bt"><b>${SPECIES[e.k].name} egg</b><span>hatches in ${Math.max(0,Math.ceil((e.t-Date.now())/1000))}s</span></div><div class="pr ${ST.pearls<1?'no':''}" data-hatch="${i}">Hatch now · 1 <i class="ico pearl"></i></div></div>`).join('');
+ const eg=tk.eggs.map((e,i)=>`<div class="brow"><div class="eggi">🥚</div><div class="bt"><b>${SPECIES[e.k].name} egg</b><span>hatches in ${Math.max(0,Math.ceil((e.t-Date.now())/1000))}s</span></div><div class="pr ${ST.pearls<1?'no':''}" data-hatch="${i}">Hatch now · 1 <i class="ico pearl"></i></div><div class="pr adp" data-hatchad="${i}">▶ Free</div></div>`).join('');
  panel.innerHTML=`<div class="ptabs"><span class="on">🥚 Breeding</span><span class="x" data-close>✕</span></div>${eg?'<div class="sub">Incubating</div>'+eg:''}<div class="sub">Pairs</div>${rows}<div class="hint">Two adults of the same species lay an egg. Babies can inherit better stars from their parents.</div>`;panel.classList.add('open')}
-panel.addEventListener('click',e=>{const b=e.target.closest('[data-breed],[data-hatch],[data-claim],[data-gift]');if(!b)return;const tk=ST.tanks[ST.cur];
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-breed],[data-hatch],[data-hatchad],[data-claim],[data-gift],[data-freead]');if(!b)return;const tk=ST.tanks[ST.cur];
  if(b.dataset.breed){const k=b.dataset.breed,x=FS[k];if(fishCount()+(x.pack?.5:1)+tk.eggs.length>capOf()){toast('Your tank is full! 🐠');SND.err();return}if(!spend(Math.round(x.price*.4)))return;
   const ps=adultsOf(k).sort((a,b)=>b.stars-a.stars);const st=Math.min(5,ps[0].stars+(Math.random()<.35?1:0));const rec={k,st,t:Date.now()+90000,x:(Math.random()-.5)*6,z:.6+Math.random()*.8};tk.eggs.push(rec);makeEgg(rec);addXp(10);task('breed');save();SND.thud();toast('An egg was laid! It hatches in 90 seconds 🥚');openBreed()}
+ else if(b.dataset.hatchad!==undefined){const rec=tk.eggs[+b.dataset.hatchad];showRewarded(()=>{const e=eggs.find(m=>m.userData.rec===rec);if(e){hatch(e);toast('🎬 Your egg hatched! 🐣')}updateHud();openBreed()})}
+ else if(b.dataset.freead!==undefined){if(freeLeft()<1){toast('Come back tomorrow for more free gifts');SND.err();return}showRewarded(()=>{ST.fa={d:today(),n:(ST.fa&&ST.fa.d===today()?ST.fa.n:0)+1};ST.coins+=120;ST.pearls+=1;save();updateHud();SND.buy();toast('🎬 +120 coins +1 pearl');if(mode==='feed')openShop()})}
  else if(b.dataset.hatch!==undefined){if(ST.pearls<1){toast('Not enough pearls');SND.err();return}ST.pearls--;const rec=tk.eggs[+b.dataset.hatch];const e=eggs.find(m=>m.userData.rec===rec);if(e)hatch(e);updateHud();openBreed()}
  else if(b.dataset.claim){claimTask(b.dataset.claim)}else if(b.dataset.gift!==undefined){claimGift()}});
 // --- cleaning the glass ---
@@ -602,15 +607,29 @@ const NOTI=(()=>{const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins
  return{ask,plan}})();
 // --- offline earnings ---
 setInterval(()=>{ST.seen=Date.now();save()},60000);document.addEventListener('visibilitychange',()=>{if(document.hidden){ST.seen=Date.now();save()}else{offline();paintDirt(dirtLevel())}});
-function offline(){const away=(Date.now()-(ST.seen||Date.now()))/1000;ST.seen=Date.now();if(away>12*3600){for(const id in ST.tanks){const tk=ST.tanks[id];tk.dirt=clamp((tk.dirt||0)+(away-12*3600)/(36*3600),0,1)}save();try{paintDirt(dirtLevel())}catch(e){}}if(away<120)return;let rate=0;
+let AWAY_EARN=0;function offline(){const away=(Date.now()-(ST.seen||Date.now()))/1000;ST.seen=Date.now();if(away>12*3600){for(const id in ST.tanks){const tk=ST.tanks[id];tk.dirt=clamp((tk.dirt||0)+(away-12*3600)/(36*3600),0,1)}save();try{paintDirt(dirtLevel())}catch(e){}}if(away<120)return;let rate=0;
  for(const id in ST.tanks)for(const r of ST.tanks[id].fish){if(growP(r)>=1)rate+=FS[r.k].base*.015*(.7+r.st*.15)/67.5}
  const earn=Math.round(rate*Math.min(away,8*3600)*.35);if(earn<1)return;ST.coins+=earn;save();updateHud();
- $('awayTxt').textContent='+'+fmt(earn);$('away').classList.add('on')}
+ $('awayTxt').textContent='+'+fmt(earn);AWAY_EARN=earn;$('away2x').style.display='';$('away').classList.add('on')}
 $('awayOk').onclick=()=>{$('away').classList.remove('on');SND.coin()};
+$('away2x').onclick=()=>{const e=AWAY_EARN;showRewarded(()=>{ST.coins+=e;AWAY_EARN=0;save();updateHud();$('awayTxt').textContent='+'+fmt(e*2);$('away2x').style.display='none';SND.buy();toast('🎬 Doubled! +'+fmt(e)+' coins');setTimeout(()=>$('away').classList.remove('on'),900)})};
 setInterval(()=>{ST.seen=Date.now();save()},15000);document.addEventListener('visibilitychange',()=>{ST.seen=Date.now();save()});
 function checkWelcome(){const empty=ST.tanks[ST.cur].fish.length===0;$('welcome').classList.toggle('on',empty);document.querySelector('#dock [data-m=shop]').classList.toggle('pulse',empty)}
 function hideWelcome(){$('welcome').classList.remove('on');document.querySelector('#dock [data-m=shop]').classList.remove('pulse')}
 $('wBtn').onclick=()=>{SND.tap();hideWelcome();openShop()};
+// ---- Rewarded ads (AdMob in app, 5s demo on web)
+const CAPP=window.Capacitor,AMB=CAPP&&CAPP.isNativePlatform&&CAPP.isNativePlatform()&&CAPP.Plugins&&CAPP.Plugins.AdMob;
+const ADU={reward:'ca-app-pub-9944945984155251/1840918328'};
+const ADS={ok:false,ready:false,busy:false};
+function adPrep(){if(!AMB||!ADS.ok||ADS.ready||ADS.busy)return;ADS.busy=true;AMB.prepareRewardVideoAd({adId:ADU.reward}).then(()=>{ADS.ready=true}).catch(()=>{}).finally(()=>{ADS.busy=false})}
+function adInit(){if(!AMB)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:'authorized'}).then(r=>(r&&r.status==='notDetermined'&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0)).catch(()=>{})
+ .then(()=>AMB.initialize({maxAdContentRating:'General'})).then(()=>{ADS.ok=true;adPrep()}).catch(()=>{})},2500)}
+function showRewarded(onReward){SND.tap();
+ if(AMB){if(!ADS.ok||!ADS.ready){adPrep();toast('Video not ready yet, try again in a moment');return}ADS.ready=false;
+  AMB.showRewardVideoAd().then(r=>{onReward()}).catch(()=>{}).finally(()=>setTimeout(adPrep,800));return}
+ const ov=$('adov');let n=5;$('adT').textContent=n;$('adMsg').textContent='Playing video…';ov.classList.add('on');
+ const it=setInterval(()=>{n--;$('adT').textContent=Math.max(n,0);if(n<=0){clearInterval(it);$('adMsg').textContent='Reward earned! 🎉';setTimeout(()=>{ov.classList.remove('on');onReward()},700)}},1000)}
+adInit();window.RK_ad=showRewarded;window.RK_dbg={freeLeft,growP};
 window.RK_ready=false;loadModels().then(()=>{makeThumbs();buildTank(TANKS[ST.cur]?ST.cur:'home');ensureTasks();badges();offline();last=performance.now()/1000;window.RK_ready=true;NOTI.plan();
 (function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;step(Math.min(.05,now-last));last=now})()});
 window.RK_FIX=MODEL_FIX;window.RK={testAway:()=>{ST.seen=Date.now()-3*3600e3;offline()},openShop,dropFood,ST,buildTank,openDecor,openTanks,select:i=>select(decorObjs[i]),fishList:()=>fishList,showInfo:i=>showInfo(fishList[i]),
