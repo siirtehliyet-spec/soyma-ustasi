@@ -217,6 +217,10 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 .rwt{margin:6px 0 0;font-weight:800;color:#c2185b}
 .chestBar{display:flex;align-items:center;gap:8px;margin:8px auto 12px;width:86%}.chestBar img{width:34px}.chestBar div{flex:1;height:12px;border-radius:9px;background:#e8d3a8;overflow:hidden;border:2px solid #c9922a}.chestBar i{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#ff8a00)}.chestBar b{font:800 14px Barlow;color:#7a3a00}
 .days{display:flex;gap:5px;justify-content:center;margin:8px 0}.days span{width:30px;height:30px;border-radius:8px;background:#e8d3a8;display:grid;place-items:center;font-weight:800;color:#a07a40}.days span.on{background:linear-gradient(#ffd24a,#ff9a00);color:#fff;box-shadow:0 2px 0 #a06a10}
+#setBtn{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:9;width:40px;height:40px;border-radius:50%;border:3px solid #f5c04a;background:radial-gradient(circle at 50% 35%,#7a3aa8,#3a0a5a);font-size:19px;box-shadow:0 3px 0 #8a5a10;color:#fff;padding:0}body:has(#game.on) #setBtn{display:none}
+.setI{display:block;width:100%;margin:8px 0!important;font-size:17px!important}
+.how{text-align:left;font-size:14px;max-height:56vh;overflow:auto}.how p{font-weight:500!important;margin:6px 0!important}.how .tutRow img{width:40px;height:40px;object-fit:contain}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.dots span{width:8px;height:8px;border-radius:50%;background:#e0c890}.dots span.on{background:#c2185b;width:20px;border-radius:5px}
 </style>
 </head>
 <body>
@@ -241,7 +245,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=30"></script>
+<script src="js/game.js?v=31"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
