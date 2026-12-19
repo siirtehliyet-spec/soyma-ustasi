@@ -361,7 +361,7 @@ let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add(
 function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 window.closeModal=()=>$('modal').classList.remove('on');
 function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const th=starTh();const st=SCORE>=th[2]?3:SCORE>=th[1]?2:1;const coins=20+mv*5;const RW=lvlRewards(SV.lvl,st);SV.lvl++;SV.stars++;SV.coins+=coins;save();
- confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p>${RW}<button class="adb" id="ad2x" onclick="adDouble(${coins})">🎬 Reklam izle · altını 2 katına çıkar</button><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();nextLevel()">Sonraki Bölüm</button>`)}
+ confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><div class="ribbon"><small>BÖLÜM ${window.CURL||SV.lvl-1}</small><b>TAMAMLANDI!</b></div><div class="stars2">${[0,1,2].map(i=>`<img src="img/i_star.png" class="${i<st?'on':''} s${i}" style="animation-delay:${.35+i*.3}s">`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p>${RW}<button class="adb" id="ad2x" onclick="adDouble(${coins})">🎬 Reklam izle · altını 2 katına çıkar</button><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();nextLevel()">Sonraki Bölüm</button>`)}
 function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p>${AD.contUsed?'':'<button class="adb" onclick="adContinue()">🎬 Reklam izle · +5 hamle</button>'}<button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 60 🪙</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
 window.extraMoves=()=>{if(SV.coins<60){toast('Altın yetmiyor');setTimeout(()=>lose(),900);return}SV.coins-=60;save();moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()};
 window.startLevel=startLevel;window.goHome=goHome;
@@ -397,7 +397,7 @@ function musTick(){if(!MUS.playing)return;const a=ac(),spb=60/104/2;while(MUS.ne
   MUS.step++;MUS.next+=spb}setTimeout(musTick,60)}
 // Envato fon müzikleri: sırayla, kısık sesle (sentez döngü sadece yedek)
 const PL={n:12,i:+(localStorage.getItem('sm_trk')||0)%12,el:null,g:null};
-function plPlay(){const a=ac();if(!PL.el){PL.el=new Audio();PL.el.preload='auto';PL.el.crossOrigin='anonymous';try{const src=a.createMediaElementSource(PL.el);PL.g=a.createGain();PL.g.gain.value=.22;src.connect(PL.g);PL.g.connect(a.destination)}catch(e){PL.el.volume=.22}PL.el.onended=()=>{PL.i=(PL.i+1)%PL.n;localStorage.setItem('sm_trk',PL.i);plLoad();PL.el.play().catch(()=>{})};PL.el.onerror=()=>{PL.i=(PL.i+1)%PL.n;plLoad()}}
+function plPlay(){const a=ac();if(!PL.el){PL.el=new Audio();PL.el.preload='auto';PL.el.crossOrigin='anonymous';try{const src=a.createMediaElementSource(PL.el);PL.g=a.createGain();PL.g.gain.value=.1;src.connect(PL.g);PL.g.connect(a.destination)}catch(e){PL.el.volume=.22}PL.el.onended=()=>{PL.i=(PL.i+1)%PL.n;localStorage.setItem('sm_trk',PL.i);plLoad();PL.el.play().catch(()=>{})};PL.el.onerror=()=>{PL.i=(PL.i+1)%PL.n;plLoad()}}
  if(!PL.el.src)plLoad();PL.el.play().catch(()=>{})}
 function plLoad(){PL.el.src='music/bg'+String(PL.i+1).padStart(2,'0')+'.m4a'}
 function musStart(){if(!MUS.on||MUS.playing)return;MUS.playing=true;plPlay()}
@@ -415,11 +415,7 @@ addEventListener('pointerdown',function once(){sfxLoad();removeEventListener('po
 // ---- öğretici (ilk bölümler)
 const TUT={mv:null};
 function bubble(html,ms,force){if(!force){SV.bc=SV.bc||{};const k=html.replace(/<[^>]+>/g,'').slice(0,40);if((SV.bc[k]||0)>=3)return;SV.bc[k]=(SV.bc[k]||0)+1;save()}let b=$('tutBub');if(!b){b=document.createElement('div');b.id='tutBub';document.body.appendChild(b)}b.innerHTML='<img src="img/sultan.png"><div>'+html+'</div>';b.classList.remove('on','top','mini');b.style.top='';b.style.bottom='';placeBub(b);void b.offsetWidth;b.classList.add('on');SND.click();clearTimeout(bubble.t);bubble.t=setTimeout(()=>b.classList.remove('on'),ms||7000);bubble.t0=performance.now()}
-function placeBub(b){const bw=$('boardWrap'),bo=$('boosters');if(!bw||!$('game')||!$('game').classList.contains('on'))return;const r=bw.getBoundingClientRect(),bt=bo?bo.getBoundingClientRect().top:innerHeight;const h=b.offsetHeight||90;
- if(bt-r.bottom>=h+6){b.style.bottom=(innerHeight-bt+4)+'px';return}
- const sr=($('scoreRow')||$('hud')).getBoundingClientRect();if(r.top-sr.bottom>=h+4){b.classList.add('top');b.style.top=(sr.bottom+2)+'px';return}
- b.classList.add('mini');const h2=b.offsetHeight||64;if(bt-r.bottom>=h2+2){b.style.bottom=(innerHeight-bt+1)+'px';return}
- b.classList.add('top');b.style.top='calc(env(safe-area-inset-top) + 4px)'}
+function placeBub(b){const bo=$('boosters');if(!bo||!$('game')||!$('game').classList.contains('on'))return;b.classList.add('mini');const r=bo.getBoundingClientRect();b.style.top='';b.style.bottom=Math.max(4,innerHeight-r.bottom)+'px'}
 addEventListener('pointerdown',e=>{const b=$('tutBub');if(b&&b.classList.contains('on')&&performance.now()-(bubble.t0||0)>700)b.classList.remove('on')},true);
 
 function tutStart(n){SV.seen=SV.seen||{};if(over)return;
@@ -450,7 +446,7 @@ setBg(0);
 // ---- bölüm afişi
 function lvlBanner(n){let b=$('lvlBan');if(!b){b=document.createElement('div');b.id='lvlBan';document.body.appendChild(b)}
  const hard=lvl.hard===2?'<div class="hd s">SÜPER ZOR</div>':lvl.hard?'<div class="hd">ZOR BÖLÜM</div>':'';
- b.innerHTML=hard+'<div class="t">Bölüm '+n+'</div><div class="g">'+goals.map((g,i)=>'<span><canvas id="bg'+i+'" width="72" height="72"></canvas><b>'+g.n+'</b></span>').join('')+'</div>';
+ b.innerHTML=hard+'<div class="ribbon rs"><b>BÖLÜM '+n+'</b></div><div class="g">'+goals.map((g,i)=>'<span><canvas id="bg'+i+'" width="72" height="72"></canvas><b>'+g.n+'</b></span>').join('')+'</div>';
  goals.forEach((g,i)=>{const sp=goalSpr(g);if(sp)$('bg'+i).getContext('2d').drawImage(sp,4,4,64,64)});
  b.classList.remove('on','out');void b.offsetWidth;b.classList.add('on');if(lvl.hard)SND.boom&&setTimeout(()=>drum(.35),200);else SND.special&&SND.special();clearTimeout(lvlBanner.t);lvlBanner.t=setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.classList.remove('on','out'),500)},1700)}
 // ---- Sultan Bonusu: kalan hamleler havai fişeğe dönüşür
@@ -552,3 +548,4 @@ window.SML=()=>lose();
 // ---- iOS ses kilidi: sessiz modda da çalsın, her dokunuşta sesi uyandır
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 (function(){let unlocked=false;const wake=()=>{try{const a=ac();if(a.state!=='running')a.resume().catch(()=>{});if(!unlocked){const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);unlocked=true}if(MUS.on&&PL.el&&PL.el.paused&&MUS.playing)PL.el.play().catch(()=>{})}catch(e){}};['touchstart','touchend','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})})();
+(function(){const t=$('lvlTag'),sr=$('scoreRow');if(t&&sr)sr.insertBefore(t,sr.firstChild)})();
