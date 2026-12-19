@@ -358,10 +358,10 @@ function confettiBurst(){for(let i=0;i<160;i++)confetti.push({x:innerWidth/2+(rn
 // ---------- screens / meta
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
 let toastT;function toast(s){const t=$('toast');t.innerHTML=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1100)}
-function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function modal(h){const tb=$('tutBub');if(tb)tb.classList.remove('on');$('mbox').innerHTML=h;$('modal').classList.add('on')}
 window.closeModal=()=>$('modal').classList.remove('on');
 function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const th=starTh();const st=SCORE>=th[2]?3:SCORE>=th[1]?2:1;const coins=25+Math.min(30,mv*2);const RW=lvlRewards(SV.lvl,st);SV.lvl++;SV.stars++;SV.coins+=coins;save();
- confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><div class="ribbon"><small>BÖLÜM ${window.CURL||SV.lvl-1}</small><b>TAMAMLANDI!</b></div><div class="stars2">${[0,1,2].map(i=>`<img src="img/i_star.png" class="${i<st?'on':''} s${i}" style="animation-delay:${.35+i*.3}s">`).join('')}</div><p>+1 <img class="ic" src="img/i_star.png"> yıldız · +${coins} <img class="ic" src="img/i_coin.png"></p>${RW}<button class="adb" id="ad2x" onclick="adDouble(${coins})">🎬 İzle · 2 kat altın</button><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();nextLevel()">Sonraki Bölüm</button>`)}
+ confettiBurst();TLW.forEach((_,i)=>setTimeout(()=>SND.click&&SND.click(),450+i*75+420));modal(`<img class="msul" src="img/sultan_win.png"><div class="ribbon"><div class="rbl"><img src="img/ttl_bolum.png"><span class="rnum">${window.CURL||SV.lvl-1}</span></div><div class="fall">${TLW.map((w,i)=>`<img src="img/tl${i}.png" style="width:${(w/11.78).toFixed(2)}%;animation-delay:${(.45+i*.075).toFixed(3)}s">`).join('')}</div></div><div class="stars2">${[0,1,2].map(i=>`<img src="img/i_star.png" class="${i<st?'on':''} s${i}" style="animation-delay:${.35+i*.3}s">`).join('')}</div><p>+1 <img class="ic" src="img/i_star.png"> yıldız · +${coins} <img class="ic" src="img/i_coin.png"></p>${RW}<button class="adb" id="ad2x" onclick="adDouble(${coins})">🎬 İzle · 2 kat altın</button><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();nextLevel()">Sonraki Bölüm</button>`)}
 function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p>${AD.contUsed?'':'<button class="adb" onclick="adContinue()">🎬 İzle · +5 hamle</button>'}<button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 300 <img class="ic" src="img/i_coin.png"></button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
 window.extraMoves=()=>{if(SV.coins<300){toast('Altın yetmiyor');setTimeout(()=>lose(),900);return}SV.coins-=300;save();moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()};
 window.startLevel=startLevel;window.goHome=goHome;
@@ -446,7 +446,7 @@ setBg(0);
 // ---- bölüm afişi
 function lvlBanner(n){let b=$('lvlBan');if(!b){b=document.createElement('div');b.id='lvlBan';document.body.appendChild(b)}
  const hard=lvl.hard===2?'<div class="hd s">SÜPER ZOR</div>':lvl.hard?'<div class="hd">ZOR BÖLÜM</div>':'';
- b.innerHTML=hard+'<div class="ribbon rs"><b>BÖLÜM '+n+'</b></div><div class="g">'+goals.map((g,i)=>'<span><canvas id="bg'+i+'" width="72" height="72"></canvas><b>'+g.n+'</b></span>').join('')+'</div>';
+ b.innerHTML=hard+'<div class="ribbon rs"><div class="rbl big"><img src="img/ttl_bolum.png"><span class="rnum">'+n+'</span></div></div><div class="g">'+goals.map((g,i)=>'<span><canvas id="bg'+i+'" width="72" height="72"></canvas><b>'+g.n+'</b></span>').join('')+'</div>';
  goals.forEach((g,i)=>{const sp=goalSpr(g);if(sp)$('bg'+i).getContext('2d').drawImage(sp,4,4,64,64)});
  b.classList.remove('on','out');void b.offsetWidth;b.classList.add('on');if(lvl.hard)SND.boom&&setTimeout(()=>drum(.35),200);else SND.special&&SND.special();clearTimeout(lvlBanner.t);lvlBanner.t=setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.classList.remove('on','out'),500)},1700)}
 // ---- Sultan Bonusu: kalan hamleler havai fişeğe dönüşür
@@ -549,3 +549,4 @@ window.SML=()=>lose();
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 (function(){let unlocked=false;const wake=()=>{try{const a=ac();if(a.state!=='running')a.resume().catch(()=>{});if(!unlocked){const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);unlocked=true}if(MUS.on&&PL.el&&PL.el.paused&&MUS.playing)PL.el.play().catch(()=>{})}catch(e){}};['touchstart','touchend','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})})();
 (function(){const t=$('lvlTag'),sr=$('scoreRow');if(t&&sr)sr.insertBefore(t,sr.firstChild)})();
+const TLW=[106,120,137,119,143,84,118,117,114,51,69];
