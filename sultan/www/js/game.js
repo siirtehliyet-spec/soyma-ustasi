@@ -12,7 +12,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
 let AC=null;function snd(f,d,t,v){return tone(f,d,t,v);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const n=AC.currentTime;g.gain.setValueAtTime(v||.07,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d)}catch(e){}}
 let combo=0;
 // ---- synth audio engine (Hicaz makamı, ud tınısı)
-const AU={buf:{},mv:.9};function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();AU.out=AC.createDynamicsCompressor();AU.out.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+const AU={buf:{},mv:.9};function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();AU.out=AC.createDynamicsCompressor();AU.out.connect(AC.destination)}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
 const HZ=[293.66,311.13,369.99,392,440,466.16,523.25,587.33,622.25,739.99,783.99,880,932.33,1046.5,1174.66];
 function pluck(f,v,dur,bright){try{const a=ac(),sr=a.sampleRate,N=Math.floor(sr*(dur||1)),key=f.toFixed(1)+'|'+(bright||0)+'|'+N;let b=AU.buf[key];if(!b){b=a.createBuffer(1,N,sr);const d=b.getChannelData(0),P=Math.max(2,Math.round(sr/f));const ring=new Float32Array(P);for(let i=0;i<P;i++)ring[i]=Math.random()*2-1;let idx=0,lp=0;const damp=bright?.996:.992;for(let i=0;i<N;i++){const x=ring[idx],nx=ring[(idx+1)%P];const y=damp*.5*(x+nx);ring[idx]=y;idx=(idx+1)%P;lp=lp*.3+y*.7;d[i]=(bright?y:lp)*(i<40?i/40:1)}AU.buf[key]=b}
  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=(v||.4)*AU.mv;s.connect(g);g.connect(AU.out);s.start()}catch(e){}}
@@ -549,3 +549,6 @@ window.nextLevel=async()=>{AD.wins++;if(SV.lvl>10&&AD.wins%3===0&&Date.now()-AD.
 function coinRain(){for(let i=0;i<40;i++)confetti.push({x:innerWidth/2+(rnd()-.5)*200,y:innerHeight*.4,vx:(rnd()-.5)*600,vy:-300-rnd()*500,rot:rnd()*6,vr:(rnd()-.5)*12,l:1.2,col:'#ffc21a'})}
 window.resetAll=()=>{if(!confirm||true){localStorage.removeItem(KEY);location.reload()}};
 window.SML=()=>lose();
+// ---- iOS ses kilidi: sessiz modda da çalsın, her dokunuşta sesi uyandır
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+(function(){let unlocked=false;const wake=()=>{try{const a=ac();if(a.state!=='running')a.resume().catch(()=>{});if(!unlocked){const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);unlocked=true}if(MUS.on&&PL.el&&PL.el.paused&&MUS.playing)PL.el.play().catch(()=>{})}catch(e){}};['touchstart','touchend','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})})();
