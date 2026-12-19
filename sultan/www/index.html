@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Sultan Match</title>
+<title>Sultan Match</title><link rel="preload" as="image" href="img/sultan.png"><link rel="preload" as="image" href="img/sultan_win.png"><link rel="preload" as="image" href="img/logo.png">
 <style>
 @font-face{font-family:Barlow;src:url(fonts/Barlow-SemiBold.woff);font-weight:600}
 @font-face{font-family:Barlow;src:url(fonts/Barlow-Bold.woff);font-weight:700}
@@ -175,6 +175,42 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 #lvlBan .hd{display:inline-block;margin:-34px 0 4px;padding:3px 14px;border-radius:999px;background:linear-gradient(#ff6a5a,#c2185b);border:3px solid #f5c04a;font:800 15px Barlow;color:#fff;letter-spacing:1px}#lvlBan .hd.s{background:linear-gradient(#ff3b3b,#7a0000)}
 .goalDone{position:fixed;z-index:14;pointer-events:none;transform:translate(-50%,-50%)}.goalDone img{width:54px;animation:gd 1.1s cubic-bezier(.2,1.6,.4,1) forwards;filter:drop-shadow(0 0 12px #7cf06a)}
 @keyframes gd{0%{transform:scale(0) rotate(-40deg)}40%{transform:scale(1.4) rotate(0)}70%{transform:scale(1)}100%{transform:scale(.6) translateY(-30px);opacity:0}}
+#movesBox.bump{animation:mbump .25s}@keyframes mbump{50%{transform:scale(1.25)}}
+
+#home{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#logoW{flex:none}#logo{max-height:15vh!important}
+#sultan{width:min(250px,60vw,24vh)!important;flex:none;-webkit-mask-image:linear-gradient(#000 90%,transparent)!important;mask-image:linear-gradient(#000 90%,transparent)!important}
+#sub{flex:none}
+#play{flex:none;margin:4px 0 8px!important}
+#palace{flex:1 0 auto!important;min-height:200px;overflow:visible!important}
+.chip[style*="margin-left:auto"]{display:none!important}
+
+@media (min-width:700px){#home{zoom:1.35}#hud{width:min(660px,96vw)!important}#avatar,#movesBox{width:96px!important;height:96px!important}#movesBox{font-size:44px!important}#boosters button{width:76px!important;height:76px!important}#boosters button img{width:58px!important;height:58px!important}.goal canvas{width:48px!important;height:48px!important}.goal{font-size:20px!important}}
+
+#lvlTag{top:-4px!important;opacity:1!important;font:800 14px Barlow,sans-serif!important;color:#fff;background:linear-gradient(#c2185b,#7a0f4a);border:2px solid #f5c04a;border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 #5a0a30,0 4px 10px rgba(0,0,0,.4);white-space:nowrap;z-index:3;text-shadow:0 1px 0 #5a0a30}
+.ovb{position:fixed;z-index:15;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.ovb.hm{transform-origin:80% 80%;animation:hm .42s cubic-bezier(.5,0,.8,.4) forwards}@keyframes hm{0%{transform:translate(-30%,-90%) rotate(-70deg) scale(.6);opacity:0}30%{opacity:1}100%{transform:translate(-45%,-70%) rotate(15deg) scale(1)}}
+.ovb.cn{animation:cnIn .25s ease-out}.ovb.cn.fire{animation:cnFire .5s ease-out forwards}@keyframes cnIn{from{transform:translate(-50%,-120%) scale(.5);opacity:0}}@keyframes cnFire{30%{transform:translate(-50%,-70%) scale(1.1)}100%{transform:translate(-50%,-60%) scale(.8);opacity:0}}
+#boosters{gap:8px!important}
+#credits{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);text-align:center;font:600 10px system-ui;color:rgba(255,255,255,.55);pointer-events:none;z-index:3}body:has(#game.on) #credits{display:none}
+#sultan{transition:opacity .5s}#sultan:not(.ok){opacity:0}
+
+#boosters b{right:-8px!important;bottom:auto!important;top:-8px!important;font-size:11px!important;padding:0 5px!important;min-width:16px;text-align:center;line-height:16px;z-index:2}
+#boosters button img{width:40px!important;height:40px!important;margin-top:2px}
+#boosters button.on{outline:none!important;box-shadow:0 0 0 3px #fff,0 0 18px 6px #ffd24a!important;transform:translateY(-6px) scale(1.08)}
+#boardWrap.toolOn #board{filter:drop-shadow(0 0 14px #ffd24a) drop-shadow(0 0 4px #fff)!important;animation:tglow 1s ease-in-out infinite alternate}
+@keyframes tglow{to{filter:drop-shadow(0 0 26px #ffb21a) drop-shadow(0 0 8px #fff)}}
+.ovb.dg{filter:drop-shadow(0 0 14px #bfe9ff) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+@media (min-width:700px){#boosters button img{width:56px!important;height:56px!important}}
+
+#scoreRow{display:flex;align-items:center;gap:8px;width:min(440px,90vw);margin:2px 0 12px;flex:none}
+#scBar{position:relative;flex:1;height:14px;border-radius:999px;background:rgba(20,0,40,.75);border:2px solid #f5c04a;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+#scFill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffd24a,#ff8a00,#ff3b8a);box-shadow:0 0 10px #ffb21a;transition:width .4s cubic-bezier(.2,1.2,.4,1)}
+.st{position:absolute;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);filter:grayscale(1) brightness(.6) drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:filter .3s,transform .3s}
+.st.on{filter:drop-shadow(0 0 8px #ffd24a);transform:translate(-50%,-50%) scale(1.2)}
+#scTxt{font:800 16px Barlow,sans-serif;color:#fff;min-width:58px;text-align:right;text-shadow:0 2px 0 #5a0a30}
+#scoreRow.bump #scTxt{animation:scb .3s}@keyframes scb{50%{transform:scale(1.25);color:#ffd96a}}
+#lvlTag{top:-2px!important}
 </style>
 </head>
 <body>
@@ -192,12 +228,14 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
   <div id="goals"><span class="lb">Hedef</span></div>
   <div id="movesBox"><span class="lb">Hamle</span><span id="moves">20</span></div>
  </div>
+ <div id="scoreRow"><div id="scBar"><div id="scFill"></div><img id="st1" class="st" src="img/i_star.png"><img id="st2" class="st" src="img/i_star.png"><img id="st3" class="st" src="img/i_star.png"></div><span id="scTxt">0</span></div>
  <div id="boardWrap"><span id="lvlTag"></span><canvas id="board"></canvas><img id="frameImg" src="img/cres.png"></div>
- <div id="boosters"><button data-b="hammer"><img src="img/i_hammer.png"><b id="bHammer">3</b></button><button data-b="shuffle"><img src="img/i_shuffle.png"><b id="bShuffle">2</b></button><button data-b="home" class="bx"><img src="img/i_close.png"></button></div>
+ <div id="boosters"><button data-b="hammer"><img src="img/i_hammer.png"><b id="bHammer">3</b></button><button data-b="dagger"><img src="img/i_dagger.png"><b id="bDagger">2</b></button><button data-b="cannon"><img src="img/i_cannon.png"><b id="bCannon">2</b></button><button data-b="shuffle"><img src="img/i_shuffle.png"><b id="bShuffle">2</b></button><button data-b="home" class="bx"><img src="img/i_close.png"></button></div>
 </div>
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=17"></script>
+<script src="js/game.js?v=28"></script>
+<div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
