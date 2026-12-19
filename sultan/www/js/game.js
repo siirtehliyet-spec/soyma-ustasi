@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms/(window.SPEED||1)));
 const COLS=8,ROWS=9,NC=5;
-const KEY='sm_save_v1';
+const KEY='sm_save_v2';
 let SV;try{SV=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!SV)SV={lvl:1,stars:0,coins:200,tasks:{},hammer:3,shuffle:2};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
@@ -171,7 +171,7 @@ addEventListener('resize',()=>{if($('game').classList.contains('on'))layout()});
 function randK(){const pl=lvl&&lvl.pal||[0,1,2,3,4];return pl[(rnd()*pl.length)|0]}
 let cin=[],bal=[],kfs=[];const HS={last:0,hit:0},DROPS={left:0};function locked(r,c){return inB(r,c)&&(ice[r][c]>0||chn[r][c]>0||(bal[r]&&bal[r][c]>0)||(kfs[r]&&kfs[r][c]>0))}
 function isHole(r,c){return box[r]&&box[r][c]===HOLE}
-function startLevel(n){SCORE=0;window.CURL=n;setTimeout(scoreUI,50);setTimeout(()=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const q=grid[r]&&grid[r][c];if(q){q.y=r-ROWS-1-c*.35-rnd()*.3;q.vy=0}}snd(660,.1,'triangle',.04)},0);lastAct=performance.now();hintMv=null;fxs.length=0;lvl=levelDef(n);moves=lvl.moves;over=false;busy=false;goals=lvl.goals.map(g=>({...g,left:g.n}));
+function startLevel(n){SCORE=0;AD.contUsed=0;window.CURL=n;setTimeout(scoreUI,50);setTimeout(()=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const q=grid[r]&&grid[r][c];if(q){q.y=r-ROWS-1-c*.35-rnd()*.3;q.vy=0}}snd(660,.1,'triangle',.04)},0);lastAct=performance.now();hintMv=null;fxs.length=0;lvl=levelDef(n);moves=lvl.moves;over=false;busy=false;goals=lvl.goals.map(g=>({...g,left:g.n}));
  grid=[];box=[];ice=[];chn=[];vas=[];cin=[];bal=[];kfs=[];for(let r=0;r<ROWS;r++){grid.push(Array(COLS).fill(null));box.push(Array(COLS).fill(0));ice.push(Array(COLS).fill(0));chn.push(Array(COLS).fill(0));vas.push(Array(COLS).fill(0));cin.push(Array(COLS).fill(0));bal.push(Array(COLS).fill(0));kfs.push(Array(COLS).fill(0))}HS.last=lvl.moves;HS.hit=0;DROPS.left=(lvl.drops||0);
  if(lvl.mask)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(lvl.mask[r][c]==='x')box[r][c]=HOLE;
  for(const [r,c,hp] of lvl.boxes)box[r][c]=hp;for(const [r,c] of lvl.vases){box[r][c]=2;vas[r][c]=1}for(const [r,c,hp] of lvl.ices)ice[r][c]=hp;for(const [r,c] of lvl.chains)chn[r][c]=1;for(const [r,c] of (lvl.cinis||[]))cin[r][c]=1;for(const [r,c] of (lvl.bals||[]))bal[r][c]=1;for(const [r,c] of (lvl.kafes||[]))kfs[r][c]=2;
@@ -361,8 +361,8 @@ let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add(
 function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 window.closeModal=()=>$('modal').classList.remove('on');
 function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const th=starTh();const st=SCORE>=th[2]?3:SCORE>=th[1]?2:1;const coins=20+mv*5;const RW=lvlRewards(SV.lvl,st);SV.lvl++;SV.stars++;SV.coins+=coins;save();
- confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p>${RW}<button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();startLevel(SV.lvl)">Sonraki Bölüm</button>`)}
-function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 60 🪙</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
+ confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p>${RW}<button class="adb" id="ad2x" onclick="adDouble(${coins})">🎬 Reklam izle · altını 2 katına çıkar</button><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();nextLevel()">Sonraki Bölüm</button>`)}
+function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p>${AD.contUsed?'':'<button class="adb" onclick="adContinue()">🎬 Reklam izle · +5 hamle</button>'}<button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 60 🪙</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
 window.extraMoves=()=>{if(SV.coins<60){toast('Altın yetmiyor');setTimeout(()=>lose(),900);return}SV.coins-=60;save();moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()};
 window.startLevel=startLevel;window.goHome=goHome;
 const TASKS=[{id:'fountain',n:'Avludaki çeşmeyi onar',c:1},{id:'carpet',n:'Taht odasına halı ser',c:2},{id:'lamps',n:'Kandilleri yak',c:2},{id:'tiles',n:'İznik çinilerini yenile',c:3},{id:'garden',n:'Lale bahçesini ek',c:3},{id:'coffee',n:'Kahve köşesini kur',c:3},{id:'throne',n:'Altın tahtı cilala',c:4},{id:'dome',n:'Kubbeyi altınla kapla',c:5},{id:'crown',n:'Sultanın tacını parlat',c:5},
@@ -471,7 +471,7 @@ async function sultanBonus(){if(moves<=0)return win();window.LASTM=moves;window.
 if(SV.dagger==null)SV.dagger=2;if(SV.cannon==null)SV.cannon=2;
 const BPRICE={hammer:80,dagger:120,cannon:120,shuffle:60};const BNAME={hammer:'Çekiç',dagger:'Hançer',cannon:'Top',shuffle:'Karıştır'};
 function boostUI(){[['hammer','bHammer'],['dagger','bDagger'],['cannon','bCannon'],['shuffle','bShuffle']].forEach(([k,id])=>{const e=$(id);if(e)e.textContent=(SV[k]||0)>0?SV[k]:'+'})}
-function buyBoost(t){if(SV.coins<BPRICE[t]){toast('Altın yetmiyor ('+BPRICE[t]+' 🪙)');return false}SV.coins-=BPRICE[t];SV[t]=(SV[t]||0)+1;save();boostUI();toast(BNAME[t]+' alındı -'+BPRICE[t]+' 🪙');SND.special();return true}
+function buyBoost(t){if(SV.coins<BPRICE[t]){adBoostOffer(t);return false}SV.coins-=BPRICE[t];SV[t]=(SV[t]||0)+1;save();boostUI();toast(BNAME[t]+' alındı -'+BPRICE[t]+' 🪙');SND.special();return true}
 function bubbleTool(t){if(typeof bubble!=='function')return;if(tool===t)bubble(t==='hammer'?'<b>Çekiç</b>: kırmak istediğin taşa dokun! 🔨':t==='dagger'?'<b>Hançer</b>: bir taşa dokun, o <b>satırın tamamını</b> keser! 🗡️':'<b>Top</b>: bir taşa dokun, o <b>sütunun tamamını</b> vurur! 💣',2600)}
 function ovImg(src,x,y,w,cls){const i=document.createElement('img');i.src=src;i.className='ovb '+(cls||'');i.style.cssText=`left:${x}px;top:${y}px;width:${w}px`;document.body.appendChild(i);return i}
 async function hammerAnim(r,c){const p=boardXY(c,r);const im=ovImg('img/i_hammer.png',p.x,p.y,CS*2.4,'hm');SND.swap();await sleep(380);for(let q=0;q<14;q++){const ang=rnd()*6.28,v=CS*(4+rnd()*8);parts.push({x:(c+.5)*CS,y:(r+.5)*CS,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v-CS*3,l:1,col:['#d9a35a','#fff','#ffd24a'][q%3],s:3+rnd()*CS*.1,rot:rnd()*6,sq:1})}shake=14;flash=.35;bfx('fx_ring',(c+.5)*CS,(r+.5)*CS,{dur:.45,s0:CS*.3,s1:CS*2.4});bfx('fx_spark',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.6,s1:CS*2.2,vr:6});SND.boom();setTimeout(()=>im.remove(),400)}
@@ -507,7 +507,7 @@ setTimeout(daily,1200);
 window.SMW=()=>win();window.TUTX=()=>TUT;window.TR=()=>tutRocket();
 // ---- ayarlar ve nasıl oynanır
 (function(){const g=document.createElement('button');g.id='setBtn';g.innerHTML='⚙️';g.onclick=e=>{e.stopPropagation();SND.click();openSet()};document.body.appendChild(g)})();
-function openSet(){const on=MUS.on;modal(`<h2>Ayarlar</h2><button class="setI" onclick="$('musBtn').click();openSet()">${on?'🔊 Ses ve müzik: Açık':'🔇 Ses ve müzik: Kapalı'}</button><button class="setI" onclick="howTo(0)">📖 Nasıl Oynanır?</button><button class="setI" onclick="resetTut()">🎓 Eğitimi baştan göster</button><p style="font-size:11px;opacity:.7;margin-top:12px">Müzik: Envato Elements · Ses efektleri: ElevenLabs<br>Sultan Match © 2026 Lider Eğitim Hizmetleri</p><button class="gray" onclick="closeModal()">Kapat</button>`)}
+function openSet(){const on=MUS.on;modal(`<h2>Ayarlar</h2><button class="setI" onclick="$('musBtn').click();openSet()">${on?'🔊 Ses ve müzik: Açık':'🔇 Ses ve müzik: Kapalı'}</button><button class="setI" onclick="howTo(0)">📖 Nasıl Oynanır?</button><button class="setI" onclick="resetTut()">🎓 Eğitimi baştan göster</button><button class="setI gray" onclick="if(window.confirm('Tüm ilerleme silinsin mi?'))resetAll()">🔄 Oyunu baştan başlat</button><p style="font-size:11px;opacity:.7;margin-top:12px">Müzik: Envato Elements · Ses efektleri: ElevenLabs<br>Sultan Match © 2026 Lider Eğitim Hizmetleri</p><button class="gray" onclick="closeModal()">Kapat</button>`)}
 window.openSet=openSet;window.$=window.$||$;
 window.resetTut=()=>{SV.seen={};SV.bc={};save();closeModal();toast('Eğitim sıfırlandı')};
 const HOW=[['Eşleştir','<div class="tutRow"><img src="img/p0.png"><img src="img/p0.png"><img src="img/p0.png"></div><p>Yan yana iki taşın yerini <b>parmağınla kaydırarak</b> değiştir. Aynı renkten <b>3 ya da daha fazla</b> taşı yan yana getirince patlarlar.</p><p>Üstteki <b>hedefleri</b> hamlelerin bitmeden topla!</p>'],
@@ -533,3 +533,19 @@ function collectDrops(){let n=0;for(let c=0;c<COLS;c++){const r=bottomRow(c);con
 (function(){const gv=gravity;gravity=async function(){await gv.apply(this,arguments);let k=0;while(collectDrops()&&k++<6){await sleep(260);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&grid[r][c].die)grid[r][c]=null;await gv.apply(this,arguments)}}})();
 (function(){const sl=startLevel;startLevel=function(n){const r=sl.apply(this,arguments);if(DROPS.left>0){let put=0;for(let c=1;c<COLS&&put<Math.min(2,DROPS.left);c+=3){if(grid[0][c]&&!box[0][c]&&!locked(0,c)){const p=Object.assign(P(-2),{dr:1});p.x=c;p.y=grid[0][c].y;grid[0][c]=p;put++}}DROPS.left-=put}return r};window.startLevel=startLevel})();
 window.SM&&(window.SM.startLevel=(...a)=>window.startLevel(...a));
+// ---- reklamlar (web'de test reklamı; uygulamada AdMob)
+const AD={contUsed:0,wins:0,lastRw:0};
+function adNative(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob}
+function adDay(){const d=new Date().toDateString();if(SV.adDay!==d){SV.adDay=d;SV.adBoost=0}return SV}
+async function showRewarded(){const A=adNative();if(A){try{await A.prepareRewardVideoAd({adId:ADID.rw});const r=await A.showRewardVideoAd();AD.lastRw=Date.now();return !!r}catch(e){toast('Reklam şu an yok, sonra dene');return false}}return fakeAd(true)}
+async function showInter(){const A=adNative();if(A){try{await A.prepareInterstitial({adId:ADID.in});await A.showInterstitial()}catch(e){}return}return fakeAd(false)}
+const ADID={rw:'ca-app-pub-3940256099942544/1712485313',in:'ca-app-pub-3940256099942544/4411468910'};
+function fakeAd(rw){return new Promise(res=>{musStop&&musStop();const o=document.createElement('div');o.id='fakeAd';let t=rw?5:3;o.innerHTML=`<div class="fa"><div class="fat">TEST REKLAMI</div><div class="fab">${rw?'Ödüllü reklam':'Geçiş reklamı'}</div><div class="fac" id="fac">${t}</div><small>Uygulamada burada gerçek reklam çıkacak</small></div>`;document.body.appendChild(o);const iv=setInterval(()=>{t--;const e=document.getElementById('fac');if(e)e.textContent=t>0?t:'✓';if(t<=0){clearInterval(iv);setTimeout(()=>{o.remove();MUS.on&&musStart&&musStart();AD.lastRw=rw?Date.now():AD.lastRw;res(true)},350)}},1000)})}
+window.adDouble=async c=>{const b=$('ad2x');if(b)b.disabled=true;const ok=await showRewarded();if(ok){SV.coins+=c;save();if(b){b.textContent='✓ +'+c+' 🪙 eklendi';}SND.special();coinRain&&coinRain()}else if(b)b.disabled=false};
+window.adContinue=async()=>{closeModal();const ok=await showRewarded();if(ok){AD.contUsed=1;moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()}else lose()};
+function adBoostOffer(t){adDay();if((SV.adBoost||0)>=3){toast('Altın yetmiyor ('+BPRICE[t]+' 🪙)');return}modal(`<h2>${BNAME[t]}</h2><img src="img/i_${t}.png" style="width:90px"><p>Altının yetmiyor (${BPRICE[t]} 🪙)</p><button class="adb" onclick="adBoost('${t}')">🎬 Reklam izle · 1 bedava ${BNAME[t]}</button><br><button class="gray" onclick="closeModal()">Vazgeç</button><p style="font-size:12px;opacity:.7">Bugün ${3-(SV.adBoost||0)} hakkın kaldı</p>`)}
+window.adBoost=async t=>{closeModal();const ok=await showRewarded();if(ok){adDay();SV.adBoost=(SV.adBoost||0)+1;SV[t]=(SV[t]||0)+1;save();boostUI();toast(BNAME[t]+' kazandın!');SND.special()}};
+window.nextLevel=async()=>{AD.wins++;if(SV.lvl>10&&AD.wins%3===0&&Date.now()-AD.lastRw>120000)await showInter();startLevel(SV.lvl)};
+function coinRain(){for(let i=0;i<40;i++)confetti.push({x:innerWidth/2+(rnd()-.5)*200,y:innerHeight*.4,vx:(rnd()-.5)*600,vy:-300-rnd()*500,rot:rnd()*6,vr:(rnd()-.5)*12,l:1.2,col:'#ffc21a'})}
+window.resetAll=()=>{if(!confirm||true){localStorage.removeItem(KEY);location.reload()}};
+window.SML=()=>lose();
