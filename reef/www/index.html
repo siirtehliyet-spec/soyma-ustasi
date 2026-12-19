@@ -121,6 +121,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(6,30,48,.94)!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #panel .card{will-change:auto}
 body:has(#panel.open) #welcome{visibility:hidden}
+#murk{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at 50% 60%,rgba(96,110,40,.55),rgba(70,72,30,.85))}
 </style>
 </head>
 <body>
@@ -145,6 +146,7 @@ body:has(#panel.open) #welcome{visibility:hidden}
   <div id="iRenRow" style="display:none"><input id="iRen" maxlength="14"><span id="iRenOk">✓</span></div>
 </div>
 <div id="tool" class="glass"><b id="tbName">Item</b><button id="tbRot">⟳ Rotate</button><button id="tbSell" class="red">Sell</button><button id="tbOk" class="ok">✓</button></div>
+<div id="murk"></div>
 <div id="feedHint">🍤 Tap the water to drop food</div>
 <div id="dock" class="glass">
   <button class="btn" data-m="feed"><span class="e">🍤</span>Feed</button>
@@ -166,8 +168,8 @@ body:has(#panel.open) #welcome{visibility:hidden}
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
 <script src="js/SkeletonUtils.js"></script>
-<script src="js/game.js?v=1797682072"></script>
-<script src="js/lang.js?v=1797682072"></script>
+<script src="js/game.js?v=1797682806"></script>
+<script src="js/lang.js?v=1797682806"></script>
 <div id="adov"><div id="adMsg">Playing video…</div><b id="adT">5</b><div style="opacity:.6;font-size:13px">Demo ad</div></div>
 
 </body>

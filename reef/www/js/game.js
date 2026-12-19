@@ -589,7 +589,7 @@ $('iClose').onclick=()=>{$('info').style.display='none'};
 
 // ================= FOOD =================
 const flakes=[];const flakeG=new THREE.PlaneGeometry(.09,.07);const flakeMats=['#c8531a','#e88d2a','#7a3b12','#d4a24a'].map(c=>new THREE.MeshStandardMaterial({color:c,side:THREE.DoubleSide,roughness:.8}));
-function dropFood(x){SND.feed();addXp(1);task('feed');for(let i=0;i<10;i++){const m=new THREE.Mesh(flakeG,flakeMats[i%4]);m.position.set(x+(Math.random()-.5)*.9,H-.3,(Math.random()-.5)*1.6+.6);m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);m.userData={ph:Math.random()*6,vy:.35+Math.random()*.25};S.add(m);flakes.push(m)}}
+function dropFood(x){if(fishList.length&&fishList.every(f=>f.hunger>=90)&&Date.now()-fullWarnT>15000){fullWarnT=Date.now();toast('Your fish are full! Extra food sinks and dirties the water 🤢')}SND.feed();addXp(1);task('feed');for(let i=0;i<10;i++){const m=new THREE.Mesh(flakeG,flakeMats[i%4]);m.position.set(x+(Math.random()-.5)*.9,H-.3,(Math.random()-.5)*1.6+.6);m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);m.userData={ph:Math.random()*6,vy:.35+Math.random()*.25};S.add(m);flakes.push(m)}}
 
 // ================= RESIZE =================
 const camBase=new THREE.Vector3();
@@ -611,11 +611,11 @@ function step(dt){U.t.value+=dt;try{hungerBubbles(dt);chestGlow(dt)}catch(e){}co
  if(ringM.visible&&sel){ringM.position.set(sel.position.x,sel.position.y+.08,sel.position.z);ringM.material.opacity=.6+.35*Math.sin(t*5)}
  for(let i=flakes.length-1;i>=0;i--){const m=flakes[i],u=m.userData;const floor=sandH(m.position.x,m.position.z)+.05;
   if(m.position.y>floor){m.position.y-=u.vy*dt*(m.position.y>H-1?.4:1);m.position.x+=Math.sin(t*2+u.ph)*.004;m.rotation.x+=dt*1.5;m.rotation.y+=dt}
-  else{u.life=(u.life||0)+dt;if(u.life>20){S.remove(m);flakes.splice(i,1)}}}
+  else{u.life=(u.life||0)+dt;if(u.life>3&&!u.rot){u.rot=1;m.material=rotMat}if(u.life>40){S.remove(m);flakes.splice(i,1);foulWater(.012)}}}
  leader.tt-=dt;if(leader.tt<=0||leader.pos.distanceTo(leader.tgt)<.5){leader.tgt.set((Math.random()*2-1)*Math.max(1,VIS.x-1.2),Math.max(2.5,VIS.lo+.3)+Math.random()*Math.max(.5,Math.min(7,VIS.hi)-Math.max(2.5,VIS.lo+.3)),(Math.random()-.5)*2);leader.tt=5+Math.random()*4}
  tmp.subVectors(leader.tgt,leader.pos).setLength(Math.min(1.1*dt,leader.pos.distanceTo(leader.tgt)));leader.pos.add(tmp);
  for(const f of fishList){f.tt-=dt;let goal=null;f.hunger=Math.max(0,f.hunger-dt*.15);
-  if(flakes.length){let b2=1e9;for(const m of flakes){const d=m.position.distanceToSquared(f.pos);if(d<b2&&d<36){b2=d;goal=m}}}
+  if(flakes.length&&f.hunger<90){let b2=1e9;for(const m of flakes){const d=m.position.distanceToSquared(f.pos);if(d<b2&&d<36){b2=d;goal=m}}}
   if(goal){des.subVectors(goal.position,f.pos);if(des.length()<f.L*.45+.05){S.remove(goal);flakes.splice(flakes.indexOf(goal),1);f.hunger=Math.min(100,f.hunger+12);f.happy=Math.min(100,f.happy+3);if(f.rec){f.rec.fb=(f.rec.fb||0)+6;applyGrowth(f)}SND.eat();
     if(!f.school){eatCount++;if(eatCount%3===1){ST.coins+=5;save();updateHud();SND.coin();toast('+5 🪙  '+f.name+' loved that snack!')}}}}
   else if(f.school){des.copy(leader.pos).add(f.off).sub(f.pos)}
@@ -673,15 +673,20 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-breed],[data-
 const dirtC=document.createElement('canvas');dirtC.width=512;dirtC.height=288;const dctx=dirtC.getContext('2d');const dirtTex=new THREE.CanvasTexture(dirtC);dirtTex.encoding=THREE.sRGBEncoding;
 const glass=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:dirtTex,transparent:true,depthWrite:false,fog:false}));glass.renderOrder=10;S.add(glass);
 let cleaning=false,cleanChk=0,lastDirt=-1;setTimeout(()=>fitGlass(),0);
+const rotMat=new THREE.MeshStandardMaterial({color:'#5a4a2a',roughness:.9});
+let dirtWarnT=0,fullWarnT=0;
+function foulWater(a){const tk=ST.tanks[ST.cur];const was=tk.dirt||0;tk.dirt=clamp(was+a,0,1);save();paintDirt(dirtLevel());
+ if(tk.dirt>=.3&&(was<.3||Date.now()-dirtWarnT>90000)){dirtWarnT=Date.now();toast('The water is getting dirty! Tap 🧽 Clean');const b=document.querySelector('#dock [data-m=clean]');if(b){b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),8000)}}}
+function updateMurk(lv){const m=$('murk');if(m)m.style.opacity=Math.min(.55,lv*.6).toFixed(3)}
 function dirtLevel(){const tk=ST.tanks[ST.cur];return clamp(tk.dirt||0,0,1)}
-function paintDirt(lv){dctx.clearRect(0,0,512,288);if(lv<.04){dirtTex.needsUpdate=true;return}const r=seeded(77);
+function paintDirt(lv){updateMurk(lv);dctx.clearRect(0,0,512,288);if(lv<.04){dirtTex.needsUpdate=true;return}const r=seeded(77);
  for(let i=0;i<900*lv;i++){const x=r()*512,y=Math.pow(r(),.6)*288,rad=6+r()*22;const gr=dctx.createRadialGradient(x,y,0,x,y,rad);const a=(.18+r()*.25)*Math.min(1,lv*1.6);gr.addColorStop(0,`rgba(70,120,40,${a})`);gr.addColorStop(1,'rgba(70,120,40,0)');dctx.fillStyle=gr;dctx.fillRect(x-rad,y-rad,rad*2,rad*2)}
  dirtTex.needsUpdate=true;lastDirt=lv}
 function fitGlass(){const d=cam.position.z-2.95,h=2*d*Math.tan(cam.fov*PI/360);glass.position.set(0,H*.47,2.95);glass.scale.set(h*cam.aspect*1.1,h*1.1,1)}
 function startClean(){const lv=dirtLevel();if(lv<.08){toast('The glass is already sparkling clean ✨');mode='feed';setDock();return}mode='clean';setDock();cleaning=true;paintDirt(lv);toast('Swipe across the glass to clean it 🧽')}
 window.RK_scrub=e=>scrub(e);function scrub(e){const u=e.clientX/innerWidth,v=e.clientY/innerHeight;const sx=(u-.5)/1.1+.5,sy=(v-.5)/1.1+.5;dctx.save();dctx.globalCompositeOperation='destination-out';const gr=dctx.createRadialGradient(sx*512,sy*288,0,sx*512,sy*288,34);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(sx*512-34,sy*288-34,68,68);dctx.restore();dirtTex.needsUpdate=true;if(Math.random()<.25)SND.eat()}
 function cleanTick(dt){if(!cleaning){cleanChk+=dt;if(cleanChk>30){cleanChk=0;const lv=dirtLevel();if(Math.abs(lv-lastDirt)>.05)paintDirt(lv)}return}
- cleanChk+=dt;if(cleanChk<.5)return;cleanChk=0;const d=dctx.getImageData(0,0,512,288).data;let s=0;for(let i=3;i<d.length;i+=64)s+=d[i];if(s/(d.length/64)<4){cleaning=false;ST.tanks[ST.cur].dirt=0;paintDirt(0);ST.coins+=25;addXp(10);task('clean');save();updateHud();SND.buy();toast('Sparkling clean! +25 🪙 Your fish are happier ✨');mode='feed';setDock()}}
+ cleanChk+=dt;if(cleanChk<.5)return;cleanChk=0;const d=dctx.getImageData(0,0,512,288).data;let s=0;for(let i=3;i<d.length;i+=64)s+=d[i];if(s/(d.length/64)<4){cleaning=false;ST.tanks[ST.cur].dirt=0;for(let i=flakes.length-1;i>=0;i--)if(flakes[i].userData.rot){S.remove(flakes[i]);flakes.splice(i,1)}paintDirt(0);ST.coins+=25;addXp(10);task('clean');save();updateHud();SND.buy();toast('Sparkling clean! +25 🪙 Your fish are happier ✨');mode='feed';setDock()}}
 // --- collection book ---
 function openCol(){mode='col';setDock();panel.innerHTML=`<div class="ptabs"><span class="on">📖 Collection</span><span class="cap">${ST.col.length}/${FSHOP.length} species</span><span class="x" data-close>✕</span></div><div class="grid">`+FSHOP.map(x=>{const sp=SPECIES[x.k],got=ST.col.includes(x.k);
  return `<div class="card ${got?'':'unk'}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${got?sp.name:'???'}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span></div><div class="fact">${got?FACTS[x.k]:'Buy or breed this fish to discover it.'}</div>${got?'<div class="mast">'+mastTxt(x.k)+'</div>':''}</div>`}).join('')+'</div><div class="hint">Every new species you discover gives you a pearl.</div>';panel.insertAdjacentHTML('beforeend','<div class="hint" style="font-size:11px;opacity:.65">3D models (CC BY 4.0, via Sketchfab): Koi Fish by 7PLUS · Betta Splendens, Guppy Fish, Tetra Neon by BlueMesh · Guppy by NestaEric · Blue Powder Tang by Major · Seahorse, Cownose Ray, Eagle Stingray by kenchoo · Moon Jellyfish, Crystal Jellyfish by n-. Game © Hozan Çelepkolu.</div>');panel.classList.add('open')}
@@ -760,7 +765,7 @@ function showRewarded(onReward){SND.tap();
   AMB.showRewardVideoAd().then(r=>{onReward()}).catch(()=>{}).finally(()=>setTimeout(adPrep,800));return}
  const ov=$('adov');let n=5;$('adT').textContent=n;$('adMsg').textContent='Playing video…';ov.classList.add('on');
  const it=setInterval(()=>{n--;$('adT').textContent=Math.max(n,0);if(n<=0){clearInterval(it);$('adMsg').textContent='Reward earned! 🎉';setTimeout(()=>{ov.classList.remove('on');onReward()},700)}},1000)}
-adInit();window.RK_ad=showRewarded;window.RK_dbg={openChest,mastery,freeLeft,growP,VIS,get W(){return typeof W!=="undefined"?W:null}};
+adInit();window.RK_ad=showRewarded;window.RK_ageFlakes=()=>{for(const m of flakes){m.position.y=sandH(m.position.x,m.position.z);m.userData.life=45}return flakes.length};window.RK_dbg={openChest,mastery,freeLeft,growP,VIS,get W(){return typeof W!=="undefined"?W:null}};
 window.RK_ready=false;Promise.all([loadModels(),BG_READY,SP_READY]).then(()=>{if(/[?&]test\b/.test(location.search)&&!AMB){ST.coins=Math.max(ST.coins,999999);ST.pearls=Math.max(ST.pearls,999);ST.lv=Math.max(ST.lv||1,20);ST.xp=0;for(const k of ['home'])0;save()}for(const k in wallCache)delete wallCache[k];makeThumbs();buildTank(TANKS[ST.cur]?ST.cur:'home');ensureTasks();badges();offline();last=performance.now()/1000;window.RK_ready=true;NOTI.plan();
 (function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;step(Math.min(.05,now-last));last=now})()});
 window.RK_FIX=MODEL_FIX;window.RK={testAway:()=>{ST.seen=Date.now()-3*3600e3;offline()},openShop,dropFood,ST,buildTank,openDecor,openTanks,select:i=>select(decorObjs[i]),fishList:()=>fishList,showInfo:i=>showInfo(fishList[i]),

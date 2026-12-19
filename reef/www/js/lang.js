@@ -24,6 +24,8 @@ var P=[
 ["Mandarinfish are among the most colourful fish in the sea.","Mandalina balıkları denizin en renkli balıkları arasındadır."],
 [" · Tank space +5 🐠"," · Akvaryum kapasitesi +5 🐠"],
 ["▴ Menu","▴ Menü"],
+["The water is getting dirty! Tap 🧽 Clean","Su kirleniyor! 🧽 Temizle'ye bas"],
+["Your fish are full! Extra food sinks and dirties the water 🤢","Balıkların tok! Fazla yem dibe çöker ve suyu kirletir 🤢"],
 ["Red Crab","Kırmızı Yengeç"],["Blue Crab","Mavi Yengeç"],["Sea Star","Deniz Yıldızı"],["Blue Octopus","Mor Ahtapot"],["Octopus","Ahtapot"],
 ["Crabs walk sideways because their legs bend best to the side.","Yengeçler yan yürür çünkü bacakları en iyi yana doğru bükülür."],
 ["Blue crabs are fast swimmers with paddle-shaped back legs.","Mavi yengeçler kürek gibi arka bacaklarıyla hızlı yüzer."],
