@@ -635,7 +635,7 @@ function step(dt){U.t.value+=dt;try{hungerBubbles(dt);chestGlow(dt)}catch(e){}co
  growT+=dt;if(growT>2){growT=0;for(const f of fishList)applyGrowth(f);if(infoF&&infoT>0&&!sellArm)showInfoQuiet(infoF)}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
  if(infoT>0){infoT-=dt;if(infoT<=0)$('info').style.display='none'}
- R.render(S,cam)}
+ if(panel.classList.contains('open')){RSKIP=(RSKIP+1)%6;if(RSKIP)return}R.render(S,cam)}
 // ================= GAMEPLAY: XP, coins, breed, clean, collection, gift, tasks =================
 function xpNeed(){return Math.round(40*Math.pow(ST.lv,1.45))}
 function addXp(n){ST.xp+=n;let up=false;while(ST.xp>=xpNeed()){ST.xp-=xpNeed();ST.lv++;ST.pearls+=2;up=true}if(up){const nu=Object.keys(LVREQ).filter(k=>LVREQ[k]===ST.lv).map(k=>SPECIES[k].name);setTimeout(()=>{toast('Level up! You are now level '+ST.lv+' 🎉 +2 pearls · Tank space +5 🐠');SND.buy()},300);if(nu.length)setTimeout(()=>toast('New fish in the shop: '+nu.join(', ')+' 🐟'),3200)}save();updateHud()}
@@ -737,7 +737,7 @@ function openChest(){const p=$('chestPop');SND.tap();
  $('chestBubs').onclick=e=>{const b=e.target.closest('.cb');if(!b||$('chestBubs').dataset.done==='1')return;$('chestBubs').dataset.done='1';const i=+b.dataset.i;
   [...$('chestBubs').children].forEach((el,j)=>{el.classList.add(j===i?'win':'miss');el.textContent=rw[j].txt});ST.chestT=Date.now()+CHEST_CD;giveChest(rw[i]);
   if(rw[i].t==='food')toast('Super Food! Babies grew 30% 🐟⚡');setTimeout(()=>{p.classList.remove('on');$('chestBubs').dataset.done=''},1800)}}
-let AWAY_EARN=0;function offline(){const away=(Date.now()-(ST.seen||Date.now()))/1000;ST.seen=Date.now();if(away>12*3600){for(const id in ST.tanks){const tk=ST.tanks[id];tk.dirt=clamp((tk.dirt||0)+(away-12*3600)/(36*3600),0,1)}save();try{paintDirt(dirtLevel())}catch(e){}}if(away<120)return;let rate=0;
+let AWAY_EARN=0;let RSKIP=0;function offline(){const away=(Date.now()-(ST.seen||Date.now()))/1000;ST.seen=Date.now();if(away>12*3600){for(const id in ST.tanks){const tk=ST.tanks[id];tk.dirt=clamp((tk.dirt||0)+(away-12*3600)/(36*3600),0,1)}save();try{paintDirt(dirtLevel())}catch(e){}}if(away<120)return;let rate=0;
  for(const id in ST.tanks)for(const r of ST.tanks[id].fish){if(growP(r)>=1)rate+=FS[r.k].base*.015*(.7+r.st*.15)/67.5}
  const earn=Math.round(rate*Math.min(away,8*3600)*.35);if(earn<1)return;ST.coins+=earn;save();updateHud();
  $('awayTxt').textContent='+'+fmt(earn);AWAY_EARN=earn;$('away2x').style.display='';$('away').classList.add('on')}
