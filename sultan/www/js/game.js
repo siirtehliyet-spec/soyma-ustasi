@@ -155,7 +155,7 @@ function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Ma
  const obst=[cinis.length&&{t:'cini',n:cinis.length},drops&&{t:'drop',n:drops},bals.length&&{t:'bal',n:bals.length},kafes.length&&{t:'kafes',n:kafes.length},boxes.length&&{t:'box',n:boxes.length},ices.length&&{t:'ice',n:ices.length},chains.length&&{t:'chain',n:chains.length},vases.length&&{t:'vase',n:vases.length}].filter(Boolean);
  const ncol=Math.max(0,Math.min(n<5?1:(th&&th.includes('color')?3:2),3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*pal.length)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%pal.length];used.add(k);g.push({k,n:Math.min(obst.length?30:45,Math.round(((obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6))*(n<=4?1.5:n<=12?1.35:1)))})}
  g.push(...obst.slice(0,3));if(!g.length)g.push({k:pal[0],n:20});
- const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;const ease=n>10&&n%10===1;const RG=1+Math.min(.45,Math.floor((n-1)/20)*.07);g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*RG)});if(hard)g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*(hard===2?1.35:n<15?1.08:1.18))});if(ease)g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*.85)});
+ const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;const ease=n>10&&n%10===1;const RG=1+Math.min(.45,Math.floor((n-1)/20)*.07);g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*RG)});if(hard)g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*(hard===2?(n<40?1.18:1.35):n<15?1.08:1.18))});if(ease)g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*.85)});
  return{moves:(n<=3?-4:n<=10?-2:0)+clamp(30-Math.floor(n/4),22,30)+obst.length*3-(hard?2:0)+(n>=20?2:0)+(n>=40?2:0)+(ease?3:0),ease,goals:g,boxes,ices,chains,vases,cinis,bals,kafes,drops,pal,mask,hard}}
 
 
@@ -491,9 +491,9 @@ function rwHtml(g,coins){return '<div class="rw">'+Object.entries(g).map(([k,v])
 function lvlRewards(n,st){let h='';
  if(n%5===0){h+='<p class="rwt">🎁 '+n+'. bölüm hediyesi</p>'+rwHtml(giveBoost(1))}
  if(n%20===0){SV.coins+=150;h+='<p class="rwt">👑 Diyar finali ödülü</p>'+rwHtml(giveBoost(3),150)}
- if(lvl&&lvl.hard){h+='<p class="rwt">⚔️ Zor bölüm ödülü</p>'+rwHtml(giveBoost(1,['dagger','cannon']))}
+ if(lvl&&lvl.hard===2){h+='<p class="rwt">⚔️ Zor bölüm ödülü</p>'+rwHtml(giveBoost(1,['dagger','cannon']))}
  SV.chest=(SV.chest||0)+st;
- if(SV.chest>=20){SV.chest-=20;SV.coins+=100;h+='<p class="rwt">💎 Yıldız sandığı açıldı!</p>'+rwHtml(giveBoost(2),100)}
+ if(SV.chest>=20){SV.chest-=20;SV.coins+=100;h+='<p class="rwt">💎 Yıldız sandığı açıldı!</p>'+rwHtml(giveBoost(1),100)}
  h+=`<div class="chestBar"><img src="img/i_chest.png"><div><i style="width:${SV.chest/20*100}%"></i></div><b>${SV.chest}/20</b></div>`;
  boostUI();return h}
 function daily(){const d=new Date().toDateString();if(SV.day===d)return;const y=new Date(Date.now()-864e5).toDateString();SV.streak=SV.day===y?((SV.streak||0)%7)+1:1;SV.day=d;
