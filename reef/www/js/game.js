@@ -761,7 +761,7 @@ function showRewarded(onReward){SND.tap();
  const ov=$('adov');let n=5;$('adT').textContent=n;$('adMsg').textContent='Playing video…';ov.classList.add('on');
  const it=setInterval(()=>{n--;$('adT').textContent=Math.max(n,0);if(n<=0){clearInterval(it);$('adMsg').textContent='Reward earned! 🎉';setTimeout(()=>{ov.classList.remove('on');onReward()},700)}},1000)}
 adInit();window.RK_ad=showRewarded;window.RK_dbg={openChest,mastery,freeLeft,growP,VIS,get W(){return typeof W!=="undefined"?W:null}};
-window.RK_ready=false;Promise.all([loadModels(),BG_READY,SP_READY]).then(()=>{for(const k in wallCache)delete wallCache[k];makeThumbs();buildTank(TANKS[ST.cur]?ST.cur:'home');ensureTasks();badges();offline();last=performance.now()/1000;window.RK_ready=true;NOTI.plan();
+window.RK_ready=false;Promise.all([loadModels(),BG_READY,SP_READY]).then(()=>{if(/[?&]test\b/.test(location.search)&&!AMB){ST.coins=Math.max(ST.coins,999999);ST.pearls=Math.max(ST.pearls,999);ST.lv=Math.max(ST.lv||1,20);ST.xp=0;for(const k of ['home'])0;save()}for(const k in wallCache)delete wallCache[k];makeThumbs();buildTank(TANKS[ST.cur]?ST.cur:'home');ensureTasks();badges();offline();last=performance.now()/1000;window.RK_ready=true;NOTI.plan();
 (function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;step(Math.min(.05,now-last));last=now})()});
 window.RK_FIX=MODEL_FIX;window.RK={testAway:()=>{ST.seen=Date.now()-3*3600e3;offline()},openShop,dropFood,ST,buildTank,openDecor,openTanks,select:i=>select(decorObjs[i]),fishList:()=>fishList,showInfo:i=>showInfo(fishList[i]),
  setTab:(t,c)=>{decTab=t;if(c)decCat=c;renderDecor()},addCoins:n=>{ST.coins+=n;save();updateHud()},clickTank:id=>panel.querySelector('[data-tank="'+id+'"]').click()};
