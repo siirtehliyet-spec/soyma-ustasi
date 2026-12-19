@@ -178,6 +178,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:KSoft,system-ui,sans-
 </div></div>
 <div class="adov" id="adov"><div class="adbox"><small>REKLAM</small><div class="adt" id="adT">5</div><p id="adMsg">Reklam oynatılıyor…</p></div></div>
 <div class="toast" id="toast"></div>
+<div id="sabProbe" style="position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom);height:0"></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -347,8 +348,30 @@ $("hintBtn").onclick=()=>{if(!G)return;if(S.coins<30){$("hintAd").classList.add(
 $("shufBtn").onclick=()=>{if(!G)return;startLevel(G.ti,G.L,G.extra+1);toast("Yeni harf dizilimi")};
 $("gBack").onclick=()=>openTopic(G.ti);
 // ---- ödüllü reklam (uygulamada AdMob, web'de 5 sn deneme)
-function showRewarded(onReward){const ov=$("adov");let n=5;$("adT").textContent=n;$("adMsg").textContent="Reklam oynatılıyor…";ov.classList.add("on");
+const CAPP=window.Capacitor,AMB=CAPP&&CAPP.isNativePlatform&&CAPP.isNativePlatform()&&CAPP.Plugins&&CAPP.Plugins.AdMob;
+const ADU={banner:"ca-app-pub-9944945984155251/5250038110",inter:"ca-app-pub-9944945984155251/3584410689",reward:"ca-app-pub-9944945984155251/3936956447"};
+const ADS={ok:false,ready:{},busy:{},last:Date.now(),wins:0,banner:false};
+function adPrep(k){if(!AMB||!ADS.ok||ADS.ready[k]||ADS.busy[k])return;ADS.busy[k]=1;(k==="reward"?AMB.prepareRewardVideoAd({adId:ADU.reward}):AMB.prepareInterstitial({adId:ADU.inter})).then(()=>{ADS.ready[k]=true}).catch(()=>{}).finally(()=>{ADS.busy[k]=0})}
+function adInit(){if(!AMB)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:"authorized"}).then(r=>(r&&r.status==="notDetermined"&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0)).catch(()=>{})
+ .then(()=>AMB.initialize({maxAdContentRating:"General"})).then(()=>{ADS.ok=true;adPrep("inter");adPrep("reward");syncBanner()}).catch(()=>{})},1500)}
+function adShow(k){return new Promise(res=>{if(!ADS.ready[k]){adPrep(k);res(false);return}ADS.ready[k]=false;
+ (k==="reward"?AMB.showRewardVideoAd():AMB.showInterstitial()).then(()=>res(true)).catch(()=>res(false)).finally(()=>{ADS.last=Date.now();setTimeout(()=>adPrep(k),800)})})}
+// Banner: sadece oyun ekranında, kelime kutuları ile düğmeler arasındaki sabit alanda
+function syncBanner(){if(!AMB||!ADS.ok)return;const on=$("game").classList.contains("on")&&!document.querySelector(".mod.on");
+ if(on){const r=$("banner").getBoundingClientRect(),f=(screen.width/innerWidth)||1,sb=parseFloat(getComputedStyle($("sabProbe")).paddingBottom)||0,margin=Math.max(0,Math.round((innerHeight-r.bottom-sb)*f));
+  if(!ADS.banner){ADS.banner=true;AMB.showBanner({adId:ADU.banner,adSize:"BANNER",position:"BOTTOM_CENTER",margin}).catch(()=>{ADS.banner=false})}else AMB.resumeBanner().catch(()=>{})}
+ else if(ADS.banner)AMB.hideBanner().catch(()=>{})}
+setInterval(syncBanner,700);
+function showRewarded(onReward){
+ if(AMB){if(!ADS.ok||!ADS.ready.reward){adPrep("reward");toast("Reklam şu an hazır değil, birazdan tekrar dene");return}
+  if(ADS.banner)AMB.hideBanner().catch(()=>{});adShow("reward").then(ok=>{if(ok)onReward()});return}
+ const ov=$("adov");let n=5;$("adT").textContent=n;$("adMsg").textContent="Reklam oynatılıyor…";ov.classList.add("on");
  const it=setInterval(()=>{n--;$("adT").textContent=Math.max(n,0);if(n<=0){clearInterval(it);$("adMsg").textContent="Ödül kazanıldı! 🎉";setTimeout(()=>{ov.classList.remove("on");onReward()},700)}},1000)}
+// Geçiş reklamı: ilk 3 dk yok, 3 bölümde bir, son reklamdan 3 dk sonra; sadece "Sonraki bölüm"e geçerken
+const SESSION_START=Date.now();
+function maybeInter(then){ADS.wins++;const ok=AMB&&ADS.ok&&ADS.ready.inter&&Date.now()-SESSION_START>180000&&ADS.wins%3===0&&Date.now()-ADS.last>180000;
+ if(!ok){then();return}if(ADS.banner)AMB.hideBanner().catch(()=>{});adShow("inter").then(()=>then())}
+adInit();
 $("adBtn").onclick=()=>showRewarded(()=>{S.coins+=50;save();coinsUI();flyCoin(50);sFound();toast("🎬 +50 altın")});
 function giveHint(){const left=G.placed.filter(p=>!G.found.has(p.w));if(!left.length)return;
  const p=left[Math.floor(Math.random()*left.length)];G.hints++;
@@ -386,7 +409,7 @@ function winLevel(){if(!S.notifAsked){S.notifAsked=true;save();setTimeout(setupN
  const last=G.L>=NL(t);const unl=first&&G.L===UNLOCK_AT&&G.ti+1<TOPICS.length;$("nextBtn").textContent=last?"KONULARA DÖN":"SONRAKİ BÖLÜM";
  $("win").classList.add("on");const w2=$("win2x");w2.disabled=false;w2.textContent="🎬 Reklam izle · +"+bonus+" altın daha";w2.onclick=()=>{w2.disabled=true;showRewarded(()=>{S.coins+=bonus;save();coinsUI();w2.textContent="✓ +"+bonus+" altın eklendi";sFound()})};
  $("nextBtn").onclick=()=>{$("win").classList.remove("on");
-  const go=()=>{if(last){renderHome();show("home")}else startLevel(G.ti,G.L+1)};
+  const go=()=>maybeInter(()=>{if(last){renderHome();show("home")}else startLevel(G.ti,G.L+1)});
   if(unl){const ni=G.ti+1,nt=TOPICS[ni];$("unlE").textContent=nt.e;$("unlP").textContent=nt.n+" konusunun "+NL(nt)+" bölümü açıldı.";$("unl").classList.add("on");
    $("unlBtn").onclick=()=>{$("unl").classList.remove("on");startLevel(ni,prog(nt.id)+1)};$("unlStay").onclick=()=>{$("unl").classList.remove("on");go()}}
   else go()};

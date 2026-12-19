@@ -10,7 +10,7 @@ jobs:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       # AdMob iOS uygulama kimligi (AdMob > Uygulamalar > Kelime Ustası). Bos ise derleme durur.
-      ADMOB_APP_ID: ''
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~9822515975
     steps:
       - uses: actions/checkout@v4
       - name: AdMob kimligi kontrolu
@@ -50,7 +50,7 @@ jobs:
           $PB -c "Add :UIStatusBarHidden bool true" "$P" || true
           $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$P" || true
           $PB -c "Add :GADApplicationIdentifier string $ADMOB_APP_ID" "$P" || $PB -c "Set :GADApplicationIdentifier $ADMOB_APP_ID" "$P"
-          $PB -c "Add :NSUserTrackingUsageDescription string This identifier is used to show you more relevant ads." "$P" || true
+          $PB -c "Add :NSUserTrackingUsageDescription string Bu kimlik size daha ilgili reklamlar göstermek için kullanılır." "$P" || true
           $PB -c "Delete :SKAdNetworkItems" "$P" || true
           $PB -c "Add :SKAdNetworkItems array" "$P"
           $PB -c "Add :SKAdNetworkItems:0 dict" "$P"

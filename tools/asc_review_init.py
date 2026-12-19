@@ -17,7 +17,7 @@ for s in sources:
             a = sd['attributes']; attrs = {k: a.get(k) for k in ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail')}; break
     if attrs: break
 attrs = attrs or {}
-attrs.update({'demoAccountRequired': False, 'notes': 'Offline puzzle game. No account or sign-in needed. Tap a car to drive it out; clear all cars to win. Ads: optional rewarded videos and an occasional interstitial between levels (never during a level).'})
+attrs.update({'demoAccountRequired': False, 'notes': os.environ.get('REVIEW_NOTES') or 'Offline puzzle game. No account or sign-in needed. Tap a car to drive it out; clear all cars to win. Ads: optional rewarded videos and an occasional interstitial between levels (never during a level).'})
 r = requests.post(f'{B}/appStoreReviewDetails', headers=h(), json={'data': {'type': 'appStoreReviewDetails', 'attributes': attrs, 'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': v['id']}}}}})
 print('OLUSTUR', r.status_code, 'iletisim kopyalandi' if attrs.get('contactEmail') else 'iletisim YOK')
 if r.status_code >= 300: print(r.text[:600]); sys.exit(1)

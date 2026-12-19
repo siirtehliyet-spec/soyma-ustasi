@@ -1,0 +1,1 @@
+bloque,puzzle,blast,cubo,ladrillo,joya,gema,clásico,mente,sin conexión,combo,lógica

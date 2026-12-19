@@ -1,0 +1,21 @@
+Blok Master, ışıltılı koyu ve altın tasarımıyla rahatlatıcı ve bağımlılık yapan bir blok bulmaca oyunu.
+
+Blokları 8x8 tahtaya sürükle, satır ya da sütunları doldur ve patlat. Art arda temizleyerek kombo yap, büyük skorlar topla!
+
+NASIL OYNANIR
+• Üç bloğu tahtaya sürükle
+• Dolu satır ya da sütun temizlenir
+• Art arda temizleyerek komboyu sürdür
+• Hiçbir blok sığmazsa oyun biter, önceden düşün!
+
+ÖZELLİKLER
+• Klasik mod: rekorunu kır
+• Macera: skor, mücevher ve temizleme hedefli 100 bölüm
+• Her bölümde 3 yıldıza kadar kazan
+• 5 göz alıcı mücevher teması
+• Süper kombo: her 5. kombo tahtayı temizler, dev bonus verir
+• Reklam izle devam et (isteğe bağlı)
+• iPhone ve iPad ile uyumlu
+• İnternetsiz oyna
+
+Rekorun kaç olacak?

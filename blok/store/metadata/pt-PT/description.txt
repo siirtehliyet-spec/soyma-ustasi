@@ -1,0 +1,19 @@
+Blok Master é um puzzle de blocos relaxante com um estilo escuro e dourado brilhante.
+
+Arrasta os blocos para o tabuleiro 8x8, completa linhas ou colunas e fá-las rebentar. Encadeia limpezas para fazer combos!
+
+COMO JOGAR
+• Arrasta os três blocos para o tabuleiro
+• Linhas e colunas cheias são limpas
+• Limpa seguido para manter o combo
+• O jogo acaba quando nenhum bloco cabe
+
+FUNCIONALIDADES
+• Modo clássico: bate o teu recorde
+• Aventura: 100 níveis com objetivos de pontos, gemas e limpeza
+• Até 3 estrelas por nível
+• 5 lindos temas de joias
+• Supercombo: cada 5.º combo limpa o tabuleiro
+• Vê um anúncio para continuar (opcional)
+• Para iPhone e iPad
+• Joga offline
