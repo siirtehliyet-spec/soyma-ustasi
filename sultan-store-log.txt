@@ -1,0 +1,77 @@
+[33mGet started using a Gemfile for fastlane https://docs.fastlane.tools/getting-started/ios/setup/#use-a-gemfile[0m
+fastlane 2.243.0 (Ruby 3.4.10, gem)
+Sending anonymous analytics information
+Learn more at https://docs.fastlane.tools/#metrics
+No personal or sensitive data is sent.
+You can disable this by adding `opt_out_usage` at the top of your Fastfile
+---------------------------------
+--- Step: upload_to_app_store ---
+---------------------------------
++--------------------------------------------------------------------------+
+|                         deliver 2.243.0 Summary                          |
++--------------------------------------+-----------------------------------+
+| app_identifier                       | com.hozancelepkolu.sultanmatch    |
+| platform                             | ios                               |
+| app_version                          | 1.0                               |
+| screenshots_path                     | sultan/store/screenshots          |
+| metadata_path                        | sultan/store/metadata             |
+| overwrite_screenshots                | true                              |
+| skip_binary_upload                   | true                              |
+| skip_metadata                        | false                             |
+| skip_app_version_update              | true                              |
+| submit_for_review                    | false                             |
+| run_precheck_before_submit           | false                             |
+| force                                | true                              |
+| edit_live                            | false                             |
+| use_live_version                     | false                             |
+| overwrite_creative_assets            | false                             |
+| preview_frame_time_code              | 00:00:05:00                       |
+| overwrite_preview_videos             | false                             |
+| skip_screenshots                     | false                             |
+| screenshot_processing_timeout        | 3600                              |
+| sync_screenshots                     | false                             |
+| verify_only                          | false                             |
+| reject_if_possible                   | false                             |
+| version_check_wait_retry_limit       | 7                                 |
+| phased_release                       | false                             |
+| reset_ratings                        | false                             |
+| precheck_default_rule_level          | warn                              |
+| ignore_language_directory_validation | false                             |
+| precheck_include_in_app_purchases    | true                              |
++--------------------------------------+-----------------------------------+
+Loading 'sultan/store/metadata/tr/description.txt'...
+Loading 'sultan/store/metadata/tr/support_url.txt'...
+Loading 'sultan/store/metadata/tr/marketing_url.txt'...
+Loading 'sultan/store/metadata/tr/promotional_text.txt'...
+Loading 'sultan/store/metadata/tr/name.txt'...
+Loading 'sultan/store/metadata/tr/subtitle.txt'...
+Loading 'sultan/store/metadata/tr/privacy_url.txt'...
+Loading 'sultan/store/metadata/copyright.txt'...
+Loading 'sultan/store/metadata/primary_category.txt'...
+Loading 'sultan/store/metadata/primary_first_sub_category.txt'...
+Loading 'sultan/store/metadata/primary_second_sub_category.txt'...
+Will begin uploading metadata for '1.0' on App Store Connect
+Release type will not be set because neither `automatic_release` nor `auto_release_date` were provided. Please explicitly set one of these options if you need a release type set
+Uploading metadata to App Store Connect for version
+Uploading metadata to App Store Connect for localized version 'tr'
+Uploading metadata to App Store Connect for localized info 'tr'
+Will begin uploading snapshots for '1.0' on App Store Connect
+Starting with the upload of screenshots...
+Number of screenshots not deleted: 0
+Successfully deleted all screenshots
+Uploaded 'sultan/store/screenshots/tr/ipad_4.png'... (3.0151350000001003 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_2.png'... (3.0349770000002536 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_4.png'... (3.0392179999998916 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_5.png'... (3.0485349999999016 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_2.png'... (3.0525620000003073 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_3.png'... (3.0657069999997475 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_6.png'... (3.1067910000001575 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_1.png'... (3.1333190000000286 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_3.png'... (3.1465790000002016 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_1.png'... (3.2479410000000826 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_6.png'... (2.949604999999792 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_5.png'... (2.974101000000246 secs)
+Waiting for all the screenshots to finish being processed...
+Successfully uploaded all screenshots
+Sorting screenshots uploaded...
+Successfully uploaded screenshots to App Store Connect
