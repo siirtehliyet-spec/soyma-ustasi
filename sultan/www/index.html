@@ -228,7 +228,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 #goals .lb,#movesBox .lb{color:#fff!important;font-weight:800}
 #avatar{width:64px!important;height:64px!important}#movesBox{width:66px!important;font-size:30px!important}.goal canvas{width:30px!important;height:30px!important}.goal{font-size:14px!important}#goals{gap:10px!important}
 #tutBub.mini{min-height:0}
-@media (min-width:700px){#avatar{width:88px!important;height:88px!important}#movesBox{width:88px!important;font-size:40px!important}.goal canvas{width:42px!important;height:42px!important}}
+@media (min-width:700px){#hud{zoom:1.4;width:min(480px,68vw)!important}#scoreRow{zoom:1.4;width:min(480px,68vw)!important}#boosters{zoom:1.3}}
 .ribbon{position:relative;margin:-4px -46px 4px;aspect-ratio:900/336;background:url(img/ban_win.png) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4% 0 8%;filter:drop-shadow(0 6px 6px rgba(60,0,30,.45));animation:ribIn .6s cubic-bezier(.2,1.6,.4,1) both}
 .ribbon small{font:800 13px Barlow,sans-serif;letter-spacing:3px;color:#ffe7a8;text-shadow:0 2px 0 #6a0a1a}
 .ribbon b{font:900 30px Barlow,sans-serif;letter-spacing:1px;line-height:1;background:linear-gradient(#fffbe0,#ffd24a 45%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px #6a0a10;filter:drop-shadow(0 3px 0 #4a0010)}
@@ -237,6 +237,22 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 .stars2{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:-4px 0 6px}.stars2 img{width:62px;height:62px;filter:grayscale(1) brightness(.55) opacity(.6);animation:stPop .5s cubic-bezier(.2,1.8,.4,1) both}.stars2 img.s1{width:78px;height:78px;margin-bottom:8px}.stars2 img.on{filter:drop-shadow(0 0 10px #ffd24a) drop-shadow(0 3px 2px rgba(0,0,0,.3))}
 @keyframes stPop{0%{transform:scale(0) rotate(-90deg)}100%{transform:none}}
 #lvlBan{background:none!important;border:none!important;box-shadow:none!important}#lvlBan .g{background:linear-gradient(#7a2aa8,#4a0f78);border:3px solid #f5c04a;border-radius:18px;padding:8px 16px;margin:-6px auto 0;width:max-content;box-shadow:0 6px 0 #2a0040}
+/* --- pencereler: tüm Apple ekranlarına sığsın --- */
+#modal{padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px);overflow-y:auto;box-sizing:border-box}
+#modal.on{align-items:flex-start!important}#mbox{width:min(350px,88vw)!important;box-sizing:border-box;padding:14px 16px 16px!important;margin:auto!important;position:relative}#modal{padding-top:calc(env(safe-area-inset-top) + 62px)!important}
+#mbox::-webkit-scrollbar{display:none}
+.msul{width:112px!important;margin:-70px auto -2px!important;-webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 44%,#000 72%,transparent 100%)!important;mask-image:radial-gradient(ellipse 50% 52% at 50% 44%,#000 72%,transparent 100%)!important}
+#mbox h2{font-size:26px!important;line-height:1.1}
+#mbox p{margin:4px 0 8px!important;font-size:15px}
+#mbox button{font-size:17px!important;padding:12px 30px!important;margin:4px auto!important;display:block;max-width:100%;white-space:nowrap}
+#mbox button.adb{font-size:15px!important;padding:12px 24px!important}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain}
+.ribbon{margin:-2px -38px 0!important}.ribbon b{font-size:27px!important}.ribbon small{font-size:12px!important}
+.stars2 img{width:50px!important;height:50px!important}.stars2 img.s1{width:64px!important;height:64px!important;margin-bottom:6px}
+.rw img{width:34px!important;height:34px!important}.chestBar{margin:4px auto 8px!important}
+.tutRow img{width:42px!important;height:42px!important}
+@media (max-height:620px){.msul{width:84px!important;margin-top:-54px!important}#modal{padding-top:calc(env(safe-area-inset-top) + 46px)!important}.ribbon b{font-size:23px!important}.stars2 img{width:40px!important;height:40px!important}.stars2 img.s1{width:52px!important;height:52px!important}#mbox button{padding:9px 24px!important;font-size:16px!important}.rw img{width:28px!important;height:28px!important}}
+@media (min-width:700px){#mbox{zoom:1.35}#modal{padding-top:calc(env(safe-area-inset-top) + 90px)!important}#lvlBan,#tutBub,#toast{zoom:1.3}.how{max-height:42vh!important}}
 </style>
 </head>
 <body>
@@ -261,7 +277,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=39"></script>
+<script src="js/game.js?v=40"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
