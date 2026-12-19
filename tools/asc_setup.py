@@ -15,7 +15,7 @@ for app in sys.argv[1:]:
         if not d: print('beyan yok'); continue
         a = d['attributes']; new = {}
         ENUM = {'alcoholTobaccoOrDrugUseOrReferences','contests','gamblingSimulated','gunsOrOtherWeapons','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic'}
-        BOOL = {'advertising','gambling','healthOrWellnessTopics','lootBox','messagingAndChat','parentalControls','ageAssurance','unrestrictedWebAccess','userGeneratedContent','seventeenPlus'}
+        BOOL = {'socialMedia','advertising','gambling','healthOrWellnessTopics','lootBox','messagingAndChat','parentalControls','ageAssurance','unrestrictedWebAccess','userGeneratedContent','seventeenPlus'}
         for k in a:
             if k in ENUM: new[k] = 'NONE'
             elif k in BOOL: new[k] = (k == 'advertising')
