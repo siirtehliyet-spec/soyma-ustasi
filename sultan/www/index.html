@@ -211,6 +211,8 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 #scTxt{font:800 16px Barlow,sans-serif;color:#fff;min-width:58px;text-align:right;text-shadow:0 2px 0 #5a0a30}
 #scoreRow.bump #scTxt{animation:scb .3s}@keyframes scb{50%{transform:scale(1.25);color:#ffd96a}}
 #lvlTag{top:-2px!important}
+#tutBub.top{bottom:auto;transform:translate(-50%,-40px) scale(.6)}#tutBub.top.on{transform:translate(-50%,0) scale(1)}
+#tutBub.mini{font-size:13px;line-height:1.2;padding:3px 10px 3px 3px;border-width:3px;width:min(400px,96vw)}#tutBub.mini img{width:40px;height:40px}
 </style>
 </head>
 <body>
@@ -235,7 +237,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=28"></script>
+<script src="js/game.js?v=29"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>

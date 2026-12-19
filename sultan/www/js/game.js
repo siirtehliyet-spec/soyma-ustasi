@@ -404,7 +404,14 @@ addEventListener('pointerdown',function once(){sfxLoad();removeEventListener('po
  for(const k in W){const orig=SND[k];SND[k]=(...a)=>{if(!W[k](...a)&&orig)orig(...a)}}})();
 // ---- öğretici (ilk bölümler)
 const TUT={mv:null};
-function bubble(html,ms){let b=$('tutBub');if(!b){b=document.createElement('div');b.id='tutBub';document.body.appendChild(b)}b.innerHTML='<img src="img/sultan.png"><div>'+html+'</div>';b.classList.remove('on');void b.offsetWidth;b.classList.add('on');SND.click();clearTimeout(bubble.t);if(ms)bubble.t=setTimeout(()=>b.classList.remove('on'),ms)}
+function bubble(html,ms){let b=$('tutBub');if(!b){b=document.createElement('div');b.id='tutBub';document.body.appendChild(b)}b.innerHTML='<img src="img/sultan.png"><div>'+html+'</div>';b.classList.remove('on','top','mini');b.style.top='';b.style.bottom='';placeBub(b);void b.offsetWidth;b.classList.add('on');SND.click();clearTimeout(bubble.t);bubble.t=setTimeout(()=>b.classList.remove('on'),ms||7000);bubble.t0=performance.now()}
+function placeBub(b){const bw=$('boardWrap'),bo=$('boosters');if(!bw||!$('game')||!$('game').classList.contains('on'))return;const r=bw.getBoundingClientRect(),bt=bo?bo.getBoundingClientRect().top:innerHeight;const h=b.offsetHeight||90;
+ if(bt-r.bottom>=h+6){b.style.bottom=(innerHeight-bt+4)+'px';return}
+ const sr=($('scoreRow')||$('hud')).getBoundingClientRect();if(r.top-sr.bottom>=h+4){b.classList.add('top');b.style.top=(sr.bottom+2)+'px';return}
+ b.classList.add('mini');const h2=b.offsetHeight||64;if(bt-r.bottom>=h2+2){b.style.bottom=(innerHeight-bt+1)+'px';return}
+ b.classList.add('top');b.style.top='calc(env(safe-area-inset-top) + 4px)'}
+addEventListener('pointerdown',e=>{const b=$('tutBub');if(b&&b.classList.contains('on')&&performance.now()-(bubble.t0||0)>700)b.classList.remove('on')},true);
+
 function tutStart(n){SV.seen=SV.seen||{};if(over)return;
  if(n===1&&!SV.seen.t1){const m=findMove();if(!m)return;TUT.mv=m;let h=$('tutHand');if(!h){h=document.createElement('div');h.id='tutHand';h.textContent='👆';document.body.appendChild(h)}h.style.display='block';bubble('Merhaba! Ben Sultan. 👋<br>Parlayan taşı <b>parmağınla kaydır</b>, aynı <b>3 taşı</b> yan yana getir!');return}
  if(n===2&&!SV.seen.t2){SV.seen.t2=1;save();modal(`<h2>Özel Taşlar ✨</h2><div class="tutRow"><img src="img/rh.png"><span><b>4'lü dizi</b> → Roket<br><small>Bütün sırayı temizler</small></span></div><div class="tutRow"><img src="img/bomb.png"><span><b>L ya da T şekli</b> → Bomba<br><small>Etrafını patlatır</small></span></div><div class="tutRow"><img src="img/light.png"><span><b>5'li dizi</b> → Nazar Küresi<br><small>Bir rengin hepsini siler</small></span></div><p><small>Özel taşa <b>dokun</b> ya da <b>kaydır</b>. İki özel taşı birleştir, dev patlama!</small></p><button onclick="closeModal()">Anladım!</button>`);return}
