@@ -119,13 +119,24 @@ body::before{z-index:1}
 #avatar.pop{animation:apop .5s}@keyframes apop{30%{transform:scale(1.18) rotate(-4deg)}60%{transform:scale(.95)}}
 #sultan{cursor:pointer}
 .sparkle{display:none}
+
+.scr.on{animation:scrIn .45s cubic-bezier(.2,1.2,.4,1)}@keyframes scrIn{0%{opacity:0;transform:scale(1.06)}100%{opacity:1;transform:none}}
+#home.on .task{animation:tIn .5s cubic-bezier(.2,1.4,.4,1) both}#home.on .task:nth-child(2){animation-delay:.08s}#home.on .task:nth-child(3){animation-delay:.16s}#home.on .task:nth-child(4){animation-delay:.24s}#home.on .task:nth-child(5){animation-delay:.32s}#home.on .task:nth-child(6){animation-delay:.4s}#home.on .task:nth-child(7){animation-delay:.48s}
+@keyframes tIn{0%{opacity:0;transform:translateX(-40px)}100%{opacity:1;transform:none}}
+.task img.ti{animation:tib 2.6s ease-in-out infinite}.task:nth-child(2n) img.ti{animation-delay:-1.3s}@keyframes tib{50%{transform:translateY(-3px) rotate(-4deg)}}
+#logoW{position:relative;display:inline-block}
+#logoW::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);background-size:300% 100%;-webkit-mask:url(img/logo.png) center/contain no-repeat;mask:url(img/logo.png) center/contain no-repeat;animation:lsh 3.2s ease-in-out infinite;mix-blend-mode:overlay}
+@keyframes lsh{0%,40%{background-position:130% 0}100%{background-position:-30% 0}}
+.chip{animation:chipIn .6s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes chipIn{0%{transform:translateY(-30px);opacity:0}}
+#goals,#movesBox,#avatar{animation:chipIn .6s cubic-bezier(.2,1.5,.4,1) both}
 </style>
 </head>
 <body>
 <div id="bgL"><div id="bgImg"></div><i class="lg" style="left:81%;top:8%;animation-delay:-0s;animation-duration:2.3s"></i><i class="lg" style="left:35%;top:21%;animation-delay:-0.7s;animation-duration:1.9s"></i><i class="lg" style="left:50%;top:24%;animation-delay:-1.3s;animation-duration:2.7s"></i><i class="lg" style="left:64%;top:30%;animation-delay:-0.4s;animation-duration:2.1s"></i><i class="lg" style="left:10%;top:48%;animation-delay:-1.1s;animation-duration:2.5s"></i><i class="lg" style="left:90%;top:48%;animation-delay:-0.2s;animation-duration:1.7s"></i><i class="lg" style="left:50%;top:43%;animation-delay:-0.9s;animation-duration:2.2s"></i></div><canvas id="dust"></canvas><div id="bgPat"></div><span class="sparkle" style="left:0vw;top:60vh;animation-delay:0.0s">✦</span><span class="sparkle" style="left:37vw;top:73vh;animation-delay:0.7s">✦</span><span class="sparkle" style="left:74vw;top:86vh;animation-delay:1.4s">✦</span><span class="sparkle" style="left:11vw;top:99vh;animation-delay:2.1s">✦</span><span class="sparkle" style="left:48vw;top:72vh;animation-delay:2.8s">✦</span><span class="sparkle" style="left:85vw;top:85vh;animation-delay:3.5s">✦</span><span class="sparkle" style="left:22vw;top:98vh;animation-delay:4.2s">✦</span><span class="sparkle" style="left:59vw;top:71vh;animation-delay:4.9s">✦</span><span class="sparkle" style="left:96vw;top:84vh;animation-delay:5.6s">✦</span><span class="sparkle" style="left:33vw;top:97vh;animation-delay:6.3s">✦</span><span class="sparkle" style="left:70vw;top:70vh;animation-delay:7.0s">✦</span><span class="sparkle" style="left:7vw;top:83vh;animation-delay:7.7s">✦</span><span class="sparkle" style="left:44vw;top:96vh;animation-delay:8.4s">✦</span><span class="sparkle" style="left:81vw;top:69vh;animation-delay:9.1s">✦</span>
 <div id="home" class="scr on">
  <div id="homeTop"><div class="chip"><img class="ci" src="img/i_star.png"><span id="hStars">0</span></div><div class="chip"><img class="ci" src="img/i_coin.png"><span id="hCoins">0</span></div><div class="chip" style="margin-left:auto"><img class="ci" src="img/i_heart.png"><span>5</span></div></div>
- <img id="logo" src="img/logo.png" alt="Sultan Match"><div id="sub">Sarayı yeniden ihtişamına kavuştur!</div>
+ <div id="logoW"><img id="logo" src="img/logo.png" alt="Sultan Match"></div><div id="sub">Sarayı yeniden ihtişamına kavuştur!</div>
  <canvas id="sultan" width="520" height="520"></canvas>
  <button id="play">Bölüm 1</button>
  <div id="palace"><h3><img src="img/t_dome.png" style="height:26px;vertical-align:-6px"> Saray Görevleri</h3><div id="tasks"></div></div>
@@ -142,6 +153,6 @@ body::before{z-index:1}
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=6"></script>
+<script src="js/game.js?v=7"></script>
 </body>
 </html>
