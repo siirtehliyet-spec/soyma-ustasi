@@ -304,10 +304,13 @@ function modelBody(kind,L){const sp=SPECIES[kind],gl=MODELS[sp.model];const src=
 const PERS=['Playful','Shy','Greedy','Curious','Calm'];
 const FSHOP=[{k:'gold',price:100,grow:180,base:240},{k:'guppy',price:120,grow:150,pack:3,base:70},{k:'neon',price:150,grow:120,pack:5,base:60},{k:'wguppy',price:90,grow:140,pack:3,base:55},{k:'betta',price:350,grow:260,base:480},{k:'angel',price:400,grow:300,base:520},{k:'molly',price:80,grow:130,pack:3,base:55},{k:'platy',price:100,grow:130,pack:3,base:60},{k:'danio',price:110,grow:110,pack:5,base:45},{k:'gourami',price:300,grow:240,base:420},{k:'discus',price:900,grow:420,base:1000},{k:'koi',price:1500,grow:600,base:1600},
  {k:'damsel',price:300,grow:200,base:350},{k:'clown',price:600,grow:360,base:850},{k:'gramma',price:550,grow:300,base:700},{k:'butterfly',price:800,grow:380,base:900},{k:'mandarin',price:2200,grow:660,base:2400},{k:'yellow',price:700,grow:360,base:640},{k:'powder',price:950,grow:420,base:1000},{k:'tang',price:1200,grow:480,base:1200},{k:'seahorse',price:1400,grow:540,base:1500},{k:'moonjelly',price:1800,grow:600,base:1900},{k:'cownose',price:2600,grow:720,base:2800},{k:'crystal',price:3500,grow:780,base:3900},{k:'eagle',price:5000,grow:900,base:5600}];
-const FS={};for(const x of FSHOP)FS[x.k]=x;const CAP_BASE=30;function capOf(){return Math.min(80,CAP_BASE+5*Math.max(0,(ST.lv||1)-1))}
+const FS={};for(const x of FSHOP)FS[x.k]=x;
+const LVREQ={molly:1,gold:1,platy:1,wguppy:1,danio:2,guppy:2,neon:2,gourami:3,betta:3,angel:4,discus:6,koi:8,damsel:3,clown:4,gramma:5,yellow:5,butterfly:6,powder:7,tang:8,seahorse:9,moonjelly:10,mandarin:11,cownose:12,crystal:14,eagle:16};
+const MTIER=[5,15,40];function mastery(k){const n=(ST.sold&&ST.sold[k])||0;return n>=MTIER[2]?3:n>=MTIER[1]?2:n>=MTIER[0]?1:0}
+function mastTxt(k){const m=mastery(k),n=(ST.sold&&ST.sold[k])||0;return 'Mastery '+'★'.repeat(m)+'☆'.repeat(3-m)+(m<3?' · '+n+'/'+MTIER[m]:'')}const CAP_BASE=30;function capOf(){return Math.min(80,CAP_BASE+5*Math.max(0,(ST.lv||1)-1))}
 const NAMES=['Sunny','Mango','Peach','Bubbles','Coco','Kiwi','Luna','Pip','Nemo2','Skye','Ziggy','Olive','Biscuit','Mochi','Jelly','Pebble','Finn','Rosie','Toffee','Blu','Sprinkle','Waffles','Zuzu','Marlo'].filter(n=>n!=='Nemo2');
 function growP(rec){return clamp(((Date.now()-rec.b)/1000+(rec.fb||0))/FS[rec.k].grow,0,1)}
-function fishValue(rec){return Math.round(FS[rec.k].base*(.25+.75*growP(rec))*(.7+rec.st*.15))}
+function fishValue(rec){return Math.round(FS[rec.k].base*(.25+.75*growP(rec))*(.7+rec.st*.15)*(1+.1*mastery(rec.k)))}
 function finShape(type){const s=new THREE.Shape();
  if(type==='fork'){s.moveTo(0,0);s.quadraticCurveTo(-.25,.15,-.5,.55);s.quadraticCurveTo(-.32,.1,-.35,0);s.quadraticCurveTo(-.32,-.1,-.5,-.55);s.quadraticCurveTo(-.25,-.15,0,0)}
  else if(type==='veil'){s.moveTo(0,0);s.bezierCurveTo(-.3,.4,-.9,.7,-1.05,.35);s.bezierCurveTo(-.8,.1,-.85,-.1,-1.05,-.4);s.bezierCurveTo(-.85,-.7,-.3,-.4,0,0)}
@@ -445,9 +448,10 @@ function freeLeft(){return 3-(ST.fa&&ST.fa.d===today()?ST.fa.n:0)}
 function freeRow(){const l=freeLeft();return `<div class="brow gift"><div class="eggi">🎬</div><div class="bt"><b>Free coins</b><span>${l>0?'Watch a short video · '+l+' left today':'Come back tomorrow for more'}</span></div>${l>0?'<div class="pr adp" data-freead>▶ +120 <i class="ico coin"></i> +1 <i class="ico pearl"></i></div>':'<div class="pr lock">✓ Done</div>'}</div>`}
 function openShop(){mode='feed';setDock();const n=fishCount();
  panel.innerHTML=`<div class="ptabs"><span class="on">🐟 Fish Shop</span><span class="cap">${(TANKS[ST.cur].water||'fresh')==='salt'?'🌊 Saltwater':'💧 Freshwater'} · Tank ${Math.ceil(n)}/${capOf()}</span><span class="x" data-close>✕</span></div>${freeRow()}<div class="grid">`+FSHOP.filter(x=>WATER[x.k]===(TANKS[ST.cur].water||'fresh')).map(x=>{const sp=SPECIES[x.k];
+  const lk=(LVREQ[x.k]||1)>(ST.lv||1);if(lk)return `<div class="card lockd" data-locked="${LVREQ[x.k]}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${sp.name}${x.pack?' ×'+x.pack:''}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span></div><div class="pr lock">🔒 Level ${LVREQ[x.k]}</div></div>`;
   return `<div class="card" data-fish="${x.k}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${sp.name}${x.pack?' ×'+x.pack:''}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span> · grows in ${Math.round(x.grow/60)} min</div><div class="pr ${ST.coins<x.price?'no':''}"><i class="ico coin"></i>${fmt(x.price)}</div></div>`}).join('')+
   '</div><div class="hint">'+((TANKS[ST.cur].water||'fresh')==='fresh'?'Saltwater fish like clownfish, tangs, rays and jellies live in the Coral Reef tank. ':'')+'Babies grow in real time — feeding them makes them grow faster. Adults sell for the most.</div>';panel.classList.add('open')}
-panel.addEventListener('click',e=>{const t=e.target.closest('[data-fish]');if(!t)return;const k=t.dataset.fish,x=FS[k],tk=ST.tanks[ST.cur];
+panel.addEventListener('click',e=>{const lk=e.target.closest('[data-locked]');if(lk){toast('Unlocks at level '+lk.dataset.locked+' 🔒');SND.err();return}const t=e.target.closest('[data-fish]');if(!t)return;const k=t.dataset.fish,x=FS[k],tk=ST.tanks[ST.cur];
  const add=x.pack||1;if(fishCount()+(x.pack?add*.5:add)>capOf()){toast('Your tank is full! 🐠');SND.err();return}
  if(!spend(x.price)){SND.err();return}
  const made=[];for(let i=0;i<add;i++){const rec={k,n:x.pack?SPECIES[k].name.split(' ').pop():NAMES[(Math.random()*NAMES.length)|0],b:Date.now(),fb:0,st:2+((Math.random()*3)|0),p:PERS[(Math.random()*5)|0],sc:.9+Math.random()*.25};
@@ -469,6 +473,7 @@ cv.addEventListener('pointerdown',e=>{setRay(e);
   if(placing&&sel){const h=groundHit();if(h)moveSel(h);drag=true;return}
   if(hits.length){select(hits[0].object.userData.root);drag=true;return}
   if(sel){deselect();return}closePanel();mode='feed';setDock();return}
+ {const chs=decorObjs.filter(o=>o.userData.inst&&o.userData.inst.t==='chest');const hc=chs.length?ray.intersectObjects(chs,true):[];if(hc.length){openChest();return}}
  const fh=ray.intersectObjects(fishList.map(f=>f.body));if(fh.length){showInfo(fh[0].object.userData.fish);return}
  if(ray.ray.intersectPlane(fp,hit))dropFood(clamp(hit.x,-7,7))});
 function moveSel(h){const d=sel.userData.inst;d.x=clamp(h.x,-7.4,7.4);d.z=clamp(h.z,-2.6,1.9);placeObj(sel,d)}
@@ -481,7 +486,9 @@ let infoT=0,infoF=null,sellArm=0;function showInfo(f){infoF=f;sellArm=0;SND.tap(
  const v=f.rec?fishValue(f.rec):0;$('iSell').textContent=fmt(v);$('iInc').textContent=fmt(v*.14);$('iSellBtn').textContent='Sell +'+fmt(v);$('iAdBtn').style.display=(f.rec&&g<1)?'':'none'}
 $('iAdBtn').onclick=()=>{const f=infoF;if(!f||!f.rec)return;const rec=f.rec;showRewarded(()=>{rec.fb=(rec.fb||0)+FS[rec.k].grow*.5;save();toast('🎬 Growth boosted! 🐟⚡');if(infoF===f)showInfoQuiet(f)})};
 $('iSellBtn').onclick=()=>{const f=infoF;if(!f||!f.rec)return;if(!sellArm){sellArm=1;$('iSellBtn').textContent='Tap again to sell';infoT=8;return}
- const tk=ST.tanks[ST.cur];const v=fishValue(f.rec);tk.fish.splice(tk.fish.indexOf(f.rec),1);S.remove(f.grp);fishList.splice(fishList.indexOf(f),1);ST.coins+=v;addXp(6);task('sell');save();updateHud();SND.coin();
+ const tk=ST.tanks[ST.cur];const v=fishValue(f.rec);tk.fish.splice(tk.fish.indexOf(f.rec),1);S.remove(f.grp);fishList.splice(fishList.indexOf(f),1);ST.coins+=v;const g0=growP(f.rec);addXp(Math.max(3,Math.round(FS[f.kind].base*.03*(.4+.6*g0))));task('sell');
+ ST.sold=ST.sold||{};const m0=mastery(f.kind);ST.sold[f.kind]=(ST.sold[f.kind]||0)+1;const m1=mastery(f.kind);save();updateHud();SND.coin();
+ if(m1>m0){ST.pearls+=m1*2;save();updateHud();setTimeout(()=>{toast(SPECIES[f.kind].name+' mastery '+'★'.repeat(m1)+'! +'+(m1*2)+' pearls · sells +'+(m1*10)+'%');SND.buy()},900)}
  toast('Sold '+f.name+' for '+fmt(v)+' 🪙');$('info').style.display='none';infoF=null;checkWelcome()};
 $('iBreedBtn').onclick=()=>{$('info').style.display='none';openBreed()};$('iRenBtn').onclick=()=>{if(!infoF||!infoF.rec)return;const i=$('iRen');i.value=infoF.name;$('iRenRow').style.display='flex';i.focus();infoT=60};
 $('iRenOk').onclick=()=>{const v=$('iRen').value.trim().slice(0,14);if(v&&infoF&&infoF.rec){infoF.rec.n=infoF.name=v;save();SND.tap()}$('iRenRow').style.display='none';showInfo(infoF)};
@@ -501,7 +508,7 @@ addEventListener('resize',resize);resize();
 // ================= LOOP =================
 let growT=0;function showInfoQuiet(f){const t=infoT;const pt=SND.tap;SND.tap=()=>{};showInfo(f);SND.tap=pt;infoT=t}
 const tmp=new THREE.Vector3(),des=new THREE.Vector3();let last=performance.now()/1000,eatCount=0;
-function step(dt){U.t.value+=dt;const t=U.t.value;
+function step(dt){U.t.value+=dt;try{hungerBubbles(dt);chestGlow(dt)}catch(e){}const t=U.t.value;
  cam.position.set(camBase.x+Math.sin(t*.12)*.35,camBase.y+Math.sin(t*.09)*.12,camBase.z);cam.lookAt(0,H*.47,0);
  for(const r of rays)r.material.opacity=.05+.06*(.5+.5*Math.sin(t*r.userData.sp+r.userData.ph));
  for(let i=0;i<NB;i++){const b=bd[i];b.y+=b.sp*dt*(1+b.y*.05);if(b.y>H-.3)b.y=0;const wob=Math.sin(t*3+b.ph)*.06*b.y*.2;
@@ -536,7 +543,7 @@ function step(dt){U.t.value+=dt;const t=U.t.value;
  R.render(S,cam)}
 // ================= GAMEPLAY: XP, coins, breed, clean, collection, gift, tasks =================
 function xpNeed(){return Math.round(40*Math.pow(ST.lv,1.45))}
-function addXp(n){ST.xp+=n;let up=false;while(ST.xp>=xpNeed()){ST.xp-=xpNeed();ST.lv++;ST.pearls+=2;up=true}if(up){setTimeout(()=>{toast('Level up! You are now level '+ST.lv+' 🎉 +2 pearls · Tank space +5 🐠');SND.buy()},300)}save();updateHud()}
+function addXp(n){ST.xp+=n;let up=false;while(ST.xp>=xpNeed()){ST.xp-=xpNeed();ST.lv++;ST.pearls+=2;up=true}if(up){const nu=Object.keys(LVREQ).filter(k=>LVREQ[k]===ST.lv).map(k=>SPECIES[k].name);setTimeout(()=>{toast('Level up! You are now level '+ST.lv+' 🎉 +2 pearls · Tank space +5 🐠');SND.buy()},300);if(nu.length)setTimeout(()=>toast('New fish in the shop: '+nu.join(', ')+' 🐟'),3200)}save();updateHud()}
 function discover(k){if(!ST.col.includes(k)){ST.col.push(k);ST.pearls+=1;setTimeout(()=>toast('New species in your collection! +1 pearl 📖'),1200)}}
 // --- coin drops from adult fish ---
 const coinTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(w*.38,h*.35,2,w/2,h/2,w/2);gr.addColorStop(0,'#fff6c2');gr.addColorStop(.5,'#f6b511');gr.addColorStop(1,'#a86a00');g.fillStyle=gr;g.beginPath();g.arc(w/2,h/2,w/2-2,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.beginPath();g.arc(w/2,h/2,w/2-9,0,TAU);g.stroke()});
@@ -582,7 +589,7 @@ function cleanTick(dt){if(!cleaning){cleanChk+=dt;if(cleanChk>30){cleanChk=0;con
  cleanChk+=dt;if(cleanChk<.5)return;cleanChk=0;const d=dctx.getImageData(0,0,512,288).data;let s=0;for(let i=3;i<d.length;i+=64)s+=d[i];if(s/(d.length/64)<4){cleaning=false;ST.tanks[ST.cur].dirt=0;paintDirt(0);ST.coins+=25;addXp(10);task('clean');save();updateHud();SND.buy();toast('Sparkling clean! +25 🪙 Your fish are happier ✨');mode='feed';setDock()}}
 // --- collection book ---
 function openCol(){mode='col';setDock();panel.innerHTML=`<div class="ptabs"><span class="on">📖 Collection</span><span class="cap">${ST.col.length}/${FSHOP.length} species</span><span class="x" data-close>✕</span></div><div class="grid">`+FSHOP.map(x=>{const sp=SPECIES[x.k],got=ST.col.includes(x.k);
- return `<div class="card ${got?'':'unk'}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${got?sp.name:'???'}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span></div><div class="fact">${got?FACTS[x.k]:'Buy or breed this fish to discover it.'}</div></div>`}).join('')+'</div><div class="hint">Every new species you discover gives you a pearl.</div>';panel.insertAdjacentHTML('beforeend','<div class="hint" style="font-size:11px;opacity:.65">3D models (CC BY 4.0, via Sketchfab): Koi Fish by 7PLUS · Betta Splendens, Guppy Fish, Tetra Neon by BlueMesh · Guppy by NestaEric · Blue Powder Tang by Major · Seahorse, Cownose Ray, Eagle Stingray by kenchoo · Moon Jellyfish, Crystal Jellyfish by n-. Game © Hozan Çelepkolu.</div>');panel.classList.add('open')}
+ return `<div class="card ${got?'':'unk'}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${got?sp.name:'???'}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span></div><div class="fact">${got?FACTS[x.k]:'Buy or breed this fish to discover it.'}</div>${got?'<div class="mast">'+mastTxt(x.k)+'</div>':''}</div>`}).join('')+'</div><div class="hint">Every new species you discover gives you a pearl.</div>';panel.insertAdjacentHTML('beforeend','<div class="hint" style="font-size:11px;opacity:.65">3D models (CC BY 4.0, via Sketchfab): Koi Fish by 7PLUS · Betta Splendens, Guppy Fish, Tetra Neon by BlueMesh · Guppy by NestaEric · Blue Powder Tang by Major · Seahorse, Cownose Ray, Eagle Stingray by kenchoo · Moon Jellyfish, Crystal Jellyfish by n-. Game © Hozan Çelepkolu.</div>');panel.classList.add('open')}
 const FACTS={molly:'Black mollies can live in fresh and slightly salty water.',platy:'Platies give birth to live babies instead of laying eggs.',danio:'Zebra danios are fast, tough little fish that love to swim in groups.',gourami:'Gouramis can breathe air from the surface with a special organ.',discus:'Discus parents feed their babies with a special skin secretion.',damsel:'Blue damsels are tiny but bravely defend their own patch of reef.',gramma:'Royal grammas often swim upside down under rocky ledges.',butterfly:'The dark spot near a butterflyfish tail looks like an eye to confuse predators.',mandarin:'Mandarinfish are among the most colourful fish in the sea.',koi:'Koi can live for more than 50 years and recognise the person who feeds them.',betta:'Betta males build bubble nests at the water surface to protect their eggs.',guppy:'Fancy guppies come in hundreds of colour varieties bred by hobbyists.',wguppy:'Wild guppies are much plainer than fancy ones so predators notice them less.',powder:'Powder blue tangs graze on algae all day and help keep reefs clean.',seahorse:'Seahorse fathers carry the eggs in a pouch until the babies hatch.',moonjelly:'Moon jellyfish have no brain, heart or bones and are about 95% water.',crystal:'Crystal jellies glow green, and their glowing protein is used in medical research.',cownose:'Cownose rays travel in big groups and flap their fins like wings.',eagle:'Spotted eagle rays can leap right out of the water.',gold:'Goldfish can recognise their owners and live for over 10 years.',neon:'Neon tetras glow so they can find each other in dark rivers.',angel:'Angelfish come from the Amazon and pair up for life.',clown:'Clownfish live safely inside stinging sea anemones.',yellow:'Yellow tangs graze on algae and keep reefs clean.',tang:'Blue tangs can change their colour to a paler shade when stressed.'};
 // --- daily gift & tasks ---
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -612,11 +619,33 @@ const NOTI=(()=>{const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins
  return{ask,plan}})();
 // --- offline earnings ---
 setInterval(()=>{ST.seen=Date.now();save()},60000);document.addEventListener('visibilitychange',()=>{if(document.hidden){ST.seen=Date.now();save()}else{offline();paintDirt(dirtLevel())}});
+function bubbleTex(col){return ctex(128,128,(g,w,h)=>{g.fillStyle='rgba(255,255,255,.95)';g.strokeStyle=col;g.lineWidth=8;g.beginPath();g.arc(64,56,44,0,TAU);g.fill();g.stroke();
+ g.beginPath();g.arc(34,108,9,0,TAU);g.fill();g.stroke();g.beginPath();g.arc(20,122,5,0,TAU);g.fill();g.font='52px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🍤',64,58)})}
+let BUBM=null;function hungerBubbles(dt){if(!BUBM)BUBM={y:new THREE.SpriteMaterial({map:bubbleTex('#ffb020'),depthTest:false,transparent:true}),r:new THREE.SpriteMaterial({map:bubbleTex('#ff3b3b'),depthTest:false,transparent:true})};
+ const t=U.t.value;for(const f of fishList){const need=f.hunger<35;if(need&&!f.hb){f.hb=new THREE.Sprite(BUBM.y);f.hb.renderOrder=20;S.add(f.hb)}
+  if(!f.hb)continue;if(!need||!f.grp.parent){S.remove(f.hb);f.hb=null;continue}
+  f.hb.material=f.hunger<15?BUBM.r:BUBM.y;const s=.75+Math.min(.4,(f.L||1)*.15);f.hb.scale.setScalar(s);f.hb.position.set(f.pos.x+.3,f.pos.y+.45+(f.L||1)*.3,f.pos.z);f.hb.visible=f.hunger>=6||Math.sin(t*10)>-.2}}
+// --- hourly treasure chest (pick a bubble)
+const CHEST_CD=3600e3;function chestReady(){return Date.now()>=(ST.chestT||0)}
+let chestSp=null;function chestGlow(dt){const c=decorObjs.find(o=>o.userData.inst&&o.userData.inst.t==='chest');if(!c||!chestReady()){if(chestSp)chestSp.visible=false;return}
+ if(!chestSp){chestSp=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex(128,128,(g)=>{const r=g.createRadialGradient(64,64,4,64,64,62);r.addColorStop(0,'rgba(255,240,170,1)');r.addColorStop(.35,'rgba(255,210,80,.55)');r.addColorStop(1,'rgba(255,200,60,0)');g.fillStyle=r;g.fillRect(0,0,128,128);g.font='54px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('✨',64,64)}),depthTest:false,transparent:true}));chestSp.renderOrder=19;S.add(chestSp)}
+ chestSp.visible=true;const t=U.t.value;c.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(c);chestSp.position.set((b.min.x+b.max.x)/2,b.max.y+.45+Math.sin(t*2.4)*.12,(b.min.z+b.max.z)/2);chestSp.scale.setScalar(1.1+Math.sin(t*3)*.12)}
+function chestRewards(){const lv=ST.lv||1,c=Math.round((60+lv*30)*(1+Math.random()*1.6));const pool=[{t:'coin',v:c,txt:'+'+fmt(c)+' 🪙'},{t:'pearl',v:1+(Math.random()<.35?1:0)},{t:'food',txt:'Super Food 🍤⚡'},{t:'coin',v:Math.round(c*1.8),txt:'+'+fmt(Math.round(c*1.8))+' 🪙'}];
+ for(const r of pool)if(r.t==='pearl')r.txt='+'+r.v+' 🫧 pearl'+(r.v>1?'s':'');return pool.sort(()=>Math.random()-.5).slice(0,3)}
+function giveChest(r){if(r.t==='coin')ST.coins+=r.v;else if(r.t==='pearl')ST.pearls+=r.v;else{for(const id in ST.tanks)for(const rec of ST.tanks[id].fish)if(growP(rec)<1)rec.fb=(rec.fb||0)+FS[rec.k].grow*.3}save();updateHud();SND.buy()}
+function openChest(){const p=$('chestPop');SND.tap();
+ if(!chestReady()){const m=Math.ceil(((ST.chestT||0)-Date.now())/60000);$('chestTitle').textContent='Treasure Chest';$('chestSub').textContent='Next treasure in '+m+' min';$('chestBubs').innerHTML='';$('chestAd').style.display='';p.classList.add('on');return}
+ const rw=chestRewards();$('chestTitle').textContent='Treasure Chest!';$('chestSub').textContent='Pick a bubble';$('chestAd').style.display='none';
+ $('chestBubs').innerHTML=rw.map((r,i)=>`<button class="cb" data-i="${i}">?</button>`).join('');p.classList.add('on');
+ $('chestBubs').onclick=e=>{const b=e.target.closest('.cb');if(!b||$('chestBubs').dataset.done==='1')return;$('chestBubs').dataset.done='1';const i=+b.dataset.i;
+  [...$('chestBubs').children].forEach((el,j)=>{el.classList.add(j===i?'win':'miss');el.textContent=rw[j].txt});ST.chestT=Date.now()+CHEST_CD;giveChest(rw[i]);
+  if(rw[i].t==='food')toast('Super Food! Babies grew 30% 🐟⚡');setTimeout(()=>{p.classList.remove('on');$('chestBubs').dataset.done=''},1800)}}
 let AWAY_EARN=0;function offline(){const away=(Date.now()-(ST.seen||Date.now()))/1000;ST.seen=Date.now();if(away>12*3600){for(const id in ST.tanks){const tk=ST.tanks[id];tk.dirt=clamp((tk.dirt||0)+(away-12*3600)/(36*3600),0,1)}save();try{paintDirt(dirtLevel())}catch(e){}}if(away<120)return;let rate=0;
  for(const id in ST.tanks)for(const r of ST.tanks[id].fish){if(growP(r)>=1)rate+=FS[r.k].base*.015*(.7+r.st*.15)/67.5}
  const earn=Math.round(rate*Math.min(away,8*3600)*.35);if(earn<1)return;ST.coins+=earn;save();updateHud();
  $('awayTxt').textContent='+'+fmt(earn);AWAY_EARN=earn;$('away2x').style.display='';$('away').classList.add('on')}
 $('awayOk').onclick=()=>{$('away').classList.remove('on');SND.coin()};
+$('chestX').onclick=()=>{$('chestPop').classList.remove('on')};$('chestAd').onclick=()=>{showRewarded(()=>{ST.chestT=0;save();$('chestPop').classList.remove('on');setTimeout(openChest,300)})};
 $('away2x').onclick=()=>{const e=AWAY_EARN;showRewarded(()=>{ST.coins+=e;AWAY_EARN=0;save();updateHud();$('awayTxt').textContent='+'+fmt(e*2);$('away2x').style.display='none';SND.buy();toast('🎬 Doubled! +'+fmt(e)+' coins');setTimeout(()=>$('away').classList.remove('on'),900)})};
 setInterval(()=>{ST.seen=Date.now();save()},15000);document.addEventListener('visibilitychange',()=>{ST.seen=Date.now();save()});
 function checkWelcome(){const empty=ST.tanks[ST.cur].fish.length===0;$('welcome').classList.toggle('on',empty);document.querySelector('#dock [data-m=shop]').classList.toggle('pulse',empty)}
@@ -634,7 +663,7 @@ function showRewarded(onReward){SND.tap();
   AMB.showRewardVideoAd().then(r=>{onReward()}).catch(()=>{}).finally(()=>setTimeout(adPrep,800));return}
  const ov=$('adov');let n=5;$('adT').textContent=n;$('adMsg').textContent='Playing video…';ov.classList.add('on');
  const it=setInterval(()=>{n--;$('adT').textContent=Math.max(n,0);if(n<=0){clearInterval(it);$('adMsg').textContent='Reward earned! 🎉';setTimeout(()=>{ov.classList.remove('on');onReward()},700)}},1000)}
-adInit();window.RK_ad=showRewarded;window.RK_dbg={freeLeft,growP,VIS,get W(){return typeof W!=="undefined"?W:null}};
+adInit();window.RK_ad=showRewarded;window.RK_dbg={openChest,mastery,freeLeft,growP,VIS,get W(){return typeof W!=="undefined"?W:null}};
 window.RK_ready=false;Promise.all([loadModels(),BG_READY]).then(()=>{for(const k in wallCache)delete wallCache[k];makeThumbs();buildTank(TANKS[ST.cur]?ST.cur:'home');ensureTasks();badges();offline();last=performance.now()/1000;window.RK_ready=true;NOTI.plan();
 (function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;step(Math.min(.05,now-last));last=now})()});
 window.RK_FIX=MODEL_FIX;window.RK={testAway:()=>{ST.seen=Date.now()-3*3600e3;offline()},openShop,dropFood,ST,buildTank,openDecor,openTanks,select:i=>select(decorObjs[i]),fishList:()=>fishList,showInfo:i=>showInfo(fishList[i]),
