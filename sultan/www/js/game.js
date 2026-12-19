@@ -381,3 +381,8 @@ function tutStart(n){SV.seen=SV.seen||{};if(over)return;
  for(const [k,id,txt] of T)if(goals.some(g=>g.t===k)&&!SV.seen[id]){SV.seen[id]=1;save();bubble(txt,5200);return}
  if(lvl&&lvl.mask&&!SV.seen.shape){SV.seen.shape=1;save();bubble('Tahtanın şekli değişti! Taşlar boşlukların etrafından kayar. 😉',4500)}}
 function tutDone(){TUT.mv=null;const h=$('tutHand');if(h)h.style.display='none';SV.seen=SV.seen||{};SV.seen.t1=1;save();setTimeout(()=>bubble('Harika! 🎉 Üstteki <b>hedefleri</b> hamlelerin bitmeden topla!',4200),900)}
+// ---- bölüme göre değişen arka planlar (yumuşak geçiş)
+const BGS=['bg_a','bg_b','bg_c','bg_d'];BGS.forEach(k=>{const i=new Image();i.src='img/'+k+'.jpg'});
+function setBg(n){const k=BGS[(Math.max(1,n)-1)%BGS.length],L=$('bgL');if(!L||L.dataset.k===k)return;L.dataset.k=k;const d=document.createElement('div');d.className='bgImg2';d.style.backgroundImage='url(img/'+k+'.jpg)';L.insertBefore(d,L.querySelector('.lg'));requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>{[...L.querySelectorAll('.bgImg2')].forEach(x=>{if(x!==d)x.remove()});const b=$('bgImg');if(b)b.style.opacity=0},1300)}
+(function(){const sl=startLevel;window.startLevel=startLevel=function(n){setBg(n);return sl.apply(this,arguments)};const gh=goHome;window.goHome=goHome=function(){const r=gh.apply(this,arguments);setBg(SV.lvl);return r}})();
+setBg(SV.lvl);
