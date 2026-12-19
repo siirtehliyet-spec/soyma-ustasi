@@ -360,3 +360,10 @@ function musStop(){MUS.playing=false}
 addEventListener('pointerdown',()=>{if(MUS.on)musStart()},{once:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musStop();else if(MUS.on&&AC)musStart()});
 (function(){const b=document.createElement('button');b.id='musBtn';const set=()=>{b.textContent=MUS.on?'🔊':'🔇'};set();b.onclick=e=>{e.stopPropagation();MUS.on=!MUS.on;localStorage.setItem('sm_mute',MUS.on?'0':'1');AU.mv=MUS.on?.9:0;if(MUS.on)musStart();else musStop();set()};AU.mv=MUS.on?.9:0;document.body.appendChild(b)})();
+
+// ---- ElevenLabs efekt sesleri (gerçek kayıtlar); yüklenene kadar sentez sesler çalar
+const SFXB={};function sfxLoad(){const a=ac();['pop','swap','boom','rocket','zap','ice','chain','vase','crate','combo','win','lose','special','click'].forEach(k=>fetch('sfx/'+k+'.m4a').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{SFXB[k]=buf}).catch(()=>{}))}
+function sfx(k,v,rate){const b=SFXB[k];if(!b)return false;try{const a=ac(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=(v||1)*AU.mv;s.connect(g);g.connect(AU.out);s.start();return true}catch(e){return false}}
+addEventListener('pointerdown',function once(){sfxLoad();removeEventListener('pointerdown',once)});
+(function(){const W={pop:k=>sfx('pop',.7,[1,1.06,1.19,1.26,1.41,1.5,1.59][Math.min(6,combo)]),swap:()=>sfx('swap',.6),boom:()=>sfx('boom',.9),rocket:()=>sfx('rocket',.7),zap:()=>sfx('zap',.75),ice:()=>sfx('ice',.8),chain:()=>sfx('chain',.8),crack:v=>sfx(v?'vase':'crate',.8),special:()=>sfx('special',.75),combo:()=>sfx('combo',.6),click:()=>sfx('click',.8),win:()=>sfx('win',.9),lose:()=>sfx('lose',.8)};
+ for(const k in W){const orig=SND[k];SND[k]=(...a)=>{if(!W[k](...a)&&orig)orig(...a)}}})();
