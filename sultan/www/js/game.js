@@ -453,9 +453,9 @@ function lvlBanner(n){let b=$('lvlBan');if(!b){b=document.createElement('div');b
 const bflies=[];
 async function sultanBonus(){if(moves<=0)return win();window.LASTM=moves;window.BONUS=1;busy=true;
  const ban=$('lvlBan')||document.createElement('div');if(!ban.id){ban.id='lvlBan';document.body.appendChild(ban)}ban.innerHTML='<div class="hd">HARİKA!</div><div class="t">Sultan Bonusu</div><div class="g"><span style="font-size:20px">Kalan hamleler patlıyor! 🎆</span></div>';ban.classList.remove('on','out');void ban.offsetWidth;ban.classList.add('on');SND.combo();voice('masallah',true);mood('sultan_win',6000);await sleep(1300);ban.classList.add('out');setTimeout(()=>ban.classList.remove('on','out'),500);
- let n=Math.min(moves,15);const kinds=['rh','rv','bomb','rh','rv','carpet'];
- while(n-->0&&moves>0){moves--;setMoves();$('movesBox').classList.remove('bump');void $('movesBox').offsetWidth;$('movesBox').classList.add('bump');
-  const C=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&!p.sp&&!p.die&&!locked(r,c))C.push([r,c])}if(!C.length)break;const [r,c]=C[(rnd()*C.length)|0];
+ let n=moves,k=0;const kinds=['rh','rv','bomb','rh','rv','carpet'];
+ while(moves>0){moves--;n--;k++;setMoves();if(k>15){SV.coins+=1;tone(900+k*10,.06,'triangle',.04);$('movesBox').classList.remove('bump');void $('movesBox').offsetWidth;$('movesBox').classList.add('bump');await sleep(70);continue}$('movesBox').classList.remove('bump');void $('movesBox').offsetWidth;$('movesBox').classList.add('bump');
+  const C=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&!p.sp&&!p.die&&!locked(r,c))C.push([r,c])}if(!C.length){await sleep(80);continue}const [r,c]=C[(rnd()*C.length)|0];
   bflies.push({x0:COLS-.3,y0:-1.2,x1:c,y1:r,t:0,sp:kinds[(rnd()*kinds.length)|0]});tone(600+n*40,.18,'triangle',.06,1400);await sleep(170)}
  await sleep(650);
  flash=.5;SND.boom();const sp=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&p.sp&&!p.die)sp.push([r,c])}
