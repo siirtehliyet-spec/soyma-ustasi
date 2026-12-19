@@ -1,7 +1,7 @@
 'use strict';
 // ================= Sultan Match — match-3 prototype =================
 const $=id=>document.getElementById(id);
-const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms/(window.SPEED||1)));
 const COLS=8,ROWS=9,NC=5;
 const KEY='sm_save_v1';
 let SV;try{SV=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -89,8 +89,9 @@ function poseDraw(g,k,S,a,dy,sc){const im=SIMG[k];if(!im||a<=0)return;const h=S*
  const k=(u<.25&&AV.prev)?AV.prev:AV.cur,br=1+Math.sin(t*2.4)*.015;g.save();g.translate(74,148);g.scale(sx*br,sy*br);g.translate(-74,-148);poseDraw(g,k,148,1,dy,1);g.restore()}requestAnimationFrame(avLoop)})();
 function findMove(){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p||p.sp)continue;for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(!inB(r2,c2)||!grid[r2][c2]||grid[r2][c2].sp||locked(r,c)||locked(r2,c2))continue;swapRaw(r,c,r2,c2);const ok=findGroups().length>0;swapRaw(r,c,r2,c2);if(ok)return [r,c,r2,c2]}}return null}
 
-function loadArt(){const keys=['p5','p6','p7','ice1','ice2','chain','vase','vase2','marble','p0','p1','p2','p3','p4','rh','bomb','light','box1','box2','sultan','sultan_sad','sultan_win'];let n=0;
+function loadArt(){const keys=['t_carpet','p5','p6','p7','ice1','ice2','chain','vase','vase2','marble','p0','p1','p2','p3','p4','rh','bomb','light','box1','box2','sultan','sultan_sad','sultan_win'];let n=0;
  keys.forEach(k=>{const im=new Image();im.onload=()=>{SIMG[k]=im;
+  if(k==='t_carpet'){const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,20,20,216,216);SPRITE.carpet=c}
   if(/^(p\d|rh|bomb|light|box\d|ice\d|chain|vase2?|marble)$/.test(k)){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const pad=/^(box|ice|marble|vase|chain)/.test(k)?0:(k==='light'?6:14);g.drawImage(im,pad,pad,256-2*pad,256-2*pad);SPRITE[k]=c;
    if(k==='rh'){const v=document.createElement('canvas');v.width=v.height=256;const q=v.getContext('2d');q.translate(128,128);q.rotate(-Math.PI/2);q.drawImage(c,-128,-128);SPRITE.rv=v}}
   if(++n===keys.length)artReady()};im.onerror=()=>{if(++n===keys.length)artReady()};im.src='img/'+k+'.png?v=2'})}
@@ -126,9 +127,17 @@ const MASKS=[null,
  ['x..xx..x','........','........','........','........','x......x','xx....xx','xxx..xxx','xxxxxxxx'],
  ['........','........','x......x','xx....xx','xx....xx','xx....xx','x......x','........','........'],
  ['........','........','........','.x....x.','.x....x.','.x....x.','........','........','........'],
- ['x.x..x.x','........','........','........','........','........','........','........','x.x..x.x']];
+ ['x.x..x.x','........','........','........','........','........','........','........','x.x..x.x'],
+ ['xx....xx','xx....xx','........','........','........','........','........','xx....xx','xx....xx'],
+ ['x......x','.x....x.','........','........','...xx...','........','........','.x....x.','x......x'],
+ ['........','.xx..xx.','.xx..xx.','........','........','........','.xx..xx.','.xx..xx.','........'],
+ ['xxx..xxx','xx....xx','x......x','........','........','........','........','........','........'],
+ ['........','........','........','........','........','x......x','xx....xx','xxx..xxx','xxx..xxx'],
+ ['...xx...','..x..x..','........','........','x......x','........','........','..x..x..','...xx...'],
+ ['x......x','x......x','........','...xx...','...xx...','........','........','x......x','x......x'],
+ ['.x.x.x.x','........','........','........','........','........','........','........','x.x.x.x.']];
 function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Math.floor(x)};
- const mask=n<5?null:MASKS[(n*5)%MASKS.length];const hole=(R,C)=>!!(mask&&mask[R][C]==='x');
+ const mask=n<5?null:MASKS[(n*7+Math.floor(n/16))%MASKS.length];const hole=(R,C)=>!!(mask&&mask[R][C]==='x');
  const occ=new Set();const free=(R,C)=>inB(R,C)&&!hole(R,C)&&!occ.has(R*COLS+C);const take=(R,C)=>occ.add(R*COLS+C);
  let pal=[0,1,2,3,4];if(n>=6){const sh=[0,1,2,3,4,5,6,7].map((k,i)=>[r(20+i),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);pal=sh.slice(0,5);if(n%4===0&&!pal.includes(5))pal[4]=5;if(n%4===2&&!pal.includes(6))pal[3]=6}
  const boxes=[],ices=[],chains=[],vases=[];const g=[];
@@ -140,7 +149,8 @@ function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Ma
  const obst=[boxes.length&&{t:'box',n:boxes.length},ices.length&&{t:'ice',n:ices.length},chains.length&&{t:'chain',n:chains.length},vases.length&&{t:'vase',n:vases.length}].filter(Boolean);
  const ncol=Math.max(0,Math.min(n<5?1:2,3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*5)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%5];used.add(k);g.push({k,n:(obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6)})}
  g.push(...obst.slice(0,3));if(!g.length)g.push({k:pal[0],n:20});
- return{moves:clamp(28-Math.floor(n/3),18,28)+obst.length*3,goals:g,boxes,ices,chains,vases,pal,mask}}
+ const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;if(hard)g.forEach(x=>x.n=Math.round(x.n*(hard===2?1.35:1.18)));
+ return{moves:clamp(28-Math.floor(n/3),18,28)+obst.length*3-(hard?2:0),goals:g,boxes,ices,chains,vases,pal,mask,hard}}
 
 
 // ---------- board state
@@ -160,7 +170,7 @@ function startLevel(n){setTimeout(()=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS
  if(lvl.mask)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(lvl.mask[r][c]==='x')box[r][c]=HOLE;
  for(const [r,c,hp] of lvl.boxes)box[r][c]=hp;for(const [r,c] of lvl.vases){box[r][c]=2;vas[r][c]=1}for(const [r,c,hp] of lvl.ices)ice[r][c]=hp;for(const [r,c] of lvl.chains)chn[r][c]=1;
  do{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(box[r][c]){grid[r][c]=null;continue}let k;do{k=randK()}while((c>=2&&grid[r][c-1]&&grid[r][c-2]&&grid[r][c-1].k===k&&grid[r][c-2].k===k)||(r>=2&&grid[r-1][c]&&grid[r-2][c]&&grid[r-1][c].k===k&&grid[r-2][c].k===k));const p=P(k);p.x=c;p.y=r-ROWS-1-rnd();grid[r][c]=p}}while(!hasMove());
- $('lvlTag').textContent='Bölüm '+n;show('game');layout();setTimeout(()=>tutStart(n),1500);hudGoals();setMoves();$('bHammer').textContent=SV.hammer;$('bShuffle').textContent=SV.shuffle}
+ $('lvlTag').textContent='Bölüm '+n+(lvl.hard===2?' · Süper Zor':lvl.hard?' · Zor':'');show('game');layout();lvlBanner(n);setTimeout(()=>tutStart(n),1500);hudGoals();setMoves();$('bHammer').textContent=SV.hammer;$('bShuffle').textContent=SV.shuffle}
 function setMoves(){$('moves').textContent=moves;if(moves===3&&!over)mood('sultan_sad',1800);$('movesBox').classList.toggle('low',moves<=5)}
 function goalSpr(g){return g.t?(SPRITE[{box:'box1',vase:'vase',ice:'ice1',chain:'chain'}[g.t]]||SPRITE.box1):SPRITE['p'+g.k]}
 function hudGoals(){const el=$('goals');el.innerHTML='<span class="lb">Hedef</span>'+goals.map((g,i)=>`<div class="goal ${g.left<=0?'ok':''}"><canvas id="gI${i}" width="72" height="72"></canvas><span>${g.left<=0?'✔':g.left}</span></div>`).join('');
@@ -173,8 +183,9 @@ function findGroups(){const mark=[];for(let r=0;r<ROWS;r++)mark.push(Array(COLS)
  // merge runs sharing cells
  const groups=[];for(const run of runs){const cells=[];for(let i=0;i<run.len;i++)cells.push(run.h?[run.r,run.c+i]:[run.r+i,run.c]);
   let g=groups.find(G=>G.k===run.k&&G.cells.some(([a,b])=>cells.some(([x,y])=>a===x&&b===y)));if(!g){g={k:run.k,cells:[],runs:[]};groups.push(g)}g.runs.push(run);for(const cc of cells)if(!g.cells.some(([a,b])=>a===cc[0]&&b===cc[1]))g.cells.push(cc)}
+ for(let r=0;r<ROWS-1;r++)for(let c=0;c<COLS-1;c++){const a=grid[r][c];if(!a||a.k<0||a.die)continue;const sq=[[r,c],[r,c+1],[r+1,c],[r+1,c+1]];if(!sq.every(([y,x])=>grid[y][x]&&!grid[y][x].die&&grid[y][x].k===a.k))continue;let g=groups.find(G=>G.k===a.k&&G.cells.some(([y,x])=>sq.some(([yy,xx])=>yy===y&&xx===x)));if(!g){g={k:a.k,cells:[],runs:[]};groups.push(g)}g.sq=1;for(const cc of sq)if(!g.cells.some(([y,x])=>y===cc[0]&&x===cc[1]))g.cells.push(cc)}
  return groups}
-function specialFor(g){const maxLen=Math.max(...g.runs.map(r=>r.len));if(maxLen>=5)return'light';if(g.runs.some(r=>r.h)&&g.runs.some(r=>!r.h))return'bomb';if(maxLen===4){const r=g.runs.find(r=>r.len===4);return r.h?'rv':'rh'}return null}
+function specialFor(g){const maxLen=g.runs.length?Math.max(...g.runs.map(r=>r.len)):0;if(g.sq&&maxLen<4)return'carpet';if(maxLen>=5)return'light';if(g.runs.some(r=>r.h)&&g.runs.some(r=>!r.h))return'bomb';if(maxLen===4){const r=g.runs.find(r=>r.len===4);return r.h?'rv':'rh'}return null}
 function hasMove(){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p)continue;if(p.sp&&!locked(r,c))return true;for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(!inB(r2,c2)||!grid[r2][c2]||locked(r,c)||locked(r2,c2))continue;swapRaw(r,c,r2,c2);const ok=findGroups().length>0;swapRaw(r,c,r2,c2);if(ok)return true}}return false}
 function swapRaw(r,c,r2,c2){const t=grid[r][c];grid[r][c]=grid[r2][c2];grid[r2][c2]=t}
 
@@ -192,11 +203,18 @@ async function clearCells(list,fromMatch){// list of [r,c]
   if(p.sp)for(const cc of blastCells(r,c,p.sp,p.tk))q.push(cc)}
  SND.pop();await sleep(170);
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&grid[r][c].die)grid[r][c]=null}
+const carpets=[];
+function carpetTarget(r0,c0){const want=new Set(goals.filter(g=>g.left>0).map(g=>g.t||('k'+g.k)));const C=[];
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(Math.abs(r-r0)+Math.abs(c-c0)<=1)continue;const b=box[r][c];
+  if(b&&b!==HOLE&&(want.has(vas[r][c]?'vase':'box')))C.push([r,c,3]);else if(ice[r][c]>0&&want.has('ice'))C.push([r,c,3]);else if(chn[r][c]>0&&want.has('chain'))C.push([r,c,3]);else{const p=grid[r][c];if(p&&!p.die&&p.k>=0&&want.has('k'+p.k))C.push([r,c,1])}}
+ if(!C.length){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&!grid[r][c].die&&Math.abs(r-r0)+Math.abs(c-c0)>1)C.push([r,c,1])}
+ if(!C.length)return null;const best=Math.max(...C.map(x=>x[2]));const L=C.filter(x=>x[2]===best);const t=L[(rnd()*L.length)|0];return[t[0],t[1]]}
 function blastCells(r,c,sp,tk){const out=[];
  if(sp==='rh'){for(let i=0;i<COLS;i++)out.push([r,i]);beams.push({r,c,h:1,t:0});rockets.push({x:c,y:r,dx:1,dy:0,t:0},{x:c,y:r,dx:-1,dy:0,t:0});SND.rocket()}
  else if(sp==='rv'){for(let i=0;i<ROWS;i++)out.push([i,c]);beams.push({r,c,h:0,t:0});rockets.push({x:c,y:r,dx:0,dy:1,t:0},{x:c,y:r,dx:0,dy:-1,t:0});SND.rocket()}
  else if(sp==='bomb'){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(inB(r+i,c+j))out.push([r+i,c+j]);SND.boom();shake=12;boomFx(c,r,2.6)}
  else if(sp==='bomb3'){for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(inB(r+i,c+j))out.push([r+i,c+j]);SND.boom();shake=18;boomFx(c,r,3.8)}
+ else if(sp==='carpet'){for(const [dr,dc] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])if(inB(r+dr,c+dc))out.push([r+dr,c+dc]);const t=carpetTarget(r,c);if(t){out.push(t);carpets.push({x0:c,y0:r,x1:t[1],y1:t[0],t:0})}SND.rocket()}
  else if(sp==='cross'){for(let i=0;i<COLS;i++)out.push([r,i]);for(let i=0;i<ROWS;i++)out.push([i,c]);beams.push({r,c,h:1,t:0},{r,c,h:0,t:0})}
  else if(sp==='cross3'){for(let d=-1;d<=1;d++){for(let i=0;i<COLS;i++)if(inB(r+d,i))out.push([r+d,i]);for(let i=0;i<ROWS;i++)if(inB(i,c+d))out.push([i,c+d]);beams.push({r:r+d,c,h:1,t:0},{r,c:c+d,h:0,t:0})}}
  else if(sp==='light'){SND.zap();const k=tk!=null?tk:mostColor();for(let i=0;i<ROWS;i++)for(let j=0;j<COLS;j++){const q=grid[i][j];if(q&&q.k===k&&!q.die){out.push([i,j]);zaps.push({c0:c,r0:r,c1:j,r1:i,t:0});bfx('fx_bolt',(j+.5)*CS,(i+.5)*CS,{dur:.5,s0:CS*.8,s1:CS*1.3,rot:0});bfx('fx_ring',(j+.5)*CS,(i+.5)*CS,{dur:.45,s0:CS*.2,s1:CS*1.2})}}}
@@ -233,7 +251,8 @@ async function resolve(swapA,swapB){combo=0;
   if(combo>=2){SND.combo();flash=Math.max(flash,.25);bfx('fx_rays',BW/2,BH/2,{dur:1,s0:BW*.3,s1:BW*1.3,vr:1,a0:.6})}if(combo>=2)toast(['Güzel!','Harika!','Muhteşem!','Maşallah!','Efsane!'][Math.min(4,combo-2)]);
   await gravity();swapA=swapB=null}
  hudGoals();
- if(goals.every(g=>g.left<=0)){await sleep(300);return win()}
+ if(window.BONUS)return;
+ if(goals.every(g=>g.left<=0)){await sleep(300);return sultanBonus()}
  if(moves<=0){await sleep(300);return lose()}
  if(!hasMove()){toast('Karıştırılıyor…');await sleep(500);shuffleBoard()}}
 function shuffleBoard(){const ps=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&!locked(r,c))ps.push(grid[r][c]);let tries=0;
@@ -307,6 +326,7 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);la
 
   if(!busy&&rnd()<dt*2.2){const r=(rnd()*ROWS)|0,c=(rnd()*COLS)|0;const q=grid[r][c];if(q&&!q.die)q.jig=1}
   for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.t+=dt;if(q.t>1.1){pops.splice(i,1);continue}const e=q.t<.18?q.t/.18:1,sc=q.t<.18?.4+1.1*e*(1.2-.2*e):1;cx.save();cx.translate(q.x,q.y-q.t*CS*.9);cx.scale(sc,sc);cx.globalAlpha=q.t>.75?(1.1-q.t)/.35:1;cx.font='800 '+Math.round(CS*.48)+'px Barlow, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=CS*.12;cx.strokeStyle='rgba(40,10,30,.85)';cx.strokeText(q.s,0,0);cx.fillStyle=q.col;cx.fillText(q.s,0,0);cx.restore();cx.globalAlpha=1}
+  for(let i=carpets.length-1;i>=0;i--){const k=carpets[i];k.t+=dt*1.6;if(k.t>1){bfx('fx_ring',(k.x1+.5)*CS,(k.y1+.5)*CS,{dur:.45,s0:CS*.3,s1:CS*1.8});carpets.splice(i,1);continue}const e=k.t*k.t*(3-2*k.t),x=(k.x0+(k.x1-k.x0)*e+.5)*CS,y=(k.y0+(k.y1-k.y0)*e+.5)*CS-Math.sin(k.t*Math.PI)*CS*1.6,im=SPRITE.carpet;if(im){cx.save();cx.translate(x,y);cx.rotate(Math.sin(k.t*12)*.25);const z=CS*(1.1+Math.sin(k.t*Math.PI)*.5);cx.drawImage(im,-z/2,-z/2,z,z);cx.restore()}if(rnd()<.6)parts.push({x,y,vx:(rnd()-.5)*CS*2,vy:(rnd()-.5)*CS*2,l:.6,col:'#ffd24a',s:2+rnd()*CS*.08,star:1})}
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];if(f.delay>0){f.delay-=dt;continue}f.t+=dt/f.dur;if(f.t>=1){fxs.splice(i,1);continue}const im=FXI[f.k];if(!im)continue;const e=1-Math.pow(1-f.t,3),sz=f.s0+(f.s1-f.s0)*e;f.rot+=f.vr*dt;
    cx.globalAlpha=f.a0*(f.t<.15?f.t/.15:1-(f.t-.15)/.85);if(f.add)cx.globalCompositeOperation='lighter';cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);const ar=im.naturalHeight/im.naturalWidth;cx.drawImage(im,-sz/2,-sz*ar/2,sz,sz*ar);cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
   if(!busy&&!over&&now-lastAct>6000){if(!hintMv)hintMv=findMove()}else if(busy||now-lastAct<6000)hintMv=null;
@@ -325,10 +345,10 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1100)}
 function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 window.closeModal=()=>$('modal').classList.remove('on');
-function win(){over=true;mood('sultan_win',4000);SND.win();const st=moves>=6?3:moves>=2?2:1;const coins=20+moves*5;SV.lvl++;SV.stars++;SV.coins+=coins;save();
+function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const st=mv>=6?3:mv>=2?2:1;const coins=20+mv*5;SV.lvl++;SV.stars++;SV.coins+=coins;save();
  confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();startLevel(SV.lvl)">Sonraki Bölüm</button>`)}
-function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">▶ Reklam izle +5 hamle</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
-window.extraMoves=()=>{toast('▶ Reklam…');setTimeout(()=>{moves+=5;over=false;setMoves()},1200)};
+function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 60 🪙</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
+window.extraMoves=()=>{if(SV.coins<60){toast('Altın yetmiyor');setTimeout(()=>lose(),900);return}SV.coins-=60;save();moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()};
 window.startLevel=startLevel;window.goHome=goHome;
 const TASKS=[{id:'fountain',i:'⛲',n:'Avludaki çeşmeyi onar',c:1},{id:'carpet',i:'🧶',n:'Taht odasına halı ser',c:2},{id:'lamps',i:'🪔',n:'Kandilleri yak',c:2},{id:'tiles',i:'🟦',n:'İznik çinilerini yenile',c:3},{id:'garden',i:'🌷',n:'Lale bahçesini ek',c:3},{id:'throne',i:'👑',n:'Altın tahtı cilala',c:4},{id:'dome',i:'🕌',n:'Kubbeyi altınla kapla',c:5}];
 function goHome(){show('home');$('hStars').textContent=SV.stars;$('hCoins').textContent=SV.coins;$('play').textContent='Bölüm '+SV.lvl;
@@ -383,6 +403,21 @@ function tutStart(n){SV.seen=SV.seen||{};if(over)return;
 function tutDone(){TUT.mv=null;const h=$('tutHand');if(h)h.style.display='none';SV.seen=SV.seen||{};SV.seen.t1=1;save();setTimeout(()=>bubble('Harika! 🎉 Üstteki <b>hedefleri</b> hamlelerin bitmeden topla!',4200),900)}
 // ---- bölüme göre değişen arka planlar (yumuşak geçiş)
 const BGS=['bg_a','bg_b','bg_c','bg_d'];BGS.forEach(k=>{const i=new Image();i.src='img/'+k+'.jpg'});
-function setBg(n){const k=BGS[(Math.max(1,n)-1)%BGS.length],L=$('bgL');if(!L||L.dataset.k===k)return;L.dataset.k=k;const d=document.createElement('div');d.className='bgImg2';d.style.backgroundImage='url(img/'+k+'.jpg)';L.insertBefore(d,L.querySelector('.lg'));requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>{[...L.querySelectorAll('.bgImg2')].forEach(x=>{if(x!==d)x.remove()});const b=$('bgImg');if(b)b.style.opacity=0},1300)}
-(function(){const sl=startLevel;window.startLevel=startLevel=function(n){setBg(n);return sl.apply(this,arguments)};const gh=goHome;window.goHome=goHome=function(){const r=gh.apply(this,arguments);setBg(SV.lvl);return r}})();
-setBg(SV.lvl);
+function setBg(n){const k=n===0?'bg':BGS[(Math.max(1,n)-1)%BGS.length],L=$('bgL');if(!L||L.dataset.k===k)return;L.dataset.k=k;const d=document.createElement('div');d.className='bgImg2';d.style.backgroundImage='url(img/'+k+'.jpg)';L.insertBefore(d,L.querySelector('.lg'));requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>{[...L.querySelectorAll('.bgImg2')].forEach(x=>{if(x!==d)x.remove()});const b=$('bgImg');if(b)b.style.opacity=0},1300)}
+(function(){const sl=startLevel;window.startLevel=startLevel=function(n){setBg(n);return sl.apply(this,arguments)};const gh=goHome;window.goHome=goHome=function(){const r=gh.apply(this,arguments);setBg(0);return r}})();
+setBg(0);
+// ---- bölüm afişi
+function lvlBanner(n){let b=$('lvlBan');if(!b){b=document.createElement('div');b.id='lvlBan';document.body.appendChild(b)}
+ const hard=lvl.hard===2?'<div class="hd s">SÜPER ZOR</div>':lvl.hard?'<div class="hd">ZOR BÖLÜM</div>':'';
+ b.innerHTML=hard+'<div class="t">Bölüm '+n+'</div><div class="g">'+goals.map((g,i)=>'<span><canvas id="bg'+i+'" width="72" height="72"></canvas><b>'+g.n+'</b></span>').join('')+'</div>';
+ goals.forEach((g,i)=>{const sp=goalSpr(g);if(sp)$('bg'+i).getContext('2d').drawImage(sp,4,4,64,64)});
+ b.classList.remove('on','out');void b.offsetWidth;b.classList.add('on');if(lvl.hard)SND.boom&&setTimeout(()=>drum(.35),200);else SND.special&&SND.special();clearTimeout(lvlBanner.t);lvlBanner.t=setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.classList.remove('on','out'),500)},1700)}
+// ---- Sultan Bonusu: kalan hamleler havai fişeğe dönüşür
+async function sultanBonus(){if(moves<=0)return win();window.LASTM=moves;window.BONUS=1;busy=true;toast('Sultan Bonusu!');SND.combo();mood('sultan_win',3000);await sleep(700);
+ let n=Math.min(moves,12);const kinds=['rh','rv','bomb','rh','rv'];
+ while(n-->0&&moves>0){moves--;setMoves();const C=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&!p.sp&&!p.die&&!locked(r,c))C.push([r,c])}if(!C.length)break;const [r,c]=C[(rnd()*C.length)|0];const p=grid[r][c];p.sp=kinds[(rnd()*kinds.length)|0];p.pop=1;bfx('fx_spark',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.4,s1:CS*1.8,vr:5});SND.special();SV.coins+=5;await sleep(160)}
+ await sleep(300);const sp=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&p.sp&&!p.die)sp.push([r,c])}
+ for(const s of sp){if(grid[s[0]][s[1]]&&grid[s[0]][s[1]].sp){await clearCells([s]);await gravity()}}
+ await resolve();window.BONUS=0;busy=false;win()}
+// ---- hedef tamamlandı efekti
+(function(){const gt=goalTick;goalTick=function(kind,c,r){const before=goals.map(g=>g.left);gt.apply(this,arguments);goals.forEach((g,i)=>{if(before[i]>0&&g.left<=0){setTimeout(()=>{const el=$('gI'+i);if(!el)return;const b=el.getBoundingClientRect();const d=document.createElement('div');d.className='goalDone';d.style.left=(b.left+b.width/2)+'px';d.style.top=(b.top+b.height/2)+'px';d.innerHTML='<img src="img/i_check.png">';document.body.appendChild(d);setTimeout(()=>d.remove(),1200);SND.combo()},650)}})}})();
