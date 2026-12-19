@@ -350,8 +350,8 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1100)}
 function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 window.closeModal=()=>$('modal').classList.remove('on');
-function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const th=starTh();const st=SCORE>=th[2]?3:SCORE>=th[1]?2:1;const coins=20+mv*5;SV.lvl++;SV.stars++;SV.coins+=coins;save();
- confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();startLevel(SV.lvl)">Sonraki Bölüm</button>`)}
+function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const th=starTh();const st=SCORE>=th[2]?3:SCORE>=th[1]?2:1;const coins=20+mv*5;const RW=lvlRewards(SV.lvl,st);SV.lvl++;SV.stars++;SV.coins+=coins;save();
+ confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p>${RW}<button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();startLevel(SV.lvl)">Sonraki Bölüm</button>`)}
 function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 60 🪙</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
 window.extraMoves=()=>{if(SV.coins<60){toast('Altın yetmiyor');setTimeout(()=>lose(),900);return}SV.coins-=60;save();moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()};
 window.startLevel=startLevel;window.goHome=goHome;
@@ -360,7 +360,7 @@ const TASKS=[{id:'fountain',n:'Avludaki çeşmeyi onar',c:1},{id:'carpet',n:'Tah
 function goHome(){show('home');$('hStars').textContent=SV.stars;$('hCoins').textContent=SV.coins;$('play').textContent='Bölüm '+SV.lvl;
  $('tasks').innerHTML=TASKS.map(t=>{const d=SV.tasks[t.id];return `<div class="task ${d?'done':''}"><img class="ti" src="img/t_${t.img||t.id}.png"><span class="tn">${t.n}</span>${d?'<img class="tk" src="img/i_check.png">':`<button data-t="${t.id}" ${SV.stars<t.c?'disabled':''}>${SV.stars<t.c?'<img src="img/i_lock.png">':''}${t.c} <img src="img/i_star.png"></button>`}</div>`}).join('');
  const g=$('sultan').getContext('2d');g.clearRect(0,0,520,520);drawSultan(g,520)}
-$('tasks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const t=TASKS.find(x=>x.id===b.dataset.t);if(SV.stars<t.c)return;SV.stars-=t.c;SV.tasks[t.id]=1;save();SND.win();toast('Tamamlandı!');goHome()});
+$('tasks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const t=TASKS.find(x=>x.id===b.dataset.t);if(SV.stars<t.c)return;SV.stars-=t.c;SV.tasks[t.id]=1;const g=giveBoost(1+(t.c>=8?1:0));save();SND.win();goHome();modal(`<h2>Görev Tamamlandı!</h2><p>${t.n}</p><p>Sultan'ın hediyesi:</p>${rwHtml(g)}<button onclick="closeModal()">Teşekkürler</button>`)});
 $('play').onclick=()=>{SND.click();startLevel(SV.lvl)};
 
 buildSprites();loadArt();
@@ -465,3 +465,19 @@ function scoreUI(bump){const el=$('scoreRow');if(!el)return;const th=starTh(),ma
  [1,2,3].forEach(i=>{const s=$('st'+i);if(!s)return;const need=i===1?th[2]*.28:th[i-1];s.style.left=Math.min(97,need/max*100)+'%';const on=SCORE>=need&&(i>1||SCORE>0);if(on&&!s.classList.contains('on')){s.classList.add('on');if(bump){SND.special&&SND.special();const b=s.getBoundingClientRect();for(let k=0;k<1;k++){const d=document.createElement('div');d.className='goalDone';d.style.left=(b.left+b.width/2)+'px';d.style.top=(b.top+b.height/2)+'px';d.innerHTML='<img src="img/i_star.png">';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}}}if(!on)s.classList.remove('on')});
  if(bump){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
 let VT=0;function voice(k,force){const t=performance.now();if(!force&&t-VT<1400)return;VT=t;sfx(k,1.25)}
+// ---- ödül sistemi
+const BKEYS=['hammer','dagger','cannon','shuffle'];
+function giveBoost(n,only){const g={};for(let i=0;i<n;i++){const k=(only||BKEYS)[Math.floor(Math.random()*(only||BKEYS).length)];SV[k]=(SV[k]||0)+1;g[k]=(g[k]||0)+1}return g}
+function rwHtml(g,coins){return '<div class="rw">'+Object.entries(g).map(([k,v])=>`<span><img src="img/i_${k}.png">+${v}</span>`).join('')+(coins?`<span><img src="img/i_coin.png">+${coins}</span>`:'')+'</div>'}
+function lvlRewards(n,st){let h='';
+ if(n%5===0){h+='<p class="rwt">🎁 '+n+'. bölüm hediyesi</p>'+rwHtml(giveBoost(1))}
+ if(lvl&&lvl.hard){h+='<p class="rwt">⚔️ Zor bölüm ödülü</p>'+rwHtml(giveBoost(1,['dagger','cannon']))}
+ SV.chest=(SV.chest||0)+st;
+ if(SV.chest>=20){SV.chest-=20;SV.coins+=100;h+='<p class="rwt">💎 Yıldız sandığı açıldı!</p>'+rwHtml(giveBoost(2),100)}
+ h+=`<div class="chestBar"><img src="img/i_chest.png"><div><i style="width:${SV.chest/20*100}%"></i></div><b>${SV.chest}/20</b></div>`;
+ boostUI();return h}
+function daily(){const d=new Date().toDateString();if(SV.day===d)return;const y=new Date(Date.now()-864e5).toDateString();SV.streak=SV.day===y?((SV.streak||0)%7)+1:1;SV.day=d;
+ const n=SV.streak===7?3:1;const g=giveBoost(n);const c=SV.streak*10;SV.coins+=c;save();boostUI();
+ setTimeout(()=>{modal(`<img class="msul" src="img/sultan_win.png"><h2>Günlük Hediye</h2><div class="days">${[1,2,3,4,5,6,7].map(i=>`<span class="${i<=SV.streak?'on':''}">${i}</span>`).join('')}</div><p>${SV.streak}. gün${SV.streak===7?' · BÜYÜK HEDİYE!':''}</p>${rwHtml(g,c)}<button onclick="closeModal();goHome()">Al</button>`);SND.special()},900)}
+setTimeout(daily,1200);
+window.SMW=()=>win();
