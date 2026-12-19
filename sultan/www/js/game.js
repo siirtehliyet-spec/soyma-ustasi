@@ -36,7 +36,7 @@ const SND={
  lose:()=>{[9,7,5,4,1,0].forEach((k,i)=>setTimeout(()=>pluck(HZ[k],.35,1.2),i*190))}};
 
 // ---------- art (procedural 3D-shaded; Gemini art can replace SPRITE entries later)
-const COLORS=['#ff3b3b','#2f7bff','#ffc21a','#2fcf5a','#a24dff','#ff9a2a','#ff6fb0','#f4f0ff'];
+const COLORS=['#ff3b3b','#2f7bff','#ffc21a','#2fcf5a','#a24dff','#ff9a2a','#ff6fb0','#f4f0ff'];const KG='RBYGPOKWKYROWBROOORGGBYPRWYRBWPGRYOWOBORYBGO';const GC={R:'#ff3b3b',B:'#2f7bff',Y:'#ffc21a',G:'#2fcf5a',P:'#a24dff',O:'#ff9a2a',K:'#ff6fb0',W:'#f4f0ff'};for(let i=8;i<44;i++)COLORS[i]=GC[KG[i]];
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const SPRITE={},SZ=160;
 function makeSprite(key,draw){const c=document.createElement('canvas');c.width=c.height=SZ;const g=c.getContext('2d');g.translate(SZ/2,SZ/2);g.scale(SZ/128,SZ/128);draw(g);SPRITE[key]=c}
@@ -89,10 +89,10 @@ function poseDraw(g,k,S,a,dy,sc){const im=SIMG[k];if(!im||a<=0)return;const ar=i
  const k=(u<.25&&AV.prev)?AV.prev:AV.cur,br=1+Math.sin(t*2.4)*.015;g.save();g.translate(74,148);g.scale(sx*br,sy*br);g.translate(-74,-148);poseDraw(g,k,148,1,dy,1);g.restore()}requestAnimationFrame(avLoop)})();
 function findMove(){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p||p.sp)continue;for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(!inB(r2,c2)||!grid[r2][c2]||grid[r2][c2].sp||locked(r,c)||locked(r2,c2))continue;swapRaw(r,c,r2,c2);const ok=findGroups().length>0;swapRaw(r,c,r2,c2);if(ok)return [r,c,r2,c2]}}return null}
 
-function loadArt(){const keys=['t_carpet','p5','p6','p7','ice1','ice2','chain','vase','vase2','marble','p0','p1','p2','p3','p4','rh','bomb','light','box1','box2','sultan','sultan_sad','sultan_win'];let n=0;
+function loadArt(){const keys=['t_carpet','p5','p6','p7','ice1','ice2','chain','vase','vase2','marble','p0','p1','p2','p3','p4',...Array.from({length:36},(_,i)=>'p'+(i+8)),'rh','bomb','light','box1','box2','sultan','sultan_sad','sultan_win'];let n=0;
  keys.forEach(k=>{const im=new Image();im.onload=()=>{SIMG[k]=im;if(k==='sultan')$('sultan').classList.add('ok');
   if(k==='t_carpet'){const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,20,20,216,216);SPRITE.carpet=c}
-  if(/^(p\d|rh|bomb|light|box\d|ice\d|chain|vase2?|marble)$/.test(k)){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const pad=/^(box|ice|marble|vase|chain)/.test(k)?0:(k==='light'?6:14);g.drawImage(im,pad,pad,256-2*pad,256-2*pad);SPRITE[k]=c;
+  if(/^(p\d+|rh|bomb|light|box\d|ice\d|chain|vase2?|marble)$/.test(k)){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const pad=/^(box|ice|marble|vase|chain)/.test(k)?0:(k==='light'?6:14);g.drawImage(im,pad,pad,256-2*pad,256-2*pad);SPRITE[k]=c;
    if(k==='rh'){const v=document.createElement('canvas');v.width=v.height=256;const q=v.getContext('2d');q.translate(128,128);q.rotate(-Math.PI/2);q.drawImage(c,-128,-128);SPRITE.rv=v}}
   if(++n===keys.length)artReady()};im.onerror=()=>{if(++n===keys.length)artReady()};im.src='img/'+k+'.png?v=2'})}
 function artReady(){$('sultan').classList.add('ok');const a=$('avatar').getContext('2d');a.clearRect(0,0,148,148);a.fillStyle='#2a6fb4';a.fillRect(0,0,148,148);drawSultan(a,148);if(typeof goals!=='undefined'&&goals&&goals.length)try{goals.forEach((g,i)=>{const c=$('gI'+i).getContext('2d');c.clearRect(0,0,72,72);{const sp=goalSpr(g);if(sp)c.drawImage(sp,4,4,64,64)}})}catch(e){}}
@@ -139,7 +139,7 @@ const MASKS=[null,
 function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Math.floor(x)};
  const mask=n<5?null:MASKS[(n*7+Math.floor(n/16))%MASKS.length];const hole=(R,C)=>!!(mask&&mask[R][C]==='x');
  const occ=new Set();const free=(R,C)=>inB(R,C)&&!hole(R,C)&&!occ.has(R*COLS+C);const take=(R,C)=>occ.add(R*COLS+C);
- let pal=[0,1,2,3,4];if(n>=6){const sh=[0,1,2,3,4,5,6,7].map((k,i)=>[r(20+i),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);pal=sh.slice(0,5);if(n%4===0&&!pal.includes(5))pal[4]=5;if(n%4===2&&!pal.includes(6))pal[3]=6}
+ let pal=realmPal(n,r);
  const boxes=[],ices=[],chains=[],vases=[];const g=[];
  const TH=[['box'],['ice'],['chain','box'],['vase'],['ice','vase'],['color'],['box','ice'],['chain'],['vase','box'],['ice','chain'],['marble','box'],['color','ice']];const th=n<8?null:TH[(n*5+Math.floor(n/12))%TH.length];const want=k=>!th||th.includes(k);
  const heavy=(n>=4&&(n%3===1||n>=11)&&want('ice'))+(n>=7&&n%2===1&&want('chain'))+(n>=9&&n%3!==1&&want('vase'));if(n>=3&&(want('box')||want('marble'))){const rowsB=n<12||heavy>=2?1:2;for(let i=0;i<rowsB;i++){let row=ROWS-1-i;while(row>0&&[...Array(COLS).keys()].every(c=>hole(row,c)))row--;for(let c=0;c<COLS;c++)if(((n%2&&heavy<2)||c%2===i%2)&&free(row,c)){const hp=(th&&th.includes('marble')&&i===0)?3:n>=12&&i===0&&n%3===0?3:n>=10&&i===0?2:1;boxes.push([row,c,hp]);take(row,c)}}}
@@ -148,10 +148,10 @@ function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Ma
  if(n>=7&&(n%2===1||th)&&want('chain')){const cnt=Math.min(heavy>=2?5:8,3+Math.floor(n/6));let k=0,t=0;while(k<cnt&&t<300){t++;const R=1+Math.floor(r(40+t)*(ROWS-3)),C=Math.floor(r(80+t)*COLS);if(free(R,C)){chains.push([R,C]);take(R,C);k++}}}
  if(n>=9&&(n%3!==1||th)&&want('vase')){const cnt=Math.min(heavy>=2?4:6,2+Math.floor(n/8));let k=0,t=0;while(k<cnt&&t<300){t++;const R=2+Math.floor(r(140+t)*(ROWS-4)),C=Math.floor(r(180+t)*COLS);if(free(R,C)){vases.push([R,C]);take(R,C);k++}}}
  const obst=[boxes.length&&{t:'box',n:boxes.length},ices.length&&{t:'ice',n:ices.length},chains.length&&{t:'chain',n:chains.length},vases.length&&{t:'vase',n:vases.length}].filter(Boolean);
- const ncol=Math.max(0,Math.min(n<5?1:(th&&th.includes('color')?3:2),3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*5)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%5];used.add(k);g.push({k,n:Math.min(obst.length?30:45,(obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6))})}
+ const ncol=Math.max(0,Math.min(n<5?1:(th&&th.includes('color')?3:2),3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*pal.length)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%pal.length];used.add(k);g.push({k,n:Math.min(obst.length?30:45,(obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6))})}
  g.push(...obst.slice(0,3));if(!g.length)g.push({k:pal[0],n:20});
- const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;if(hard)g.forEach(x=>x.n=Math.round(x.n*(hard===2?1.35:1.18)));
- return{moves:clamp(30-Math.floor(n/4),22,30)+obst.length*3-(hard?2:0)+(n>=20?2:0)+(n>=40?2:0),goals:g,boxes,ices,chains,vases,pal,mask,hard}}
+ const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;const ease=n>10&&n%10===1;const RG=1+Math.min(.45,Math.floor((n-1)/20)*.07);g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*RG)});if(hard)g.forEach(x=>x.n=Math.round(x.n*(hard===2?1.35:1.18)));if(ease)g.forEach(x=>x.n=Math.round(x.n*.85));
+ return{moves:clamp(30-Math.floor(n/4),22,30)+obst.length*3-(hard?2:0)+(n>=20?2:0)+(n>=40?2:0)+(ease?3:0),ease,goals:g,boxes,ices,chains,vases,pal,mask,hard}}
 
 
 // ---------- board state
@@ -484,6 +484,7 @@ function giveBoost(n,only){const g={};for(let i=0;i<n;i++){const k=(only||BKEYS)
 function rwHtml(g,coins){return '<div class="rw">'+Object.entries(g).map(([k,v])=>`<span><img src="img/i_${k}.png">+${v}</span>`).join('')+(coins?`<span><img src="img/i_coin.png">+${coins}</span>`:'')+'</div>'}
 function lvlRewards(n,st){let h='';
  if(n%5===0){h+='<p class="rwt">🎁 '+n+'. bölüm hediyesi</p>'+rwHtml(giveBoost(1))}
+ if(n%20===0){SV.coins+=150;h+='<p class="rwt">👑 Diyar finali ödülü</p>'+rwHtml(giveBoost(3),150)}
  if(lvl&&lvl.hard){h+='<p class="rwt">⚔️ Zor bölüm ödülü</p>'+rwHtml(giveBoost(1,['dagger','cannon']))}
  SV.chest=(SV.chest||0)+st;
  if(SV.chest>=20){SV.chest-=20;SV.coins+=100;h+='<p class="rwt">💎 Yıldız sandığı açıldı!</p>'+rwHtml(giveBoost(2),100)}
@@ -505,3 +506,9 @@ const HOW=[['Eşleştir','<div class="tutRow"><img src="img/p0.png"><img src="im
 ['Güçlendiriciler','<div class="tutRow"><img src="img/i_hammer.png"><span><b>Çekiç</b>: tek taşı kırar</span></div><div class="tutRow"><img src="img/i_dagger.png"><span><b>Hançer</b>: bir satırı keser</span></div><div class="tutRow"><img src="img/i_cannon.png"><span><b>Top</b>: bir sütunu vurur</span></div><div class="tutRow"><img src="img/i_shuffle.png"><span><b>Karıştır</b>: tahtayı karıştırır</span></div>'],
 ['Ödüller','<div class="tutRow"><img src="img/i_star.png"><span>Puanın arttıkça <b>3 yıldıza</b> kadar kazan</span></div><div class="tutRow"><img src="img/i_chest.png"><span><b>20 yıldızda</b> sandık açılır</span></div><div class="tutRow"><img src="img/i_coin.png"><span>Her gün gir, <b>günlük hediyeni</b> al</span></div><div class="tutRow"><img src="img/t_throne.png"><span>Yıldızlarla <b>sarayı onar</b>, hediye kazan</span></div><p><small>Bölüm bitince kalan hamleler <b>Sultan Bonusu</b> olarak patlar!</small></p>']];
 window.howTo=i=>{const [t,h]=HOW[i];modal(`<h2>${t}</h2><div class="how">${h}</div><div class="dots">${HOW.map((_,j)=>`<span class="${j===i?'on':''}"></span>`).join('')}</div>${i>0?`<button class="gray" onclick="howTo(${i-1})">‹ Geri</button>`:''}${i<HOW.length-1?`<button onclick="howTo(${i+1})">İleri ›</button>`:'<button onclick="closeModal()">Anladım!</button>'}`)};
+// ---- diyarlar (her 20 bölümde yeni simge seti)
+const REALMS=[{n:'Saray Avlusu',p:[0,1,2,3,4,5,6,7]},{n:'Saray Tatlıhanesi',p:[8,9,10,11,12,13,1,3]},{n:'Saray Kahvehanesi',p:[14,15,16,17,18,19,13,12,6]},{n:'Hazine Odası',p:[20,21,22,23,24,25,7]},{n:'Lale Bahçesi',p:[26,27,28,29,30,31,4]},{n:'Kapalıçarşı',p:[32,33,34,35,36,37,3]},{n:'Mehter Meydanı',p:[38,39,40,41,42,43,21,4]}];
+function realmOf(n){const i=Math.floor((n-1)/20);if(i<REALMS.length)return{...REALMS[i],i};const all=[...Array(44).keys()];return{n:['Büyük Divan','Has Bahçe','Topkapı','Dolmabahçe','Yıldız Köşkü'][(i-REALMS.length)%5],p:all,i}}
+function realmPal(n,r){const R=realmOf(n);const want=n<=10?4:5;const pool=R.p.map((k,j)=>[r(40+j),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const out=[],gs=new Set();for(const k of pool){if(out.length>=want)break;if(gs.has(KG[k]))continue;gs.add(KG[k]);out.push(k)}return out}
+(function(){const sl=startLevel;window.startLevel=startLevel=function(n){const R=realmOf(n);SV.realmSeen=SV.realmSeen||0;const r=sl.apply(this,arguments);if(n>1&&(n-1)%20===0&&SV.realmSeen<R.i+1){SV.realmSeen=R.i+1;save();setTimeout(()=>realmIntro(R),900)}const t=$('lvlTag');if(t&&lvl){if(lvl.ease)t.textContent+=' · Kolay';if(n%20===0)t.textContent='Bölüm '+n+' · Diyar Finali'}return r}})();
+function realmIntro(R){const show=R.p.slice(0,6);modal(`<div class="rhd">Yeni Diyar</div><h2>${R.n}</h2><div class="rset">${show.map((k,i)=>`<img src="img/p${k}.png" style="animation-delay:${.15+i*.12}s">`).join('')}</div><p>Yeni şekerler seni bekliyor!</p><button onclick="closeModal()">Hadi Başla!</button>`);SND.win&&SND.win();typeof voice==='function'&&voice('masallah',true)}
