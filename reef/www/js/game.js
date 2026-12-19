@@ -323,6 +323,46 @@ FSHOP.push({k:'tigerbarb',price:130,grow:150,pack:3,base:65},{k:'swordtail',pric
 for(const x of FSHOP)FS[x.k]=x;
 Object.assign(WATER,{ryukin:'fresh',moor:'fresh',oranda:'fresh',tigerbarb:'fresh',rainbow:'fresh',swordtail:'fresh',oscar:'fresh',ram:'fresh',flameangel:'salt',regal:'salt',firegoby:'salt'});
 Object.assign(LVREQ,{tigerbarb:2,swordtail:2,ryukin:3,moor:4,ram:4,rainbow:5,oranda:7,oscar:9,firegoby:5,flameangel:8,regal:12});
+
+// ---- critters (crab, octopus, starfish)
+function phys(c,r){return new THREE.MeshPhysicalMaterial({color:c,roughness:r==null?.45:r,clearcoat:.5,clearcoatRoughness:.35})}
+function critEyes(root,x,y,z,s){const em=new THREE.MeshPhysicalMaterial({color:'#06080b',roughness:.05,clearcoat:1}),wm=new THREE.MeshBasicMaterial({color:'#fff'});
+ for(const k of [-1,1]){const w=new THREE.Mesh(new THREE.SphereGeometry(s,14,10),new THREE.MeshStandardMaterial({color:'#fff',roughness:.3}));w.position.set(x,y,z+k*s*1.3);root.add(w);
+  const e=new THREE.Mesh(new THREE.SphereGeometry(s*.62,12,8),em);e.position.set(x+s*.45,y,z+k*s*1.3);root.add(e);const h=new THREE.Mesh(new THREE.SphereGeometry(s*.18,6,5),wm);h.position.set(x+s*.85,y+s*.25,z+k*s*1.3);root.add(h)}}
+function buildCrab(L,col){const g=new THREE.Group(),m=phys(col),m2=phys(new THREE.Color(col).multiplyScalar(.75));
+ const b=new THREE.Mesh(new THREE.SphereGeometry(.5,28,18),m);b.scale.set(L*.62,L*.32,L*.5);g.add(b);
+ const legs=[];for(const sd of [-1,1])for(let i=0;i<3;i++){const lg=new THREE.Group();lg.position.set((i-1)*L*.18,0,sd*L*.2);const a=new THREE.Mesh(new THREE.CylinderGeometry(L*.03,L*.04,L*.32,6),m2);a.position.y=-L*.12;a.rotation.x=sd*.9;lg.add(a);g.add(lg);legs.push({lg,sd,i})}
+ const claws=[];for(const sd of [-1,1]){const c=new THREE.Group();c.position.set(L*.3,L*.02,sd*L*.22);const arm=new THREE.Mesh(new THREE.CylinderGeometry(L*.04,L*.05,L*.22,6),m2);arm.rotation.z=-1.1;arm.position.set(L*.06,0,0);c.add(arm);
+  const p=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),m);p.scale.set(L*.22,L*.15,L*.12);p.position.set(L*.2,L*.06,0);c.add(p);const t=new THREE.Mesh(new THREE.ConeGeometry(L*.04,L*.14,8),m);t.rotation.z=-PI/2;t.position.set(L*.3,L*.11,0);c.add(t);g.add(c);claws.push({c,sd})}
+ for(const sd of [-1,1]){const st=new THREE.Mesh(new THREE.CylinderGeometry(L*.015,L*.02,L*.16,6),m2);st.position.set(L*.16,L*.2,sd*L*.08);g.add(st)}
+ const eg=new THREE.Group();critEyes(eg,L*.17,L*.3,0,L*.055);g.add(eg);
+ const root=new THREE.Group();g.rotation.y=-PI/2;root.add(g);
+ return{root,anim:(t,f)=>{const sp=Math.min(1,Math.abs(f.vel.x)*3);for(const l of legs)l.lg.rotation.z=Math.sin(t*14+l.i*2+l.sd)*.45*sp;for(const c of claws)c.c.rotation.z=Math.sin(t*2+c.sd)*.12+.08;eg.position.y=Math.max(0,Math.sin(t*.7))*L*.02}}}
+function buildOcto(L,col){const g=new THREE.Group(),m=phys(col,.5),ms=phys('#ffd0e0',.6);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.5,30,22),m);head.scale.set(L*.55,L*.68,L*.55);head.position.y=L*.32;g.add(head);
+ const r=seeded(5);for(let i=0;i<14;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(L*.03,8,6),phys(new THREE.Color(col).offsetHSL(0,0,.12)));const a=r()*TAU,y=r()*.6;d.position.set(Math.cos(a)*L*.27*(1-y*.4),L*(.25+y*.42),Math.sin(a)*L*.27*(1-y*.4));g.add(d)}
+ const tents=[];for(let k=0;k<8;k++){const a=k/8*TAU;let par=new THREE.Group();par.position.set(Math.cos(a)*L*.18,L*.05,Math.sin(a)*L*.18);par.rotation.y=-a;g.add(par);const segs=[];
+  for(let j=0;j<9;j++){const rr=L*.07*(1-j/10);const sgm=new THREE.Group();const sph=new THREE.Mesh(new THREE.SphereGeometry(rr,10,8),m);sph.scale.set(1.25,1,1);sph.position.x=rr*.9;sgm.add(sph);if(j%2){const su=new THREE.Mesh(new THREE.SphereGeometry(rr*.4,6,5),ms);su.position.set(rr*.9,-rr*.8,0);sgm.add(su)}
+   sgm.position.x=j?L*.07*(1-(j-1)/10)*1.9:0;par.add(sgm);segs.push(sgm);par=sgm}tents.push({segs,k})}
+ critEyes(g,L*.24,L*.4,0,L*.075);g.rotation.y=-PI/2;
+ const root=new THREE.Group();root.add(g);
+ return{root,anim:(t,f)=>{const pulse=Math.sin(t*2.2+f.fu.uPh.value);head.scale.set(L*.55*(1+pulse*.05),L*.68*(1-pulse*.04),L*.55*(1+pulse*.05));
+  for(const tt of tents)tt.segs.forEach((s2,j)=>{s2.rotation.z=(j===0?-1.05:.1)+Math.sin(t*2.4-j*.7+tt.k)*.22*(j?1:.3);s2.rotation.y=Math.sin(t*1.3+tt.k+j*.4)*.12})}}}
+function buildStar(L,col){const g=new THREE.Group(),m=phys(col,.7);const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*TAU+PI/2,rr=i%2?L*.2:L*.5;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?sh.lineTo(x,y):sh.moveTo(x,y)}
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:L*.06,bevelEnabled:true,bevelThickness:L*.06,bevelSize:L*.05,bevelSegments:4,curveSegments:4});geo.rotateX(-PI/2);const st=new THREE.Mesh(geo,m);g.add(st);
+ const r=seeded(4);const dm=phys(new THREE.Color(col).offsetHSL(.04,0,.18),.6);for(let i=0;i<26;i++){const a=r()*TAU,d=r()*L*.38;const b=new THREE.Mesh(new THREE.SphereGeometry(L*.025,6,5),dm);b.position.set(Math.cos(a)*d,L*.13,Math.sin(a)*d);g.add(b)}
+ critEyes(g,0,L*.17,L*.0,L*.045);g.children.slice(-6).forEach(o=>{o.rotation.y=PI/2;const p=o.position;o.position.set(p.z,p.y,-p.x+L*.05)});
+ const root=new THREE.Group();root.add(g);return{root,anim:(t,f)=>{g.rotation.y=Math.sin(t*.3+f.fu.uPh.value)*.4}}}
+Object.assign(SPECIES,{
+ crab:{name:'Red Crab',rar:'UNCOMMON',len:1.3,h:.6,w:1,mode:'crab',build:L=>buildCrab(L,'#e2401f')},
+ hermit:{name:'Blue Crab',rar:'RARE',len:1.45,h:.65,w:1.1,mode:'crab',build:L=>buildCrab(L,'#2a6fd0')},
+ starfish:{name:'Sea Star',rar:'COMMON',len:1.6,h:.35,w:1.5,mode:'star',build:L=>buildStar(L,'#ff7a3a')},
+ octopus:{name:'Octopus',rar:'LEGENDARY',len:1.9,h:1.7,w:1.7,mode:'octo',build:L=>buildOcto(L,'#d8406a')},
+ bluering:{name:'Blue Octopus',rar:'LEGENDARY',len:1.6,h:1.45,w:1.45,mode:'octo',build:L=>buildOcto(L,'#7a5cd8')}});
+FSHOP.push({k:'starfish',price:200,grow:200,base:240},{k:'crab',price:450,grow:260,base:520},{k:'hermit',price:900,grow:320,base:1050},{k:'octopus',price:3000,grow:520,base:3300},{k:'bluering',price:4200,grow:560,base:4600});
+for(const x of FSHOP)FS[x.k]=x;
+Object.assign(WATER,{starfish:'salt',crab:'salt',hermit:'salt',octopus:'salt',bluering:'salt'});
+Object.assign(LVREQ,{starfish:3,crab:5,hermit:8,octopus:13,bluering:15});
 const MTIER=[5,15,40];function mastery(k){const n=(ST.sold&&ST.sold[k])||0;return n>=MTIER[2]?3:n>=MTIER[1]?2:n>=MTIER[0]?1:0}
 function mastTxt(k){const m=mastery(k),n=(ST.sold&&ST.sold[k])||0;return 'Mastery '+'★'.repeat(m)+'☆'.repeat(3-m)+(m<3?' · '+n+'/'+MTIER[m]:'')}const CAP_BASE=30;function capOf(){return Math.min(80,CAP_BASE+5*Math.max(0,(ST.lv||1)-1))}
 const NAMES=['Sunny','Mango','Peach','Bubbles','Coco','Kiwi','Luna','Pip','Nemo2','Skye','Ziggy','Olive','Biscuit','Mochi','Jelly','Pebble','Finn','Rosie','Toffee','Blu','Sprinkle','Waffles','Zuzu','Marlo'].filter(n=>n!=='Nemo2');
@@ -345,6 +385,11 @@ function makeFish(kind,scale,name,rec){const sp=SPECIES[kind],L=sp.len*scale,Hh=
   const hb=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),new THREE.MeshBasicMaterial({visible:false}));hb.scale.set(Math.max(L,.5),Math.max(Hh,.45),Math.max(Ww,.4));grp.add(hb);grp.rotation.order='YZX';
   const f={grp,body:hb,kind,L,fu,mixer:mb.mixer,mode:sp.mode||'fish',name:name||'',pers:PERS[(rnd()*5)|0],stars:2+((rnd()*3)|0),hunger:60+rnd()*35,happy:70+rnd()*28,
    pos:new THREE.Vector3((rnd()-.5)*12,2+rnd()*5,(rnd()-.5)*3),vel:new THREE.Vector3(rnd()-.5,0,0).setLength(.6),tgt:new THREE.Vector3(),tt:0,speed:(sp.mode==='jelly'?.25:sp.mode==='upright'?.3:sp.mode==='ray'?.55:.7)+rnd()*.4,school:null};
+  if(rec){f.rec=rec;f.stars=rec.st;f.pers=rec.p;f.name=rec.n;f.baseL=L;applyGrowth(f)}
+  hb.userData.fish=f;newTarget(f);S.add(grp);fishList.push(f);return f}
+ if(sp.build){const b=sp.build(L);grp.add(b.root);b.root.traverse(m=>{if(m.isMesh)m.castShadow=true});const hb=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),new THREE.MeshBasicMaterial({visible:false}));hb.scale.set(Math.max(L,.6),Math.max(Hh,.5),Math.max(Ww,.5));hb.position.y=sp.mode==='octo'?L*.3:0;grp.add(hb);
+  const f={grp,body:hb,kind,L,fu,anim:b.anim,mode:sp.mode,name:name||'',pers:PERS[(rnd()*5)|0],stars:2+((rnd()*3)|0),hunger:60+rnd()*35,happy:70+rnd()*28,
+   pos:new THREE.Vector3((rnd()-.5)*10,1+rnd()*3,(rnd()-.5)*2),vel:new THREE.Vector3(.2,0,0),tgt:new THREE.Vector3(),tt:0,speed:sp.mode==='crab'?.55:sp.mode==='star'?.08:.35,school:null};
   if(rec){f.rec=rec;f.stars=rec.st;f.pers=rec.p;f.name=rec.n;f.baseL=L;applyGrowth(f)}
   hb.userData.fish=f;newTarget(f);S.add(grp);fishList.push(f);return f}
  const g=new THREE.SphereGeometry(1,40,24);g.rotateZ(-PI/2);const p=g.attributes.position,uv=g.attributes.uv,v=new THREE.Vector3();
@@ -377,7 +422,7 @@ function makeFish(kind,scale,name,rec){const sp=SPECIES[kind],L=sp.len*scale,Hh=
  if(rec){f.rec=rec;f.stars=rec.st;f.pers=rec.p;f.name=rec.n;f.baseL=L;applyGrowth(f)}
  body.userData.fish=f;newTarget(f);S.add(grp);fishList.push(f);return f}
 function applyGrowth(f){if(!f.rec)return;const g=.42+.58*growP(f.rec);f.grp.scale.setScalar(g);f.L=f.baseL*g}
-function newTarget(f){let lo=Math.max(f.mode==='ray'?1.1:1.4,VIS.lo),hi=Math.min(f.mode==='ray'?3.6:7.4,VIS.hi);if(hi<lo+.6)hi=lo+.6;const m=Math.min(1.2,(f.L||1)*.5);f.tgt.set((rnd()*2-1)*Math.max(1,VIS.x-m),lo+rnd()*(hi-lo),(rnd()-.5)*3.4);f.tt=(f.mode==='jelly'?8:3)+rnd()*5}
+function newTarget(f){if(f.mode==='crab'||f.mode==='star'){const x=(rnd()*2-1)*Math.max(1,VIS.x-1),z=-1.6+rnd()*1.9;f.tgt.set(x,sandH(x,z),z);f.tt=(f.mode==='star'?14:4)+rnd()*6;return}if(f.mode==='octo'){const x=(rnd()*2-1)*Math.max(1,VIS.x-1.2);f.tgt.set(x,Math.max(1.6,VIS.lo)+rnd()*2.6,(rnd()-.5)*2.4);f.tt=6+rnd()*6;return}let lo=Math.max(f.mode==='ray'?1.1:1.4,VIS.lo),hi=Math.min(f.mode==='ray'?3.6:7.4,VIS.hi);if(hi<lo+.6)hi=lo+.6;const m=Math.min(1.2,(f.L||1)*.5);f.tgt.set((rnd()*2-1)*Math.max(1,VIS.x-m),lo+rnd()*(hi-lo),(rnd()-.5)*3.4);f.tt=(f.mode==='jelly'?8:3)+rnd()*5}
 const leader={pos:new THREE.Vector3(-2,5,0),tgt:new THREE.Vector3(),tt:0};
 
 // ================= TANK BUILD =================
@@ -558,9 +603,11 @@ function step(dt){U.t.value+=dt;try{hungerBubbles(dt);chestGlow(dt)}catch(e){}co
   const sp=(goal?1.9:1)*f.speed;const dl=des.length();if(dl>.001)des.multiplyScalar(sp/dl*Math.min(1,dl/.8+.25));
   f.vel.lerp(des,clamp(dt*(goal?2.5:1.1),0,1));
   for(const o of fishList)if(o!==f){tmp.subVectors(f.pos,o.pos);const d=tmp.length(),r=(f.L+o.L)*.45;if(d<r&&d>.001)f.vel.addScaledVector(tmp,(r-d)/d*2*dt*10)}
-  f.pos.addScaledVector(f.vel,dt);f.pos.x=clamp(f.pos.x,-VIS.x-.4,VIS.x+.4);f.pos.y=clamp(f.pos.y,sandH(f.pos.x,f.pos.z)+.5,Math.max(VIS.hi+.3,2.5));f.pos.z=clamp(f.pos.z,-2.2,2.4);
+  f.pos.addScaledVector(f.vel,dt);f.pos.x=clamp(f.pos.x,-VIS.x-.4,VIS.x+.4);f.pos.z=clamp(f.pos.z,-2.2,2.4);
+  if(f.mode==='crab'||f.mode==='star'){f.vel.y=0;f.pos.y=sandH(f.pos.x,f.pos.z)+(f.mode==='star'?.04:f.L*.22)}else f.pos.y=clamp(f.pos.y,sandH(f.pos.x,f.pos.z)+(f.mode==='octo'?.1:.5),Math.max(VIS.hi+.3,2.5));
   f.grp.position.copy(f.pos);if(f.mixer)f.mixer.update(dt*(f.mode==='jelly'?.8:.6+f.vel.length()*.6));const hv=Math.hypot(f.vel.x,f.vel.z);
   if(f.mode==='jelly'){f.grp.rotation.y+=dt*.1;continue}
+  if(f.anim){f.anim(U.t.value,f);if(f.mode==='crab'||f.mode==='star'){f.grp.rotation.y=lerp(f.grp.rotation.y,0,dt*2);continue}if(f.mode==='octo'){f.grp.rotation.y=lerp(f.grp.rotation.y,clamp(-f.vel.x*.6,-.5,.5),dt*2);f.grp.rotation.z=0;continue}}
   if(hv>.02){const yaw=Math.atan2(-f.vel.z,f.vel.x);let d=yaw-f.grp.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));f.grp.rotation.y+=d*clamp(dt*4,0,1)}
   f.grp.rotation.z=lerp(f.grp.rotation.z,clamp(Math.atan2(f.vel.y,hv+.001),-.5,.5)*(f.mode==='upright'?.25:f.mode==='ray'?.6:1),clamp(dt*3,0,1));
   f.fu.uSp.value=lerp(f.fu.uSp.value,(f.school?14:7)+f.vel.length()*5,dt*2)}
@@ -619,6 +666,7 @@ function cleanTick(dt){if(!cleaning){cleanChk+=dt;if(cleanChk>30){cleanChk=0;con
 function openCol(){mode='col';setDock();panel.innerHTML=`<div class="ptabs"><span class="on">📖 Collection</span><span class="cap">${ST.col.length}/${FSHOP.length} species</span><span class="x" data-close>✕</span></div><div class="grid">`+FSHOP.map(x=>{const sp=SPECIES[x.k],got=ST.col.includes(x.k);
  return `<div class="card ${got?'':'unk'}"><img src="${thumbs['f_'+x.k]}"><div class="nm">${got?sp.name:'???'}</div><div class="meta"><span class="rar r-${sp.rar}">${sp.rar}</span></div><div class="fact">${got?FACTS[x.k]:'Buy or breed this fish to discover it.'}</div>${got?'<div class="mast">'+mastTxt(x.k)+'</div>':''}</div>`}).join('')+'</div><div class="hint">Every new species you discover gives you a pearl.</div>';panel.insertAdjacentHTML('beforeend','<div class="hint" style="font-size:11px;opacity:.65">3D models (CC BY 4.0, via Sketchfab): Koi Fish by 7PLUS · Betta Splendens, Guppy Fish, Tetra Neon by BlueMesh · Guppy by NestaEric · Blue Powder Tang by Major · Seahorse, Cownose Ray, Eagle Stingray by kenchoo · Moon Jellyfish, Crystal Jellyfish by n-. Game © Hozan Çelepkolu.</div>');panel.classList.add('open')}
 const FACTS={molly:'Black mollies can live in fresh and slightly salty water.',platy:'Platies give birth to live babies instead of laying eggs.',danio:'Zebra danios are fast, tough little fish that love to swim in groups.',gourami:'Gouramis can breathe air from the surface with a special organ.',discus:'Discus parents feed their babies with a special skin secretion.',damsel:'Blue damsels are tiny but bravely defend their own patch of reef.',gramma:'Royal grammas often swim upside down under rocky ledges.',butterfly:'The dark spot near a butterflyfish tail looks like an eye to confuse predators.',mandarin:'Mandarinfish are among the most colourful fish in the sea.',koi:'Koi can live for more than 50 years and recognise the person who feeds them.',betta:'Betta males build bubble nests at the water surface to protect their eggs.',guppy:'Fancy guppies come in hundreds of colour varieties bred by hobbyists.',wguppy:'Wild guppies are much plainer than fancy ones so predators notice them less.',powder:'Powder blue tangs graze on algae all day and help keep reefs clean.',seahorse:'Seahorse fathers carry the eggs in a pouch until the babies hatch.',moonjelly:'Moon jellyfish have no brain, heart or bones and are about 95% water.',crystal:'Crystal jellies glow green, and their glowing protein is used in medical research.',cownose:'Cownose rays travel in big groups and flap their fins like wings.',eagle:'Spotted eagle rays can leap right out of the water.',gold:'Goldfish can recognise their owners and live for over 10 years.',neon:'Neon tetras glow so they can find each other in dark rivers.',angel:'Angelfish come from the Amazon and pair up for life.',clown:'Clownfish live safely inside stinging sea anemones.',yellow:'Yellow tangs graze on algae and keep reefs clean.',tang:'Blue tangs can change their colour to a paler shade when stressed.'};
+Object.assign(FACTS,{crab:'Crabs walk sideways because their legs bend best to the side.',hermit:'Blue crabs are fast swimmers with paddle-shaped back legs.',starfish:'A sea star can grow back a lost arm.',octopus:'An octopus has three hearts and blue blood.',bluering:'Octopuses can change colour in a blink to hide.'});
 Object.assign(FACTS,{ryukin:'Ryukins have a tall hump behind the head and a flowing double tail.',moor:'Black moors have big bulging telescope eyes.',oranda:'The red cap on an oranda\'s head is called a wen and keeps growing for years.',tigerbarb:'Tiger barbs are playful and love to chase each other in groups.',rainbow:'Boeseman rainbowfish get brighter colours as they grow up.',swordtail:'Only male swordtails grow the long sword on their tail.',oscar:'Oscars are smart fish that can recognise the person who feeds them.',ram:'Blue rams are tiny cichlids that guard their eggs together as a pair.',flameangel:'Flame angelfish glow bright red-orange with dark blue fin edges.',regal:'Regal angelfish have bright stripes edged with thin blue lines.',firegoby:'Firefish gobies flick their tall front fin to talk to each other.'});
 // --- daily gift & tasks ---
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
