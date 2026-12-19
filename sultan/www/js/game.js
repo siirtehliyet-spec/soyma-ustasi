@@ -256,7 +256,7 @@ async function resolve(swapA,swapB){combo=0;
   // keep spawn cells alive as new specials
   await clearCells(cells,true);
   for(const s of spawns){const [r,c]=s.pos;const p=P(-1,s.sp);p.x=c;p.y=r;p.s=.2;grid[r][c]=p;burstAt(c,r,'#fff',10);bfx('fx_rays',(c+.5)*CS,(r+.5)*CS,{dur:.9,s0:CS*.5,s1:CS*3,vr:2});bfx('fx_ring',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.3,s1:CS*2.2});SND.special()}
-  if(combo>=2){SND.combo();flash=Math.max(flash,.25);bfx('fx_rays',BW/2,BH/2,{dur:1,s0:BW*.3,s1:BW*1.3,vr:1,a0:.6})}if(combo>=2){const big=combo>=4;toast(big?'Maşallah!':'Kombo!');voice(big?'masallah':'kombo')}
+  if(combo>=2){SND.combo();flash=Math.max(flash,.25);bfx('fx_rays',BW/2,BH/2,{dur:1,s0:BW*.3,s1:BW*1.3,vr:1,a0:.6})}if(combo>=2){const big=combo>=4;comboImg(big?'masallah':'kombo');voice(big?'masallah':'kombo')}
   await gravity();swapA=swapB=null}
  if(!window.BONUS&&moves!==HS.last){if(!HS.hit)spreadBal();HS.last=moves;HS.hit=0}
  hudGoals();
@@ -550,3 +550,4 @@ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 (function(){let unlocked=false;const wake=()=>{try{const a=ac();if(a.state!=='running')a.resume().catch(()=>{});if(!unlocked){const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);unlocked=true}if(MUS.on&&PL.el&&PL.el.paused&&MUS.playing)PL.el.play().catch(()=>{})}catch(e){}};['touchstart','touchend','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})})();
 (function(){const t=$('lvlTag'),sr=$('scoreRow');if(t&&sr)sr.insertBefore(t,sr.firstChild)})();
 const TLW=[106,120,137,119,143,84,118,117,114,51,69];
+function comboImg(k){let e=$('comboT');if(!e){e=document.createElement('img');e.id='comboT';document.body.appendChild(e)}const r=$('boardWrap').getBoundingClientRect();e.src='img/ttl_'+k+'.png';e.className=k;e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height*.42)+'px';e.style.width=Math.min(r.width*(k==='masallah'?.92:.72),k==='masallah'?520:400)+'px';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
