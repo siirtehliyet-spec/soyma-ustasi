@@ -1,0 +1,57 @@
+name: Sultan Match App Store bilgileri
+on:
+  workflow_dispatch:
+    inputs:
+      meta: { required: false, default: '0' }
+permissions: { contents: write }
+jobs:
+  upload:
+    runs-on: macos-26-intel
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: API anahtari
+        run: |
+          BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
+          KEY=$(printf -- '-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----\n' "$(printf '%s' "$BODY" | fold -w 64)")
+          python3 -c 'import json,os,sys; json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":sys.stdin.read(),"in_house":False}, open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))' <<< "$KEY"
+      - name: Inceleme bilgisi (yoksa olustur)
+        run: |
+          pip3 install --break-system-packages -q pyjwt cryptography requests || pip3 install -q pyjwt cryptography requests
+          export REVIEW_NOTES='Sultan Match is a free, offline Turkish match-3 puzzle game (Ottoman palace theme) for a general casual audience. No account, login or sign-in; no user-generated content; no in-app purchases. HOW TO TEST: Open the app, tap the green Bölüm 1 (Level 1) button. Swap two neighbouring pieces to line up 3 or more of the same kind; reach the goals shown at the top before moves run out. Levels 1-2 contain a guided tutorial. Settings (gear icon, top right of home screen) include sound, a Nasıl Oynanır (How to play) guide and a progress reset. EXTERNAL SERVICES: Google AdMob only (ads). The App Tracking Transparency prompt is shown before ads are requested; if declined, non-personalized ads are served. Ads: optional rewarded videos (double coins after a win, +5 moves after running out, a free booster) and an occasional interstitial between levels after level 10 (never during a level). All game content (art, levels) is original; music is licensed from Envato Elements and sound effects were generated with a paid ElevenLabs plan. The game works the same in all regions; it is in Turkish. A screen recording from a physical iPhone is attached.'
+          python3 tools/asc_review_init.py 6849690893 6848011746 6844022881 6841924238 6841688045 6842365246 6841643037 6839672646
+      - name: Ekran goruntuleri ve metinleri yukle (fastlane deliver)
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          FASTLANE_DISABLE_COLORS: "1"
+          FASTLANE_HIDE_TIMESTAMP: "1"
+        run: |
+          set -o pipefail
+          which fastlane || sudo gem install fastlane --no-document
+          fastlane run upload_to_app_store \
+            api_key_path:"$RUNNER_TEMP/asc.json" \
+            app_identifier:com.hozancelepkolu.sultanmatch \
+            platform:ios \
+            app_version:1.0 \
+            screenshots_path:sultan/store/screenshots metadata_path:sultan/store/metadata \
+            overwrite_screenshots:true \
+            skip_binary_upload:true \
+            skip_metadata:${{ inputs.meta == '1' && 'false' || 'true' }} \
+            skip_app_version_update:true \
+            submit_for_review:false \
+            run_precheck_before_submit:false \
+            force:true 2>&1 | grep -v -E '^\s*\* |Improvements|^\s*$' | tee $RUNNER_TEMP/log.txt | tail -150
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/asc.json"
+      - if: always()
+        run: |
+          tail -200 "$RUNNER_TEMP/log.txt" | grep -v -i -E 'key|issuer|token' > /tmp/store-log.txt || true
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git fetch origin logs:logs 2>/dev/null && git checkout logs || git checkout --orphan logs
+          git rm -rq --cached . 2>/dev/null || true
+          cp /tmp/store-log.txt sultan-store-log.txt
+          git add sultan-store-log.txt && git commit -qm "sultan store log [skip ci]" && git push -q origin logs || true
