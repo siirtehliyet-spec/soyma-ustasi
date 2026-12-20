@@ -1,5 +1,8 @@
 name: App Store durum
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      apps: { required: false, default: "6849690893" }
 jobs:
   s:
     runs-on: ubuntu-latest
@@ -10,4 +13,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 tools/asc_status.py 6841924238 6841688045 6842365246 6841643037 6839672646 6844022881
+        run: python3 tools/asc_status.py ${{ inputs.apps || '6849690893' }}
