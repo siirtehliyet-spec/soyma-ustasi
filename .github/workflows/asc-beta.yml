@@ -14,4 +14,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 tools/asc_beta2.py ${{ inputs.dst }}
+        run: python3 tools/asc_beta3.py ${{ inputs.dst }}
