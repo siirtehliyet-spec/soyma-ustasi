@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-a
 #btnSet{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.95);font-size:20px;z-index:6;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 #joy{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.45);display:none;z-index:4;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.9)}
-#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,0) scale(.8);background:#ffd34d;color:#2b2320;font-weight:900;font-size:22px;padding:12px 22px;border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.2);opacity:0;transition:.25s;z-index:7;pointer-events:none;text-align:center;white-space:nowrap}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translate(-50%,0) scale(.8);background:#ffd34d;color:#2b2320;font-weight:900;font-size:16px;padding:9px 16px;border-radius:14px;max-width:86vw;box-shadow:0 5px 0 rgba(0,0,0,.2);opacity:0;transition:.25s;z-index:7;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);max-width:90vw;width:max-content;text-align:center;color:#fff;font-weight:800;font-size:16px;line-height:1.3;background:rgba(43,35,32,.85);padding:10px 16px;border-radius:16px;pointer-events:none;z-index:5;transition:opacity .35s;opacity:0}
 #start{position:fixed;inset:0;z-index:20;background:linear-gradient(#3a2c27,#1e1714);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
@@ -68,6 +68,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-a
 #m3r button{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font-size:17px;font-weight:800;background:#efe4d3;color:#2b2320}
 #m3r button.y{background:#ffd34d}
 #mv{white-space:nowrap}
+#av{position:fixed;inset:0;z-index:19;display:none;flex-direction:column;background:linear-gradient(#3a2c27,#1e1714);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 10px)}
+#av h2{margin:4px 0 0;text-align:center;font-size:24px}#av h2 span{color:#ffd34d}
+#avC{width:100%;height:36vh;display:block;touch-action:none}
+#avTabs{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}
+#avTabs button{flex:none;border:0;border-radius:14px;padding:9px 13px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12);color:#fff}
+#avTabs button.on{background:#ffd34d;color:#2b2320}
+#avOpt{flex:1;overflow-y:auto;padding:4px 14px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;justify-content:center}
+#avOpt button{border:3px solid transparent;border-radius:16px;min-width:56px;height:56px;padding:0 12px;font-weight:800;font-size:15px;background:#fff8ee;color:#2b2320}
+#avOpt button.sw{width:56px;padding:0}
+#avOpt button.on{border-color:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.35)}
+#avBot{display:flex;gap:10px;padding:8px 14px 0}
+#avBot button{flex:1;border:0;border-radius:16px;padding:14px;font-size:17px;font-weight:900;background:#efe4d3;color:#2b2320}
+#avBot button.y{flex:2;background:#ffd34d;box-shadow:0 5px 0 #c99a12}
 </style>
 </head>
 <body>
@@ -127,7 +140,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2320;font-family:-a
   <p>Müşterilerin istediği saçı kes, bahşişi kap, dükkanını büyüt! Yeni şubeler aç, araçla şubeler arasında gez.</p>
   <button class="big" id="go">OYNA</button>
 </div>
+<div id="av"><h2>Karakterini <span>oluştur</span></h2><canvas id="avC"></canvas><div id="avTabs"></div><div id="avOpt"></div><div id="avBot"><button id="avRnd">🎲 Rastgele</button><button class="y" id="avOk">Kaydet</button></div></div>
 <div id="panel"><div class="box"><h2>Ayarlar</h2>
+  <button id="avB">👕 Karakterim</button>
   <button id="sndB">🔊 Ses: Açık</button>
   <button id="hapB">📳 Titreşim: Açık</button>
   <button id="prB2" style="display:none">⭐ Prestij: yeniden başla (kalıcı x1,5)</button>

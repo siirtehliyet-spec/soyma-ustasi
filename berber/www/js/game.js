@@ -251,7 +251,7 @@ function buildWorld(keep) {
   if (old) old.forEach(c => { world.add(c.p.o); customers.push(c);
     if (c.slot === 'chair') { const ch = chairs.find(x => x.id === c.target.id); if (ch) { ch.occ = c; c.target = ch; } else { c.slot = null; leave(c); } }
     else if (c.slot === 'bench') { const i = c.target.idx; if (bench && bench.seats[i]) { bench.seats[i].occ = c; c.target = bench.seats[i]; } else leave(c); } });
-  if (!player) { player = makePerson({ outfit: 2, shirt: '#2B2320', vest: '#2B2320', skin: '#f0c29b', hair: '#2b2320', style: 2, must: 1, tool: 1, pants: '#2B2320' }); player.v = new T.Vector3(); }
+  if (!player) { player = makePerson(avOpts()); player.v = new T.Vector3(); }
   world.add(player.o); player.o.position.set(0, 0, 1.5); player.o.visible = true;
   refreshPads(); updateHud();
 }
@@ -556,7 +556,7 @@ function loadRigs() {
   const L = new T.GLTFLoader(), list = [['m', 'Casual'], ['m', 'Casual2'], ['m', 'Suit'], ['m', 'Worker'], ['m', 'Beach'], ['m', 'Farmer'], ['w', 'Casual'], ['w', 'Formal'], ['w', 'Suit'], ['w', 'Worker'], ['w', 'Adventurer']];
   return Promise.all(list.map(([g, n]) => new Promise(res => L.load(`models/${g}_${n}.glb`, gl => {
     const sc = gl.scene; sc.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(sc), h = bb.max.y - bb.min.y;
-    sc.userData.k = 1.84 / h; sc.userData.y0 = -bb.min.y; RIGS[g].push({ n, sc }); res(); }, undefined, () => res())))).then(() => { RIG_OK = RIGS.m.length > 0 && RIGS.w.length > 0; });
+    sc.userData.k = 1.84 / h; sc.userData.y0 = -bb.min.y; RIGS[g].push({ n, sc }); res(); }, undefined, () => res())))).then(() => { const ord = list.map(x => x[1]); ['m', 'w'].forEach(g => RIGS[g].sort((a, b) => ord.indexOf(a.n) - ord.indexOf(b.n))); RIG_OK = RIGS.m.length > 0 && RIGS.w.length > 0; });
 }
 const SHIRT_MATS = /^(Purple|White|LightBlue|Grey|Orange|LimeGreen|Green|Blue|Red|Black|Brown|Yellow|Pink|DarkBlue|Beige|Gold|Main|Shirt)/i;
 const _qa = new T.Quaternion(), _qp = new T.Quaternion(), _qi = new T.Quaternion(), _qx = new T.Quaternion(), _qz = new T.Quaternion(), AXX = new T.Vector3(1, 0, 0), AXZ = new T.Vector3(0, 0, 1);
@@ -927,11 +927,13 @@ let bankT = 0;
 function updateBanks(dt) { bankT += dt; if (bankT < 1) return; S.br.forEach((b, i) => { if (i === S.cur) return; const r = rateOf(i); b.bank = Math.min(b.bank + r * bankT, Math.floor(r * 1800)); }); bankT = 0; }
 function nextCost() { const l = padsLeft(); return l.length ? Math.min(...l.map(padCost)) : padCost(UNLOCKS.find(u => u.id === 'next')); }
 let OFF_TOT = 0;
-document.addEventListener('click', e => { const b = e.target && e.target.id === 'offX2' ? e.target : null; if (!b || !OFF_TOT) return; showAdB('reward', ok => { if (!ok) { toast('⏳ Reklam hazır değil, biraz sonra dene'); return; } S.m += OFF_TOT; OFF_TOT = 0; b.remove(); bumpMoney(); coin(); save(); toast('💰 Ekstra kazanç alındı!'); }); });
+setInterval(() => { const b = document.getElementById('offX2'); if (!b) return; const r = rewardReady(); b.disabled = !r; b.textContent = r ? b.dataset.lbl : '⏳ Reklam yükleniyor…'; if (!r) adPrep('reward'); }, 500);
+function adMini(t) { const b = document.getElementById('offX2'); if (b) { b.textContent = t; setTimeout(() => b.dataset && (b.textContent = b.dataset.lbl), 1800); } else toast(t); }
+document.addEventListener('click', e => { const b = e.target && e.target.id === 'offX2' ? e.target : null; if (!b || !OFF_TOT || b.disabled) return; showAdB('reward', ok => { if (!ok) { adMini('Reklam bulunamadı, birazdan tekrar dene'); return; } S.m += OFF_TOT; OFF_TOT = 0; b.remove(); bumpMoney(); coin(); save(); toast('💰 Ekstra kazanç alındı!'); }); });
 function offline(sec) {
   if (!(sec >= 300)) return; sec = Math.min(sec, 3600); let tot = 0; S.br.forEach((b, i) => tot += rateOf(i) * sec);
   tot = Math.floor(Math.min(tot, nextCost() * .5)); if (tot < 1) return; // bedava açtırmasın: sıradaki eşyanın en fazla yarısı
-  modal('💤 Sen yokken', `Çırakların çalışmaya devam etti.<br>Şubelerin <b>${money(tot)}</b> kazandı!<br><button class="y" id="offX2" style="margin-top:12px">▶ Reklam izle · 2 katı (${fmt(tot * 2)})</button>`, 'Topla', () => { S.m += tot; bumpMoney(); coin(); save(); });
+  modal('💤 Sen yokken', `Çırakların çalışmaya devam etti.<br>Şubelerin <b>${money(tot)}</b> kazandı!<br><button class="y" id="offX2" style="margin-top:12px" data-lbl="▶ Reklam izle · 2 katı (${fmt(tot * 2)})">⏳ Reklam yükleniyor…</button>`, 'Topla', () => { S.m += tot; bumpMoney(); coin(); save(); });
   OFF_TOT = tot;
 }
 
@@ -1161,9 +1163,9 @@ function updateBonus(dt) {
 const CAPP = window.Capacitor, AMB = CAPP && CAPP.Plugins && CAPP.Plugins.AdMob;
 const ADU = CAPP && CAPP.getPlatform && CAPP.getPlatform() === 'android' ? { inter: 'ca-app-pub-9944945984155251/3545227717', reward: 'ca-app-pub-9944945984155251/7404581679' } : { inter: 'ca-app-pub-9944945984155251/2638185200', reward: 'ca-app-pub-9944945984155251/9012021865' };
 const ADS = { ok: false, ready: {}, busy: {}, last: Date.now() };
-function adPrep(k) { if (!AMB || !ADS.ok || ADS.ready[k] || ADS.busy[k]) return; ADS.busy[k] = 1; (k === 'reward' ? AMB.prepareRewardVideoAd({ adId: ADU.reward }) : AMB.prepareInterstitial({ adId: ADU.inter })).then(() => ADS.ready[k] = true).catch(() => {}).finally(() => ADS.busy[k] = 0); }
+function adPrep(k) { if (!AMB || !ADS.ok || ADS.ready[k] || ADS.busy[k]) return; ADS.busy[k] = 1; (k === 'reward' ? AMB.prepareRewardVideoAd({ adId: ADU.reward }) : AMB.prepareInterstitial({ adId: ADU.inter })).then(() => ADS.ready[k] = true).catch(() => { setTimeout(() => adPrep(k), 30000); }).finally(() => ADS.busy[k] = 0); }
 function adInit() { if (!AMB) return; setTimeout(() => { Promise.resolve(AMB.trackingAuthorizationStatus ? AMB.trackingAuthorizationStatus() : { status: 'authorized' }).then(r => r && r.status === 'notDetermined' && AMB.requestTrackingAuthorization ? AMB.requestTrackingAuthorization() : 0).catch(() => {})
-  .then(() => AMB.initialize({ maxAdContentRating: 'General' })).then(() => { ADS.ok = true; adPrep('inter'); adPrep('reward'); }).catch(() => {}); }, 1500); }
+  .then(() => AMB.initialize({ maxAdContentRating: 'General' })).then(() => { ADS.ok = true; adPrep('reward'); adPrep('inter'); }).catch(() => {}); }, 300); }
 const rewardReady = () => !AMB || !!ADS.ready.reward;
 function showAdB(k, done) { if (!AMB) { done(true); return; } if (!ADS.ready[k]) { adPrep(k); done(k !== 'reward' ? true : false); return; } ADS.ready[k] = false; paused = true; muteAll(true);
   (k === 'reward' ? AMB.showRewardVideoAd() : AMB.showInterstitial()).then(() => done(true)).catch(() => done(k !== 'reward')).finally(() => { ADS.last = Date.now(); muteAll(false); setPause(); setTimeout(() => adPrep(k), 800); }); }
@@ -1176,7 +1178,7 @@ let toastT = 0; function toast(t) { const e = $('toast'); e.textContent = t; e.s
 const MQ = []; let mOpen = false;
 function modal(title, html, btn, cb) { MQ.push({ title, html, btn, cb }); if (!mOpen && $('start').style.display === 'none') nextModal(); }
 function nextModal() { const m = MQ.shift(); if (!m) { mOpen = false; $('modal').style.display = 'none'; setPause(); return; } mOpen = true; $('mT').textContent = m.title; $('mB').innerHTML = m.html; $('mOk').textContent = m.btn; $('mOk').onclick = () => { m.cb && m.cb(); nextModal(); }; $('modal').style.display = 'flex'; setPause(); }
-function setPause() { paused = mOpen || ['panel', 'mapP', 'misP', 'm3'].some(id => $(id) && $(id).style.display === 'flex'); }
+function setPause() { paused = mOpen || ['panel', 'mapP', 'misP', 'm3', 'av'].some(id => $(id) && $(id).style.display === 'flex'); }
 function closePanels() { ['mapP', 'misP'].forEach(id => $(id).style.display = 'none'); setPause(); }
 function openMap() {
   const L = $('mapList'); L.innerHTML = '';
@@ -1219,7 +1221,76 @@ function loop(now) {
 }
 
 /* ---------- menüler ---------- */
-$('go').onclick = () => { $('start').style.display = 'none'; running = true; ac(); offline(AWAY0); dailyCheck(); if (!mOpen) nextModal(); };
+
+/* ---------- karakter oluşturma / giydirme ---------- */
+const AV0 = { female: 0, outfit: 2, skin: '#f0c29b', hair: '#2b2320', style: 2, long: 0, must: 1, beard: 0, glasses: 0, shirt: '#2B2320', pants: '#2B2320' };
+function avOpts() { const a = Object.assign({}, AV0, S.av || {}); return { female: !!a.female, outfit: a.outfit, skin: a.skin, hair: a.hair, style: a.style, long: a.long, must: a.must, beard: a.beard, glasses: a.glasses, shirt: a.shirt, pants: a.pants, tool: 1 }; }
+const AVC = { shirt: ['#2B2320', '#ffffff', '#e85d3c', '#3fae4f', '#3a9ab8', '#8a6ccf', '#c0577a', '#e0a030', '#1e3a6e', '#7b1e2b'], pants: ['#2B2320', '#3a3f4a', '#1e3a6e', '#6b4a2b', '#7a7a7a', '#d8cbb0', '#2f5d3a'] };
+const AVT = [
+  ['Cinsiyet', 'female', [[0, '👨 Erkek'], [1, '👩 Kadın']]],
+  ['Ten', 'skin', SKINS.map(c => [c])],
+  ['Saç', 'style', [[0, 'Kısa'], [1, 'Topuz'], [2, 'Dik'], [3, 'Arkaya'], ['L', 'Uzun']]],
+  ['Saç rengi', 'hair', HAIRC.map(c => [c])],
+  ['Yüz', 'face', [['must', 'Bıyık'], ['beard', 'Sakal'], ['g1', 'Gözlük'], ['g2', 'Güneş gözlüğü']]],
+  ['Kıyafet', 'outfit', null],
+  ['Üst rengi', 'shirt', AVC.shirt.map(c => [c])],
+  ['Alt rengi', 'pants', AVC.pants.map(c => [c])]];
+let AVS = null, avTab = 0, avFirst = false;
+function avDraft() { return AVS.a; }
+function openAv(first) {
+  avFirst = !!first; AVS = AVS || {}; AVS.a = Object.assign({}, AV0, S.av || {}); avTab = 0;
+  $('av').style.display = 'flex'; setPause(); paused = true; avInitView(); avRebuild(); avUI();
+}
+function avInitView() {
+  if (AVS.R) { avSize(); return; }
+  const c = $('avC'); const R2 = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); R2.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0x6b5a4a, 1.1)); const dl = new T.DirectionalLight(0xffffff, .9); dl.position.set(2, 4, 3); sc.add(dl);
+  const fl = new T.Mesh(new T.CircleGeometry(1.1, 32), new T.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: .25 })); fl.rotation.x = -PI / 2; sc.add(fl);
+  const cam = new T.PerspectiveCamera(30, 1, .1, 50); cam.position.set(0, 1.35, 5.2); cam.lookAt(0, 1.05, 0);
+  AVS.R = R2; AVS.sc = sc; AVS.cam = cam; AVS.rot = .35; AVS.spin = 0;
+  let dx = null; c.addEventListener('pointerdown', e => { dx = e.clientX; AVS.spin = 0; }); c.addEventListener('pointermove', e => { if (dx == null) return; AVS.rot += (e.clientX - dx) * .012; dx = e.clientX; }); addEventListener('pointerup', () => { dx = null; });
+  avSize(); let lt = performance.now();
+  (function loop() { requestAnimationFrame(loop); if ($('av').style.display !== 'flex') return; const t = performance.now(), dt = Math.min(.05, (t - lt) / 1000); lt = t;
+    if (AVS.p) { AVS.rot += AVS.spin * dt; AVS.p.o.rotation.y = AVS.rot; animPerson(AVS.p, 0, dt); } R2.render(sc, cam); })();
+}
+function avSize() { const c = $('avC'), w = c.clientWidth || 360, h = c.clientHeight || 280; AVS.R.setSize(w, h, false); AVS.cam.aspect = w / h; AVS.cam.updateProjectionMatrix(); }
+function avRebuild() {
+  if (AVS.p) AVS.sc.remove(AVS.p.o);
+  const a = AVS.a; const o = avOptsFrom(a); AVS.p = makePerson(o); AVS.p.o.rotation.y = AVS.rot; AVS.sc.add(AVS.p.o);
+}
+function avOptsFrom(a) { const keep = S.av; S.av = a; const o = avOpts(); S.av = keep; return o; }
+function avUI() {
+  const a = AVS.a; $('avTabs').innerHTML = AVT.map((t, i) => `<button data-avt="${i}" class="${i === avTab ? 'on' : ''}">${t[0]}</button>`).join('');
+  const [, key, opts0] = AVT[avTab]; let opts = opts0, h = '';
+  if (key === 'outfit') { const n = (a.female ? RIGS.w : RIGS.m).length || 1; opts = Array.from({ length: n }, (_, i) => [i, 'Kıyafet ' + (i + 1)]); }
+  h = opts.map(([v, lbl]) => {
+    let on; if (key === 'face') on = v === 'g1' ? a.glasses === 1 : v === 'g2' ? a.glasses === 2 : !!a[v]; else if (key === 'style') on = v === 'L' ? !!a.long : !a.long && a.style === v; else on = String(a[key]) === String(v);
+    return lbl ? `<button data-avo="${v}" class="${on ? 'on' : ''}">${lbl}</button>` : `<button data-avo="${v}" class="sw ${on ? 'on' : ''}" style="background:${v}" aria-label="${v}"></button>`;
+  }).join('');
+  $('avOpt').innerHTML = h;
+}
+function avPick(v) {
+  const a = AVS.a, key = AVT[avTab][1];
+  if (key === 'female') { a.female = +v; a.outfit = 0; if (a.female) { a.must = 0; a.beard = 0; a.long = 1; } else a.long = 0; }
+  else if (key === 'face') { if (v === 'g1') a.glasses = a.glasses === 1 ? 0 : 1; else if (v === 'g2') a.glasses = a.glasses === 2 ? 0 : 2; else a[v] = a[v] ? 0 : 1; }
+  else if (key === 'style') { if (v === 'L') a.long = a.long ? 0 : 1; else { a.long = 0; a.style = +v; } }
+  else if (key === 'outfit') a.outfit = +v;
+  else a[key] = v;
+  snip && snip(.4); avRebuild(); avUI();
+}
+function avRandom() { const a = AVS.a; a.female = Math.random() < .5 ? 1 : 0; a.outfit = (Math.random() * ((a.female ? RIGS.w : RIGS.m).length || 1)) | 0; a.skin = pick(SKINS); a.hair = pick(HAIRC); a.style = (Math.random() * 4) | 0; a.long = a.female && Math.random() < .7 ? 1 : 0;
+  a.must = !a.female && Math.random() < .5 ? 1 : 0; a.beard = !a.female && Math.random() < .3 ? 1 : 0; a.glasses = Math.random() < .25 ? 1 + (Math.random() < .4) : 0; a.shirt = pick(AVC.shirt); a.pants = pick(AVC.pants); avRebuild(); avUI(); }
+function avSave() {
+  S.av = Object.assign({}, AVS.a); save();
+  if (player) { const pp = player.o.position.clone(), r = player.o.rotation.y, vis = player.o.visible; world.remove(player.o); player = makePerson(avOpts()); player.v = new T.Vector3(); player.o.position.copy(pp); player.o.rotation.y = r; player.o.visible = vis; world.add(player.o); }
+  $('av').style.display = 'none'; setPause(); chime(); toast('👕 Yeni görünümün kaydedildi!');
+  if (avFirst) { avFirst = false; offline(AWAY0); dailyCheck(); if (!mOpen) nextModal(); }
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-avt],[data-avo]'); if (!t) return; if (t.dataset.avt != null) { avTab = +t.dataset.avt; avUI(); } else avPick(t.dataset.avo); });
+$('avRnd').onclick = avRandom; $('avOk').onclick = avSave;
+$('avB').onclick = () => { $('panel').style.display = 'none'; openAv(false); };
+addEventListener('resize', () => { if (AVS && AVS.R) avSize(); });
+$('go').onclick = () => { $('start').style.display = 'none'; running = true; ac(); if (!S.av) { openAv(true); return; } offline(AWAY0); dailyCheck(); if (!mOpen) nextModal(); };
 $('btnSet').onclick = () => { $('panel').style.display = 'flex'; setPause(); };
 $('clsB').onclick = () => { $('panel').style.display = 'none'; setPause(); };
 $('btnMis').onclick = openMis; $('misX').onclick = closePanels; $('mapX').onclick = closePanels;

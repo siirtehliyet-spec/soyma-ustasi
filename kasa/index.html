@@ -117,7 +117,8 @@ function render(){
     $('rs').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.tx)throw 0;if(confirm('Mevcut kayıtların yerine yedek yüklensin mi?')){D=x;save();render();toast('Yedek yüklendi')}}catch(e){toast('Dosya okunamadı')}};r.readAsText(i.files[0])};i.click()};
   }
 }
-function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+let DLS=null;try{window.claude&&claude.use&&claude.use('downloads').then(x=>DLS=x).catch(()=>{})}catch(e){}
+async function dl(b,n){if(DLS){try{await DLS.save({filename:n,data:b});return}catch(e){toast('İndirme iptal edildi');return}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function open(html){$('box').innerHTML=html;$('sheet').style.display='flex'}
 function close(){$('sheet').style.display='none'}
 $('sheet').onclick=e=>{if(e.target.id==='sheet')close()};

@@ -137,7 +137,7 @@ addEventListener('pointerup', e => { if (!ptr || ptr.id !== e.pointerId) return;
 addEventListener('pointercancel', () => ptr = null);
 function endRound() {
   state = 'res'; const st = G.score >= 5000 ? 3 : G.score >= 3000 ? 2 : G.score >= 1200 ? 1 : 0; S.best[S.map] = Math.max(S.best[S.map] || 0, st); S.coins += Math.round(G.score / 10); save();
-  $('rT').textContent = st ? 'Harika av!' : 'Av bitti'; $('stars').innerHTML = [0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}">★</span>`).join('');
+  $('rI').style.display = st ? 'block' : 'none'; $('rT').style.display = st ? 'none' : 'block'; $('stars').innerHTML = [0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}">★</span>`).join('');
   $('rS').textContent = G.score; $('rA').textContent = (G.shots ? Math.round(G.hits / G.shots * 100) : 0) + '%'; $('rC').textContent = G.best; $('rD').textContent = G.kills.duck; $('rG').textContent = G.kills.goose; $('rX').textContent = G.kills.gold; $('res').style.display = 'flex'; updHUD();
 }
 function loop(now) {

@@ -63,17 +63,17 @@ body:not([data-s=play]) #hud,body:not([data-s=play]) #ammo{display:none}
 <div id="hint"></div>
 <div id="coins">🪙 <span id="cn">0</span></div>
 <div class="ov" id="menu">
-  <div id="logo">AVCI USTASI<small>GÖL · ORMAN · KAR</small></div>
+  <img id="logoI" src="img/logo.png" alt="Avcı Ustası" style="width:min(46vh,70vw);filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))">
   <div class="maps" id="maps"></div>
-  <div class="row"><button class="big" id="play">AVA ÇIK</button></div>
+  <div class="row"><button class="big" id="play" aria-label="Ava çık"><img src="img/b_ava.png" alt="AVA ÇIK" style="height:34px;display:block"></button></div>
   <div class="row"><button class="ghost" id="onl">🌐 Online düello</button></div>
 </div>
 <div class="ov" id="res"><div class="card">
-  <b style="font-size:22px;text-align:center" id="rT">Av bitti!</b>
+  <img id="rI" src="img/b_harika.png" alt="Harika av!" style="height:44px;align-self:center"><b style="font-size:22px;text-align:center" id="rT">Av bitti</b>
   <div class="stars" id="stars" style="text-align:center"></div>
   <div class="stats"><div>Puan<b id="rS">0</b></div><div>İsabet<b id="rA">0%</b></div><div>En iyi seri<b id="rC">0</b></div></div>
   <div class="stats"><div>Ördek<b id="rD">0</b></div><div>Kaz<b id="rG">0</b></div><div>Altın kuş<b id="rX">0</b></div></div>
-  <button class="big" id="again">Tekrar</button><button class="ghost" id="toMenu">Haritalar</button>
+  <button class="big" id="again" aria-label="Tekrar"><img src="img/b_tekrar.png" alt="TEKRAR" style="height:28px;display:block;margin:auto"></button><button class="ghost" id="toMenu">Haritalar</button>
 </div></div>
 <div class="ov" id="pause"><div class="card"><b style="font-size:20px">Duraklatıldı</b><button class="big" id="resume">Devam</button><button class="ghost" id="quit">Menüye dön</button></div></div>
 <div class="ov" id="online"><div class="card"><b style="font-size:20px">🌐 Online düello</b><p style="margin:0;line-height:1.5;color:#5a4a35">Aynı gölde rakibinle aynı anda avlan; 60 saniyede en çok puanı toplayan kazanır. Bu mod sunucu kurulumundan sonra açılacak.</p><button class="big" id="onlOk">Tamam</button></div></div>
