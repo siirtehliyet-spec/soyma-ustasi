@@ -29,9 +29,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe9f7;font-family:-a
 #scrub.on{display:flex;animation:pulse 1s ease-in-out infinite}
 #scrub.held{transform:scale(.93);animation:none;box-shadow:0 3px 0 #1E5BA8}
 @keyframes pulse{50%{transform:scale(1.06)}}
+#cross{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:5;pointer-events:none}
+#cross i{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 1.5px rgba(0,0,0,.25),inset 0 0 0 1.5px rgba(0,0,0,.15);transition:transform .15s,border-color .15s}
+#cross:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.3)}
+#cross.ok i{border-color:#5FE0A8;transform:scale(1.25)}
+#cross.bad i{border-color:#FFB547}
+#tlabel{position:fixed;left:50%;top:calc(50% + 30px);transform:translateX(-50%);z-index:5;pointer-events:none;background:rgba(30,43,58,.75);color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:12px;white-space:nowrap;display:none}
+#tlabel b{color:#5FE0A8}#tlabel.bad b{color:#FFB547}
+#toolbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:8px;z-index:7;padding:7px;border-radius:24px;background:rgba(255,255,255,.88);box-shadow:0 4px 0 rgba(30,43,58,.12)}
+#toolbar button{width:56px;height:56px;border:0;border-radius:18px;background:#EEF3F8;display:flex;align-items:center;justify-content:center;padding:0;position:relative}
+#toolbar button img{width:46px;height:46px;object-fit:contain}
+#toolbar button.on{background:#FFE58A;box-shadow:inset 0 0 0 3px #F2B630;transform:translateY(-4px)}
+#scrub{display:flex;bottom:calc(env(safe-area-inset-bottom) + 96px)}
+#scrub img{margin-top:0}
 #tool{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:70px;height:70px;border-radius:22px;background:rgba(255,255,255,.94);box-shadow:0 4px 0 rgba(30,43,58,.12);display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
 #tool img{width:58px;height:58px;object-fit:contain}
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 140px);max-width:86vw;text-align:center;color:#fff;font-weight:800;font-size:15px;background:rgba(30,43,58,.78);padding:9px 16px;border-radius:16px;pointer-events:none;z-index:5;transition:opacity .4s;opacity:0}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 215px);max-width:74vw;font-size:13px !important;text-align:center;color:#fff;font-weight:800;font-size:15px;background:rgba(30,43,58,.78);padding:9px 16px;border-radius:16px;pointer-events:none;z-index:5;transition:opacity .4s;opacity:0}
 #pop{position:fixed;left:50%;top:26%;width:min(80vw,460px);transform:translate(-50%,0) scale(.3);opacity:0;z-index:9;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s}
 #pop.on{transform:translate(-50%,0) scale(1);opacity:1}
 .ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center}
@@ -65,9 +78,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe9f7;font-family:-a
   <div class="pill" id="coins"><i></i><span id="cv2">0</span></div>
 </div>
 <div id="tasks"></div>
-<div id="tool"><img id="toolImg" src="img/t_paspas.png" alt=""></div>
 <div id="joy"><div id="knob"></div></div>
-<button id="scrub" aria-label="Ov"><img src="img/t_sunger.png" alt="">OV</button>
+<div id="cross"><i></i></div>
+<div id="tlabel"></div>
+<div id="toolbar"></div>
+<button id="scrub" aria-label="Temizle"><img id="scrubImg" src="img/t_paspas.png" alt=""></button>
 <div id="hint"></div>
 <img id="pop" src="img/ttl_piril.png" alt="">
 <div id="fade"></div>
@@ -90,9 +105,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe9f7;font-family:-a
   <button class="y" id="pGo">Devam</button>
 </div></div>
 <script src="js/three.min.js"></script>
-<script src="js/GLTFLoader.js"></script>
-<script src="js/SkeletonUtils.js"></script>
-<script src="js/worker_model.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
