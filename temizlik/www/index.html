@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Temizlik Ustası</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe9f7;font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;touch-action:none;color:#1E2B3A}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.pill{background:rgba(255,255,255,.94);border-radius:22px;box-shadow:0 4px 0 rgba(30,43,58,.12)}
+#top{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+#prog{flex:1;padding:7px 12px 8px;display:flex;flex-direction:column;gap:4px}
+#prog .row{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+#prog .bar{height:12px;border-radius:6px;background:#E3EEF6;overflow:hidden}
+#prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2BB58A,#5FD3A8);border-radius:6px;transition:width .3s}
+#coins{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 8px;font-weight:900;font-size:18px}
+#coins i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE58A,#FFC83D 55%,#D99A10);box-shadow:inset 0 0 0 2px #D99A10}
+#btnPause{pointer-events:auto;width:44px;height:44px;border:0;display:flex;align-items:center;justify-content:center}
+#tasks{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;gap:6px;z-index:5;pointer-events:none}
+#tasks div{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;font-weight:800;font-size:13px}
+#tasks img{width:26px;height:26px;object-fit:contain}
+#tasks .ok{opacity:.55;text-decoration:line-through}
+#joy{position:fixed;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.7);display:none;z-index:6;pointer-events:none;transform:translate(-50%,-50%)}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 3px 8px rgba(0,0,0,.2)}
+#scrub{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:104px;height:104px;border-radius:50%;border:5px solid #fff;background:#2F7BD8;box-shadow:0 7px 0 #1E5BA8;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:7;color:#fff;font-weight:900;font-size:16px;touch-action:none}
+#scrub img{width:62px;height:62px;object-fit:contain;margin-top:-8px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+#scrub.on{display:flex;animation:pulse 1s ease-in-out infinite}
+#scrub.held{transform:scale(.93);animation:none;box-shadow:0 3px 0 #1E5BA8}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#tool{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:70px;height:70px;border-radius:22px;background:rgba(255,255,255,.94);box-shadow:0 4px 0 rgba(30,43,58,.12);display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
+#tool img{width:58px;height:58px;object-fit:contain}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 140px);max-width:86vw;text-align:center;color:#fff;font-weight:800;font-size:15px;background:rgba(30,43,58,.78);padding:9px 16px;border-radius:16px;pointer-events:none;z-index:5;transition:opacity .4s;opacity:0}
+#pop{position:fixed;left:50%;top:26%;width:min(80vw,460px);transform:translate(-50%,0) scale(.3);opacity:0;z-index:9;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s}
+#pop.on{transform:translate(-50%,0) scale(1);opacity:1}
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center}
+#start{display:flex;background:linear-gradient(180deg,#bfe6ff,#eaf7ff 55%,#d8f3e8)}
+#start img.logo{width:min(84vw,430px);filter:drop-shadow(0 8px 16px rgba(47,123,216,.25));animation:bob 2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px)}}
+.big{border:0;border-radius:24px;background:#168463;color:#fff;font-weight:900;font-size:28px;padding:16px 56px;box-shadow:0 7px 0 #0E5A43;margin-top:26px}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 #0E5A43}
+.sub{margin-top:10px;font-weight:800;color:#4A5B6E;font-size:15px}
+#res{background:rgba(20,40,60,.45);backdrop-filter:blur(3px)}
+#res .card{background:#fff;border-radius:30px;padding:22px 22px 24px;width:min(360px,92vw);box-shadow:0 10px 0 #C5E6D8;display:flex;flex-direction:column;align-items:center;gap:10px}
+#res .stars{font-size:52px;letter-spacing:6px;color:#FFC83D;text-shadow:0 3px 0 #D99A10;line-height:1}
+#res .stars span.off{color:#E7EDF2;text-shadow:0 3px 0 #CCD6DE}
+#res .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+#res .stats div{background:#F1F7FB;border-radius:16px;padding:8px 4px;font-weight:700;font-size:12px;color:#5E6B7A}
+#res .stats b{display:block;font-size:20px;color:#1E2B3A}
+#res button{width:100%}
+.btn2{border:0;border-radius:18px;background:#2F7BD8;color:#fff;font-weight:900;font-size:18px;padding:14px;box-shadow:0 5px 0 #1E5BA8}
+#pause{background:rgba(20,40,60,.45)}
+#pause .card{background:#fff;border-radius:26px;padding:20px;width:min(320px,90vw);display:flex;flex-direction:column;gap:10px}
+#pause button{border:0;border-radius:16px;padding:13px;font-weight:800;font-size:16px;background:#EEF3F8;color:#1E2B3A}
+#pause button.y{background:#168463;color:#fff}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s;z-index:15}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top">
+  <button class="pill" id="btnPause" aria-label="Duraklat"><svg width="16" height="16" viewBox="0 0 16 16" fill="#1E2B3A"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
+  <div class="pill" id="prog"><div class="row"><span id="room">Salon</span><span id="pct">%0</span></div><div class="bar"><i id="bar"></i></div></div>
+  <div class="pill" id="coins"><i></i><span id="cv2">0</span></div>
+</div>
+<div id="tasks"></div>
+<div id="tool"><img id="toolImg" src="img/t_paspas.png" alt=""></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="scrub" aria-label="Ov"><img src="img/t_sunger.png" alt="">OV</button>
+<div id="hint"></div>
+<img id="pop" src="img/ttl_piril.png" alt="">
+<div id="fade"></div>
+<div class="ov" id="start">
+  <img class="logo" src="img/logo.png" alt="Temizlik Ustası">
+  <button class="big" id="go" aria-label="Oyna"><img src="img/b_oyna.png" alt="OYNA" style="height:46px;display:block"></button>
+  <div class="sub" id="lvlTxt">Bölüm 1 · Öğrenci Evi</div>
+</div>
+<div class="ov" id="res"><div class="card">
+  <img src="img/ttl_odatamam.png" alt="Ev tertemiz" style="width:92%">
+  <div class="stars" id="stars"></div>
+  <div class="stats"><div>Süre<b id="rTime">0:00</b></div><div>Toplanan çöp<b id="rTrash">0</b></div><div>Kazanç<b id="rCoin">0</b></div></div>
+  <button class="btn2" id="rAd">▶ Reklam izle · 2 kat</button>
+  <button class="big" id="rNext" style="margin-top:6px;font-size:22px;padding:14px">SONRAKİ BÖLÜM</button>
+</div></div>
+<div class="ov" id="pause"><div class="card">
+  <b style="font-size:22px">Duraklatıldı</b>
+  <button id="pSnd">🔊 Ses: Açık</button>
+  <button id="pRe">Bölümü baştan başlat</button>
+  <button class="y" id="pGo">Devam</button>
+</div></div>
+<script src="js/three.min.js"></script>
+<script src="js/GLTFLoader.js"></script>
+<script src="js/SkeletonUtils.js"></script>
+<script src="js/worker_model.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
