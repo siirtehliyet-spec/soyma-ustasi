@@ -19,5 +19,6 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          python3 tools/asc_setbuild.py "${{ inputs.app }}" || true
           python3 tools/asc_notes.py "${{ inputs.app }}" "${{ inputs.notes }}"
           python3 tools/asc_attach.py "${{ inputs.app }}" "assets/${{ inputs.asset }}"
