@@ -1,0 +1,1 @@
+Offline block puzzle game. No account or sign-in needed. Drag blocks onto the 8x8 board to fill and clear rows and columns. Adventure mode has 100 levels. Ads: optional rewarded videos ("watch an ad to continue", from level 2, 3 per day) and an occasional interstitial after a game ends (never during a game). A screen recording from a physical iPhone is attached.
