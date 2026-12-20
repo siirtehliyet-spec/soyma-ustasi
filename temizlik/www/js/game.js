@@ -314,31 +314,43 @@ function pickAt(cx, cy) {
   return Object.assign(base, { type: 'surface' });
 }
 const cleanable = t => t && (t.type === 'stain' || t.type === 'floor');
+/* ---- İSTASYON KONTROLÜ: kamera hazır açılarda durur; parmakla ov, dokunarak al, okla sonraki açıya geç ---- */
+const STATIONS = [
+  { room: 'salon', n: 'Salon · kanepe', p: [-2.2, 1.55, .9], l: [-2.2, .35, -2.6] },
+  { room: 'salon', n: 'Salon · TV ve kitaplık', p: [-1.6, 1.55, -.6], l: [-4.9, .8, .4] },
+  { room: 'salon', n: 'Salon · pencere tarafı', p: [-3.6, 1.55, .2], l: [.6, .7, -.6] },
+  { room: 'salon', n: 'Salon · giriş', p: [-1.4, 1.55, -2.4], l: [-2.6, .2, 2.0] },
+  { room: 'mutfak', n: 'Mutfak · tezgâh', p: [3.3, 1.6, -.6], l: [3.3, .85, -3.9] },
+  { room: 'mutfak', n: 'Mutfak · buzdolabı ve masa', p: [1.8, 1.55, -2.4], l: [5.4, .7, -2.2] },
+  { room: 'banyo', n: 'Banyo · lavabo', p: [3.6, 1.6, 2.5], l: [1.9, .9, .1] },
+  { room: 'banyo', n: 'Banyo · küvet ve tuvalet', p: [2.4, 1.6, 1.7], l: [5.9, .7, 1.4] },
+];
+let stIdx = 0; const camPos = new T.Vector3(), camLook = new T.Vector3(), tgtPos = new T.Vector3(), tgtLook = new T.Vector3();
+function goStation(i, instant) { stIdx = (i + STATIONS.length) % STATIONS.length; const st = STATIONS[stIdx]; tgtPos.set(...st.p); tgtLook.set(...st.l); if (instant) { camPos.copy(tgtPos); camLook.copy(tgtLook); } curRoom = ROOMS.find(r => r.id === st.room) || curRoom; P.pos.set(st.p[0], 0, st.p[2]); updHUD(); updNav(); sStep(); }
+function inView(v) { _p.copy(v).project(cam); return _p.z < 1 && Math.abs(_p.x) < .95 && _p.y > -.9 && _p.y < .8; }
+function stationLeft() { let n = 0; STAINS.forEach(s => { if (s.d > 0 && inView(s.pos)) n++; }); TRASH.forEach(t => { if (!t.got && inView(t.o.position)) n++; }); const r = curRoom; if (r && !r.done && r.hot && r.floorP < .93 && inView(r.hot)) n++; return n; }
+function updNav() { $('navT').textContent = STATIONS[stIdx].n; $('navD').innerHTML = STATIONS.map((s, i) => `<i class="${i === stIdx ? 'on' : ''}${ROOMS.find(r => r.id === s.room)?.done ? ' ok' : ''}"></i>`).join(''); }
+$('prevB').onclick = e => { e.stopPropagation(); if (state === 'play') goStation(stIdx - 1); };
+$('nextB').onclick = e => { e.stopPropagation(); if (state === 'play') goStation(stIdx + 1); };
 cv.addEventListener('pointerdown', e => {
   if (state !== 'play' || ptr) return; ac();
-  ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now(), moved: 0, mode: 'pending', hit: null };
-  const t = pickAt(e.clientX, e.clientY); if (cleanable(t) && t.dist <= REACH) { ptr.mode = 'clean'; ptr.hit = t; P.goal = null; }
-  fingerUI(e.clientX, e.clientY, ptr.mode === 'clean');
+  ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now(), moved: 0, mode: 'clean', hit: null };
+  const t = pickAt(e.clientX, e.clientY); if (cleanable(t)) ptr.hit = t; fingerUI(e.clientX, e.clientY, !!ptr.hit);
 });
 addEventListener('pointermove', e => {
   if (!ptr || e.pointerId !== ptr.id) return; const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y, md = Math.hypot(dx, dy); ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved += md;
-  if (ptr.mode === 'clean') { const t = pickAt(e.clientX, e.clientY); if (cleanable(t) && t.dist <= REACH) { ptr.hit = t; cleanAt(t, md, 0); } else ptr.hit = null; fingerUI(e.clientX, e.clientY, !!ptr.hit); return; }
-  if (ptr.moved > 10) ptr.mode = 'look';
-  if (ptr.mode === 'look') { const k = e.pointerType === 'mouse' ? .0045 : .006; P.yaw += dx * k; P.pitch = clamp(P.pitch + dy * k, -1.2, .85); P.goal = null; }
-  fingerUI(e.clientX, e.clientY, false);
+  const t = pickAt(e.clientX, e.clientY); if (cleanable(t)) { ptr.hit = t; cleanAt(t, md, 0); } else { ptr.hit = null; if (t && t.type === 'trash' && md > 2) pickTrash(t.t); }
+  fingerUI(e.clientX, e.clientY, !!ptr.hit);
 });
-const pEnd = e => { if (!ptr || e.pointerId !== ptr.id) return; const tap = ptr.moved < 12 && performance.now() - ptr.t0 < 380; const x = ptr.x, y = ptr.y; ptr = null; $('finger').style.display = 'none'; if (tap) onTap(x, y); };
+const pEnd = e => { if (!ptr || e.pointerId !== ptr.id) return; const tap = ptr.moved < 14 && performance.now() - ptr.t0 < 400; const x = ptr.x, y = ptr.y; ptr = null; $('finger').style.display = 'none'; if (tap) onTap(x, y); };
 addEventListener('pointerup', pEnd); addEventListener('pointercancel', pEnd);
-addEventListener('keydown', e => { KEY[e.code] = true; }); addEventListener('keyup', e => { KEY[e.code] = false; });
+addEventListener('keydown', e => { if (state !== 'play') return; if (e.code === 'ArrowRight' || e.code === 'KeyD') goStation(stIdx + 1); if (e.code === 'ArrowLeft' || e.code === 'KeyA') goStation(stIdx - 1); });
 function fingerUI(x, y, clean) { const f = $('finger'); f.style.display = 'block'; f.style.left = x + 'px'; f.style.top = y + 'px'; f.className = clean ? 'clean' : ''; }
-function walkTo(p, stop) { P.goal = { x: p.x, z: p.z, stop: stop || .15 }; goalMark.position.set(p.x, .015, p.z); }
 function onTap(x, y) {
   const t = pickAt(x, y); if (!t) return;
-  if (t.type === 'hidden') { if (t.dist <= REACH) foundHidden(); else walkTo(t.p, 1.1); return; }
-  if (t.type === 'trash') { if (t.dist <= REACH) pickTrash(t.t); else walkTo(t.p, 1.2); return; }
-  if (cleanable(t)) { if (t.dist > REACH) walkTo(t.type === 'floor' ? t.p : t.p.clone().addScaledVector(t.n, .9), t.type === 'floor' ? 1.3 : .3); else hint('Parmağını kirin <b>üstünde gezdir</b>, ovarak temizle 👆', 2.2); return; }
-  let p = t.p.clone(); if (t.type !== 'ground') { const hn = new T.Vector3(t.n.x, 0, t.n.z); if (hn.lengthSq() > .01) p.addScaledVector(hn.normalize(), .7); else { const f = new T.Vector3(); cam.getWorldDirection(f); p.addScaledVector(f.setY(0).normalize(), -.5); } }
-  walkTo(p, .15);
+  if (t.type === 'hidden') { foundHidden(); return; }
+  if (t.type === 'trash') { pickTrash(t.t); return; }
+  if (cleanable(t)) { hint('Parmağını kirin <b>üstünde gezdir</b> 👆', 1.8); return; }
 }
 function setTool(id) { if (WT0.cur !== id) { $('toolImg').src = TOOLS[id].img; const b = $('toolB'); b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 200); } WT0.cur = id; }
 let sndT = 0;
@@ -375,13 +387,13 @@ function updHUD() {
 function addCoins(n) { S.coins += n; if (G) G.earned += n; save(); $('cv2').textContent = S.coins; }
 let guideT = 0, guideP = null, guideN = '';
 function updateGuide() {
-  const p = P.pos; let best = null, bd = 1e9, nm = ''; const consider = (q, n) => { const d = Math.hypot(q.x - p.x, q.z - p.z) + (roomAt(q.x, q.z) === curRoom ? 0 : 4); if (d < bd) { bd = d; best = q; nm = n; } };
+  const p = P.pos; let best = null, bd = 1e9, nm = ''; const consider = (q, n) => { const d = Math.hypot(q.x - p.x, q.z - p.z) + (inView(q) ? 0 : 50); if (d < bd) { bd = d; best = q; nm = n; } };
   STAINS.forEach(s => { if (s.d > 0) consider(s.pos, KIND[s.kind][0]); }); TRASH.forEach(t => { if (!t.got) consider(t.o.position.clone().setY(.1), 'Çöp'); }); ROOMS.forEach(r => { if (!r.done && r.hot && r.floorP < .93) consider(r.hot, 'Kirli zemin'); });
   guideP = best; guideN = nm;
 }
 const _p = new T.Vector3();
 function drawGuide() {
-  const ring = $('ring'), gd = $('guide'); if (!guideP || (ptr && ptr.mode === 'clean')) { ring.style.display = gd.style.display = 'none'; return; }
+  const ring = $('ring'), gd = $('guide'); if (!guideP || ptr || !inView(guideP)) { ring.style.display = gd.style.display = 'none'; return; }
   _p.copy(guideP).project(cam); const W = innerWidth, H = innerHeight; const behind = _p.z > 1; let sx = (_p.x + 1) / 2 * W, sy = (1 - _p.y) / 2 * H; if (behind) { sx = W - sx; sy = H - sy; }
   const on = !behind && sx > 30 && sx < W - 30 && sy > 110 && sy < H - 60;
   if (on) { ring.style.display = 'block'; gd.style.display = 'none'; ring.style.left = sx + 'px'; ring.style.top = sy + 'px'; $('ringT').textContent = guideN; }
@@ -389,43 +401,32 @@ function drawGuide() {
 }
 
 /* ================= DÖNGÜ ================= */
-let state = 'menu', last = performance.now(), sampleT = 0;
+let state = 'menu', last = performance.now(), sampleT = 0, navT = 0;
 function move(dt) {
-  let ix = 0, iz = 0; if (KEY.KeyA || KEY.ArrowLeft) ix -= 1; if (KEY.KeyD || KEY.ArrowRight) ix += 1; if (KEY.KeyW || KEY.ArrowUp) iz -= 1; if (KEY.KeyS || KEY.ArrowDown) iz += 1;
-  let wx = 0, wz = 0, want = 0;
-  if (ix || iz) { P.goal = null; const l = Math.hypot(ix, iz), s = Math.sin(P.yaw), c = Math.cos(P.yaw); wx = (ix * c + iz * s) / l; wz = (-ix * s + iz * c) / l; want = 2.4; }
-  else if (P.goal) { const dx = P.goal.x - P.pos.x, dz = P.goal.z - P.pos.z, d = Math.hypot(dx, dz); if (d <= P.goal.stop) P.goal = null; else { wx = dx / d; wz = dz / d; want = Math.min(2.4, .8 + d * 1.5);
-      if (d > .8) { const ty = Math.atan2(-wx, -wz); let da = ty - P.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); P.yaw += da * Math.min(1, dt * 3); } } }
-  goalMark.visible = !!P.goal; if (goalMark.visible) goalMark.scale.setScalar(1 + Math.sin(performance.now() / 150) * .1);
-  P.speed += (want - P.speed) * Math.min(1, dt * 8);
-  if (P.speed > .05 && (wx || wz)) { const rad = .3, ox = P.pos.x, oz = P.pos.z; const nx = P.pos.x + wx * P.speed * dt; if (!blocked(nx, P.pos.z, rad)) P.pos.x = nx; const nz = P.pos.z + wz * P.speed * dt; if (!blocked(P.pos.x, nz, rad)) P.pos.z = nz;
-    const mv = Math.hypot(P.pos.x - ox, P.pos.z - oz); if (P.goal && mv < P.speed * dt * .2) { P.stuck += dt; if (P.stuck > .35) { P.goal = null; P.stuck = 0; } } else P.stuck = 0;
-    P.walk += mv * 3.6; P.stepT -= mv; if (P.stepT <= 0) { P.stepT = .62; sStep(); } }
-  const bob = Math.abs(Math.sin(P.walk)) * .03 * Math.min(1, P.speed / 2.4);
-  cam.position.set(P.pos.x, 1.62 + bob, P.pos.z); cam.rotation.set(P.pitch, P.yaw, 0);
+  camPos.lerp(tgtPos, Math.min(1, dt * 4)); camLook.lerp(tgtLook, Math.min(1, dt * 4)); cam.position.copy(camPos); cam.lookAt(camLook);
 }
 function sampleRooms() {
   for (const r of ROOMS) { if (r.done) continue; r.floorP = clamp(1 - dirtSum(r) / r.a0, 0, 1);
     if (roomPct(r) >= 100) { r.done = true; r.dirtMesh.visible = false; r.floorMesh.material.roughness = .12; r.floorMesh.material.needsUpdate = true; sRoom(); pop('img/ttl_odatamam.png'); addCoins(25);
       for (let i = 0; i < 26; i++) spawn(starTex, new T.Vector3(rnd(r.x0 + .3, r.x1 - .3), rnd(.1, 2), rnd(r.z0 + .3, r.z1 - .3)), 1, { size: .18, spread: .1, up: .5, life: 1.4 });
-      const next = ROOMS.find(q => !q.done); if (next) hint(`${r.name} pırıl pırıl! Sıradaki: <b>${next.name}</b>`, 3); } }
+      const next = ROOMS.find(q => !q.done); if (next) { hint(`${r.name} pırıl pırıl! Sıradaki: <b>${next.name}</b>`, 3); const ni = STATIONS.findIndex(s => s.room === next.id); setTimeout(() => { if (state === 'play') goStation(ni); }, 1200); } updNav(); } }
   updHUD(); if (!G.done && ROOMS.every(r => r.done)) { G.done = true; setTimeout(showResult, 1400); }
 }
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (document.body.dataset.s !== state) document.body.dataset.s = state;
   if (state === 'play' && G) {
     G.t += dt; move(dt); sndT -= dt;
-    if (ptr && ptr.mode === 'clean') { const t = pickAt(ptr.x, ptr.y); if (cleanable(t) && t.dist <= REACH) { ptr.hit = t; cleanAt(t, 0, dt); } }
+    if (ptr && ptr.hit) { const t = pickAt(ptr.x, ptr.y); if (cleanable(t)) { ptr.hit = t; cleanAt(t, 0, dt); } }
+    navT -= dt; if (navT <= 0) { navT = .4; const left = stationLeft(); $('navL').textContent = left ? `Bu açıda ${left} iş kaldı` : 'Bu açı temiz ✓'; $('nextB').classList.toggle('go', !left); }
     tickTool(dt);
     for (const t of TRASH) if (t.got && t.t < 1) { t.t += dt * 4; t.o.position.lerp(_p.set(cam.position.x, 1.0, cam.position.z), Math.min(1, dt * 10)); t.o.scale.setScalar(Math.max(.01, 1 - t.t)); if (t.t >= 1) t.o.visible = false; }
     if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 0; }
     if (HID && !HID.got) { HID.sp -= dt; if (HID.sp <= 0) { HID.sp = 1.6; spawn(starTex, HID.o.position.clone().add(new T.Vector3(0, .08, 0)), 1, { size: .07, spread: .03, up: .15, life: .9 }); } }
-    const r = roomAt(P.pos.x, P.pos.z); if (r && r !== curRoom) { curRoom = r; updHUD(); }
     sampleT -= dt; if (sampleT <= 0) { sampleT = .35; sampleRooms(); }
     guideT -= dt; if (guideT <= 0) { guideT = .3; updateGuide(); } drawGuide();
     if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').style.opacity = 0; }
     if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').classList.remove('on'); }
-    sun.target.position.set(P.pos.x, 0, P.pos.z); sun.position.set(P.pos.x - 3, 20, P.pos.z + 4);
+    sun.target.position.set(P.pos.x, 0, P.pos.z); sun.position.set(P.pos.x - 3, 20, P.pos.z + 4); goalMark.visible = false;
   } else if ((state === 'menu' || state === 'story' || state === 'job') && G) { const t = now / 6000; cam.rotation.set(0, 0, 0); cam.position.set(.5 + Math.sin(t) * 9, 8.5, -.5 + Math.cos(t) * 9); cam.lookAt(.5, 0, -.5); $('ring').style.display = $('guide').style.display = 'none'; }
   if (G) { tickParts(dt); const inside = state === 'play' || state === 'found' || state === 'pause' || state === 'res'; CEIL.forEach(c => c.visible = inside); }
   R.render(scene, cam);
@@ -462,7 +463,7 @@ $('pSnd').onclick = () => { S.snd = S.snd ? 0 : 1; save(); $('pSnd').textContent
 $('pSnd').textContent = S.snd ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
 function startLevel() {
   const f = $('fade'); f.style.opacity = 1; $('pop').classList.remove('on'); popT = 0;
-  setTimeout(() => { buildLevel(S.lvl); curRoom = ROOMS[0]; state = 'play'; last = performance.now(); updHUD(); f.style.opacity = 0; hint(G.J.tip, 4.5); setTimeout(() => { if (state === 'play') hint('Sarı halka sıradaki kiri gösterir · Kirin üstünü <b>parmağınla ov</b> 👆', 4); }, 4800); }, 450);
+  setTimeout(() => { buildLevel(S.lvl); curRoom = ROOMS[0]; goStation(0, true); state = 'play'; last = performance.now(); updHUD(); f.style.opacity = 0; hint(G.J.tip, 4.5); setTimeout(() => { if (state === 'play') hint('Kirin üstünü <b>parmağınla ov</b> · Çöpe <b>dokun</b> · Bu açı bitince <b>▶</b> ile sonrakine geç', 5); }, 4800); }, 450);
 }
 $('lvlTxt').textContent = `İş #${S.lvl + 1} · ${JOBS[S.lvl % JOBS.length].cust} · ★ ${S.rep}`;
 

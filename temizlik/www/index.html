@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2730;font-family:-a
 #ring b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;background:rgba(20,30,40,.8);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:9px}
 #finger{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);z-index:6;pointer-events:none;display:none}
 #finger.clean{border-color:#5FE0A8;background:rgba(95,224,168,.18)}
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);max-width:88vw;text-align:center;color:#fff;font-weight:700;font-size:14px;line-height:1.35;background:rgba(20,30,40,.8);padding:10px 16px;border-radius:16px;pointer-events:none;z-index:5;transition:opacity .4s;opacity:0}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);max-width:88vw;text-align:center;color:#fff;font-weight:700;font-size:14px;line-height:1.35;background:rgba(20,30,40,.8);padding:10px 16px;border-radius:16px;pointer-events:none;z-index:5;transition:opacity .4s;opacity:0}
 #hint b{color:#FFD65A}
 #pop{position:fixed;left:50%;top:24%;width:min(76vw,430px);transform:translate(-50%,0) scale(.3);opacity:0;z-index:9;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s}
 #pop.on{transform:translate(-50%,0) scale(1);opacity:1}
@@ -76,6 +76,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2730;font-family:-a
 #pause button.y{background:#168463;color:#fff}
 #found{background:rgba(10,16,22,.6)}
 body:not([data-s=play]) #top,body:not([data-s=play]) #tasks,body:not([data-s=play]) #toolB,body:not([data-s=play]) #ring,body:not([data-s=play]) #guide{display:none!important}
+#nav{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px;align-items:stretch;z-index:7}
+#nav button{border:0;width:64px;font-size:24px;font-weight:900;color:#1E2B3A}
+#nextB.go{background:#FFD65A;animation:ring 1s ease-in-out infinite}
+#navM{flex:1;padding:7px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+#navM b{font-size:13px}#navM span{font-size:12px;color:#5E6B7A;font-weight:700}
+#navD{display:flex;gap:4px}#navD i{width:7px;height:7px;border-radius:50%;background:#D5DEE6}#navD i.ok{background:#49C99A}#navD i.on{background:#1E2B3A;transform:scale(1.3)}
+body:not([data-s=play]) #nav{display:none!important}
 #fade{position:fixed;inset:0;background:#0b1015;opacity:0;pointer-events:none;transition:opacity .45s;z-index:15}
 </style>
 </head>
@@ -91,6 +98,7 @@ body:not([data-s=play]) #top,body:not([data-s=play]) #tasks,body:not([data-s=pla
 <div id="guide"><div class="ar"></div></div>
 <div id="ring"><b id="ringT"></b></div>
 <div id="finger"></div>
+<div id="nav"><button id="prevB" class="glass" aria-label="Önceki açı">◀</button><div class="glass" id="navM"><b id="navT"></b><span id="navL"></span><div id="navD"></div></div><button id="nextB" class="glass" aria-label="Sonraki açı">▶</button></div>
 <div id="hint"></div>
 <img id="pop" src="img/ttl_piril.png" alt="">
 <div id="fade"></div>
