@@ -1,0 +1,7 @@
+{
+  "appId": "com.hozancelepkolu.pilatesim",
+  "appName": "Pilatesim",
+  "webDir": "web",
+  "ios": { "contentInset": "never" },
+  "plugins": { "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#F7F5FB" } }
+}
