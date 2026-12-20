@@ -1,0 +1,5 @@
+Fixes for the previous review (Guideline 2.1(a) and 2.1 Information Needed):
+1) Take photo on iPad: the camera now uses Apple's native document camera (VisionKit) full screen on iPad and iPhone, checks camera permission first and shows a clear message if access is off. No error is shown anymore.
+2) App Tracking Transparency: the ATT permission request is now shown on launch as soon as the app becomes active, before AdMob is initialized and before any ad or tracking data is requested. If the user declines, only non-personalized ads are served.
+A screen recording from a physical device is attached showing: a fresh install, the ATT request appearing before any data is collected, the flow after the request, and taking a photo to create a PDF.
+App summary: PDF Ustası is a PDF tool (image to PDF, document scanning, editing, merging, conversion, OCR). No account or login. Ads: Google AdMob banner and occasional interstitial. No in-app purchases.
