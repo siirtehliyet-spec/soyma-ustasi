@@ -7,137 +7,91 @@
 <title>Temizlik Ustası</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#1d2730;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;touch-action:none;color:#1E2B3A}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
-.glass{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-#top{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
-#prog{flex:1;padding:7px 12px 8px;display:flex;flex-direction:column;gap:4px}
-#prog .row{display:flex;justify-content:space-between;font-weight:700;font-size:13px}
-#prog .bar{height:8px;border-radius:4px;background:#E3EAF0;overflow:hidden}
-#prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1F9E75,#49C99A);border-radius:4px;transition:width .3s}
-#coins{display:flex;align-items:center;gap:6px;height:42px;padding:0 13px 0 9px;font-weight:800;font-size:16px}
-#coins i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE58A,#F2B630 60%,#C98A10)}
-#btnPause{pointer-events:auto;width:42px;height:42px;border:0;display:flex;align-items:center;justify-content:center}
-#tasks{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:5px;z-index:5;pointer-events:none}
-#tasks div{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;font-weight:700;font-size:12px;border-radius:14px}
-#tasks img{width:22px;height:22px;object-fit:contain}
-#tasks .ok{opacity:.5;text-decoration:line-through}
-#toolB{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 62px);width:54px;height:54px;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none;transition:transform .2s}
-#toolB img{width:44px;height:44px;object-fit:contain}
-#toolB.pulse{transform:scale(1.2)}
-#guide{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:6;pointer-events:none;display:none}
-#guide .ar{position:absolute;inset:0;border-radius:50%;background:rgba(255,200,61,.95);box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
-#guide .ar:after{content:"";border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid #1E2B3A;margin-top:-3px}
-#ring{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid rgba(255,214,90,.95);box-shadow:0 0 12px rgba(255,214,90,.8);z-index:4;pointer-events:none;display:none;animation:ring 1.2s ease-in-out infinite}
-@keyframes ring{50%{transform:scale(1.25);opacity:.55}}
-#ring b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;background:rgba(20,30,40,.8);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:9px}
-#finger{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);z-index:6;pointer-events:none;display:none}
-#finger.clean{border-color:#5FE0A8;background:rgba(95,224,168,.18)}
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);max-width:88vw;text-align:center;color:#fff;font-weight:700;font-size:14px;line-height:1.35;background:rgba(20,30,40,.8);padding:10px 16px;border-radius:16px;pointer-events:none;z-index:5;transition:opacity .4s;opacity:0}
-#hint b{color:#FFD65A}
-#pop{position:fixed;left:50%;top:24%;width:min(76vw,430px);transform:translate(-50%,0) scale(.3);opacity:0;z-index:9;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s}
-#pop.on{transform:translate(-50%,0) scale(1);opacity:1}
-.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;padding:22px;text-align:center}
-#start{display:flex;background:linear-gradient(180deg,rgba(20,30,40,.25),rgba(20,30,40,.75))}
-#start img.logo{width:min(84vw,420px);filter:drop-shadow(0 8px 16px rgba(0,0,0,.35));animation:bob 2s ease-in-out infinite alternate}
+html,body{margin:0;height:100%;overflow:hidden;background:#EEF2F6;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:#17212B;touch-action:none}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+.scr.on{display:flex}
+.top{display:flex;align-items:center;gap:10px}
+.back{border:0;background:#fff;border-radius:14px;width:42px;height:42px;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.ttl{flex:1;font-weight:800;font-size:18px}
+.coins{background:#fff;border-radius:14px;padding:9px 12px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#menu{background:linear-gradient(180deg,#BFE3F5,#F4F8FB 60%);align-items:center;justify-content:center;text-align:center}
+#menu img.logo{width:min(80vw,400px);animation:bob 2.2s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-8px)}}
-.big{border:0;border-radius:20px;background:#168463;color:#fff;font-weight:900;font-size:22px;padding:14px 48px;box-shadow:0 6px 0 #0E5A43;margin-top:22px}
+.big{border:0;border-radius:20px;background:#168463;color:#fff;font-weight:900;font-size:20px;padding:14px 44px;box-shadow:0 6px 0 #0E5A43;margin-top:20px}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #0E5A43}
-.sub{margin-top:10px;font-weight:700;color:#E8EEF3;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.card{background:#fff;border-radius:26px;padding:20px;width:min(370px,92vw);box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;text-align:left}
-#story{background:rgba(10,16,22,.72)}
-#story .card{gap:12px}
-#story .kick{font-size:12px;font-weight:800;letter-spacing:.08em;color:#1F9E75;text-transform:uppercase}
-#story h2{margin:0;font-size:22px;line-height:1.2}
-#story p{margin:0;font-size:15px;line-height:1.5;color:#3A4856}
-#story .dots{display:flex;gap:6px;justify-content:center}
-#story .dots i{width:7px;height:7px;border-radius:50%;background:#D5DEE6}#story .dots i.on{background:#1F9E75}
-#job{background:rgba(10,16,22,.72)}
-.phone{background:#F4F6F8;border-radius:30px;padding:14px;width:min(360px,92vw);box-shadow:0 14px 40px rgba(0,0,0,.4);text-align:left;border:6px solid #11181F}
-.phone .app{font-size:12px;font-weight:800;color:#6A7886;display:flex;justify-content:space-between;padding:2px 4px 10px}
-.msg{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:18px;padding:12px}
-.av{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:17px;background-size:cover;background-position:center}
-.msg b{display:block;font-size:15px}.msg small{color:#6A7886;font-weight:600}
-.msg p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#2C3A47}
-.jobinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.jobinfo div{background:#fff;border-radius:14px;padding:8px 10px;font-size:11px;font-weight:700;color:#6A7886}
-.jobinfo b{display:block;font-size:15px;color:#1E2B3A}
-.phone .big{width:100%;margin-top:12px;font-size:19px}
-#res{background:rgba(10,16,22,.6)}
-#res .stars{font-size:44px;letter-spacing:6px;color:#F2B630;line-height:1;text-align:center}
-#res .stars span.off{color:#E1E7EC}
-#res .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#res .stats div{background:#F1F5F8;border-radius:14px;padding:8px 4px;font-weight:700;font-size:11px;color:#5E6B7A;text-align:center}
-#res .stats b{display:block;font-size:18px;color:#1E2B3A}
-#res button{width:100%}
+.sub{margin-top:10px;font-weight:700;color:#5E6B7A;font-size:14px}
+.locs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-bottom:10px}
+.loc{border:0;padding:0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.1);display:flex;text-align:left;font-family:inherit;color:inherit;min-height:100px}
+.loc .ph{width:110px;background-size:cover;background-position:center;flex:none;background-color:#ddd}
+.loc .tx{padding:12px;flex:1;display:flex;flex-direction:column;gap:3px}
+.loc b{font-size:17px}.loc small{color:#5E6B7A;font-size:12px;font-weight:600}
+.loc .st{color:#F2B630;font-size:16px;letter-spacing:2px}
+.loc.lock{opacity:.5;filter:grayscale(.8)}
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;align-content:start;padding-bottom:10px}
+.obj{border:0;padding:0;border-radius:18px;overflow:hidden;background:#ddd;position:relative;aspect-ratio:1;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.obj canvas{width:100%;height:100%;display:block}
+.obj span{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);border-radius:10px;padding:4px 9px;font-weight:800;font-size:13px}
+.obj.done:after{content:"✓";position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:#1F9E6E;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.jobbar{background:#fff;border-radius:18px;padding:10px 12px;margin-top:10px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.av{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.jobbar p{margin:0;font-size:13px;line-height:1.4;color:#3A4856}
+#play{background:#17212B;color:#fff}
+#play .back,#play .coins{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.steps{display:flex;gap:8px;justify-content:center;margin:12px 0 8px}
+.step{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:14px;padding:5px 10px 5px 5px;font-weight:700;font-size:13px;color:#9AA7B4}
+.step img{width:30px;height:30px;object-fit:contain}
+.step.on{background:#FFD65A;color:#17212B}.step.ok{color:#5FE0A8}
+.stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center}
+#cv{border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.5);touch-action:none}
+#fx{position:absolute;pointer-events:none}
+#tool{position:fixed;width:86px;height:86px;margin:-43px 0 0 -43px;pointer-events:none;display:none;z-index:5;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.pb{height:12px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:12px}
+.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1F9E75,#5FE0A8);transition:width .2s}
+.how{text-align:center;font-weight:700;font-size:15px;margin-top:10px;color:#DCE4EC;min-height:20px}
+.how b{color:#FFD65A}
+.ba{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border:0;border-radius:14px;padding:9px 14px;font-weight:800;background:rgba(255,255,255,.92);display:none}
+#pop{position:fixed;left:50%;top:30%;width:min(76vw,420px);transform:translate(-50%,0) scale(.3);opacity:0;z-index:9;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s}
+#pop.on{transform:translate(-50%,0) scale(1);opacity:1}
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,16,22,.65)}
+.ov.on{display:flex}
+.card{background:#fff;border-radius:26px;padding:20px;width:min(370px,92vw);box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:21px}.card p{margin:0;font-size:15px;line-height:1.5;color:#3A4856}
+.kick{font-size:12px;font-weight:800;letter-spacing:.08em;color:#1F9E75;text-transform:uppercase}
+.phone{background:#F4F6F8;border-radius:30px;padding:14px;border:6px solid #11181F;width:min(360px,92vw);display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:10px;background:#fff;border-radius:18px;padding:12px}.msg b{display:block}.msg small{color:#6A7886;font-weight:600}.msg p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#2C3A47}
+.stars{font-size:44px;color:#F2B630;letter-spacing:6px;text-align:center}.stars .off{color:#E1E7EC}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#F1F5F8;border-radius:14px;padding:8px 4px;font-weight:700;font-size:11px;color:#5E6B7A;text-align:center}.stats b{display:block;font-size:18px;color:#17212B}
 .btn2{border:0;border-radius:16px;background:#2F7BD8;color:#fff;font-weight:800;font-size:16px;padding:13px;box-shadow:0 5px 0 #1E5BA8}
-#pause{background:rgba(10,16,22,.55)}
-#pause button{border:0;border-radius:14px;padding:13px;font-weight:700;font-size:15px;background:#EEF3F8;color:#1E2B3A}
-#pause button.y{background:#168463;color:#fff}
-#found{background:rgba(10,16,22,.6)}
-body:not([data-s=play]) #top,body:not([data-s=play]) #tasks,body:not([data-s=play]) #toolB,body:not([data-s=play]) #ring,body:not([data-s=play]) #guide{display:none!important}
-#nav{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px;align-items:stretch;z-index:7}
-#nav button{border:0;width:64px;font-size:24px;font-weight:900;color:#1E2B3A}
-#nextB.go{background:#FFD65A;animation:ring 1s ease-in-out infinite}
-#navM{flex:1;padding:7px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
-#navM b{font-size:13px}#navM span{font-size:12px;color:#5E6B7A;font-weight:700}
-#navD{display:flex;gap:4px}#navD i{width:7px;height:7px;border-radius:50%;background:#D5DEE6}#navD i.ok{background:#49C99A}#navD i.on{background:#1E2B3A;transform:scale(1.3)}
-body:not([data-s=play]) #nav{display:none!important}
-#fade{position:fixed;inset:0;background:#0b1015;opacity:0;pointer-events:none;transition:opacity .45s;z-index:15}
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
-<div id="top">
-  <button class="glass" id="btnPause" aria-label="Duraklat"><svg width="15" height="15" viewBox="0 0 16 16" fill="#1E2B3A"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
-  <div class="glass" id="prog"><div class="row"><span id="room">Salon</span><span id="pct">%0</span></div><div class="bar"><i id="bar"></i></div></div>
-  <div class="glass" id="coins"><i></i><span id="cv2">0</span></div>
-</div>
-<div id="tasks"></div>
-<div id="toolB" class="glass"><img id="toolImg" src="img/t_sunger.png" alt=""></div>
-<div id="guide"><div class="ar"></div></div>
-<div id="ring"><b id="ringT"></b></div>
-<div id="finger"></div>
-<div id="nav"><button id="prevB" class="glass" aria-label="Önceki açı">◀</button><div class="glass" id="navM"><b id="navT"></b><span id="navL"></span><div id="navD"></div></div><button id="nextB" class="glass" aria-label="Sonraki açı">▶</button></div>
-<div id="hint"></div>
-<img id="pop" src="img/ttl_piril.png" alt="">
-<div id="fade"></div>
-<div class="ov" id="start">
+<div class="scr on" id="menu">
   <img class="logo" src="img/logo.png" alt="Temizlik Ustası">
-  <button class="big" id="go" aria-label="Oyna"><img src="img/b_oyna.png" alt="OYNA" style="height:40px;display:block"></button>
-  <div class="sub" id="lvlTxt"></div>
+  <button class="big" id="go"><img src="img/b_oyna.png" alt="OYNA" style="height:38px;display:block"></button>
+  <div class="sub" id="menuSub"></div>
 </div>
-<div class="ov" id="story"><div class="card">
-  <div class="kick" id="sKick"></div><h2 id="sTitle"></h2><p id="sText"></p>
-  <div class="dots" id="sDots"></div>
-  <button class="big" id="sNext" style="margin-top:4px">Devam</button>
-</div></div>
-<div class="ov" id="job"><div class="phone">
-  <div class="app"><span>📒 İş Defteri</span><span id="jNo"></span></div>
-  <div class="msg"><div class="av" id="jAv"></div><div><b id="jName"></b><small id="jWho"></small><p id="jMsg"></p></div></div>
-  <div class="jobinfo"><div>Adres<b id="jPlace"></b></div><div>Ücret<b id="jPay"></b></div><div>Hedef süre<b id="jPar"></b></div><div>Özel istek<b id="jGoal"></b></div></div>
-  <button class="big" id="jGo">İşi kabul et</button>
-</div></div>
-<div class="ov" id="found"><div class="card" style="align-items:center;text-align:center">
-  <div style="font-size:44px" id="fIcon">💍</div><h2 style="margin:0;font-size:20px" id="fTitle"></h2><p style="margin:0;color:#3A4856;font-size:14px;line-height:1.5" id="fText"></p>
-  <button class="big" id="fOk" style="width:100%">Kenara koy</button>
-</div></div>
-<div class="ov" id="res"><div class="card">
-  <img src="img/ttl_odatamam.png" alt="İş tamam" style="width:86%;align-self:center">
-  <div class="stars" id="stars"></div>
-  <div class="msg" style="background:#F4F6F8"><div class="av" id="rAv"></div><div><b id="rName"></b><p id="rQuote"></p></div></div>
-  <div class="stats"><div>Süre<b id="rTime">0:00</b></div><div>Ücret + bahşiş<b id="rCoin">0</b></div><div>İtibar<b id="rRep">0</b></div></div>
-  <button class="btn2" id="rAd">▶ Reklam izle · bahşişi 2 kat yap</button>
-  <button class="big" id="rNext" style="margin-top:2px;font-size:19px">Sonraki iş</button>
-</div></div>
-<div class="ov" id="pause"><div class="card">
-  <b style="font-size:20px">Duraklatıldı</b>
-  <button id="pSnd">🔊 Ses: Açık</button>
-  <button id="pHelp">❔ Nasıl oynanır</button>
-  <button id="pRe">İşi baştan başlat</button>
-  <button class="y" id="pGo">Devam</button>
-</div></div>
-<script src="js/three.min.js"></script>
-<script src="js/game.js"></script>
+<div class="scr" id="map">
+  <div class="top"><div class="ttl">📒 Usta Defteri · İşler</div><div class="coins">🪙 <span class="cn">0</span></div></div>
+  <div class="locs" id="locs"></div>
+</div>
+<div class="scr" id="list">
+  <div class="top"><button class="back" id="lBack">‹</button><div class="ttl" id="lTtl"></div><div class="coins">🪙 <span class="cn">0</span></div></div>
+  <div class="jobbar"><div class="av" id="lAv"></div><p id="lMsg"></p></div>
+  <div class="grid" id="objs"></div>
+</div>
+<div class="scr" id="play">
+  <div class="top"><button class="back" id="pBack">‹</button><div class="ttl" id="pTtl"></div><div class="coins">🪙 <span class="cn">0</span></div></div>
+  <div class="steps" id="steps"></div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="fx"></canvas><button class="ba" id="ba">👁 Öncesi / Sonrası</button></div>
+  <div class="pb"><i id="pbar"></i></div>
+  <div class="how" id="how"></div>
+</div>
+<img id="tool" src="img/t_sunger.png" alt="">
+<img id="pop" src="img/ttl_piril.png" alt="">
+<div class="ov" id="story"><div class="card"><div class="kick" id="sK"></div><h2 id="sT"></h2><p id="sX"></p><button class="big" id="sN" style="margin-top:6px">Devam</button></div></div>
+<div class="ov" id="job"><div class="phone"><div style="font-size:12px;font-weight:800;color:#6A7886">📒 İş Defteri</div><div class="msg"><div class="av" id="jAv"></div><div><b id="jN"></b><small id="jW"></small><p id="jM"></p></div></div><button class="big" id="jGo" style="margin-top:0">İşi kabul et</button></div></div>
+<div class="ov" id="found"><div class="card" style="text-align:center;align-items:center"><div style="font-size:46px" id="fI"></div><h2 id="fT"></h2><p id="fX"></p><button class="big" id="fOk" style="width:100%">Kenara koy</button></div></div>
+<div class="ov" id="res"><div class="card"><img src="img/ttl_odatamam.png" alt="İş tamam" style="width:84%;align-self:center"><div class="stars" id="rS"></div><div class="msg" style="background:#F4F6F8"><div class="av" id="rAv"></div><div><b id="rN"></b><p id="rQ"></p></div></div><div class="stats"><div>Süre<b id="rTm"></b></div><div>Kazanç<b id="rC"></b></div><div>İtibar<b id="rR"></b></div></div><button class="btn2" id="rAd">▶ Reklam izle · bahşişi 2 kat yap</button><button class="big" id="rOk" style="margin-top:2px">Devam</button></div></div>
+<script src="js/clean.js"></script>
 </body>
 </html>
