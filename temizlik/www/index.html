@@ -62,6 +62,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:#EEF2F6;font-family:-a
 .stars{font-size:44px;color:#F2B630;letter-spacing:6px;text-align:center}.stars .off{color:#E1E7EC}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#F1F5F8;border-radius:14px;padding:8px 4px;font-weight:700;font-size:11px;color:#5E6B7A;text-align:center}.stats b{display:block;font-size:18px;color:#17212B}
 .btn2{border:0;border-radius:16px;background:#2F7BD8;color:#fff;font-weight:800;font-size:16px;padding:13px;box-shadow:0 5px 0 #1E5BA8}
+#s3d{padding:0;background:#D7E1EA}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none}
+.hud button,.hud .jobbar{pointer-events:auto}
+.ttl span{display:block}.ttl small{display:none;font-size:13px;font-weight:700;opacity:.8}
+#s3d.zoom .ttl small{display:block}
+.jobbar{background:rgba(255,255,255,.92);backdrop-filter:blur(8px)}
+.zOnly{display:none}#s3d.zoom .zOnly{display:flex}#s3d.zoom .ovOnly{display:none}
+#s3d.zoom .foot.zOnly{display:block}
+#s3d.zoom .top .back,#s3d.zoom .coins{background:rgba(23,33,43,.72);color:#fff}
+.steps{margin:10px 0 0}.step{background:rgba(23,33,43,.62);color:#C9D3DC;backdrop-filter:blur(6px)}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:0 14px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}
+.foot .ba{position:static;transform:none;margin:0 auto 8px;display:none;pointer-events:auto}
+.foot .pb{background:rgba(23,33,43,.35)}
+.how{background:rgba(23,33,43,.72);border-radius:16px;padding:8px 12px;backdrop-filter:blur(6px)}
+.how small{font-weight:600;color:#AFC0CF;font-size:12px}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:14px;padding:6px 11px;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:auto;white-space:nowrap;animation:lb 1.2s ease-in-out infinite alternate}
+.lab:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.lab.ok{background:#1F9E6E;color:#fff;animation:none}.lab.ok:after{border-top-color:#1F9E6E}
+@keyframes lb{to{margin-top:-5px}}
+#flash{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(23,33,43,.85);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;opacity:0;pointer-events:none}
+#flash.on{animation:fl 1.6s}@keyframes fl{0%,80%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -74,17 +97,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#EEF2F6;font-family:-a
   <div class="top"><div class="ttl">📒 Usta Defteri · İşler</div><div class="coins">🪙 <span class="cn">0</span></div></div>
   <div class="locs" id="locs"></div>
 </div>
-<div class="scr" id="list">
-  <div class="top"><button class="back" id="lBack">‹</button><div class="ttl" id="lTtl"></div><div class="coins">🪙 <span class="cn">0</span></div></div>
-  <div class="jobbar"><div class="av" id="lAv"></div><p id="lMsg"></p></div>
-  <div class="grid" id="objs"></div>
-</div>
-<div class="scr" id="play">
-  <div class="top"><button class="back" id="pBack">‹</button><div class="ttl" id="pTtl"></div><div class="coins">🪙 <span class="cn">0</span></div></div>
-  <div class="steps" id="steps"></div>
-  <div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="fx"></canvas><button class="ba" id="ba">👁 Öncesi / Sonrası</button></div>
-  <div class="pb"><i id="pbar"></i></div>
-  <div class="how" id="how"></div>
+<div class="scr" id="s3d">
+  <canvas id="gl"></canvas>
+  <div class="hud">
+    <div class="top"><button class="back" id="lBack">‹</button><div class="ttl"><span id="lTtl"></span><small id="pTtl"></small></div><div class="coins">🪙 <span class="cn">0</span></div></div>
+    <div class="jobbar ovOnly"><div class="av" id="lAv"></div><p id="lMsg"></p></div>
+    <div class="steps zOnly" id="steps"></div>
+  </div>
+  <div id="labels"></div>
+  <div id="flash"></div>
+  <div class="foot zOnly"><button class="ba" id="ba">👁 Öncesi / Sonrası (basılı tut)</button><div class="pb"><i id="pbar"></i></div><div class="how" id="how"></div></div>
 </div>
 <img id="tool" src="img/t_sunger.png" alt="">
 <img id="pop" src="img/ttl_piril.png" alt="">
@@ -92,6 +114,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#EEF2F6;font-family:-a
 <div class="ov" id="job"><div class="phone"><div style="font-size:12px;font-weight:800;color:#6A7886">📒 İş Defteri</div><div class="msg"><div class="av" id="jAv"></div><div><b id="jN"></b><small id="jW"></small><p id="jM"></p></div></div><button class="big" id="jGo" style="margin-top:0">İşi kabul et</button></div></div>
 <div class="ov" id="found"><div class="card" style="text-align:center;align-items:center"><div style="font-size:46px" id="fI"></div><h2 id="fT"></h2><p id="fX"></p><button class="big" id="fOk" style="width:100%">Kenara koy</button></div></div>
 <div class="ov" id="res"><div class="card"><img src="img/ttl_odatamam.png" alt="İş tamam" style="width:84%;align-self:center"><div class="stars" id="rS"></div><div class="msg" style="background:#F4F6F8"><div class="av" id="rAv"></div><div><b id="rN"></b><p id="rQ"></p></div></div><div class="stats"><div>Süre<b id="rTm"></b></div><div>Kazanç<b id="rC"></b></div><div>İtibar<b id="rR"></b></div></div><button class="btn2" id="rAd">▶ Reklam izle · bahşişi 2 kat yap</button><button class="big" id="rOk" style="margin-top:2px">Devam</button></div></div>
-<script src="js/clean.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/game3.js"></script>
 </body>
 </html>
