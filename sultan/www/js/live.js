@@ -98,7 +98,8 @@
       if (!(await auth())) return; const list = await api('GET', '/news'); if (!list || !list.length) return;
       const n = list[0], has = n.coins || n.lives || n.boosters || n.packs;
       const show = () => modal(`<h2 class="evName">${esc(n.title)}</h2><img src="img/sultan_joy.png" style="width:110px"><p>${esc(n.body)}</p>${has ? `<p><b>${rewTxt({ c: n.coins, l: n.lives, b: n.boosters, pk: n.packs })}</b></p>` : ''}<button class="primary" onclick="LIVE.newsClaim(${n.id | 0})">${has ? T('Hediyeyi al') : T('Tamam')}</button>`);
-      if (window.INTRO_ON) setTimeout(show, 6000); else show();
+      const free = () => !window.INTRO_ON && !document.getElementById('intro') && document.getElementById('home').classList.contains('on') && !document.getElementById('modal').classList.contains('on') && !document.querySelector('#pal.map');
+      const wait = () => free() ? show() : setTimeout(wait, 2500); wait();
     } catch (e) {}
   }
   async function newsClaim(id) {

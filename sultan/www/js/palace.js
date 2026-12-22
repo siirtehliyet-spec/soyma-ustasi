@@ -452,7 +452,7 @@ const PAL = (() => {
       mpg.beginPath(); mpg.arc(mx + x * s, my + y * s, 190 * s * unlockAnim.k, 0, 7); mpg.stroke();
     }
     mpg.globalCompositeOperation = 'source-over';
-    AREAS.forEach((a, i) => { const el = pins[i]; if (el) { el.style.left = (mx + a.pin[0] * s) + 'px'; el.style.top = (my + a.pin[1] * s) + 'px'; } });
+    { const hd = root.querySelector('#palMapHead'), hb = hd ? hd.getBoundingClientRect().bottom + 6 : 0; AREAS.forEach((a, i) => { const el = pins[i]; if (el) { const Y = my + a.pin[1] * s; el.style.left = (mx + a.pin[0] * s) + 'px'; el.style.top = Y + 'px'; const hide = Y - 30 < hb; el.style.opacity = hide ? '0' : ''; el.style.pointerEvents = hide ? 'none' : ''; } }); }
   }
   // ---------- canlı harita: kamera, bulutlar, kuşlar, sis, gece-gündüz
   const MC = { x: IW / 2, y: IH / 2, tx: IW / 2, ty: IH / 2, z: 1.15, tz: 1.3, drag: null };
