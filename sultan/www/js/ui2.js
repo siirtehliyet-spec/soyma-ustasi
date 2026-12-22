@@ -85,11 +85,21 @@
     if (h) h.classList.toggle('on', need && document.getElementById('home').classList.contains('on'));
   }, 400);
 
-  // ---------- açılış ekranı
+  // ---------- açılış ekranı: Gemini videosu (img/intro.mp4), yoksa görsel
   const sp = document.createElement('div'); sp.id = 'splash';
   sp.innerHTML = '<img src="img/splash.webp" alt=""><i></i>'; document.body.appendChild(sp);
-  const t0 = performance.now(); const go = () => setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 800); }, Math.max(500, 1900 - (performance.now() - t0)));
-  if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  const t0 = performance.now(); let loaded = document.readyState === 'complete', vidEnd = false, done = false;
+  const first = !localStorage.getItem('sm_intro_seen');
+  const finish = () => { if (done) return; done = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 800); try { localStorage.setItem('sm_intro_seen', '1'); } catch (e) {} };
+  const check = () => { if (loaded && (vidEnd || performance.now() - t0 > (sp.dataset.v ? (first ? 10500 : 4200) : 1900))) finish(); };
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.poster = 'img/splash.webp';
+  v.oncanplay = () => { if (sp.dataset.v) return; sp.dataset.v = 1; sp.insertBefore(v, sp.firstChild); sp.querySelector('img').remove(); const bi = sp.querySelector('i'); if (bi) bi.remove(); v.play().catch(() => {}); };
+  v.onended = () => { vidEnd = true; check(); };
+  v.onerror = () => {};
+  v.src = 'img/intro.mp4';
+  sp.onclick = () => { if (loaded && performance.now() - t0 > 1200) finish(); };
+  addEventListener('load', () => { loaded = true; check(); });
+  setInterval(check, 200);
 })();
 // en uzun kombo kaydı
 (() => { const _c = window.comboImg; if (typeof _c !== 'function') return; window.comboImg = comboImg = function () { try { if (typeof combo === 'number' && combo > (SV.bestC | 0)) { SV.bestC = combo; } } catch (e) {} return _c.apply(this, arguments); }; })();
