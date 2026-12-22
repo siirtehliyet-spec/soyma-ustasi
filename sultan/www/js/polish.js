@@ -7,7 +7,7 @@
   const _toast = window.toast;
   window.toast = toast = function (s) {
     const plain = String(s).replace(/<[^>]*>/g, '').trim();
-    if (plain.length <= 14 && !/\s.*\s/.test(plain)) return _toast.apply(this, arguments);
+    // tüm uyarılar okunaklı balonda gösterilir
     box.innerHTML = '<span>' + s + '</span>';
     box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
     clearTimeout(noteT); noteT = setTimeout(() => box.classList.remove('on'), Math.min(4200, 1600 + plain.length * 45));

@@ -193,13 +193,13 @@ function sprC(img){if(!img||!img.naturalWidth)return img;const key=img.src;let c
  while(w/2>=T){const h=document.createElement('canvas');h.width=h.height=Math.round(w/2);const g=h.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,h.width,h.height);src=h;w=h.width}
  c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,T,T);
  // hafif netleştirme + canlılık
- try{const d=g.getImageData(0,0,T,T),a=d.data;for(let i=0;i<a.length;i+=4){const m=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++){a[i+j]=Math.max(0,Math.min(255,m+(a[i+j]-m)*1.08))}}g.putImageData(d,0,0)}catch(e){}
+ try{const d=g.getImageData(0,0,T,T),a=d.data;for(let i=0;i<a.length;i+=4){const m=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++){let v=m+(a[i+j]-m)*1.22;v=(v-128)*1.08+124;a[i+j]=v<0?0:v>255?255:v}}g.putImageData(d,0,0)}catch(e){}
  SPRC[key]=c;return c}
 let shineT=performance.now()+2500;
 function shineSweep(now){const k=(now-shineT)/1100;if(k<0)return;if(k>1){shineT=now+4500+Math.random()*3000;return}
  const W=BW,H=BH,x=-W*.6+k*(W*2.2);cx.save();cx.globalCompositeOperation='source-atop';
- const g=cx.createLinearGradient(x-H*.5-CS*1.2,0,x-H*.5+CS*1.2,H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,225,.42)');g.addColorStop(1,'rgba(255,255,255,0)');
- cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.restore()}
+ const g=cx.createLinearGradient(x-H*.5-CS*.55,0,x-H*.5+CS*.55,H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,248,220,.24)');g.addColorStop(1,'rgba(255,255,255,0)');
+cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.restore()}
 function layout(){DPR=Math.min(3,devicePixelRatio||1);SPRC={};const wrap=$('boardWrap');const FB=window.FRM_FB||18;const W=Math.min(innerWidth>=700?660:480,innerWidth*.99)-FB*2,H=wrap.clientHeight-4-FB*2;CS=Math.floor(Math.min(W/COLS,H/ROWS));BW=CS*COLS;BH=CS*ROWS;
  cv.width=BW*DPR;cv.height=BH*DPR;cv.style.width=BW+'px';cv.style.height=BH+'px';cx.setTransform(DPR,0,0,DPR,0,0);requestAnimationFrame(()=>{const f=$('frameImg');if(!f)return;f.style.left=(cv.offsetLeft+18+BW/2-24)+'px';f.style.top=(cv.offsetTop-30)+'px'})}
 addEventListener('resize',()=>{if($('game').classList.contains('on'))layout()});
@@ -291,7 +291,7 @@ async function resolve(swapA,swapB){combo=0;VM={k:0,m:0};
   // keep spawn cells alive as new specials
   await clearCells(cells,true);
   for(const s of spawns){const [r,c]=s.pos;const p=P(-1,s.sp);p.x=c;p.y=r;p.s=.2;grid[r][c]=p;burstAt(c,r,'#fff',10);bfx('fx_rays',(c+.5)*CS,(r+.5)*CS,{dur:.9,s0:CS*.5,s1:CS*3,vr:2});bfx('fx_ring',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.3,s1:CS*2.2});SND.special()}
-  if(combo>=2){SND.combo();flash=Math.max(flash,.25);bfx('fx_rays',BW/2,BH/2,{dur:1,s0:BW*.3,s1:BW*1.3,vr:1,a0:.6})}if(combo===2&&!VM.k){VM.k=1;comboImg('kombo');voice('kombo',true)}else if(combo>=4&&!VM.m){VM.m=1;const d=Math.max(0,VEND-performance.now());setTimeout(()=>{comboImg('masallah');voice('masallah',true)},d)}
+  if(combo>=2){SND.combo();flash=Math.max(flash,.25);bfx('fx_rays',BW/2,BH/2,{dur:1,s0:BW*.3,s1:BW*1.3,vr:1,a0:.6})}if(combo===2&&!VM.k){VM.k=1;comboImg('kombo');voice('kombo',true)}else if(combo===3&&!VM.u){VM.u=1;comboImg('muhtesem')}else if(combo>=4&&combo<6&&!VM.m){VM.m=1;const d=Math.max(0,VEND-performance.now());setTimeout(()=>{comboImg('masallah');voice('masallah',true)},d)}else if(combo>=6&&!VM.s){VM.s=1;comboImg('sahane')}
   await gravity();swapA=swapB=null}
  if(!window.BONUS&&moves!==HS.last){if(!HS.hit)spreadBal();HS.last=moves;HS.hit=0}
  hudGoals();
@@ -594,7 +594,7 @@ const TLW=[90,99,108,99,108,73,99,90,92,53,54];const TLS=TLW.reduce((a,b)=>a+b,0
 function rblS(n){const l=String(n).length;return l<=1?1:l===2?.95:l===3?.84:.74}
 function numImg(n){return '<span class="rnum2">'+String(n).split('').map(d=>'<img src="img/dg'+d+'.png">').join('')+'</span>'}
 function bigTtl(k){comboImg(k)}
-function comboImg(k){let e=$('comboT');if(!e){e=document.createElement('img');e.id='comboT';document.body.appendChild(e)}const r=$('boardWrap').getBoundingClientRect();e.src='img/ttl_'+k+'.png';e.className=k;e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height*.42)+'px';e.style.width=Math.min(r.width*(k==='masallah'?.55:k==='kombo'?.43:.6),k==='masallah'?312:k==='kombo'?240:300)+'px';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function comboImg(k){let e=$('comboT');if(!e){e=document.createElement('img');e.id='comboT';document.body.appendChild(e)}const r=$('boardWrap').getBoundingClientRect();e.src='img/ttl_'+k+'.png';e.className=k;e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height*.42)+'px';e.style.width=Math.min(r.width*(k==='masallah'?.55:k==='kombo'?.43:k==='padisah'?.62:k==='sahane'?.6:k==='muhtesem'?.62:.6),k==='masallah'?312:k==='kombo'?240:k==='padisah'?330:320)+'px';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function tutOff(){if(typeof TUT!=='undefined'){TUT.mv=null;TUT.stage=null}const h=document.getElementById('tutHand');if(h)h.style.display='none'}
 (function(){const gh=window.goHome;window.goHome=goHome=function(){tutOff();return gh.apply(this,arguments)}})();
 // ---- kazanma serisi: art arda kazandıkça bölüme hazır özel taşla başla; bağlayıcı kaybetme ekranı

@@ -263,7 +263,7 @@ body,button{font-family:Barlow,system-ui,sans-serif}
 .fall{display:flex;align-items:flex-end;justify-content:center;width:84%;margin:1% auto 0}.fall img{margin:0 -.9%}.fall img{display:block;height:auto;animation:ldrop .6s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes ldrop{0%{transform:translateY(-320%) rotate(-14deg) scale(.7);opacity:0}45%{opacity:1}100%{transform:none}}
 #comboT{position:fixed;z-index:12;pointer-events:none;transform:translate(-50%,-50%) scale(0);opacity:0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
-#comboT.on{animation:cmbIn 1.25s cubic-bezier(.2,1.6,.4,1) forwards}#comboT.masallah.on{animation:cmbIn2 1.6s cubic-bezier(.2,1.6,.4,1) forwards}
+#comboT.on{animation:cmbIn 1.25s cubic-bezier(.2,1.6,.4,1) forwards}#comboT.masallah.on,#comboT.padisah.on,#comboT.sahane.on{animation:cmbIn2 1.6s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes cmbIn{0%{transform:translate(-50%,-50%) scale(.2) rotate(-10deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1.12) rotate(3deg);opacity:1}30%{transform:translate(-50%,-50%) scale(1) rotate(0)}75%{transform:translate(-50%,-55%) scale(1);opacity:1}100%{transform:translate(-50%,-75%) scale(.9);opacity:0}}
 @keyframes cmbIn2{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}15%{transform:translate(-50%,-50%) scale(1.2);opacity:1}25%{transform:translate(-50%,-50%) scale(.95)}35%{transform:translate(-50%,-50%) scale(1.04)}80%{transform:translate(-50%,-52%) scale(1);opacity:1;filter:drop-shadow(0 0 18px #ffd24a)}100%{transform:translate(-50%,-70%) scale(1.1);opacity:0}}
 @media (min-width:700px){#comboT{zoom:1}}
@@ -443,7 +443,7 @@ document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=65"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=3"></script><script src="js/meta.js?v=3"></script><script src="js/polish.js?v=3"></script><script src="js/extra.js?v=1"></script>
+<script src="js/game.js?v=67"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=3"></script><script src="js/meta.js?v=3"></script><script src="js/polish.js?v=4"></script><script src="js/extra.js?v=2"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
