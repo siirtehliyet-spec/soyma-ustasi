@@ -1,0 +1,584 @@
+'use strict';
+/*
+ * Pilatesim sunucusu
+ * - Ek paket gerektirmez: Node 22+ (yerleşik node:sqlite, fetch, crypto, http2)
+ * - Veritabanı: tek SQLite dosyası (gece yedeklenir)
+ * - Giriş: e-posta kodu, Apple ile giriş, Google ile giriş (SMS yok)
+ * - Bildirim: uygulama içi bildirim listesi + (ayarlanırsa) iPhone/Android push
+ */
+const http = require('node:http');
+const http2 = require('node:http2');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { DatabaseSync } = require('node:sqlite');
+
+/* ---------------- ayarlar ---------------- */
+function loadEnvFile(p) {
+  try {
+    for (const line of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  } catch (e) { /* dosya yoksa sorun değil */ }
+}
+loadEnvFile(process.env.ENV_FILE || path.join(__dirname, '.env'));
+const E = process.env;
+const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+const CFG = {
+  port: +E.PORT || 8080,
+  host: E.HOST || '127.0.0.1',
+  db: E.DB_PATH || path.join(__dirname, 'data', 'pilatesim.db'),
+  pub: E.PUBLIC_DIR || path.join(__dirname, '..', 'web'),
+  baseUrl: (E.BASE_URL || '').replace(/\/$/, ''),
+  admins: list(E.ADMIN_EMAILS).map(x => x.toLowerCase()),
+  demoCodes: E.DEMO_CODES === '1',
+  mail: { mode: E.MAIL_MODE || 'log', key: E.MAIL_API_KEY || '', from: E.MAIL_FROM || '', fromName: E.MAIL_FROM_NAME || 'Pilatesim' },
+  apple: { aud: list(E.APPLE_AUDIENCES), teamId: E.APPLE_TEAM_ID || '', keyId: E.APPLE_KEY_ID || '', keyPath: E.APPLE_KEY_PATH || '', servicesId: E.APPLE_SERVICES_ID || '' },
+  google: { aud: list(E.GOOGLE_CLIENT_IDS), web: E.GOOGLE_WEB_CLIENT_ID || '' },
+  apns: { keyPath: E.APNS_KEY_PATH || '', keyId: E.APNS_KEY_ID || '', teamId: E.APNS_TEAM_ID || E.APPLE_TEAM_ID || '', topic: E.APNS_TOPIC || '', prod: E.APNS_PROD !== '0' },
+  fcm: { sa: E.FCM_SERVICE_ACCOUNT || '' },
+  origins: list(E.CORS_ORIGINS || 'capacitor://localhost,https://localhost,http://localhost'),
+};
+const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+/* ---------------- veritabanı ---------------- */
+fs.mkdirSync(path.dirname(CFG.db), { recursive: true });
+const db = new DatabaseSync(CFG.db);
+db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', email TEXT, apple_sub TEXT UNIQUE, google_sub TEXT UNIQUE,
+  apple_refresh TEXT, apple_client TEXT, login INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0);
+CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email) WHERE email IS NOT NULL AND login=1;
+CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, created TEXT NOT NULL, seen TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS email_codes(email TEXT PRIMARY KEY, hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS studios(id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL DEFAULT '', dist TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', addr TEXT NOT NULL DEFAULT '',
+  owner TEXT NOT NULL DEFAULT '', owner_user TEXT REFERENCES users(id), plan TEXT NOT NULL DEFAULT 'free', status TEXT NOT NULL DEFAULT 'pending', cancelH INTEGER NOT NULL DEFAULT 12, created TEXT NOT NULL, last_remind TEXT);
+CREATE TABLE IF NOT EXISTS staff(studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, role TEXT NOT NULL DEFAULT 'owner', PRIMARY KEY(studio,user));
+CREATE TABLE IF NOT EXISTS classes(id TEXT PRIMARY KEY, studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, date TEXT NOT NULL, time TEXT NOT NULL, name TEXT NOT NULL, coach TEXT NOT NULL DEFAULT '', cap INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS classes_sd ON classes(studio,date);
+CREATE TABLE IF NOT EXISTS packs(id TEXT PRIMARY KEY, studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, name TEXT NOT NULL, lessons INTEGER NOT NULL, days INTEGER NOT NULL, price INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS mem(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id), studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, pack TEXT NOT NULL, packName TEXT NOT NULL DEFAULT '',
+  left INTEGER NOT NULL, total INTEGER NOT NULL, price INTEGER NOT NULL, end TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS mem_us ON mem(user,studio);
+CREATE TABLE IF NOT EXISTS pays(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id), studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, amt INTEGER NOT NULL, type TEXT NOT NULL, date TEXT NOT NULL, by TEXT);
+CREATE TABLE IF NOT EXISTS books(id TEXT PRIMARY KEY, cls TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id), mem TEXT, status TEXT NOT NULL, created TEXT NOT NULL, reminded INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS books_cls ON books(cls); CREATE INDEX IF NOT EXISTS books_user ON books(user);
+CREATE TABLE IF NOT EXISTS reqs(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, date TEXT NOT NULL, UNIQUE(user,studio));
+CREATE TABLE IF NOT EXISTS push_tokens(token TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, platform TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS notifs(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS notifs_user ON notifs(user,created);
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);`);
+const q = (sql) => db.prepare(sql);
+const all = (sql, ...a) => q(sql).all(...a);
+const one = (sql, ...a) => q(sql).get(...a);
+const run = (sql, ...a) => q(sql).run(...a);
+function tx(fn) { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }
+
+/* ---------------- yardımcılar ---------------- */
+const uid = () => crypto.randomBytes(9).toString('base64url');
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+const nowIso = () => new Date().toISOString();
+// Türkiye saati (UTC+3, yaz saati yok)
+const trNow = () => new Date(Date.now() + 3 * 3600e3);
+const trToday = () => trNow().toISOString().slice(0, 10);
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const clsTime = c => new Date(`${c.date}T${c.time}:00+03:00`).getTime();
+const tl = n => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
+class Bad extends Error { constructor(m, code = 400) { super(m); this.code = code; } }
+const need = (c, m, code) => { if (!c) throw new Bad(m, code); };
+const str = (v, max = 120) => String(v ?? '').trim().slice(0, max);
+const int = (v, lo, hi, m) => { const n = Math.round(Number(v)); need(Number.isFinite(n) && n >= lo && n <= hi, m); return n; };
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T00:00:00Z'));
+const isTime = s => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const normPhone = p => { const d = String(p || '').replace(/\D/g, ''); return d ? (d.startsWith('90') ? '0' + d.slice(2) : d.startsWith('0') ? d : '0' + d) : ''; };
+
+/* rate limit (bellekte) */
+const RL = new Map();
+function limit(key, max, winMs) {
+  const t = Date.now(), a = (RL.get(key) || []).filter(x => t - x < winMs);
+  if (a.length >= max) return false; a.push(t); RL.set(key, a); return true;
+}
+setInterval(() => { const t = Date.now(); for (const [k, a] of RL) if (!a.some(x => t - x < 3600e3)) RL.delete(k); }, 600e3).unref();
+
+/* ---------------- JWT ---------------- */
+const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+function signES256(header, payload, pem) {
+  const data = b64(header) + '.' + b64(payload);
+  const sig = crypto.sign('sha256', Buffer.from(data), { key: pem, dsaEncoding: 'ieee-p1363' });
+  return data + '.' + sig.toString('base64url');
+}
+function signRS256(payload, pem) {
+  const data = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64(payload);
+  return data + '.' + crypto.sign('RSA-SHA256', Buffer.from(data), pem).toString('base64url');
+}
+const JWKS = {};
+async function jwks(url) {
+  const c = JWKS[url]; if (c && Date.now() - c.t < 3600e3) return c.keys;
+  const r = await fetch(url); need(r.ok, 'Anahtar listesi alınamadı', 502);
+  const keys = (await r.json()).keys; JWKS[url] = { t: Date.now(), keys }; return keys;
+}
+async function verifyJwt(token, { jwksUrl, iss, aud }) {
+  const parts = String(token || '').split('.'); need(parts.length === 3, 'Geçersiz kimlik bileti', 401);
+  const h = JSON.parse(Buffer.from(parts[0], 'base64url')), p = JSON.parse(Buffer.from(parts[1], 'base64url'));
+  need(h.alg === 'RS256', 'Desteklenmeyen imza', 401);
+  let keys = await jwks(jwksUrl), jwk = keys.find(k => k.kid === h.kid);
+  if (!jwk) { delete JWKS[jwksUrl]; keys = await jwks(jwksUrl); jwk = keys.find(k => k.kid === h.kid); }
+  need(jwk, 'İmza anahtarı bulunamadı', 401);
+  const ok = crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), crypto.createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(parts[2], 'base64url'));
+  need(ok, 'İmza doğrulanamadı', 401);
+  need([].concat(iss).includes(p.iss), 'Yanlış yayıncı', 401);
+  need(aud.length && aud.includes(p.aud), 'Bu uygulama için verilmemiş bilet', 401);
+  need(p.exp * 1000 > Date.now() - 60e3, 'Bilet süresi dolmuş', 401);
+  return p;
+}
+function readKey(p) { try { return p ? fs.readFileSync(p, 'utf8') : ''; } catch (e) { log('anahtar okunamadı', p, e.message); return ''; } }
+
+/* ---------------- e-posta ---------------- */
+async function sendMail(to, subject, text) {
+  const { mode, key, from, fromName } = CFG.mail;
+  if (mode === 'log' || !key) { log(`[e-posta:log] ${to} | ${subject} | ${text.replace(/\n/g, ' ')}`); return; }
+  let r;
+  if (mode === 'resend') r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ from: `${fromName} <${from}>`, to: [to], subject, text }) });
+  else if (mode === 'brevo') r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ sender: { name: fromName, email: from }, to: [{ email: to }], subject, textContent: text }) });
+  else throw new Error('MAIL_MODE bilinmiyor: ' + mode);
+  if (!r.ok) { log('e-posta gönderilemedi', r.status, (await r.text()).slice(0, 300)); throw new Bad('E-posta şu an gönderilemedi, biraz sonra dene', 502); }
+}
+
+/* ---------------- bildirim (push) ---------------- */
+let apnsJwt = { t: 0, v: '' };
+function apnsToken() {
+  if (Date.now() - apnsJwt.t < 40 * 60e3) return apnsJwt.v;
+  const pem = readKey(CFG.apns.keyPath); if (!pem) return '';
+  apnsJwt = { t: Date.now(), v: signES256({ alg: 'ES256', kid: CFG.apns.keyId }, { iss: CFG.apns.teamId, iat: Math.floor(Date.now() / 1000) }, pem) };
+  return apnsJwt.v;
+}
+function sendApns(token, title, body) {
+  return new Promise(res => {
+    const jwt = apnsToken(); if (!jwt || !CFG.apns.topic) return res(false);
+    const cli = http2.connect(CFG.apns.prod ? 'https://api.push.apple.com' : 'https://api.sandbox.push.apple.com');
+    cli.on('error', e => { log('apns', e.message); res(false); });
+    const rq = cli.request({ ':method': 'POST', ':path': '/3/device/' + token, authorization: 'bearer ' + jwt, 'apns-topic': CFG.apns.topic, 'apns-push-type': 'alert', 'apns-priority': '10' });
+    let st = 0, out = '';
+    rq.on('response', h => { st = h[':status']; }); rq.on('data', d => out += d);
+    rq.on('end', () => { cli.close(); if (st === 410 || /BadDeviceToken|Unregistered/.test(out)) run('DELETE FROM push_tokens WHERE token=?', token); res(st === 200); });
+    rq.end(JSON.stringify({ aps: { alert: { title, body }, sound: 'default' } }));
+  });
+}
+let fcmTok = { t: 0, v: '', project: '' };
+async function fcmAccess() {
+  if (Date.now() - fcmTok.t < 50 * 60e3) return fcmTok;
+  const raw = readKey(CFG.fcm.sa); if (!raw) return null;
+  const sa = JSON.parse(raw), iat = Math.floor(Date.now() / 1000);
+  const assertion = signRS256({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600 }, sa.private_key);
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }) });
+  if (!r.ok) { log('fcm token', r.status); return null; }
+  fcmTok = { t: Date.now(), v: (await r.json()).access_token, project: sa.project_id }; return fcmTok;
+}
+async function sendFcm(token, title, body) {
+  const a = await fcmAccess(); if (!a) return false;
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${a.project}/messages:send`, { method: 'POST', headers: { authorization: 'Bearer ' + a.v, 'content-type': 'application/json' }, body: JSON.stringify({ message: { token, notification: { title, body } } }) });
+  if (r.status === 404 || r.status === 400) run('DELETE FROM push_tokens WHERE token=?', token);
+  return r.ok;
+}
+function notify(user, title, body) {
+  run('INSERT INTO notifs(id,user,title,body,created) VALUES(?,?,?,?,?)', uid(), user, title, body, nowIso());
+  for (const t of all('SELECT token,platform FROM push_tokens WHERE user=?', user))
+    (t.platform === 'ios' ? sendApns(t.token, title, body) : sendFcm(t.token, title, body)).catch(e => log('push', e.message));
+}
+
+/* ---------------- oturum ---------------- */
+function newSession(userId) {
+  const tok = crypto.randomBytes(32).toString('base64url');
+  run('INSERT INTO sessions(hash,user,created,seen) VALUES(?,?,?,?)', sha(tok), userId, nowIso(), nowIso());
+  return tok;
+}
+function auth(req) {
+  const m = String(req.headers.authorization || '').match(/^Bearer (.+)$/); if (!m) return null;
+  const s = one('SELECT s.hash, s.seen, u.* FROM sessions s JOIN users u ON u.id=s.user WHERE s.hash=? AND u.deleted=0', sha(m[1]));
+  if (!s) return null;
+  if (Date.now() - Date.parse(s.seen) > 180 * 864e5) { run('DELETE FROM sessions WHERE hash=?', s.hash); return null; }
+  if (Date.now() - Date.parse(s.seen) > 3600e3) run('UPDATE sessions SET seen=? WHERE hash=?', nowIso(), s.hash);
+  s.sessionHash = s.hash; return s;
+}
+const isAdmin = u => !!(u && u.email && CFG.admins.includes(u.email.toLowerCase()));
+const staffOf = u => u ? all('SELECT studio FROM staff WHERE user=?', u.id).map(x => x.studio) : [];
+function mustStaff(u, studio) { need(u, 'Giriş yap', 401); need(isAdmin(u) || staffOf(u).includes(studio), 'Bu stüdyoda yetkin yok', 403); }
+function meOut(u) {
+  return { id: u.id, name: u.name, phone: u.phone, email: u.email && !/privaterelay\.appleid\.com$/i.test(u.email) ? u.email : (u.email ? 'Apple gizli e-posta' : ''), via: u.apple_sub ? 'apple' : u.google_sub ? 'google' : 'mail',
+    needsProfile: !u.name, staff: staffOf(u), admin: isAdmin(u) };
+}
+function findOrCreate(field, sub, email, name) {
+  let u = one(`SELECT * FROM users WHERE ${field}=? AND deleted=0`, sub);
+  if (!u && email) { u = one('SELECT * FROM users WHERE email=? AND login=1 AND deleted=0', email); if (u) run(`UPDATE users SET ${field}=? WHERE id=?`, sub, u.id); }
+  if (!u) { const id = uid(); run(`INSERT INTO users(id,name,email,${field},created) VALUES(?,?,?,?,?)`, id, str(name, 60), email || null, sub, nowIso()); u = one('SELECT * FROM users WHERE id=?', id); }
+  return u;
+}
+
+/* ---------------- giriş uçları ---------------- */
+async function emailStart(b, ip) {
+  const email = str(b.email, 120).toLowerCase(); need(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), 'Geçerli bir e-posta yaz');
+  need(limit('ip:' + ip, 10, 3600e3), 'Çok fazla deneme, biraz sonra tekrar dene', 429);
+  const ex = one('SELECT sent FROM email_codes WHERE email=?', email);
+  need(!ex || Date.now() - ex.sent > 60e3, 'Yeni kod için 1 dakika bekle', 429);
+  need(limit('mail:' + email, 5, 3600e3), 'Bu adrese çok fazla kod istendi, 1 saat sonra dene', 429);
+  const code = String(crypto.randomInt(100000, 1000000));
+  run('INSERT OR REPLACE INTO email_codes(email,hash,expires,tries,sent) VALUES(?,?,?,0,?)', email, sha(email + ':' + code), Date.now() + 10 * 60e3, Date.now());
+  await sendMail(email, `Pilatesim giriş kodun: ${code}`, `Pilatesim giriş kodun: ${code}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu e-postayı yok say.`);
+  return CFG.demoCodes ? { ok: true, demoCode: code } : { ok: true };
+}
+function emailVerify(b) {
+  const email = str(b.email, 120).toLowerCase(), code = str(b.code, 6);
+  const r = one('SELECT * FROM email_codes WHERE email=?', email);
+  need(r && r.expires > Date.now(), 'Kodun süresi doldu, yeni kod iste');
+  need(r.tries < 5, 'Çok fazla yanlış deneme, yeni kod iste', 429);
+  if (sha(email + ':' + code) !== r.hash) { run('UPDATE email_codes SET tries=tries+1 WHERE email=?', email); throw new Bad('Kod yanlış'); }
+  run('DELETE FROM email_codes WHERE email=?', email);
+  let u = one('SELECT * FROM users WHERE email=? AND login=1 AND deleted=0', email);
+  if (!u) { const id = uid(); run('INSERT INTO users(id,email,created) VALUES(?,?,?)', id, email, nowIso()); u = one('SELECT * FROM users WHERE id=?', id); }
+  return { token: newSession(u.id), me: meOut(u) };
+}
+async function appleLogin(b) {
+  need(CFG.apple.aud.length, 'Apple ile giriş henüz ayarlanmadı', 503);
+  const p = await verifyJwt(b.identityToken, { jwksUrl: 'https://appleid.apple.com/auth/keys', iss: 'https://appleid.apple.com', aud: CFG.apple.aud });
+  const email = p.email ? String(p.email).toLowerCase() : null;
+  const name = [b.givenName, b.familyName].filter(Boolean).join(' ');
+  const u = findOrCreate('apple_sub', p.sub, email, name);
+  if (b.authorizationCode) appleExchange(u.id, String(b.authorizationCode), p.aud).catch(e => log('apple code', e.message));
+  return { token: newSession(u.id), me: meOut(one('SELECT * FROM users WHERE id=?', u.id)) };
+}
+function appleClientSecret(clientId) {
+  const pem = readKey(CFG.apple.keyPath); if (!pem || !CFG.apple.keyId || !CFG.apple.teamId) return '';
+  const iat = Math.floor(Date.now() / 1000);
+  return signES256({ alg: 'ES256', kid: CFG.apple.keyId }, { iss: CFG.apple.teamId, iat, exp: iat + 3000, aud: 'https://appleid.apple.com', sub: clientId }, pem);
+}
+async function appleExchange(userId, code, clientId) { // hesap silinirken Apple bağlantısını koparabilmek için
+  const secret = appleClientSecret(clientId); if (!secret) return;
+  const r = await fetch('https://appleid.apple.com/auth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, client_secret: secret, code, grant_type: 'authorization_code' }) });
+  if (!r.ok) { log('apple token', r.status); return; }
+  const j = await r.json(); if (j.refresh_token) run('UPDATE users SET apple_refresh=?, apple_client=? WHERE id=?', j.refresh_token, clientId, userId);
+}
+async function appleRevoke(u) {
+  if (!u.apple_refresh) return;
+  const secret = appleClientSecret(u.apple_client); if (!secret) return;
+  await fetch('https://appleid.apple.com/auth/revoke', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: u.apple_client, client_secret: secret, token: u.apple_refresh, token_type_hint: 'refresh_token' }) }).catch(e => log('apple revoke', e.message));
+}
+async function googleLogin(b) {
+  need(CFG.google.aud.length, 'Google ile giriş henüz ayarlanmadı', 503);
+  const p = await verifyJwt(b.idToken, { jwksUrl: 'https://www.googleapis.com/oauth2/v3/certs', iss: ['accounts.google.com', 'https://accounts.google.com'], aud: CFG.google.aud });
+  need(p.email_verified === true || p.email_verified === 'true', 'Google e-postası doğrulanmamış', 401);
+  const u = findOrCreate('google_sub', p.sub, String(p.email || '').toLowerCase() || null, p.name || '');
+  return { token: newSession(u.id), me: meOut(one('SELECT * FROM users WHERE id=?', u.id)) };
+}
+function saveProfile(u, b) {
+  const name = str(b.name, 60); need(name.length >= 3, 'Adını ve soyadını yaz');
+  const phone = normPhone(b.phone); need(!phone || /^0\d{10}$/.test(phone), 'Telefonu 05xx xxx xx xx şeklinde yaz');
+  run('UPDATE users SET name=?, phone=? WHERE id=?', name, phone, u.id);
+  return { me: meOut(one('SELECT * FROM users WHERE id=?', u.id)) };
+}
+async function deleteAccount(u) {
+  await appleRevoke(u);
+  tx(() => {
+    const t = trToday();
+    for (const b of all(`SELECT b.id,b.mem,b.status FROM books b JOIN classes c ON c.id=b.cls WHERE b.user=? AND c.date>=? AND b.status IN ('ok','wait')`, u.id, t)) {
+      if (b.status === 'ok' && b.mem) run('UPDATE mem SET left=left+1 WHERE id=?', b.mem);
+      run(`UPDATE books SET status='cancel' WHERE id=?`, b.id);
+    }
+    run('DELETE FROM sessions WHERE user=?', u.id); run('DELETE FROM push_tokens WHERE user=?', u.id);
+    run('DELETE FROM reqs WHERE user=?', u.id); run('DELETE FROM notifs WHERE user=?', u.id); run('DELETE FROM staff WHERE user=?', u.id);
+    // Stüdyonun muhasebe kaydı (paket/ödeme) kalır ama kişisel bilgi silinir
+    run(`UPDATE users SET name='Silinmiş üye', phone='', email=NULL, apple_sub=NULL, google_sub=NULL, apple_refresh=NULL, deleted=1 WHERE id=?`, u.id);
+  });
+  return { ok: true };
+}
+
+/* ---------------- ekran verisi (rol bazlı) ---------------- */
+const studioPub = s => ({ id: s.id, name: s.name, city: s.city, dist: s.dist, phone: s.phone, addr: s.addr, plan: s.plan, status: s.status, cancelH: s.cancelH });
+const memOut = m => ({ id: m.id, user: m.user, studio: m.studio, pack: m.pack, packName: m.packName, left: m.left, total: m.total, price: m.price, end: m.end, status: m.status });
+function stateCust(u, want) {
+  const t = trToday();
+  const studios = all(`SELECT * FROM studios WHERE status='approved' ORDER BY name`).map(studioPub);
+  const mine = all('SELECT DISTINCT studio FROM mem WHERE user=?', u.id).map(x => x.studio);
+  const ids = [...new Set([...mine, ...(studios.some(s => s.id === want) ? [want] : [])])];
+  const ph = ids.map(() => '?').join(',') || "''";
+  const classes = all(`SELECT * FROM classes WHERE studio IN (${ph}) AND date BETWEEN ? AND ? ORDER BY date,time`, ...ids, addDays(t, -1), addDays(t, 14));
+  const cids = classes.map(c => c.id), cph = cids.map(() => '?').join(',') || "''";
+  const books = all(`SELECT id,cls,user,status FROM books WHERE status IN ('ok','wait') AND cls IN (${cph}) ORDER BY created`, ...cids).map(b => ({ ...b, user: b.user === u.id ? u.id : '_' }));
+  const ownPast = all(`SELECT b.id,b.cls,b.user,b.status,c.studio,c.date,c.time,c.name,c.coach,c.cap FROM books b JOIN classes c ON c.id=b.cls WHERE b.user=? AND b.status IN ('ok','wait') AND c.date<?`, u.id, addDays(t, -1));
+  for (const b of ownPast) { classes.push({ id: b.cls, studio: b.studio, date: b.date, time: b.time, name: b.name, coach: b.coach, cap: b.cap }); books.push({ id: b.id, cls: b.cls, user: u.id, status: b.status }); }
+  return {
+    studios, classes, books,
+    packs: all(`SELECT id,studio,name,lessons,days,price FROM packs WHERE active=1 AND studio IN (${ph})`, ...ids),
+    mem: all('SELECT * FROM mem WHERE user=?', u.id).map(memOut),
+    pays: all('SELECT id,user,studio,amt,type,date FROM pays WHERE user=? ORDER BY date DESC', u.id),
+    reqs: all('SELECT id,user,studio,date FROM reqs WHERE user=?', u.id),
+    users: [{ id: u.id, name: u.name, phone: u.phone }],
+  };
+}
+function stateStudio(u, sid) {
+  const sids = isAdmin(u) && sid ? [sid] : staffOf(u);
+  const studios = sids.length ? all(`SELECT * FROM studios WHERE id IN (${sids.map(() => '?').join(',')})`, ...sids) : [];
+  const s = studios.find(x => x.id === sid) || studios[0];
+  if (!s) return { studios: [], classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [] };
+  const t = trToday();
+  const classes = all('SELECT * FROM classes WHERE studio=? AND date BETWEEN ? AND ? ORDER BY date,time', s.id, addDays(t, -30), addDays(t, 90));
+  const books = all(`SELECT b.id,b.cls,b.user,b.status FROM books b JOIN classes c ON c.id=b.cls WHERE c.studio=? AND c.date BETWEEN ? AND ? AND b.status IN ('ok','wait') ORDER BY b.created`, s.id, addDays(t, -30), addDays(t, 90));
+  const mem = all('SELECT * FROM mem WHERE studio=?', s.id).map(memOut);
+  const pays = all('SELECT id,user,studio,amt,type,date FROM pays WHERE studio=? ORDER BY date DESC', s.id);
+  const reqs = all('SELECT id,user,studio,date FROM reqs WHERE studio=?', s.id);
+  const uids = [...new Set([...mem, ...pays, ...reqs, ...books].map(x => x.user))];
+  const users = uids.length ? all(`SELECT id,name,phone,email FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: x.phone, email: x.email && !/privaterelay/i.test(x.email) ? x.email : '' })) : [];
+  return { studios: studios.map(x => ({ ...studioPub(x), owner: x.owner, created: x.created })), classes, books, packs: all('SELECT id,studio,name,lessons,days,price FROM packs WHERE studio=? AND active=1', s.id), mem, pays, reqs, users };
+}
+function stateAdmin(u) {
+  need(isAdmin(u), 'Yetkin yok', 403);
+  const studios = all('SELECT * FROM studios ORDER BY created DESC').map(x => ({ ...studioPub(x), owner: x.owner, created: x.created,
+    members: one(`SELECT COUNT(DISTINCT user) n FROM mem WHERE studio=? AND status='active'`, x.id).n }));
+  return { studios, classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [],
+    stats: { users: one('SELECT COUNT(*) n FROM users WHERE login=1 AND deleted=0').n, books30: one(`SELECT COUNT(*) n FROM books WHERE status='ok' AND created>?`, new Date(Date.now() - 30 * 864e5).toISOString()).n } };
+}
+
+/* ---------------- işlemler ---------------- */
+const getCls = id => { const c = one('SELECT * FROM classes WHERE id=?', str(id, 30)); need(c, 'Ders bulunamadı', 404); return c; };
+const getStudio = id => { const s = one('SELECT * FROM studios WHERE id=?', str(id, 30)); need(s, 'Stüdyo bulunamadı', 404); return s; };
+const activeMem = (user, studio, date) => one(`SELECT * FROM mem WHERE user=? AND studio=? AND status='active' AND end>=? AND left>0 ORDER BY end`, user, studio, date || trToday());
+const okCount = cls => one(`SELECT COUNT(*) n FROM books WHERE cls=? AND status='ok'`, cls).n;
+function promoteWaiting(c) {
+  for (const w of all(`SELECT * FROM books WHERE cls=? AND status='wait' ORDER BY created`, c.id)) {
+    if (okCount(c.id) >= c.cap) return;
+    const m = activeMem(w.user, c.studio, c.date);
+    if (!m) continue;
+    run('UPDATE mem SET left=left-1 WHERE id=?', m.id);
+    run(`UPDATE books SET status='ok', mem=? WHERE id=?`, m.id, w.id);
+    notify(w.user, 'Yer açıldı 🎉', `${c.name} (${c.date.split('-').reverse().slice(0, 2).join('.')} ${c.time}) dersine kaydın yapıldı. 1 ders hakkın düştü.`);
+  }
+}
+const debtOf = (user, studio) => Math.max(0, one('SELECT COALESCE(SUM(price),0) n FROM mem WHERE user=? AND studio=?', user, studio).n - one('SELECT COALESCE(SUM(amt),0) n FROM pays WHERE user=? AND studio=?', user, studio).n);
+
+const ACT = {
+  /* üye */
+  book(u, d) {
+    const c = getCls(d.cls), s = getStudio(c.studio); need(s.status === 'approved', 'Stüdyo aktif değil');
+    need(clsTime(c) > Date.now(), 'Bu dersin saati geçti');
+    need(!one(`SELECT 1 FROM books WHERE cls=? AND user=? AND status IN ('ok','wait')`, c.id, u.id), 'Bu derse zaten kaydın var');
+    const m = activeMem(u.id, c.studio, c.date); need(m, 'Ders hakkın yok ya da paketinin süresi bitti');
+    need(okCount(c.id) < c.cap, 'Ders doldu, sıraya girebilirsin');
+    run('UPDATE mem SET left=left-1 WHERE id=?', m.id);
+    run(`INSERT INTO books(id,cls,user,mem,status,created) VALUES(?,?,?,?,'ok',?)`, uid(), c.id, u.id, m.id, nowIso());
+    return 'Rezervasyon tamam · 1 ders düştü';
+  },
+  wait(u, d) {
+    const c = getCls(d.cls); need(clsTime(c) > Date.now(), 'Bu dersin saati geçti');
+    need(!one(`SELECT 1 FROM books WHERE cls=? AND user=? AND status IN ('ok','wait')`, c.id, u.id), 'Bu derse zaten kaydın var');
+    need(one(`SELECT 1 FROM mem WHERE user=? AND studio=? AND status='active'`, u.id, c.studio), 'Bu stüdyoda paketin yok');
+    run(`INSERT INTO books(id,cls,user,status,created) VALUES(?,?,?,'wait',?)`, uid(), c.id, u.id, nowIso());
+    return 'Sıraya girdin, yer açılınca bildirim gelir';
+  },
+  cancel(u, d) {
+    const b = one('SELECT * FROM books WHERE id=?', str(d.book, 30)); need(b, 'Kayıt bulunamadı', 404);
+    const c = getCls(b.cls), s = getStudio(c.studio);
+    need(b.user === u.id || isAdmin(u) || staffOf(u).includes(c.studio), 'Yetkin yok', 403);
+    need(b.status === 'ok' || b.status === 'wait', 'Bu kayıt zaten iptal');
+    run(`UPDATE books SET status='cancel' WHERE id=?`, b.id);
+    if (b.status === 'wait') return 'Sıradan çıktın';
+    const hrs = (clsTime(c) - Date.now()) / 36e5, byStudio = b.user !== u.id;
+    let msg;
+    if ((hrs >= s.cancelH || byStudio) && b.mem) { run('UPDATE mem SET left=left+1 WHERE id=?', b.mem); msg = 'İptal edildi · hakkın iade edildi'; }
+    else msg = `Geç iptal (son ${s.cancelH} saat) · hak iade edilmedi`;
+    if (byStudio) notify(b.user, 'Rezervasyonun iptal edildi', `${s.name}: ${c.name} (${c.date} ${c.time}) kaydın stüdyo tarafından iptal edildi, hakkın iade edildi.`);
+    if (hrs > 0) promoteWaiting(c);
+    return byStudio ? 'Kayıt iptal edildi, üyeye bildirim gitti' : msg;
+  },
+  join(u, d) {
+    const s = getStudio(d.studio); need(s.status === 'approved', 'Stüdyo aktif değil');
+    need(u.name, 'Önce adını yaz');
+    need(!one('SELECT 1 FROM reqs WHERE user=? AND studio=?', u.id, s.id), 'İsteğin zaten stüdyoda');
+    run('INSERT INTO reqs(id,user,studio,date) VALUES(?,?,?,?)', uid(), u.id, s.id, trToday());
+    for (const st of all('SELECT user FROM staff WHERE studio=?', s.id)) notify(st.user, 'Yeni üyelik isteği', `${u.name} stüdyona katılmak istiyor.`);
+    return 'Üyelik isteğin stüdyoya gitti';
+  },
+  /* stüdyo */
+  savecls(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid);
+    need(isDate(d.date), 'Tarih seç'); need(isTime(d.time), 'Saat seç');
+    const name = str(d.name, 60) || 'Ders', coach = str(d.coach, 40), cap = int(d.cap, 1, 60, 'Kapasite 1-60 arası olmalı');
+    const n = d.repeat ? 4 : 1;
+    for (let i = 0; i < n; i++) run('INSERT INTO classes(id,studio,date,time,name,coach,cap) VALUES(?,?,?,?,?,?,?)', uid(), sid, addDays(d.date, i * 7), d.time, name, coach, cap);
+    return n > 1 ? '4 haftalık ders eklendi' : 'Ders eklendi';
+  },
+  delcls(u, d) {
+    const c = getCls(d.cls); mustStaff(u, c.studio); const s = getStudio(c.studio);
+    for (const b of all(`SELECT * FROM books WHERE cls=? AND status IN ('ok','wait')`, c.id)) {
+      if (b.status === 'ok' && b.mem) run('UPDATE mem SET left=left+1 WHERE id=?', b.mem);
+      notify(b.user, 'Ders iptal edildi', `${s.name}: ${c.name} (${c.date} ${c.time}) iptal edildi.${b.status === 'ok' ? ' Ders hakkın iade edildi.' : ''}`);
+    }
+    run('DELETE FROM classes WHERE id=?', c.id);
+    return 'Ders iptal edildi, üyelere bildirim gitti';
+  },
+  savepack(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid);
+    run('INSERT INTO packs(id,studio,name,lessons,days,price) VALUES(?,?,?,?,?,?)', uid(), sid, str(d.name, 60) || 'Yeni paket',
+      int(d.lessons, 1, 300, 'Ders sayısı 1-300'), int(d.days, 1, 730, 'Süre 1-730 gün'), int(d.price, 0, 10000000, 'Fiyatı kontrol et'));
+    return 'Paket eklendi';
+  },
+  delpack(u, d) { const p = one('SELECT * FROM packs WHERE id=?', str(d.pack, 30)); need(p, 'Paket yok', 404); mustStaff(u, p.studio); run('UPDATE packs SET active=0 WHERE id=?', p.id); return 'Paket kaldırıldı'; },
+  savemem(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid);
+    const p = one('SELECT * FROM packs WHERE id=? AND studio=?', str(d.pack, 30), sid); need(p, 'Paket seç');
+    let userId;
+    if (d.reqUser) {
+      const r = one('SELECT * FROM reqs WHERE user=? AND studio=?', str(d.reqUser, 30), sid); need(r, 'Üyelik isteği bulunamadı', 404);
+      userId = r.user; run('DELETE FROM reqs WHERE id=?', r.id);
+    } else if (d.user) {
+      userId = str(d.user, 30); need(one('SELECT 1 FROM mem WHERE user=? AND studio=?', userId, sid), 'Üye bu stüdyoda değil', 403);
+    } else {
+      const name = str(d.name, 60), phone = normPhone(d.phone); need(name.length >= 3 && /^0\d{10}$/.test(phone), 'Ad soyad ve geçerli telefon gir');
+      const ex = one(`SELECT u.id FROM users u JOIN mem m ON m.user=u.id WHERE m.studio=? AND u.phone=? AND u.login=0 LIMIT 1`, sid, phone);
+      userId = ex ? ex.id : uid();
+      if (!ex) run('INSERT INTO users(id,name,phone,login,created) VALUES(?,?,?,0,?)', userId, name, phone, nowIso());
+    }
+    run(`INSERT INTO mem(id,user,studio,pack,packName,left,total,price,end,status,created) VALUES(?,?,?,?,?,?,?,?,?,'active',?)`,
+      uid(), userId, sid, p.id, p.name, p.lessons, p.lessons, p.price, addDays(trToday(), p.days), nowIso());
+    const paid = int(d.paid || 0, 0, 10000000, 'Ödeme tutarını kontrol et');
+    if (paid > 0) run('INSERT INTO pays(id,user,studio,amt,type,date,by) VALUES(?,?,?,?,?,?,?)', uid(), userId, sid, paid, 'Nakit', trToday(), u.id);
+    const s = getStudio(sid);
+    notify(userId, 'Paketin tanımlandı', `${s.name}: ${p.name} (${p.lessons} ders, ${p.days} gün). Artık uygulamadan ders ayırabilirsin.`);
+    return 'Üye eklendi';
+  },
+  rejreq(u, d) { const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio); run('DELETE FROM reqs WHERE id=?', r.id); return 'İstek reddedildi'; },
+  savepay(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); const user = str(d.user, 30);
+    need(one('SELECT 1 FROM mem WHERE user=? AND studio=?', user, sid), 'Üye bu stüdyoda değil', 403);
+    const amt = int(d.amt, 1, 10000000, 'Tutar gir'), type = ['Nakit', 'Havale', 'Kart'].includes(d.type) ? d.type : 'Nakit';
+    run('INSERT INTO pays(id,user,studio,amt,type,date,by) VALUES(?,?,?,?,?,?,?)', uid(), user, sid, amt, type, trToday(), u.id);
+    const left = debtOf(user, sid);
+    notify(user, 'Ödemen kaydedildi', `${getStudio(sid).name}: ${tl(amt)} (${type}). ${left ? 'Kalan: ' + tl(left) : 'Borcun kalmadı 🎉'}`);
+    return 'Ödeme kaydedildi · üyenin uygulamasında güncellendi';
+  },
+  remind(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); const s = getStudio(sid);
+    need(s.last_remind !== trToday(), 'Bugün zaten hatırlatma gönderdin');
+    let n = 0;
+    for (const m of all('SELECT DISTINCT user FROM mem WHERE studio=?', sid)) { const db_ = debtOf(m.user, sid); if (db_ > 0) { notify(m.user, 'Ödeme hatırlatması', `${s.name}: kalan ödemen ${tl(db_)}. Stüdyoda ödeyebilirsin.`); n++; } }
+    run('UPDATE studios SET last_remind=? WHERE id=?', trToday(), sid);
+    return n ? `${n} üyeye hatırlatma bildirimi gitti` : 'Borcu olan üye yok';
+  },
+  saveset(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid);
+    const name = str(d.name, 60); need(name.length >= 2, 'Stüdyo adı gir');
+    run('UPDATE studios SET name=?, phone=?, addr=?, cancelH=? WHERE id=?', name, str(d.phone, 20), str(d.addr, 160), int(d.cancelH, 0, 72, 'İptal süresi 0-72 saat'), sid);
+    return 'Kaydedildi';
+  },
+  upgrade(u, d) { const sid = str(d.studio, 30); mustStaff(u, sid); return 'Pro paket için bizimle iletişime geç, hesabını biz yükseltelim'; },
+  saveapp(u, d) {
+    need(u.name, 'Önce adını yaz');
+    need(one(`SELECT COUNT(*) n FROM studios WHERE owner_user=? AND status='pending'`, u.id).n < 2, 'Zaten bekleyen başvurun var');
+    const name = str(d.name, 60); need(name.length >= 2, 'Stüdyo adı gir'); need(d.agree, 'Sözleşmeyi onayla');
+    const id = uid();
+    run('INSERT INTO studios(id,name,city,phone,addr,owner,owner_user,created) VALUES(?,?,?,?,?,?,?,?)', id, name, str(d.city, 40) || '-', str(d.phone, 20), str(d.addr, 160), str(d.owner, 60) || u.name, u.id, trToday());
+    run(`INSERT INTO staff(studio,user,role) VALUES(?,?,'owner')`, id, u.id);
+    for (const a of all('SELECT id,email FROM users WHERE deleted=0 AND login=1 AND email IS NOT NULL')) if (CFG.admins.includes(a.email.toLowerCase())) notify(a.id, 'Yeni stüdyo başvurusu', name);
+    return { msg: 'Başvurun alındı, onaylanınca bildirim gelecek', studio: id };
+  },
+  /* platform yönetimi */
+  app(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); run(`UPDATE studios SET status='approved' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Stüdyon onaylandı 🎉', `${s.name} artık Pilatesim'de görünüyor. Panelden paket ve ders ekleyebilirsin.`); return s.name + ' onaylandı'; },
+  rej(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); run(`UPDATE studios SET status='rejected' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Başvurun hakkında', `${s.name} başvurusu şu an onaylanmadı. Bilgi için bize yazabilirsin.`); return 'Başvuru reddedildi'; },
+  setplan(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); const plan = d.plan === 'pro' ? 'pro' : 'free'; run('UPDATE studios SET plan=? WHERE id=?', plan, s.id); return `${s.name}: ${plan === 'pro' ? 'Pro' : 'Ücretsiz'} paket`; },
+};
+
+/* ---------------- zamanlanmış işler ---------------- */
+function metaGet(k) { const r = one('SELECT v FROM meta WHERE k=?', k); return r && r.v; }
+function metaSet(k, v) { run('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)', k, v); }
+function cron() {
+  try {
+    const now = Date.now(), t = trToday(), hour = trNow().getUTCHours();
+    // 1) Ders hatırlatma: başlamasına ~2 saat kala
+    for (const b of all(`SELECT b.id,b.user,c.name,c.time,c.date,s.name sname FROM books b JOIN classes c ON c.id=b.cls JOIN studios s ON s.id=c.studio WHERE b.status='ok' AND b.reminded=0 AND c.date BETWEEN ? AND ?`, t, addDays(t, 1))) {
+      const ms = new Date(`${b.date}T${b.time}:00+03:00`).getTime() - now;
+      if (ms > 0 && ms <= 125 * 60e3) { run('UPDATE books SET reminded=1 WHERE id=?', b.id); notify(b.user, 'Dersin yaklaşıyor', `${b.sname}: ${b.name} bugün ${b.time}'da. Görüşmek üzere!`); }
+    }
+    // 2) Günlük (09:00 sonrası bir kez): süresi bitenler, bitmek üzere olanlar
+    if (hour >= 9 && metaGet('daily') !== t) {
+      metaSet('daily', t);
+      run(`UPDATE mem SET status='expired' WHERE status='active' AND end<?`, t);
+      for (const m of all(`SELECT m.user,m.end,m.left,s.name FROM mem m JOIN studios s ON s.id=m.studio WHERE m.status='active' AND m.end=?`, addDays(t, 3)))
+        notify(m.user, 'Paketin bitmek üzere', `${m.name}: paketin 3 gün sonra bitiyor${m.left ? `, ${m.left} ders hakkın kaldı` : ''}.`);
+      // Haftalık otomatik borç hatırlatma (Pazartesi)
+      if (trNow().getUTCDay() === 1) for (const s of all(`SELECT * FROM studios WHERE status='approved'`))
+        for (const m of all('SELECT DISTINCT user FROM mem WHERE studio=?', s.id)) { const d = debtOf(m.user, s.id); if (d > 0) notify(m.user, 'Ödeme hatırlatması', `${s.name}: kalan ödemen ${tl(d)}.`); }
+      run(`DELETE FROM notifs WHERE created<?`, new Date(now - 90 * 864e5).toISOString());
+      run(`DELETE FROM email_codes WHERE expires<?`, now);
+    }
+  } catch (e) { log('cron hata', e.stack); }
+}
+setInterval(cron, 5 * 60e3).unref(); setTimeout(cron, 5e3).unref();
+
+/* ---------------- HTTP ---------------- */
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp' };
+function send(res, code, obj, extra) { const s = JSON.stringify(obj); res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }); res.end(s); }
+function body(req) {
+  return new Promise((ok, no) => { let n = 0; const ch = [];
+    req.on('data', c => { n += c.length; if (n > 100e3) { no(new Bad('İstek çok büyük', 413)); req.destroy(); } else ch.push(c); });
+    req.on('end', () => { try { ok(ch.length ? JSON.parse(Buffer.concat(ch)) : {}); } catch (e) { no(new Bad('Geçersiz istek')); } }); req.on('error', no); });
+}
+function serveStatic(req, res, p) {
+  let f = decodeURIComponent(p.split('?')[0]);
+  if (f === '/' || f === '/panel' || f === '/admin' || f.startsWith('/panel/') || f.startsWith('/admin/')) f = '/index.html';
+  const full = path.normalize(path.join(CFG.pub, f));
+  if (!full.startsWith(path.normalize(CFG.pub + path.sep))) { res.writeHead(403); return res.end(); }
+  fs.stat(full, (e, st) => {
+    if (e || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Bulunamadı'); }
+    const ext = path.extname(full);
+    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY' });
+    fs.createReadStream(full).pipe(res);
+  });
+}
+const server = http.createServer(async (req, res) => {
+  const url = req.url || '/', ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const origin = req.headers.origin;
+  const cors = origin && (CFG.origins.includes(origin) || origin === CFG.baseUrl) ? { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST', vary: 'Origin' } : {};
+  if (!url.startsWith('/api/')) return serveStatic(req, res, url);
+  if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+  try {
+    need(limit('req:' + ip, 300, 60e3), 'Çok fazla istek', 429);
+    const p = url.split('?')[0], qs = new URLSearchParams(url.split('?')[1] || '');
+    const u = auth(req);
+    const b = req.method === 'POST' ? await body(req) : {};
+    let out;
+    if (p === '/api/health') out = { ok: true, time: nowIso() };
+    else if (p === '/api/config') out = { googleWebClientId: CFG.google.web, appleServicesId: CFG.apple.servicesId, appleRedirect: CFG.baseUrl ? CFG.baseUrl + '/' : '', demoCodes: CFG.demoCodes };
+    else if (p === '/api/auth/email/start' && req.method === 'POST') out = await emailStart(b, ip);
+    else if (p === '/api/auth/email/verify' && req.method === 'POST') { need(limit('verify:' + ip, 30, 3600e3), 'Çok fazla deneme', 429); out = emailVerify(b); }
+    else if (p === '/api/auth/apple' && req.method === 'POST') out = await appleLogin(b);
+    else if (p === '/api/auth/google' && req.method === 'POST') out = await googleLogin(b);
+    else {
+      need(u, 'Giriş yapman gerekiyor', 401);
+      if (p === '/api/me') out = { me: meOut(u) };
+      else if (p === '/api/me/profile' && req.method === 'POST') out = saveProfile(u, b);
+      else if (p === '/api/me/delete' && req.method === 'POST') out = await deleteAccount(u);
+      else if (p === '/api/auth/logout' && req.method === 'POST') { run('DELETE FROM sessions WHERE hash=?', u.sessionHash); out = { ok: true }; }
+      else if (p === '/api/push/register' && req.method === 'POST') {
+        const token = str(b.token, 300), platform = b.platform === 'ios' ? 'ios' : 'android'; need(token.length > 20, 'Geçersiz bildirim anahtarı');
+        run('INSERT OR REPLACE INTO push_tokens(token,user,platform,updated) VALUES(?,?,?,?)', token, u.id, platform, nowIso()); out = { ok: true };
+      }
+      else if (p === '/api/notifs') { out = { notifs: all('SELECT id,title,body,created,seen FROM notifs WHERE user=? ORDER BY created DESC LIMIT 50', u.id) }; if (qs.get('seen')) run('UPDATE notifs SET seen=1 WHERE user=?', u.id); }
+      else if (p === '/api/state') {
+        const view = qs.get('view') || 'cust', sid = str(qs.get('studio'), 30);
+        out = view === 'admin' ? stateAdmin(u) : view === 'studio' ? stateStudio(u, sid) : stateCust(u, sid);
+        out.me = meOut(u); out.unread = one('SELECT COUNT(*) n FROM notifs WHERE user=? AND seen=0', u.id).n;
+      }
+      else if (p === '/api/act' && req.method === 'POST') {
+        const fn = ACT[b.type]; need(fn && Object.hasOwn(ACT, b.type), 'Bilinmeyen işlem', 404);
+        need(limit('act:' + u.id, 60, 60e3), 'Çok hızlı işlem yapıyorsun, biraz bekle', 429);
+        const r = tx(() => fn(u, b.data || {}));
+        out = typeof r === 'string' ? { ok: true, msg: r } : { ok: true, ...r };
+      }
+      else throw new Bad('Bulunamadı', 404);
+    }
+    send(res, 200, out, cors);
+  } catch (e) {
+    if (!(e instanceof Bad)) log('HATA', req.method, url, e.stack);
+    send(res, e.code || 500, { error: e instanceof Bad ? e.message : 'Sunucuda bir sorun oluştu' }, cors);
+  }
+});
+if (require.main === module) server.listen(CFG.port, CFG.host, () => log(`Pilatesim çalışıyor: http://${CFG.host}:${CFG.port}  (e-posta: ${CFG.mail.mode}${CFG.demoCodes ? ', DEMO KOD AÇIK' : ''})`));
+module.exports = { server, db, CFG, ACT, cron };

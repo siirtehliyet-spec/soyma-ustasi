@@ -181,7 +181,25 @@ route('GET', '/v1/tune', () => {
 route('DELETE', '/v1/account', (q, b, uid) => { db.prepare('DELETE FROM users WHERE id=?').run(uid); return { ok: true, deleted: true }; });
 
 // ---------- http
+// ---------- Pilatesim test sunucusu (/p altında, test modu: giriş kodu ekranda görünür)
+const PIL_PORT = 8790, PIL_ADMIN = process.env.PIL_ADMIN || 'admin-1e6728a9@pilatesim.test';
+function startPil() {
+  const dir = path.join(__dirname, 'pilatesim'); if (!fs.existsSync(path.join(dir, 'server', 'server.js'))) return;
+  const dbPath = path.join(DATA, 'pilatesim.db'), fresh = !fs.existsSync(dbPath);
+  const ch = require('node:child_process').spawn(process.execPath, [path.join(dir, 'server', 'server.js')], {
+    env: { ...process.env, PORT: String(PIL_PORT), HOST: '127.0.0.1', DB_PATH: dbPath, PUBLIC_DIR: path.join(dir, 'web'), DEMO_CODES: '1', MAIL_MODE: 'log', ADMIN_EMAILS: PIL_ADMIN, BASE_URL: '', ENV_FILE: '/nonexistent' }, stdio: 'inherit' });
+  ch.on('exit', c => { console.log('pilatesim kapandı', c); setTimeout(startPil, 5000); });
+  if (fresh) setTimeout(() => { process.env.PIL_PORT = PIL_PORT; process.env.PIL_ADMIN = PIL_ADMIN; require('./pilatesim/seed.js')().catch(e => console.log('seed hata', e.message)); }, 2500);
+}
+startPil();
+function pilProxy(req, res) {
+  if (req.url === '/p') { res.writeHead(301, { location: '/p/' }); return res.end(); }
+  const up = http.request({ host: '127.0.0.1', port: PIL_PORT, method: req.method, path: req.url.slice(2) || '/', headers: { ...req.headers, host: '127.0.0.1' } }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+  up.on('error', () => { res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Pilatesim açılıyor, birazdan yenile'); });
+  req.pipe(up);
+}
 const srv = http.createServer(async (req, res) => {
+  if (req.url === '/p' || req.url.startsWith('/p/')) return pilProxy(req, res);
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (req.method === 'OPTIONS') return send(204, {});

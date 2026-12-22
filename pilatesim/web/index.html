@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script>window.PILATESIM_API="";</script>
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F7F5FB"><link rel="apple-touch-icon" href="/icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<script>window.PILATESIM_BASE=/^\/p(\/|$)/.test(location.pathname)?"/p":"";window.PILATESIM_API=window.PILATESIM_BASE;</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F7F5FB"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pilatesim</title>
@@ -505,7 +505,7 @@ function renderAdmin(){
 
 /* ================== GENEL ================== */
 function render(){
-  if(API){const p=location.pathname;D.ui.role=p.startsWith('/panel')?'studio':p.startsWith('/admin')?'admin':'cust';$('topbar').style.display='none';if(window.Capacitor&&window.Capacitor.isNativePlatform())D.ui.pf=window.Capacitor.getPlatform()==='android'?'and':'ios';else D.ui.pf=/Android/i.test(navigator.userAgent)?'and':'ios';}
+  if(API){const p=location.pathname.slice((window.PILATESIM_BASE||'').length)||'/';D.ui.role=p.startsWith('/panel')?'studio':p.startsWith('/admin')?'admin':'cust';$('topbar').style.display='none';if(window.Capacitor&&window.Capacitor.isNativePlatform())D.ui.pf=window.Capacitor.getPlatform()==='android'?'and':'ios';else D.ui.pf=/Android/i.test(navigator.userAgent)?'and':'ios';}
   if(!D.ui.pf)D.ui.pf=/Android/i.test(navigator.userAgent)?'and':'ios';
   document.body.className=(D.ui.pf==='and'?'and':'')+(API?' api':'');
   document.querySelectorAll('.pf').forEach(b=>b.classList.toggle('on',b.dataset.pf===D.ui.pf));
