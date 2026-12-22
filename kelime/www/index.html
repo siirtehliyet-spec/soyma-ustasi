@@ -350,7 +350,7 @@ $("gBack").onclick=()=>openTopic(G.ti);
 // ---- ödüllü reklam (uygulamada AdMob, web'de 5 sn deneme)
 const CAPP=window.Capacitor,AMB=CAPP&&CAPP.isNativePlatform&&CAPP.isNativePlatform()&&CAPP.Plugins&&CAPP.Plugins.AdMob;
 const ADU={banner:"ca-app-pub-9944945984155251/5250038110",inter:"ca-app-pub-9944945984155251/3584410689",reward:"ca-app-pub-9944945984155251/3936956447"};
-const ADS={ok:false,ready:{},busy:{},last:Date.now(),wins:0,banner:false};
+const ADS={ok:false,ready:{},busy:{},last:0,wins:0,banner:false};
 function adPrep(k){if(!AMB||!ADS.ok||ADS.ready[k]||ADS.busy[k])return;ADS.busy[k]=1;(k==="reward"?AMB.prepareRewardVideoAd({adId:ADU.reward}):AMB.prepareInterstitial({adId:ADU.inter})).then(()=>{ADS.ready[k]=true}).catch(()=>{}).finally(()=>{ADS.busy[k]=0})}
 function adInit(){if(!AMB)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:"authorized"}).then(r=>(r&&r.status==="notDetermined"&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0)).catch(()=>{})
  .then(()=>AMB.initialize({maxAdContentRating:"General"})).then(()=>{ADS.ok=true;adPrep("inter");adPrep("reward");syncBanner()}).catch(()=>{})},1500)}
@@ -367,9 +367,9 @@ function showRewarded(onReward){
   if(ADS.banner)AMB.hideBanner().catch(()=>{});adShow("reward").then(ok=>{if(ok)onReward()});return}
  const ov=$("adov");let n=5;$("adT").textContent=n;$("adMsg").textContent="Reklam oynatılıyor…";ov.classList.add("on");
  const it=setInterval(()=>{n--;$("adT").textContent=Math.max(n,0);if(n<=0){clearInterval(it);$("adMsg").textContent="Ödül kazanıldı! 🎉";setTimeout(()=>{ov.classList.remove("on");onReward()},700)}},1000)}
-// Geçiş reklamı: ilk 3 dk yok, 3 bölümde bir, son reklamdan 3 dk sonra; sadece "Sonraki bölüm"e geçerken
+// Geçiş reklamı: ilk bölümden itibaren 3 bölümde bir, en az 1 dk arayla; sadece "Sonraki bölüm"e geçerken (zaman gecikmesi yok)
 const SESSION_START=Date.now();
-function maybeInter(then){ADS.wins++;const ok=AMB&&ADS.ok&&ADS.ready.inter&&Date.now()-SESSION_START>180000&&ADS.wins%3===0&&Date.now()-ADS.last>180000;
+function maybeInter(then){ADS.wins++;const ok=AMB&&ADS.ok&&ADS.ready.inter&&ADS.wins%3===0&&Date.now()-ADS.last>60000;
  if(!ok){then();return}if(ADS.banner)AMB.hideBanner().catch(()=>{});adShow("inter").then(()=>then())}
 adInit();
 $("adBtn").onclick=()=>showRewarded(()=>{S.coins+=50;save();coinsUI();flyCoin(50);sFound();toast("🎬 +50 altın")});
