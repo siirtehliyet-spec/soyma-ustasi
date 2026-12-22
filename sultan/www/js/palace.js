@@ -421,7 +421,7 @@ const PAL = (() => {
       const ok = i < lim || (i === lim && areaDone(a));
       const b = document.createElement('button');
       b.className = 'pin ' + (ok ? 'ok' : i === lim ? 'cur' : 'lock') + (i === st().view ? ' sel' : '');
-      const n = document.createElement('i'); n.textContent = ok ? '✓' : i === lim ? '★' : '🔒';
+      const n = document.createElement('i'); const im = document.createElement('img'); im.src = 'img/pin_' + (ok ? 'ok' : i === lim ? 'cur' : 'lock') + '.png'; n.appendChild(im);
       const l = document.createElement('span'); l.textContent = a.n;
       b.append(n, l);
       b.onclick = () => {
