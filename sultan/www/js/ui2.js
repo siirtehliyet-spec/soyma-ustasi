@@ -15,7 +15,7 @@
 
   // ---------- kazanma ekranı: ana buton öne, sayaçlar, sandık barı
   function winPolish(root) {
-    if (!root.querySelector('.ribbon') || root.dataset.wp) return; root.dataset.wp = 1;
+    if (!root.querySelector('.ribbon') || root.querySelector('button.primary,button.ghost')) return;
     const btns = [...root.querySelectorAll(':scope > button')];
     const next = btns.find(b => /Sonraki/.test(b.textContent)), home = btns.find(b => /Saraya/.test(b.textContent));
     if (next) { next.classList.add('primary'); const ad = root.querySelector('button.adb'); (ad || btns[0]).before(next); }
@@ -38,9 +38,11 @@
 
   // ---------- kaybetme ekranı: "Az kaldı" başlığı, kalan hedefler büyük
   function losePolish(root) {
-    if (!root.querySelector('.lbar') || root.dataset.lp) return; root.dataset.lp = 1;
+    if (!root.querySelector('.lbar') || root.querySelector('img.azk')) return;
     const p = root.querySelector('.lbar').previousElementSibling;
-    if (p && p.tagName === 'P') { const c = parseInt((root.querySelector('.lbar b') || {}).textContent.replace('%', '')) || 0; const im = document.createElement('img'); im.className = 'azk'; im.src = 'img/ttl_' + (c >= 80 ? 'yaklastin' : 'azkaldi') + '.png'; p.replaceWith(im); }
+    const c = parseInt(((root.querySelector('.lbar b') || {}).textContent || '').replace('%', '')) || 0;
+    if (p && p.tagName === 'P' && c >= 50) { const im = document.createElement('img'); im.className = 'azk'; im.src = 'img/ttl_' + (c >= 80 ? 'yaklastin' : 'azkaldi') + '.png'; p.replaceWith(im); }
+    else if (p) p.classList.add('azk');
     root.classList.add('loseM');
     const lb = root.querySelector('.lbar i'); if (lb) { const w = lb.style.width; lb.style.width = '0%'; setTimeout(() => { lb.style.transition = 'width .9s ease-out'; lb.style.width = w; }, 300); }
   }

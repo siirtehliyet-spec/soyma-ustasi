@@ -518,8 +518,8 @@ body.frm0 #frameImg{display:none!important}
 #shardCv{position:absolute;pointer-events:none;z-index:3}
 .bgImg2.areaBg{background-size:cover!important;background-position:center 30%!important;filter:saturate(1.2) brightness(.8) blur(1.5px)}
 #todFx{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 2s}
-body.tod-night #todFx{opacity:1;background:radial-gradient(ellipse at 50% 15%,rgba(255,210,140,.10),rgba(0,0,0,0) 50%),linear-gradient(rgba(20,25,90,.38),rgba(10,10,60,.30));mix-blend-mode:multiply}
-body.tod-dusk #todFx{opacity:1;background:linear-gradient(rgba(255,150,90,.20),rgba(140,60,120,.18));mix-blend-mode:soft-light}
+
+
 body.tod-night .bgImg2.areaBg{filter:saturate(1.1) brightness(.55) hue-rotate(-12deg) blur(1.5px)}
 #lanterns{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}body.tod-night #home.on~#lanterns,body.tod-night #lanterns.on{display:block}
 #lanterns i{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.55),rgba(255,140,40,0) 70%);mix-blend-mode:screen;animation:lfl 1.7s ease-in-out infinite alternate}
@@ -536,6 +536,13 @@ html body #play{background:url(img/ui_play.png) center/100% 100% no-repeat!impor
 html body #goals{border:20px solid transparent!important;border-image:url(img/ui_goal.png) 80 fill / 20px stretch!important;background:none!important;box-shadow:none!important;filter:none!important}
 html body #movesBox{border:18px solid transparent!important;border-image:url(img/ui_moves.png) 70 fill / 18px stretch!important;background:none!important;box-shadow:none!important}
 html body #mbox{background:none!important;border:46px solid transparent!important;border-width:56px 30px 34px!important;border-image:url(img/ui_ferman.png) 120 80 80 fill / 56px 30px 34px stretch!important;box-shadow:none!important;border-radius:0!important;padding:2px 6px 6px!important;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+html body #metQ,html body #palMapBtn{bottom:calc(env(safe-area-inset-bottom) + 226px)!important}
+html body #metC,html body #metP{bottom:calc(env(safe-area-inset-bottom) + 306px)!important}
+@media (max-height:700px){html body #metQ,html body #palMapBtn{bottom:calc(env(safe-area-inset-bottom) + 214px)!important}html body #metC,html body #metP{bottom:calc(env(safe-area-inset-bottom) + 284px)!important}html body .metB,html body #palMapBtn{transform:scale(.84);transform-origin:50% 100%}}
+#mbox p.azk{font-size:18px}
+#todFx{display:none!important}
+body.tod-night #palCv{filter:brightness(.82) saturate(1.15) hue-rotate(-10deg) contrast(1.05)}
+body.tod-dusk #palCv{filter:saturate(1.2) sepia(.12) contrast(1.04)}
 </style>
 <script>(function(){var B='60';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(v&&v!==B&&!sessionStorage.getItem('rl'+v)){sessionStorage.setItem('rl'+v,1);location.replace(location.pathname+'?v='+v)}}).catch(function(){})}catch(e){}
 document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&(+i.dataset.r||0)<3){i.dataset.r=(+i.dataset.r||0)+1;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+Date.now()},700)}},true)})();</script></head>
@@ -561,7 +568,7 @@ document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=69"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=5"></script><script src="js/meta.js?v=4"></script><script src="js/polish.js?v=5"></script><script src="js/extra.js?v=2"></script><script src="js/ui2.js?v=5"></script><script src="js/gfx.js?v=3"></script>
+<script src="js/game.js?v=70"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=7"></script><script src="js/meta.js?v=4"></script><script src="js/polish.js?v=5"></script><script src="js/extra.js?v=2"></script><script src="js/ui2.js?v=7"></script><script src="js/gfx.js?v=3"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
