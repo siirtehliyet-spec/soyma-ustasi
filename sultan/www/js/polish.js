@@ -93,37 +93,41 @@ function cellPath(g, x, y, w, h, tl, tr, br, bl) {
   g.lineTo(x + bl, y + h); bl ? g.arcTo(x, y + h, x, y + h - bl, bl) : g.lineTo(x, y + h);
   g.lineTo(x, y + tl); tl ? g.arcTo(x, y, x + tl, y, tl) : g.lineTo(x, y); g.closePath();
 }
+let BGC = null, BGG = null;
 function boardBG(now) {
+  const wrap = document.getElementById('boardWrap'), bd = document.getElementById('board'); if (!wrap || !bd) return;
+  if (!BGC) { BGC = document.createElement('canvas'); BGC.id = 'boardBg'; wrap.insertBefore(BGC, wrap.firstChild); BGG = BGC.getContext('2d'); }
+  const M = Math.round(CS * .35), D = Math.min(2, devicePixelRatio || 1), W = COLS * CS + 2 * M, H = ROWS * CS + 2 * M;
+  if (BGC.width !== Math.round(W * D) || BGC.height !== Math.round(H * D)) { BGC.width = Math.round(W * D); BGC.height = Math.round(H * D); BGC.style.width = W + 'px'; BGC.style.height = H + 'px'; }
+  BGC.style.left = (bd.offsetLeft + (bd.clientLeft || 0) - M) + 'px'; BGC.style.top = (bd.offsetTop + (bd.clientTop || 0) - M) + 'px';
+  const key = CS + '|' + box.map(r => r.map(v => v === HOLE ? 1 : 0).join('')).join('') + '|' + ((typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1);
+  if (BGC._k === key) return; BGC._k = key;
   const n = (typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1, T = BOARD_TINT[Math.floor((n - 1) / 5) % BOARD_TINT.length];
+  const g = BGG; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.translate(M, M);
   const on = (r, c) => r >= 0 && c >= 0 && r < ROWS && c < COLS && box[r][c] !== HOLE;
-  const R = CS * .28;
+  const R = CS * .32;
   const shape = (pad) => {
-    cx.beginPath();
+    g.beginPath();
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (!on(r, c)) continue;
       const u = on(r - 1, c), d = on(r + 1, c), l = on(r, c - 1), rt = on(r, c + 1);
       const tl = !u && !l ? R : 0, tr = !u && !rt ? R : 0, br = !d && !rt ? R : 0, bl = !d && !l ? R : 0;
       const x0 = c * CS - (l ? 0 : pad), y0 = r * CS - (u ? 0 : pad), x1 = (c + 1) * CS + (rt ? 0 : pad), y1 = (r + 1) * CS + (d ? 0 : pad);
-      cellPath(cx, x0, y0, x1 - x0 + (rt ? .6 : 0), y1 - y0 + (d ? .6 : 0), tl && tl + pad, tr && tr + pad, br && br + pad, bl && bl + pad);
+      cellPath(g, x0, y0, x1 - x0 + (rt ? .6 : 0), y1 - y0 + (d ? .6 : 0), tl && tl + pad, tr && tr + pad, br && br + pad, bl && bl + pad);
     }
   };
-  cx.save();
-  // dış koyu hat + açık kenar
-  shape(-1); cx.fillStyle = 'rgba(25,12,60,.55)'; cx.fill();
-  shape(-3); cx.fillStyle = 'rgba(236,232,255,.92)'; cx.fill();
-  // ana zemin
-  shape(-6); cx.fillStyle = `rgba(${T[0]},${T[1]},${T[2]},.86)`; cx.fill();
-  cx.save(); shape(-6); cx.clip();
-  // dama deseni
-  cx.fillStyle = 'rgba(255,255,255,.07)';
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c) && (r + c) % 2) cx.fillRect(c * CS, r * CS, CS, CS);
-  // üstten yumuşak ışık, alttan iç gölge
-  const gr = cx.createLinearGradient(0, 0, 0, ROWS * CS);
+  const P = CS * .1;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 16; g.shadowOffsetY = 7;
+  shape(P + 6); g.fillStyle = 'rgba(25,12,60,.6)'; g.fill(); g.restore();
+  shape(P + 4); g.fillStyle = 'rgba(236,232,255,.95)'; g.fill();
+  shape(P); g.fillStyle = `rgba(${T[0]},${T[1]},${T[2]},.88)`; g.fill();
+  g.save(); shape(P); g.clip();
+  g.fillStyle = 'rgba(255,255,255,.07)';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c) && (r + c) % 2) g.fillRect(c * CS, r * CS, CS, CS);
+  const gr = g.createLinearGradient(0, 0, 0, ROWS * CS);
   gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,20,.18)');
-  cx.fillStyle = gr; cx.fillRect(0, 0, COLS * CS, ROWS * CS);
-  // kenar boyunca iç gölge
-  cx.lineWidth = CS * .18; cx.strokeStyle = 'rgba(0,0,30,.28)'; shape(-6); cx.stroke();
-  cx.restore();
-  cx.restore();
+  g.fillStyle = gr; g.fillRect(-P, -P, COLS * CS + 2 * P, ROWS * CS + 2 * P);
+  g.lineWidth = CS * .2; g.strokeStyle = 'rgba(0,0,30,.28)'; shape(P); g.stroke();
+  g.restore();
 }
-document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 4;
+document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 16;

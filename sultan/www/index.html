@@ -408,7 +408,8 @@ body.frm3 #board{border-image-source:url(img/frm3.png)!important;border-image-sl
 body.frm4 #board{border-image-source:url(img/frm4.png)!important;border-image-slice:48!important;border-image-width:20px!important;border-image-outset:8px!important}
 body[class*="frm"] #frameImg{display:none!important}
 
-body.frm0 #board{border:0!important;border-image:none!important;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))!important}
+body.frm0 #board{border:0!important;border-image:none!important;filter:none!important;position:relative;z-index:1}
+#boardBg{position:absolute;z-index:0;pointer-events:none}
 body.frm0 #frameImg{display:none!important}
 </style>
 <script>(function(){var B='60';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(v&&v!==B&&!sessionStorage.getItem('rl'+v)){sessionStorage.setItem('rl'+v,1);location.replace(location.pathname+'?v='+v)}}).catch(function(){})}catch(e){}
