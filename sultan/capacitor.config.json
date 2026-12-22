@@ -1,3 +1,18 @@
-{"appId":"com.hozancelepkolu.sultanmatch","appName":"Sultan Match","webDir":"www",
- "ios":{"contentInset":"never","scrollEnabled":false},
- "plugins":{"SplashScreen":{"launchShowDuration":900,"backgroundColor":"#3A1150","showSpinner":false}}}
+{
+ "appId": "com.hozancelepkolu.sultanmatch",
+ "appName": "Sultan Match",
+ "webDir": "www",
+ "ios": {
+  "contentInset": "never",
+  "scrollEnabled": false
+ },
+ "plugins": {
+  "SplashScreen": {
+   "launchShowDuration": 2500,
+   "launchAutoHide": true,
+   "launchFadeOutDuration": 0,
+   "backgroundColor": "#3A1150",
+   "showSpinner": false
+  }
+ }
+}

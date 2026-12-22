@@ -1,0 +1,152 @@
+'use strict';
+// ================= Açılış: logodan oyuna kesintisiz giriş =================
+// 1) mor gece (iOS açılış ekranıyla aynı renk) 2) "Sultan Match" harf harf, ışıltılı altın kaya
+// parçalarından birleşir 3) logo parlar, şekerler fırlar, yükleme dolar 4) altın halkayla ana ekran açılır.
+(() => {
+  const D = document;
+  const LET = [[0, 0, 155, 211, 11, 113], [159, 0, 149, 159, 158, 145], [312, 0, 70, 204, 303, 90], [386, 0, 110, 194, 364, 103], [500, 0, 145, 159, 460, 146], [649, 0, 153, 167, 594, 161], [806, 0, 184, 185, 85, 309], [994, 0, 119, 143, 261, 329], [1117, 0, 97, 164, 364, 306], [1218, 0, 119, 134, 445, 341], [1341, 0, 130, 186, 546, 309]];
+  const LW0 = 760, LH0 = 536;
+  const ov = D.createElement('div'); ov.id = 'intro';
+  ov.innerHTML = '<canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inCandy"></div><div id="inBar"><b></b></div><div id="inSkip">Geç ›</div>';
+  D.body.appendChild(ov);
+  const ring = D.createElement('div'); ring.id = 'inRing'; D.body.appendChild(ring);
+  window.INTRO_ON = true;
+  const img = src => { const i = new Image(); i.src = src; return i; };
+  const SPR = img('img/intro_letters.png'), PLATE = img('img/intro_plate.png');
+  requestAnimationFrame(() => requestAnimationFrame(() => { try { const S = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen; if (S) S.hide({ fadeOutDuration: 0 }); } catch (e) {} }));
+  const cv = ov.querySelector('#inCv'), g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, lw = 300, lh = 211, lx = 0, ly = 0;
+  const fit = () => {
+    dpr = Math.min(3, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.imageSmoothingQuality = 'high';
+    lw = Math.min(W * .84, 360, H * .42); lh = lw * LH0 / LW0; lx = (W - lw) / 2; ly = H * .36 - lh / 2;
+    const L = ov.querySelector('#inLogoW'); L.style.width = lw + 'px'; L.style.left = lx + 'px'; L.style.top = ly + 'px';
+  };
+  fit(); addEventListener('resize', fit);
+  const sc = () => lw / LW0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const shards = LET.map((L, li) => {
+    const [sx, sy, w, h] = L, n = 3, P = [];
+    for (let j = 0; j <= n; j++) { P.push([]); for (let i = 0; i <= n; i++) { const ex = i === 0 || i === n, ey = j === 0 || j === n; P[j].push([w * i / n + (ex ? 0 : rnd(-.18, .18) * w / n), h * j / n + (ey ? 0 : rnd(-.18, .18) * h / n)]); } }
+    const T = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const a = P[j][i], b = P[j][i + 1], c = P[j + 1][i], d = P[j + 1][i + 1];
+      for (const tri of (Math.random() < .5 ? [[a, b, d], [a, d, c]] : [[a, b, c], [b, d, c]])) {
+        const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, an = rnd(0, 6.283), dist = rnd(.9, 1.7);
+        T.push({ tri, cx, cy, dx: Math.cos(an) * dist, dy: Math.sin(an) * dist - .25, rot: rnd(-3, 3), d: rnd(0, 120) });
+      }
+    }
+    return { L, T, start: 260 + li * 135, snapped: false, flash: 0 };
+  });
+  const stars = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.6, p: Math.random() * 6 }));
+  const glints = [], dust = [];
+  const glint = (x, y, s) => glints.push({ x, y, s: s || 1, t: 0, r: rnd(0, 3) });
+  const box = ov.querySelector('#inCandy'), N = 6, C = [];
+  for (let i = 0; i < N; i++) { const im = D.createElement('img'); im.src = 'img/p' + i + '.png'; box.appendChild(im); C.push(im); }
+  const want = ['img/intro_logo.png', 'img/p0.png', 'img/p1.png', 'img/p2.png', 'img/p3.png', 'img/p4.png', 'img/p5.png', 'img/sultan.png', 'img/area/harita.webp'];
+  try {
+    const sv = JSON.parse(localStorage.getItem('sm_save_v2') || '{}');
+    const ids = ['avlu', 'lale', 'taht', 'harem', 'hazine', 'bahce', 'hamam', 'mutfak', 'kutuphane', 'divan', 'ahir', 'rasathane'];
+    const a = ids[Math.min(ids.length - 1, (sv.pal && sv.pal.view) | 0)]; want.push('img/area/' + a + '.webp', 'img/area/' + a + '_r.webp');
+  } catch (e) {}
+  let got = 0, ready = false;
+  const load = src => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { got++; r(); }); }; im.src = src; });
+  const pageLoad = new Promise(r => D.readyState === 'complete' ? r() : addEventListener('load', r));
+  Promise.race([Promise.all([Promise.all(want.map(load)), pageLoad]), new Promise(r => setTimeout(r, 8000))]).then(() => { ready = true; });
+  const ease = { out: k => 1 - Math.pow(1 - k, 3), back: k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2 };
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
+  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, MIN = SWAP + 1300;
+  const logo = ov.querySelector('#inLogoW'), bar = ov.querySelector('#inBar b'), barW = ov.querySelector('#inBar'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
+  let T0 = 0, shown = 0, leaving = 0, done = false, sweepAt = 0, swapped = false;
+  function drawLetters(t) {
+    const s = sc();
+    const pk = ease.out(seg(t, PLATE_T, PLATE_T + 450));
+    if (pk > 0 && PLATE.complete) { g.globalAlpha = pk; const z = .96 + .04 * pk; g.drawImage(PLATE, lx + lw * (1 - z) / 2, ly + lh * (1 - z) / 2, lw * z, lh * z); g.globalAlpha = 1; }
+    if (!SPR.complete) return;
+    shards.forEach(S => {
+      const [sx, sy, w, h, ox, oy] = S.L, X = lx + ox * s, Y = ly + oy * s;
+      const k0 = (t - S.start) / FLY; if (k0 <= 0) return;
+      if (k0 >= 1) {
+        if (!S.snapped) { S.snapped = true; S.flash = 1; for (let i = 0; i < 3; i++) glint(X + rnd(.1, .9) * w * s, Y + rnd(.1, .7) * h * s, rnd(.8, 1.3)); try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} }
+        g.drawImage(SPR, sx, sy, w, h, X, Y, w * s, h * s);
+        if (S.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = S.flash * .85; g.drawImage(SPR, sx, sy, w, h, X, Y, w * s, h * s); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; S.flash -= .06; }
+        return;
+      }
+      S.T.forEach(q => {
+        const k = ease.back(cl((t - S.start - q.d) / (FLY - q.d), 0, 1)); if (k <= 0) return;
+        const off = 1 - k, dist = 480 * s;
+        const px = X + q.cx * s + q.dx * dist * off, py = Y + q.cy * s + q.dy * dist * off, zs = .55 + .45 * Math.min(1, k);
+        g.save(); g.globalAlpha = Math.min(1, k * 2.5);
+        g.translate(px, py); g.rotate(q.rot * off); g.scale(zs, zs); g.translate(-q.cx * s, -q.cy * s);
+        g.beginPath(); g.moveTo(q.tri[0][0] * s, q.tri[0][1] * s); g.lineTo(q.tri[1][0] * s, q.tri[1][1] * s); g.lineTo(q.tri[2][0] * s, q.tri[2][1] * s); g.closePath();
+        g.save(); g.clip(); g.drawImage(SPR, sx, sy, w, h, 0, 0, w * s, h * s); g.restore();
+        if (off > .05) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,226,140,${.9 * off})`; g.lineWidth = 1.6; g.stroke(); g.globalCompositeOperation = 'source-over'; }
+        g.restore();
+        if (off > .2 && Math.random() < .05) dust.push({ x: px, y: py, vx: rnd(-.4, .4), vy: rnd(-.6, .1), l: 1, s: rnd(1, 2.4) });
+      });
+    });
+  }
+  function frame(now) {
+    if (done) return;
+    if (!T0) T0 = now;
+    const t = now - T0;
+    g.clearRect(0, 0, W, H);
+    const lift = leaving ? ease.io(cl((now - leaving) / 650, 0, 1)) : 0;
+    const sa = seg(t, 0, 600) * (1 - lift);
+    stars.forEach(st => { const b = .3 + .7 * Math.pow(Math.max(0, Math.sin(t / 700 + st.p)), 3); g.globalAlpha = sa * b; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(st.x * W, st.y * H, st.r, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    if (!swapped) { drawLetters(t); if (t >= SWAP) { swapped = true; logo.style.visibility = 'visible'; sweepAt = t + 80; } }
+    const k2 = ease.out(seg(t, SWAP, SWAP + 600)), ty = -H * .3 * lift;
+    logo.style.transform = `translate3d(0,${ty}px,0) scale(${1 + .03 * Math.sin((t - SWAP) / 420) * k2})`;
+    logo.style.opacity = 1 - lift;
+    if (swapped && t > sweepAt) { logo.classList.remove('sw'); void logo.offsetWidth; logo.classList.add('sw'); sweepAt = t + 2400; glint(lx + lw * .9, ly + lh * .2, 1.4); }
+    const rk = ease.out(seg(t, PLATE_T, SWAP + 500)) * (1 - lift);
+    rays.style.opacity = rk; rays.style.top = (ly + lh / 2 + ty) + 'px'; rays.style.transform = `translate3d(-50%,-50%,0) rotate(${t / 70}deg) scale(${.7 + .4 * rk})`;
+    const cy = ly + lh + Math.min(70, H * .08), R = Math.min(W * .42, 170), size = Math.min(60, W * .14);
+    C.forEach((im, i) => {
+      const k = ease.back(seg(t, SWAP + 150 + i * 70, SWAP + 800 + i * 70)), ang = Math.PI * (.14 + .72 * (i / (N - 1)));
+      const fx = W / 2 - Math.cos(ang) * R, fy = cy + Math.sin(ang) * R * .35, sx = W / 2, sy = ly + lh * .55, km = Math.min(1, k);
+      const x = sx + (fx - sx) * k, y = sy + (fy - sy) * k - Math.sin(km * Math.PI) * 70 + Math.sin(t / 380 + i) * 4 * km;
+      im.style.width = im.style.height = size + 'px';
+      im.style.transform = `translate3d(${x - size / 2}px,${y - size / 2 + lift * H * .5}px,0) rotate(${(1 - km) * 320 + Math.sin(t / 500 + i) * 6}deg) scale(${.25 + .75 * km})`;
+      im.style.opacity = Math.min(1, k * 3) * (1 - lift);
+      if (k >= 1 && !im.dataset.g) { im.dataset.g = 1; glint(x + size * .25, y - size * .25, .8); }
+    });
+    const target = Math.min(1, got / want.length) * .9 + (ready ? .1 : 0);
+    shown += (Math.min(target, seg(t, SWAP, MIN)) - shown) * .15;
+    bar.style.width = (shown * 100).toFixed(1) + '%';
+    barW.style.opacity = Math.min(seg(t, SWAP, SWAP + 300), 1 - lift);
+    skip.style.opacity = t > 900 && !leaving ? .75 : 0;
+    g.globalCompositeOperation = 'lighter';
+    if (swapped && !lift && Math.random() < .05) glint(lx + rnd(.1, .9) * lw, ly + rnd(.15, .85) * lh, .7);
+    for (let i = dust.length - 1; i >= 0; i--) { const p = dust[i]; p.x += p.vx; p.y += p.vy; p.l -= .025; if (p.l <= 0) { dust.splice(i, 1); continue; } g.fillStyle = `rgba(255,214,120,${p.l})`; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }
+    for (let i = glints.length - 1; i >= 0; i--) {
+      const q = glints[i]; q.t += 1 / 38; if (q.t >= 1) { glints.splice(i, 1); continue; }
+      const a = Math.sin(q.t * Math.PI), S = 24 * q.s * a; g.save(); g.translate(q.x, q.y); g.rotate(q.r + q.t * 1.4);
+      g.fillStyle = `rgba(255,244,200,${a})`; g.beginPath(); for (let j = 0; j < 4; j++) { g.rotate(Math.PI / 2); g.moveTo(0, 0); g.quadraticCurveTo(S * .13, S * .13, 0, S); g.quadraticCurveTo(-S * .13, S * .13, 0, 0); } g.fill();
+      g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(0, 0, S * .14, 0, 7); g.fill(); g.restore();
+    }
+    g.globalCompositeOperation = 'source-over';
+    if (!leaving && ready && t > MIN && shown > .97) leave(now);
+    if (leaving && now - leaving > 900) return finish();
+    requestAnimationFrame(frame);
+  }
+  function leave(now) {
+    leaving = now;
+    ring.classList.add('go');
+    ov.style.transition = 'opacity .55s ease .25s, transform .8s cubic-bezier(.5,0,.2,1) .1s'; ov.style.opacity = '0'; ov.style.transform = 'scale(1.18)';
+    const hm = D.getElementById('home'); if (hm) { hm.classList.remove('inZoom'); void hm.offsetWidth; hm.classList.add('inZoom'); } for (let i = 0; i < 12; i++) glint(W / 2 + rnd(-.4, .4) * W, H * .45 + rnd(-.25, .25) * H, 1.2); }
+  function finish() {
+    done = true; ov.remove(); ring.remove(); window.INTRO_ON = false;
+    D.dispatchEvent(new Event('introdone'));
+    const q = window.__introQ || []; window.__introQ = null; setTimeout(() => q.forEach(f => { try { f(); } catch (e) {} }), 350);
+  }
+  ov.addEventListener('click', () => { const t = performance.now() - T0; if (ready && !leaving && t > 900) { if (!swapped) shards.forEach(S => { S.start = -FLY; }); leave(performance.now()); } });
+  Promise.race([Promise.all([SPR, PLATE].map(i => i.decode ? i.decode().catch(() => {}) : null)), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(frame));
+  window.__introQ = [];
+  const hook = () => {
+    if (typeof window.modal !== 'function' || window.modal.__iq) return;
+    const m = window.modal; const w = function () { const a = arguments, self = this; if (window.INTRO_ON && window.__introQ) { window.__introQ.push(() => m.apply(self, a)); return; } return m.apply(this, a); };
+    w.__iq = 1; window.modal = w; try { modal = w; } catch (e) {}
+  };
+  D.addEventListener('DOMContentLoaded', hook); addEventListener('load', hook);
+})();
