@@ -63,19 +63,40 @@
     const P = LN(); if (!P) return;
     try {
       const perm = await P.checkPermissions(); if (perm.display !== 'granted') return;
-      await P.cancel({ notifications: [{ id: 11 }, { id: 12 }, { id: 13 }, { id: 14 }] });
-      const list = [], now = Date.now();
+      await P.cancel({ notifications: [{ id: 11 }, { id: 12 }, { id: 13 }, { id: 14 }, { id: 15 }, { id: 16 }] });
+      const list = [], now = Date.now(), EN = window.LANG === 'en';
+      const M = EN ? {
+        life: ['Your lives are full! ❤️', 'The Sultan is waiting, keep restoring the palace!'],
+        gift: ['Your daily gift is ready 🎁', 'The Sultan\'s treasure chest is waiting for you.'],
+        cup: ['The Sultan\'s Cup is ending 🏆', 'Win a few more levels and climb the ranks!'],
+        miss: ['Hasan Pasha misses you 👳', 'The palace is waiting for you, Your Majesty!'],
+        evS: n => [n + ' has started! 🎉', 'Win levels, collect points and unlock big rewards!'],
+        evE: n => [n + ' ends soon ⏳', 'Only 3 hours left. Don\'t miss your rewards!'],
+      } : {
+        life: ['Canların doldu! ❤️', 'Sultan seni bekliyor, sarayı onarmaya devam et!'],
+        gift: ['Günlük hediyen hazır 🎁', 'Sultan\'ın hediye sandığı seni bekliyor.'],
+        cup: ['Padişah Kupası bitiyor 🏆', 'Birkaç bölüm daha kazan, sıranı yükselt!'],
+        miss: ['Hasan Paşa seni özledi 👳', 'Saray seni bekliyor Sultanım!'],
+        evS: n => [n + ' başladı! 🎉', 'Bölüm kazan, puan topla, büyük ödülleri aç!'],
+        evE: n => [n + ' bitiyor ⏳', 'Son 3 saat! Ödüllerini kaçırma.'],
+      };
+      const add = (id, m, at) => list.push({ id, title: m[0], body: m[1], schedule: { at: new Date(at) } });
       const l = SV.lives == null ? 5 : SV.lives;
-      if (l < 5 && SV.lifeT) { const at = SV.lifeT + (5 - l) * 30 * 60e3; if (at > now + 60e3) list.push({ id: 11, title: 'Canların doldu! ❤️', body: 'Sultan seni bekliyor, sarayı onarmaya devam et!', schedule: { at: new Date(at) } }); }
-      const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(11, 0, 0, 0);
-      list.push({ id: 12, title: 'Günlük hediyen hazır 🎁', body: 'Sultan\'ın hediye sandığı seni bekliyor.', schedule: { at: t } });
+      if (l < 5 && SV.lifeT) { const at = SV.lifeT + (5 - l) * 30 * 60e3; if (at > now + 60e3) add(11, M.life, at); }
+      const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(11, 0, 0, 0); add(12, M.gift, t);
       const d = new Date(); const toSun = (7 - d.getDay()) % 7; d.setDate(d.getDate() + toSun); d.setHours(19, 0, 0, 0);
-      if (d.getTime() > now + 3600e3) list.push({ id: 13, title: 'Padişah Kupası bitiyor 🏆', body: 'Birkaç bölüm daha kazan, sıranı yükselt!', schedule: { at: d } });
-      const w = new Date(now + 3 * 864e5); w.setHours(18, 30, 0, 0);
-      list.push({ id: 14, title: 'Hasan Paşa seni özledi 👳', body: 'Saray seni bekliyor Sultanım!', schedule: { at: w } });
+      if (d.getTime() > now + 3600e3) add(13, M.cup, d);
+      const w = new Date(now + 3 * 864e5); w.setHours(18, 30, 0, 0); add(14, M.miss, w);
+      const ev = window.LIVE && LIVE.ev && LIVE.ev();
+      if (ev && ev.start && ev.end) {
+        const nm = (window.L ? L(ev.name) : ev.name) || (EN ? 'The event' : 'Etkinlik');
+        if (!ev.on && ev.start > now + 60e3) add(15, M.evS(nm), ev.start);
+        const e3 = ev.end - 3 * 36e5; if (e3 > now + 60e3) add(16, M.evE(nm), e3);
+      }
       await P.schedule({ notifications: list });
     } catch (e) {}
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) schedule(); });
   setTimeout(schedule, 3000);
+  window.NOTIF = schedule;
 })();

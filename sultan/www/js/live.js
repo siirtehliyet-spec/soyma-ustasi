@@ -71,7 +71,7 @@
     const fri = d + (on ? -((dow + 2) % 7) : ((5 - dow + 7) % 7 || 7)) * 864e5;
     return { id: 'lokum-' + new Date(fri).toISOString().slice(0, 10), on, start: fri + 15 * 36e5, end: fri + 3 * 864e5 - 3 * 36e5, goals: GOALS_D, rewards: REW_D, per: 1, theme: 'lokum', name: 'Lokum Festivali' };
   }
-  async function loadEv() { try { EV = await api('GET', '/event', null, true); } catch (e) { EV = localFest(); } festUI(); }
+  async function loadEv() { try { EV = await api('GET', '/event', null, true); } catch (e) { EV = localFest(); } festUI(); try { window.NOTIF && window.NOTIF(); } catch (e) {} }
   const ev = () => { const e = EV || localFest(); e.goals = (e.goals && e.goals.length) ? e.goals : GOALS_D; e.rewards = (e.rewards && e.rewards.length) ? e.rewards : REW_D; return e; };
   const fest = () => { const e = ev(); if (!SV.fest || SV.fest.id !== e.id) SV.fest = { id: e.id, p: 0, c: [] }; return SV.fest; };
   const left = ms => { ms = Math.max(0, ms); const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? `${d}${T('g')} ${h}${T('sa')}` : h ? `${h}${T('sa')} ${m}${T('dk')}` : `${m}${T('dk')}`; };
@@ -189,7 +189,7 @@
     if (typeof h === 'string' && h.includes('ttl_ayarlar')) h += `<div class="langRow"><b>${window.LANG === 'en' ? 'Language' : 'Dil'}</b><button class="${window.LANG !== 'en' ? 'on' : ''}" onclick="setLang('tr')">Türkçe</button><button class="${window.LANG === 'en' ? 'on' : ''}" onclick="setLang('en')">English</button></div>`;
     return om.call(this, h, ...a);
   };
-  window.LIVE = { newsClaim, album: albumModal, openPack, afterPack, festModal, festClaim, teamList, teamJoin, teamCreate, teamAsk, teamHelp, teamLeave, team: teamModal, addPacks, SETS };
+  window.LIVE = { ev: () => EV, newsClaim, album: albumModal, openPack, afterPack, festModal, festClaim, teamList, teamJoin, teamCreate, teamAsk, teamHelp, teamLeave, team: teamModal, addPacks, SETS };
   const boot = () => { const k = setInterval(() => { if ($('pal')) { mkBtns(); if ($('metA')) clearInterval(k); } }, 400); setInterval(() => { if ($('pal') && !document.hidden) festUI(); }, 30000); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 300);
 })();
