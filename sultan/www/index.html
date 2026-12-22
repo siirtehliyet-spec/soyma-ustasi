@@ -375,6 +375,31 @@ body #musBtn{left:auto!important;right:58px!important;transform:none!important}
 #palMapBtn b,.metB b:not(.bd){margin-top:-8px;padding:2px 8px;border-radius:9px;background:linear-gradient(#8b2cc4,#5a1586);border:2px solid #ffd24a;font:900 11px Barlow,sans-serif;color:#fff;white-space:nowrap}
 #metC span{animation-delay:-.6s}#metQ span{animation-delay:-1.2s}#metP span{animation-delay:-1.8s}
 @keyframes btnBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
+
+#toast{z-index:300!important}
+#note{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translate(-50%,-30px) scale(.9);z-index:310;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.5,.4,1),opacity .25s;max-width:min(360px,88vw);width:max-content}
+#note.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#note span{display:block;padding:11px 18px;border-radius:18px;background:linear-gradient(#8b2cc4,#53107d);border:3px solid #ffd24a;color:#fff;font:800 16px/1.3 Barlow,sans-serif;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.25);text-shadow:0 1px 0 #2a0640}
+#note span img{height:18px;vertical-align:-3px}
+#curtain{position:fixed;inset:0;z-index:290;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#7a2aa8 0%,#3a0a55 55%,#12001e 100%)}
+#curtain.go{animation:curtain 1s ease-in forwards}
+#curtain b{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;background:url(img/i_star.png) center/contain no-repeat;filter:drop-shadow(0 0 30px #ffd24a)}
+#curtain.go b{animation:curStar .9s ease-in-out forwards}
+#curtain i{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,210,74,.18) 0 6deg,transparent 6deg 18deg);border-radius:50%}
+#curtain.go i{animation:curRays .9s linear forwards}
+@keyframes curtain{0%,35%{opacity:1}100%{opacity:0}}
+@keyframes curStar{0%{transform:scale(.2) rotate(-90deg)}45%{transform:scale(1.1) rotate(0)}100%{transform:scale(2.6) rotate(40deg);opacity:0}}
+@keyframes curRays{to{transform:rotate(60deg)}}
+#bgFx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .5s}
+#modal{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#mbox button{animation:btnIn .5s cubic-bezier(.2,1.6,.4,1) both}
+#mbox button:nth-of-type(2){animation-delay:.08s}#mbox button:nth-of-type(3){animation-delay:.16s}#mbox button:nth-of-type(4){animation-delay:.24s}
+@keyframes btnIn{from{transform:scale(.4) translateY(20px);opacity:0}}
+.mSpark{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:-1}
+.mSpark i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(#fff,#ffd24a 50%,transparent 70%);transform:rotate(var(--a)) translateY(0);animation:mSp .9s ease-out forwards;opacity:0}
+@keyframes mSp{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.5)}100%{opacity:0;transform:rotate(var(--a)) translateY(-230px) scale(1.4)}}
+#homeTop .chip{background:linear-gradient(#6a2286,#3a0c52)!important;box-shadow:0 3px 0 #8a5a10,0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)!important}
+#homeTop .chip span{text-shadow:0 2px 0 #2a0640}
 </style>
 <script>(function(){var B='60';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(v&&v!==B&&!sessionStorage.getItem('rl'+v)){sessionStorage.setItem('rl'+v,1);location.replace(location.pathname+'?v='+v)}}).catch(function(){})}catch(e){}
 document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&(+i.dataset.r||0)<3){i.dataset.r=(+i.dataset.r||0)+1;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+Date.now()},700)}},true)})();</script></head>
@@ -400,7 +425,7 @@ document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=62"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=3"></script><script src="js/meta.js?v=1"></script>
+<script src="js/game.js?v=63"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=3"></script><script src="js/meta.js?v=2"></script><script src="js/polish.js?v=1"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
