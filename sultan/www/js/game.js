@@ -134,6 +134,12 @@ function drawSultan(g,S,blink){const si=SIMG.sultan;if(si&&si.complete&&si.natur
 // ---------- levels
 const HOLE=99;
 const MASKS=[null,
+ ['xxx..xxx','x......x','........','........','........','........','........','........','........'],
+ ['x.x..x.x','........','........','........','........','........','x......x','xx....xx','xxx..xxx'],
+ ['xxxx....','xxx.....','xx......','x.......','........','........','........','........','........'],
+ ['....xxxx','.....xxx','......xx','.......x','........','........','........','........','........'],
+ ['........','........','........','x......x','xx....xx','x......x','........','........','........'],
+ ['x......x','........','........','........','........','........','........','........','xx.xx.xx'],
  ['xx....xx','x......x','........','........','........','........','........','x......x','xx....xx'],
  ['xxx..xxx','xx....xx','x......x','........','........','........','x......x','xx....xx','xxx..xxx'],
  ['........','........','........','...xx...','...xx...','...xx...','........','........','........'],
@@ -150,7 +156,7 @@ const MASKS=[null,
  ['x......x','x......x','........','...xx...','...xx...','........','........','x......x','x......x'],
  ['.x.x.x.x','........','........','........','........','........','........','........','x.x.x.x.']];
 function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Math.floor(x)};
- const mask=n<5?null:MASKS[(n*7+Math.floor(n/16))%MASKS.length];const hole=(R,C)=>!!(mask&&mask[R][C]==='x');
+ const mask=n<3?null:MASKS[(n*7+Math.floor(n/16))%MASKS.length];const hole=(R,C)=>!!(mask&&mask[R][C]==='x');
  const occ=new Set();const free=(R,C)=>inB(R,C)&&!hole(R,C)&&!occ.has(R*COLS+C);const take=(R,C)=>occ.add(R*COLS+C);
  let pal=realmPal(n,r);
  const boxes=[],ices=[],chains=[],vases=[];const g=[];
@@ -315,8 +321,7 @@ let last=performance.now();
 function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
  if($('game').classList.contains('on')){cx.save();cx.clearRect(0,0,BW,BH);if(shake>0){cx.translate((rnd()-.5)*shake,(rnd()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
   // board bg
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(box[r][c]===HOLE)continue;cx.fillStyle='rgba(18,28,80,.55)';cx.fillRect(c*CS,r*CS,CS,CS);cx.fillStyle=(r+c)%2?'rgba(170,220,255,.36)':'rgba(120,170,255,.34)';cx.fillRect(c*CS+1,r*CS+1,CS-2,CS-2)}
-  cx.strokeStyle='rgba(245,192,74,.9)';cx.lineWidth=3;rr(cx,1.5,1.5,BW-3,BH-3,10);cx.stroke();
+  boardBG(now);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(cin[r]&&cin[r][c]>0&&SPRITE.cin1)cx.drawImage(SPRITE.cin1,c*CS+1,r*CS+1,CS-2,CS-2);
   for(let i=cinFx.length-1;i>=0;i--){const f=cinFx[i];f.t+=dt*1.4;if(f.t>1){cinFx.splice(i,1);continue}if(SPRITE.cin2){cx.globalAlpha=Math.sin(f.t*Math.PI);cx.drawImage(SPRITE.cin2,f.c*CS+1,f.r*CS+1,CS-2,CS-2);cx.globalAlpha=1}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=box[r][c];if(!b||b===HOLE)continue;const im=vas[r][c]?SPRITE[b>1?'vase':'vase2']:SPRITE[b>2?'marble':b>1?'box2':'box1'];if(im)cx.drawImage(im,c*CS+1,r*CS+1,CS-2,CS-2)}

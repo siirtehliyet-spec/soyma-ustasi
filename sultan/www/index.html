@@ -407,6 +407,9 @@ body.frm2 #board{border-image-source:url(img/frm2.png)!important;border-image-sl
 body.frm3 #board{border-image-source:url(img/frm3.png)!important;border-image-slice:50!important;border-image-width:28px!important;border-image-outset:9px!important}
 body.frm4 #board{border-image-source:url(img/frm4.png)!important;border-image-slice:48!important;border-image-width:20px!important;border-image-outset:8px!important}
 body[class*="frm"] #frameImg{display:none!important}
+
+body.frm0 #board{border:0!important;border-image:none!important;filter:drop-shadow(0 10px 0 rgba(10,4,30,.55)) drop-shadow(0 18px 22px rgba(0,0,0,.45))!important}
+body.frm0 #frameImg{display:none!important}
 </style>
 <script>(function(){var B='60';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(v&&v!==B&&!sessionStorage.getItem('rl'+v)){sessionStorage.setItem('rl'+v,1);location.replace(location.pathname+'?v='+v)}}).catch(function(){})}catch(e){}
 document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&(+i.dataset.r||0)<3){i.dataset.r=(+i.dataset.r||0)+1;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+Date.now()},700)}},true)})();</script></head>

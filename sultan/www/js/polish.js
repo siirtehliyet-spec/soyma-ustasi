@@ -85,3 +85,27 @@
 })();
 // ---------- tahta çerçevesi (ince, Gemini): FRM ile seçilir
 (() => { const k = (typeof SV !== 'undefined' && SV.frm) || 1; document.body.classList.add('frm' + k); window.FRM_FB = 12; })();
+// ---------- 3B tahta zemini: çerçevesiz, yarı saydam kabartmalı hücreler, şekle uyan altın kenar
+const BOARD_TINT = [[40, 60, 150], [20, 110, 130], [100, 40, 130], [20, 110, 80], [140, 60, 40]];
+function boardBG(now) {
+  const n = (typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1, T = BOARD_TINT[Math.floor((n - 1) / 5) % BOARD_TINT.length];
+  const on = (r, c) => r >= 0 && c >= 0 && r < ROWS && c < COLS && box[r][c] !== HOLE;
+  // şekle uyan parlak kenar (dış hat)
+  cx.save(); cx.fillStyle = 'rgba(255,214,120,.75)';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c)) cx.fillRect(c * CS - 2, r * CS - 2, CS + 4, CS + 4);
+  cx.fillStyle = 'rgba(12,8,40,.42)';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c)) cx.fillRect(c * CS, r * CS, CS, CS);
+  // hücreler: yarı saydam, kabartmalı
+  const g = CS * .07;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (!on(r, c)) continue;
+    const x = c * CS + 2, y = r * CS + 2, w = CS - 4, a = (r + c) % 2 ? .30 : .22;
+    cx.fillStyle = `rgba(${T[0] + 60},${T[1] + 70},${T[2] + 80},${a})`; rr(cx, x, y, w, w, CS * .16); cx.fill();
+    const gr = cx.createLinearGradient(x, y, x, y + w);
+    gr.addColorStop(0, 'rgba(255,255,255,.20)'); gr.addColorStop(.18, 'rgba(255,255,255,.04)'); gr.addColorStop(.85, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,30,.35)');
+    cx.fillStyle = gr; rr(cx, x, y, w, w, CS * .16); cx.fill();
+    cx.strokeStyle = 'rgba(255,255,255,.10)'; cx.lineWidth = 1; rr(cx, x + .5, y + .5, w - 1, w - 1, CS * .16); cx.stroke();
+  }
+  cx.restore();
+}
+document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 8;
