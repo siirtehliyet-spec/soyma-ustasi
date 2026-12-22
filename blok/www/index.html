@@ -553,7 +553,7 @@ function openMap(){paused=true;document.querySelectorAll(".modal").forEach(m=>m.
 $("mapIn").onclick=e=>{const b=e.target.closest(".nd");if(!b||b.classList.contains("lock"))return;startAdv(+b.dataset.l)};
 
 /* ---------- REKLAM İZLE DEVAM ET ---------- */
-const CONT_MIN_LEVEL=2,CONT_PER_DAY=3,REWARD_AD_ID="ca-app-pub-3940256099942544/1712485313";
+const CONT_MIN_LEVEL=1,CONT_PER_DAY=3,REWARD_AD_ID="ca-app-pub-3940256099942544/1712485313";
 const today=()=>new Date().toISOString().slice(0,10);
 function contUsed(){try{const d=JSON.parse(localStorage.getItem("blokCont")||"{}");return d.date===today()?d.used|0:0}catch(e){return 0}}
 function contUse(){try{localStorage.setItem("blokCont",JSON.stringify({date:today(),used:contUsed()+1}))}catch(e){}}
@@ -564,7 +564,7 @@ function updCont(){const left=CONT_PER_DAY-contUsed(),b=$("contAd"),n=$("contNot
 /* ---- AdMob (yalnız uygulamada; tarayıcıda 5 sn deneme sayacı) ---- */
 const CAPP=window.Capacitor,AMB=CAPP&&CAPP.isNativePlatform&&CAPP.isNativePlatform()&&CAPP.Plugins&&CAPP.Plugins.AdMob;
 const ADU={inter:"ca-app-pub-9944945984155251/6395598822",reward:"ca-app-pub-9944945984155251/7031866956"};
-const ADS={ok:false,ready:{},busy:{},last:Date.now(),games:0};const ADS_CONFIGURED=!/IOS_(INTER|REWARD)$/.test(ADU.inter+ADU.reward);
+const ADS={ok:false,ready:{},busy:{},last:0,games:0};const ADS_CONFIGURED=!/IOS_(INTER|REWARD)$/.test(ADU.inter+ADU.reward);
 function adPrep(k){if(!AMB||!ADS.ok||ADS.ready[k]||ADS.busy[k])return;ADS.busy[k]=1;(k==="reward"?AMB.prepareRewardVideoAd({adId:ADU.reward}):AMB.prepareInterstitial({adId:ADU.inter})).then(()=>{ADS.ready[k]=true}).catch(()=>{}).finally(()=>{ADS.busy[k]=0})}
 function adInit(){if(!AMB||!ADS_CONFIGURED)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:"authorized"}).then(r=>(r&&r.status==="notDetermined"&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0)).catch(()=>{})
  .then(()=>AMB.initialize({maxAdContentRating:"General"})).then(()=>{ADS.ok=true;adPrep("inter");adPrep("reward")}).catch(()=>{})},1500)}
@@ -574,9 +574,9 @@ async function showRewarded(){
  if(AMB){if(!ADS_CONFIGURED||!ADS.ok)return false;return adShow("reward")}
  return new Promise(res=>{const box=$("adBox");let n=5;$("adCount").textContent=n;box.classList.add("on");
   const iv=setInterval(()=>{n--;$("adCount").textContent=n;if(n<=0){clearInterval(iv);box.classList.remove("on");res(true)}},1000)})}
-/* Geçiş reklamı: sadece oyun bittikten sonra "Tekrar Oyna"da; ilk 2 dk yok, 3 oyunda bir, son reklamdan 2,5 dk sonra */
+/* Geçiş reklamı: oyun bittikten sonra "Tekrar Oyna"da, ilk oyundan itibaren 3 oyunda bir (en az 1 dk arayla). Zaman gecikmesi yok. */
 const SESSION_START=Date.now();
-function maybeInter(then){ADS.games++;const ok=AMB&&ADS_CONFIGURED&&ADS.ok&&ADS.ready.inter&&Date.now()-SESSION_START>120000&&ADS.games%3===0&&Date.now()-ADS.last>150000;
+function maybeInter(then){ADS.games++;const ok=AMB&&ADS_CONFIGURED&&ADS.ok&&ADS.ready.inter&&ADS.games%3===0&&Date.now()-ADS.last>60000;
  if(!ok){then();return}adShow("inter").then(()=>then())}
 adInit();
 function continueGame(){
