@@ -271,7 +271,7 @@ route('GET', '/admin/state', () => ({ setup: !db.prepare("SELECT 1 FROM kv WHERE
 route('POST', '/admin/setup', (q, b, uid, ip) => {
   admLimit(ip);
   if (db.prepare("SELECT 1 FROM kv WHERE k='admpw'").get()) throw Object.assign(new Error('Şifre zaten belirlenmiş'), { code: 400 });
-  if (crypto.createHash('sha256').update(String(b.code || '').trim()).digest('hex') !== SETUP_SHA) throw Object.assign(new Error('Kurulum kodu yanlış'), { code: 403 });
+  if (crypto.createHash('sha256').update(String(b.code || '').normalize('NFKC').toUpperCase().replace(/[\u2010-\u2015\u2212_ ]/g, '-').replace(/\s+/g, '').replace(/O/g, '0').replace(/^SM-?/, 'SM-').replace(/^(SM-[0-9A-F]{8})-?([0-9A-F]{8})$/, '$1-$2')).digest('hex') !== SETUP_SHA) throw Object.assign(new Error('Kurulum kodu yanlış'), { code: 403 });
   if (String(b.pass || '').length < 8) throw Object.assign(new Error('Şifre en az 8 karakter olmalı'), { code: 400 });
   const salt = crypto.randomBytes(16).toString('hex'); db.prepare("INSERT INTO kv(k,v) VALUES('admpw',?)").run(salt + ':' + hashPw(b.pass, salt));
   return { token: admTok() };
