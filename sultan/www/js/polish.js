@@ -85,27 +85,45 @@
 })();
 // ---------- tahta çerçevesi (ince, Gemini): FRM ile seçilir
 (() => { const k = (typeof SV !== 'undefined' && SV.frm) || 1; document.body.classList.add('frm' + k); window.FRM_FB = 12; })();
-// ---------- 3B tahta zemini: çerçevesiz, yarı saydam kabartmalı hücreler, şekle uyan altın kenar
-const BOARD_TINT = [[40, 60, 150], [20, 110, 130], [100, 40, 130], [20, 110, 80], [140, 60, 40]];
+// ---------- Tahta zemini (Royal tarzı): tek parça, köşeleri yuvarlak, açık renk kenarlı, şekle uyan
+const BOARD_TINT = [[34, 46, 110], [22, 70, 100], [64, 34, 100], [20, 74, 70], [92, 48, 40]];
+function cellPath(g, x, y, w, h, tl, tr, br, bl) {
+  g.moveTo(x + tl, y); g.lineTo(x + w - tr, y); tr ? g.arcTo(x + w, y, x + w, y + tr, tr) : g.lineTo(x + w, y);
+  g.lineTo(x + w, y + h - br); br ? g.arcTo(x + w, y + h, x + w - br, y + h, br) : g.lineTo(x + w, y + h);
+  g.lineTo(x + bl, y + h); bl ? g.arcTo(x, y + h, x, y + h - bl, bl) : g.lineTo(x, y + h);
+  g.lineTo(x, y + tl); tl ? g.arcTo(x, y, x + tl, y, tl) : g.lineTo(x, y); g.closePath();
+}
 function boardBG(now) {
   const n = (typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1, T = BOARD_TINT[Math.floor((n - 1) / 5) % BOARD_TINT.length];
   const on = (r, c) => r >= 0 && c >= 0 && r < ROWS && c < COLS && box[r][c] !== HOLE;
-  // şekle uyan parlak kenar (dış hat)
-  cx.save(); cx.fillStyle = 'rgba(255,214,120,.75)';
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c)) cx.fillRect(c * CS - 2, r * CS - 2, CS + 4, CS + 4);
-  cx.fillStyle = 'rgba(12,8,40,.42)';
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c)) cx.fillRect(c * CS, r * CS, CS, CS);
-  // hücreler: yarı saydam, kabartmalı
-  const g = CS * .07;
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    if (!on(r, c)) continue;
-    const x = c * CS + 2, y = r * CS + 2, w = CS - 4, a = (r + c) % 2 ? .30 : .22;
-    cx.fillStyle = `rgba(${T[0] + 60},${T[1] + 70},${T[2] + 80},${a})`; rr(cx, x, y, w, w, CS * .16); cx.fill();
-    const gr = cx.createLinearGradient(x, y, x, y + w);
-    gr.addColorStop(0, 'rgba(255,255,255,.20)'); gr.addColorStop(.18, 'rgba(255,255,255,.04)'); gr.addColorStop(.85, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,30,.35)');
-    cx.fillStyle = gr; rr(cx, x, y, w, w, CS * .16); cx.fill();
-    cx.strokeStyle = 'rgba(255,255,255,.10)'; cx.lineWidth = 1; rr(cx, x + .5, y + .5, w - 1, w - 1, CS * .16); cx.stroke();
-  }
+  const R = CS * .28;
+  const shape = (pad) => {
+    cx.beginPath();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (!on(r, c)) continue;
+      const u = on(r - 1, c), d = on(r + 1, c), l = on(r, c - 1), rt = on(r, c + 1);
+      const tl = !u && !l ? R : 0, tr = !u && !rt ? R : 0, br = !d && !rt ? R : 0, bl = !d && !l ? R : 0;
+      const x0 = c * CS - (l ? 0 : pad), y0 = r * CS - (u ? 0 : pad), x1 = (c + 1) * CS + (rt ? 0 : pad), y1 = (r + 1) * CS + (d ? 0 : pad);
+      cellPath(cx, x0, y0, x1 - x0 + (rt ? .6 : 0), y1 - y0 + (d ? .6 : 0), tl && tl + pad, tr && tr + pad, br && br + pad, bl && bl + pad);
+    }
+  };
+  cx.save();
+  // dış koyu hat + açık kenar
+  shape(-1); cx.fillStyle = 'rgba(25,12,60,.55)'; cx.fill();
+  shape(-3); cx.fillStyle = 'rgba(236,232,255,.92)'; cx.fill();
+  // ana zemin
+  shape(-6); cx.fillStyle = `rgba(${T[0]},${T[1]},${T[2]},.86)`; cx.fill();
+  cx.save(); shape(-6); cx.clip();
+  // dama deseni
+  cx.fillStyle = 'rgba(255,255,255,.07)';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c) && (r + c) % 2) cx.fillRect(c * CS, r * CS, CS, CS);
+  // üstten yumuşak ışık, alttan iç gölge
+  const gr = cx.createLinearGradient(0, 0, 0, ROWS * CS);
+  gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,20,.18)');
+  cx.fillStyle = gr; cx.fillRect(0, 0, COLS * CS, ROWS * CS);
+  // kenar boyunca iç gölge
+  cx.lineWidth = CS * .18; cx.strokeStyle = 'rgba(0,0,30,.28)'; shape(-6); cx.stroke();
+  cx.restore();
   cx.restore();
 }
-document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 8;
+document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 4;
