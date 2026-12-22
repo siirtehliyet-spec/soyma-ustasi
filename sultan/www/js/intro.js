@@ -7,10 +7,9 @@
   const LET = [[0, 0, 155, 211, 11, 113], [159, 0, 149, 159, 158, 145], [312, 0, 70, 204, 303, 90], [386, 0, 110, 194, 364, 103], [500, 0, 145, 159, 460, 146], [649, 0, 153, 167, 594, 161], [806, 0, 184, 185, 85, 309], [994, 0, 119, 143, 261, 329], [1117, 0, 97, 164, 364, 306], [1218, 0, 119, 134, 445, 341], [1341, 0, 130, 186, 546, 309]];
   const LW0 = 760, LH0 = 536;
   const ov = D.createElement('div'); ov.id = 'intro';
-  ov.innerHTML = '<canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/sultan.png" alt=""><img class="b" src="img/sultan_win.png" alt=""></div><div id="inCandy"></div><div id="inBar"><b></b></div><div id="inSkip">Geç ›</div>';
+  ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/sultan.png" alt=""><img class="b" src="img/sultan_win.png" alt=""></div><div id="inCandy"></div><div id="inSkip">Geç ›</div>';
   D.body.appendChild(ov);
-  const ring = D.createElement('div'); ring.id = 'inRing'; D.body.appendChild(ring);
-  window.INTRO_ON = true;
+    window.INTRO_ON = true;
   const img = src => { const i = new Image(); i.src = src; return i; };
   const SPR = img('img/intro_letters.png'), PLATE = img('img/intro_plate.png');
   requestAnimationFrame(() => requestAnimationFrame(() => { try { const S = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen; if (S) S.hide({ fadeOutDuration: 0 }); } catch (e) {} }));
@@ -20,7 +19,6 @@
     g.imageSmoothingQuality = 'high';
     lw = Math.min(W * .8, 340, H * .38); lh = lw * LH0 / LW0; lx = (W - lw) / 2; ly = H * .2 - lh / 2;
     sw = Math.min(W * .95, H * .44 * 535 / 520); sh = sw * 520 / 535;
-    const B = ov.querySelector('#inBar'); B.style.top = (ly + lh + Math.min(150, H * .18)) + 'px'; B.style.bottom = 'auto';
     const L = ov.querySelector('#inLogoW'); L.style.width = lw + 'px'; L.style.left = lx + 'px'; L.style.top = ly + 'px';
   };
   fit(); addEventListener('resize', fit);
@@ -58,7 +56,7 @@
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
   const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, MIN = SWAP + 2000;
   const sul = ov.querySelector('#inSul'), sulA = sul.querySelector('.a'), sulB = sul.querySelector('.b');
-  const logo = ov.querySelector('#inLogoW'), bar = ov.querySelector('#inBar b'), barW = ov.querySelector('#inBar'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
+  const logo = ov.querySelector('#inLogoW'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
   let T0 = 0, shown = 0, leaving = 0, done = false, sweepAt = 0, swapped = false;
   function drawLetters(t) {
     const s = sc();
@@ -93,7 +91,7 @@
     if (!T0) T0 = now;
     const t = now - T0;
     g.clearRect(0, 0, W, H);
-    const lift = leaving ? ease.io(cl((now - leaving) / 650, 0, 1)) : 0;
+    const lift = leaving ? ease.io(cl((now - leaving) / 380, 0, 1)) : 0;
     const sa = seg(t, 0, 600) * (1 - lift);
     stars.forEach(st => { const b = .3 + .7 * Math.pow(Math.max(0, Math.sin(t / 700 + st.p)), 3); g.globalAlpha = sa * b; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(st.x * W, st.y * H, st.r, 0, 7); g.fill(); });
     g.globalAlpha = 1;
@@ -122,10 +120,6 @@
       im.style.opacity = Math.min(1, k * 3) * (1 - lift);
       if (k >= 1 && !im.dataset.g) { im.dataset.g = 1; glint(x + size * .25, y - size * .25, .8); }
     });
-    const target = Math.min(1, got / want.length) * .9 + (ready ? .1 : 0);
-    shown += (Math.min(target, seg(t, SWAP, MIN)) - shown) * .15;
-    bar.style.width = (shown * 100).toFixed(1) + '%';
-    barW.style.opacity = Math.min(seg(t, SWAP, SWAP + 300), 1 - lift);
     skip.style.opacity = t > 900 && !leaving ? .75 : 0;
     g.globalCompositeOperation = 'lighter';
     if (swapped && !lift && Math.random() < .05) glint(lx + rnd(.1, .9) * lw, ly + rnd(.15, .85) * lh, .7);
@@ -137,17 +131,16 @@
       g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(0, 0, S * .14, 0, 7); g.fill(); g.restore();
     }
     g.globalCompositeOperation = 'source-over';
-    if (!leaving && ready && t > MIN && shown > .97) leave(now);
-    if (leaving && now - leaving > 900) return finish();
+    if (!leaving && ready && t > MIN) leave(now);
+    if (leaving && now - leaving > 1500) return finish();
     requestAnimationFrame(frame);
   }
   function leave(now) {
     leaving = now;
-    ring.classList.add('go');
-    ov.style.transition = 'opacity .55s ease .25s, transform .8s cubic-bezier(.5,0,.2,1) .1s'; ov.style.opacity = '0'; ov.style.transform = 'scale(1.18)';
+    ov.classList.add('open');
     const hm = D.getElementById('home'); if (hm) { hm.classList.remove('inZoom'); void hm.offsetWidth; hm.classList.add('inZoom'); } for (let i = 0; i < 12; i++) glint(W / 2 + rnd(-.4, .4) * W, H * .45 + rnd(-.25, .25) * H, 1.2); }
   function finish() {
-    done = true; ov.remove(); ring.remove(); window.INTRO_ON = false;
+    done = true; ov.remove(); window.INTRO_ON = false;
     D.dispatchEvent(new Event('introdone'));
     const q = window.__introQ || []; window.__introQ = null; setTimeout(() => q.forEach(f => { try { f(); } catch (e) {} }), 350);
   }
