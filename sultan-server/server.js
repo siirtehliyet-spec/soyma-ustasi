@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS saves(uid TEXT PRIMARY KEY REFERENCES users(id) ON DE
 CREATE TABLE IF NOT EXISTS cup(week TEXT,uid TEXT REFERENCES users(id) ON DELETE CASCADE,score INTEGER DEFAULT 0,last INTEGER DEFAULT 0,PRIMARY KEY(week,uid));
 CREATE INDEX IF NOT EXISTS cup_w ON cup(week,score DESC);
 CREATE TABLE IF NOT EXISTS lvl(n INTEGER PRIMARY KEY,tries INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,quits INTEGER DEFAULT 0,movesLeft INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY AUTOINCREMENT,src TEXT REFERENCES users(id) ON DELETE CASCADE,dst TEXT REFERENCES users(id) ON DELETE CASCADE,day TEXT,claimed INTEGER DEFAULT 0,UNIQUE(src,dst,day));
 CREATE TABLE IF NOT EXISTS friends(a TEXT REFERENCES users(id) ON DELETE CASCADE,b TEXT REFERENCES users(id) ON DELETE CASCADE,PRIMARY KEY(a,b));`);
 
 // ---------- yardımcılar
@@ -133,7 +134,21 @@ route('GET', '/v1/cup', (q, b, uid) => {
   return { week: w, ends: end, top, me: me ? { score: me.score, rank } : null };
 });
 
-route('GET', '/v1/friends', (q, b, uid) => db.prepare('SELECT u.id,u.name,u.avatar,s.lvl FROM friends f JOIN users u ON u.id=f.b LEFT JOIN saves s ON s.uid=u.id WHERE f.a=? ORDER BY s.lvl DESC').all(uid));
+const dayKey = () => new Date().toISOString().slice(0, 10);
+route('GET', '/v1/friends', (q, b, uid) => {
+  const wk = week();
+  return db.prepare(`SELECT u.id,u.name,u.avatar,u.seen,s.lvl,COALESCE(c.score,0) AS week,
+    EXISTS(SELECT 1 FROM gifts g WHERE g.src=? AND g.dst=u.id AND g.day=?) AS sent
+    FROM friends f JOIN users u ON u.id=f.b LEFT JOIN saves s ON s.uid=u.id LEFT JOIN cup c ON c.uid=u.id AND c.week=? WHERE f.a=? ORDER BY week DESC, s.lvl DESC LIMIT 100`).all(uid, dayKey(), wk, uid);
+});
+route('POST', '/v1/gift', (q, b, uid) => {
+  const to = String(b.to || ''); if (!db.prepare('SELECT 1 FROM friends WHERE a=? AND b=?').get(uid, to)) throw Object.assign(new Error('Arkadaş değil'), { code: 404 });
+  const r = db.prepare('INSERT OR IGNORE INTO gifts(src,dst,day) VALUES(?,?,?)').run(uid, to, dayKey());
+  if (!r.changes) throw Object.assign(new Error('Bugün zaten gönderdin'), { code: 409 });
+  return { ok: true };
+});
+route('GET', '/v1/gifts', (q, b, uid) => db.prepare('SELECT g.id,u.name,u.avatar FROM gifts g JOIN users u ON u.id=g.src WHERE g.dst=? AND g.claimed=0 ORDER BY g.id DESC LIMIT 20').all(uid));
+route('POST', '/v1/gifts/claim', (q, b, uid) => { const r = db.prepare('UPDATE gifts SET claimed=1 WHERE dst=? AND claimed=0 AND id IN (SELECT id FROM gifts WHERE dst=? AND claimed=0 ORDER BY id DESC LIMIT 5)').run(uid, uid); db.prepare("DELETE FROM gifts WHERE day < date('now','-14 day')").run(); return { n: r.changes }; });
 route('POST', '/v1/friends', (q, b, uid) => {
   const code = String(b.code || '').toUpperCase().replace(/[^0-9A-F]/g, '');
   if (code.length < 8) throw Object.assign(new Error('kod'), { code: 400 });

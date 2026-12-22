@@ -136,20 +136,50 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- profil ve hesap
-  async function profileModal() {
+  const UNVAN = [[1, 'Acemi Şehzade'], [15, 'Saray Muhafızı'], [35, 'Ağa'], [60, 'Paşa'], [100, 'Vezir'], [150, 'Sadrazam'], [220, 'Sultan'], [320, 'Cihan Padişahı']];
+  const unvan = l => UNVAN.filter(u => l >= u[0]).pop()[1];
+  const palDone = () => { try { return Object.values(SV.pal.d || {}).reduce((a, o) => a + Object.keys(o).length, 0); } catch (e) { return 0; } };
+  const areasDone = () => { try { return PAL_AREAS.filter(a => a.tasks.every(t => SV.pal.d[a.id] && SV.pal.d[a.id][t.id])).length; } catch (e) { return 0; } };
+  const BADGES = [
+    ['bdg0', 'İlk Bölge', 'Bir saray bölgesini bitir', () => areasDone() >= 1],
+    ['bdg1', 'Yıldız Avcısı', '10 bölümü 3 yıldızla geç', () => (SV.s3 | 0) >= 10],
+    ['bdg2', 'Şahane Kombo', '6 zincirleme kombo yap', () => (SV.bestC | 0) >= 6],
+    ['bdg3', 'Taç Sahibi', '50. bölüme ulaş', () => (SV.lvl | 0) >= 50],
+    ['bdg4', 'Lale Devri', '3 saray bölgesini bitir', () => areasDone() >= 3],
+    ['bdg5', 'Kupa Ustası', '7 görev sandığı aç', () => (SV.chests | 0) >= 7]];
+  let PTAB = 'p';
+  const ago = t => { if (!t) return ''; const m = (Date.now() - t) / 6e4; return m < 10 ? '<i class="onl"></i>şimdi' : m < 60 ? Math.round(m) + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; };
+  async function profileModal(tab) {
+    if (tab) PTAB = tab;
     await ensureAuth();
     const u = (AUTH && AUTH.user) || {}, code = (u.id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
     const apple = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple;
-    let fr = []; try { if (AUTH) fr = await api('GET', '/friends'); } catch (e) {}
-    modal(`<h2>Profilim</h2>
-     <div class="prof"><input id="pName" maxlength="16" value="${esc(u.name || '')}"><button onclick="MET.saveName()">Kaydet</button></div>
-     <p style="font-size:13px">Arkadaş kodun: <b class="code">${code || '—'}</b></p>
-     <div class="prof"><input id="pFr" maxlength="8" placeholder="Arkadaş kodu"><button onclick="MET.addFriend()">Ekle</button></div>
-     ${fr.length ? `<div class="cupL">${fr.map(f => `<div class="cr"><span>${esc(f.name)}</span><em>Bölüm ${f.lvl || 1}</em></div>`).join('')}</div>` : ''}
-     <p style="font-size:13px;margin-top:10px">${u.apple ? '✓ Apple hesabına bağlı. İlerlemen güvende.' : u.google ? '✓ Google hesabına bağlı.' : 'Misafir oynuyorsun. Telefon değişirse ilerlemen kaybolmasın diye hesabına bağla.'}</p>
-     ${!u.apple && apple ? '<button class="apple" onclick="MET.appleLogin()"> Apple ile giriş yap</button><br>' : ''}
-     <button class="gray" onclick="closeModal()">Kapat</button><br>
-     <button class="link" onclick="MET.delAsk()">Hesabımı sil</button>`);
+    const av = SV.av | 0, L = SV.lvl | 0;
+    const tabs = `<div class="ptabs">${[['p', 'Profil'], ['f', 'Arkadaşlar'], ['h', 'Hesap']].map(([k, n]) => `<button class="${PTAB === k ? 'on' : ''}" onclick="MET.profile('${k}')">${n}</button>`).join('')}</div>`;
+    let body = '';
+    if (PTAB === 'p') {
+      body = `<div class="pcard"><button class="pav" onclick="MET.avPick()"><img src="img/av${av}.png"><b>✎</b></button>
+        <div class="pinfo"><div class="prof"><input id="pName" maxlength="16" value="${esc(u.name || '')}" placeholder="İsmin"><button onclick="MET.saveName()">Kaydet</button></div>
+        <div class="punv">${unvan(L)}</div><div class="plv">Bölüm ${L}</div></div></div>
+        <div class="pstats">${[[L - 1, 'Geçilen bölüm', 'i_star'], [palDone(), 'Onarılan eser', 'i_chest'], [areasDone(), 'Biten bölge', 'i_check'], [SV.bestC | 0, 'En uzun kombo', 'i_coin']].map(([v, n, i]) => `<div><img src="img/${i}.png"><b>${v}</b><span>${n}</span></div>`).join('')}</div>
+        <h3 class="psub">Rozetler</h3><div class="pbdg">${BADGES.map(([i, n, d, f]) => `<div class="${f() ? 'got' : ''}" onclick="toast('${n}: ${d}')"><img src="img/${i}.png"><span>${n}</span></div>`).join('')}</div>`;
+    } else if (PTAB === 'f') {
+      let fr = [], gifts = []; try { if (AUTH) [fr, gifts] = await Promise.all([api('GET', '/friends'), api('GET', '/gifts')]); } catch (e) {}
+      body = `${gifts.length ? `<div class="pgift"><img src="img/i_heart.png"><span><b>${esc(gifts[0].name || 'Bir arkadaşın')}</b>${gifts.length > 1 ? ' ve ' + (gifts.length - 1) + ' kişi' : ''} sana can gönderdi!</span><button onclick="MET.claimGifts()">Al</button></div>` : ''}
+        <div class="pcode">Arkadaş kodun <b>${code || '—'}</b><button onclick="MET.invite('${code}')">Davet et</button></div>
+        <div class="prof"><input id="pFr" maxlength="8" placeholder="Arkadaş kodu yaz"><button onclick="MET.addFriend()">Ekle</button></div>
+        ${fr.length ? `<h3 class="psub">Bu haftanın sıralaması</h3><div class="pfr">${fr.map((f, i) => `<div class="fr"><em>${i + 1}</em><img src="img/av${(f.avatar | 0) % 6}.png"><span><b>${esc(f.name || 'Oyuncu')}</b><small>Bölüm ${f.lvl || 1} · ${f.week | 0} puan ${f.seen ? '· ' + ago(f.seen) : ''}</small></span>${f.sent ? '<button class="sent" disabled>✓</button>' : `<button onclick="MET.gift('${f.id}',this)"><img src="img/i_heart.png"></button>`}</div>`).join('')}</div>`
+          : '<p class="pempty">Henüz arkadaşın yok. Kodunu paylaş, birlikte oynayın; her gün birbirinize can gönderin!</p>'}`;
+    } else {
+      body = `<p class="pacc">${u.apple ? 'Apple hesabına bağlı. İlerlemen bulutta güvende.' : u.google ? 'Google hesabına bağlı.' : 'Misafir oynuyorsun. Telefon değişirse ilerlemen kaybolmasın diye hesabına bağla.'}</p>
+        ${!u.apple && apple ? '<button class="apple" onclick="MET.appleLogin()"> Apple ile giriş yap</button><br>' : ''}
+        <button class="alt" onclick="MET.syncNow()">Buluta kaydet</button><br>
+        <button class="link" onclick="MET.delAsk()">Hesabımı sil</button>`;
+    }
+    modal(`<img class="mttl" src="img/ttl_profil.png">${tabs}<div class="pbody">${body}</div><button class="gray" onclick="closeModal()">Kapat</button>`);
+  }
+  async function avPick() {
+    modal(`<img class="mttl" src="img/ttl_profil.png"><p>Avatarını seç</p><div class="avg">${[0, 1, 2, 3, 4, 5].map(i => `<button class="${(SV.av | 0) === i ? 'on' : ''}" onclick="MET.avSet(${i})"><img src="img/av${i}.png"></button>`).join('')}</div><button class="gray" onclick="MET.profile('p')">Geri</button>`);
   }
 
   window.MET = {
@@ -158,20 +188,26 @@
     async adLife() { closeModal(); const ok = await showRewarded(); if (ok) { addLife(1); bigTtl && bigTtl('bedava'); SND.special(); toast('+1 can ❤️'); } },
     buyLives() { if (SV.coins < 900) { toast('Altın yetmiyor'); return; } SV.coins -= 900; addLife(MAXL); closeModal(); goHome(); SND.special(); },
     claimQ(i) { const q = quests(), x = q.list[i]; if (!x || x.c || x.p < x.g) return; x.c = 1; SV.coins += x.r; save(); coinRain && coinRain(); SND.special(); questModal(); badge(); },
-    openChest() { const q = quests(); if (q.chest || !q.list.every(x => x.c)) return; q.chest = 1; SV.coins += 200; const g = giveBoost(2); addLife(1); save(); modal(`<img src="img/i_chest.png" style="width:110px"><h2>Sultan Sandığı</h2>${rwHtml(g, 200)}<p>+1 ❤️</p><button onclick="closeModal();goHome()">Harika!</button>`); SND.win(); badge(); },
+    openChest() { const q = quests(); if (q.chest || !q.list.every(x => x.c)) return; q.chest = 1; SV.chests = (SV.chests | 0) + 1; SV.coins += 200; const g = giveBoost(2); addLife(1); save(); modal(`<img src="img/i_chest.png" style="width:110px"><h2>Sultan Sandığı</h2>${rwHtml(g, 200)}<p>+1 ❤️</p><button onclick="closeModal();goHome()">Harika!</button>`); SND.win(); badge(); },
     async saveName() { const n = document.getElementById('pName').value; try { const u = await api('POST', '/profile', { name: n }); AUTH.user = u; putAuth(AUTH); toast('İsim kaydedildi'); } catch (e) { toast(e.message || 'Olmadı'); } },
-    async addFriend() { const c = document.getElementById('pFr').value; try { await api('POST', '/friends', { code: c }); toast('Arkadaş eklendi'); profileModal(); } catch (e) { toast(e.message || 'Bulunamadı'); } },
+    async addFriend() { const c = document.getElementById('pFr').value; try { await api('POST', '/friends', { code: c }); toast('Arkadaş eklendi'); profileModal('f'); } catch (e) { toast(e.message || 'Bulunamadı'); } },
     async appleLogin() {
       try {
         const P = Capacitor.Plugins.SignInWithApple;
         const r = await P.authorize({ clientId: 'com.hozancelepkolu.sultanmatch', redirectURI: '', scopes: '', state: String(Date.now()), nonce: String(Math.random()) });
         const j = await api('POST', '/auth/apple', { identityToken: r.response.identityToken });
         putAuth({ token: j.token, user: j.user });
-        if (j.save && j.save.data && (j.save.data.lvl | 0) > (SV.lvl | 0)) { MET._cloud = j.save.data; offerCloud(); } else { pushSave(); toast('Apple hesabına bağlandı ✓'); profileModal(); }
+        if (j.save && j.save.data && (j.save.data.lvl | 0) > (SV.lvl | 0)) { MET._cloud = j.save.data; offerCloud(); } else { pushSave(); toast('Apple hesabına bağlandı ✓'); profileModal('h'); }
       } catch (e) { toast('Giriş yapılamadı'); }
     },
     delAsk() { modal(`<h2>Hesabı Sil</h2><p>Hesabın, buluttaki ilerlemen ve kupa puanların <b>kalıcı olarak</b> silinir. Bu telefondaki oyun sıfırdan başlar. Geri alınamaz.</p><button class="red" onclick="MET.delDo()">Evet, kalıcı olarak sil</button><br><button class="gray" onclick="closeModal()">Vazgeç</button>`); },
     async delDo() { try { if (AUTH) await api('DELETE', '/account'); } catch (e) { toast('Sunucuya ulaşılamadı, sonra tekrar dene'); return; } putAuth(null); localStorage.removeItem('sm_save_v2'); location.reload(); },
+    avPick,
+    async avSet(i) { SV.av = i; save(); profileModal('p'); try { if (await ensureAuth()) { const u = await api('POST', '/profile', { avatar: i }); AUTH.user = u; putAuth(AUTH); } } catch (e) {} },
+    async gift(id, b) { b.disabled = true; try { await api('POST', '/gift', { to: id }); b.className = 'sent'; b.textContent = '✓'; toast('Can gönderildi ❤️'); SND.special(); } catch (e) { b.disabled = false; toast(e.message || 'Gönderilemedi'); } },
+    async claimGifts() { try { const r = await api('POST', '/gifts/claim'); if (r.n) { addLife(r.n); toast('+' + r.n + ' can ❤️'); SND.special(); } } catch (e) { toast('Sunucuya ulaşılamadı'); } profileModal('f'); },
+    invite(code) { const t = 'Sultan Match oynuyorum! Beni arkadaş ekle, birbirimize can gönderelim. Arkadaş kodum: ' + code; try { if (navigator.share) { navigator.share({ text: t }); return; } } catch (e) {} try { navigator.clipboard.writeText(t); toast('Davet mesajı kopyalandı'); } catch (e) { toast('Kodun: ' + code); } },
+    syncNow() { pushSave(); toast('Buluta kaydediliyor'); },
     profile: profileModal, cup: cupModal, quests: questModal, lives: livesModal
   };
 
@@ -186,7 +222,7 @@
   window.win = win = function () {
     const r = _win.apply(this, arguments);
     const st = document.querySelectorAll('#mbox .stars2 img.on').length || 1;
-    qBump('win'); if (st >= 3) qBump('star3'); qBump('streak', SV.streak2 || 0);
+    qBump('win'); if (st >= 3) { qBump('star3'); SV.s3 = (SV.s3 | 0) + 1; save(); } qBump('streak', SV.streak2 || 0);
     ensureAuth().then(a => a && api('POST', '/cup/win', { stars: st, streak: SV.streak2 || 0 }).catch(() => {}));
     return r;
   };
@@ -200,7 +236,7 @@
   function buttons() {
     const pal = document.getElementById('pal'); if (!pal || document.getElementById('metQ')) return;
     const mk = (id, ic, t, f) => { const b = document.createElement('button'); b.id = id; b.className = 'metB'; b.innerHTML = `<span>${ic}</span><b>${t}</b>` + (id === 'metQ' ? '<b class="bd"></b>' : ''); b.onclick = () => { SND.click(); f(); }; pal.appendChild(b); return b; };
-    mk('metQ', '<img src="img/btn_gorev.png">', 'Görevler', questModal); mk('metC', '<img src="img/btn_kupa.png">', 'Kupa', cupModal); mk('metP', '<img src="img/btn_profil.png">', 'Profil', profileModal);
+    mk('metQ', '<img src="img/btn_gorev.png">', 'Görevler', questModal); mk('metC', '<img src="img/btn_kupa.png">', 'Kupa', cupModal); mk('metP', '<img src="img/btn_profil.png">', 'Profil', () => profileModal('p'));
     badge();
   }
   setTimeout(() => { buttons(); heartUI(); badge(); ensureAuth().then(() => { pushSave(); cupPrize(); }); }, 900);

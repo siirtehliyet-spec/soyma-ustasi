@@ -271,6 +271,18 @@ const PAL = (() => {
         }); break;
       }
     });
+    // onarım tozu ve altın pırıltılar
+    dust = dust.filter(p => (p.d > 0 ? (p.d -= .016, true) : (p.l -= .011) > 0));
+    dust.forEach(p => { if (p.d > 0) return; p.x += p.vx; p.y += p.vy; p.vx *= .98; p.s *= 1.006;
+      const g = fg.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s); g.addColorStop(0, `rgba(222,205,175,${.55 * p.l})`); g.addColorStop(1, 'rgba(222,205,175,0)');
+      fg.globalCompositeOperation = 'source-over'; fg.fillStyle = g; fg.beginPath(); fg.arc(p.x, p.y, p.s, 0, 7); fg.fill(); });
+    if (anim && anim.k > 0 && anim.k < 1) anim.t.m.forEach(([x, y, rx, ry]) => { for (let i = 0; i < 2; i++) { const an = rnd(0, 6.283); addGlint(SX(x) + Math.cos(an) * rx * sc * anim.k, SY(y) + Math.sin(an) * ry * sc * anim.k); } });
+    glint = glint.filter(p => (p.l -= .02) > 0);
+    glint.forEach(p => { p.y += p.vy; p.r += .05; const S = p.s * (0.4 + Math.sin(p.l * 3.14) * .8);
+      fg.globalCompositeOperation = 'lighter'; fg.save(); fg.translate(p.x, p.y); fg.rotate(p.r); fg.fillStyle = `rgba(255,236,170,${p.l})`;
+      fg.beginPath(); for (let i = 0; i < 4; i++) { fg.rotate(1.5708); fg.moveTo(0, 0); fg.quadraticCurveTo(S * .18, S * .18, 0, S); fg.quadraticCurveTo(-S * .18, S * .18, 0, 0); } fg.fill();
+      fg.fillStyle = `rgba(255,255,255,${p.l})`; fg.beginPath(); fg.arc(0, 0, S * .18, 0, 7); fg.fill(); fg.restore(); });
+    if (anim && anim.flash > 0) { anim.t.m.forEach(([x, y, rx, ry]) => { const R = Math.max(rx, ry) * sc * 1.3; const g = fg.createRadialGradient(SX(x), SY(y), 0, SX(x), SY(y), R); g.addColorStop(0, `rgba(255,250,220,${.7 * anim.flash})`); g.addColorStop(1, 'rgba(255,240,180,0)'); fg.globalCompositeOperation = 'lighter'; fg.fillStyle = g; fg.beginPath(); fg.arc(SX(x), SY(y), R, 0, 7); fg.fill(); }); }
     // restorasyon kıvılcımları
     burst = burst.filter(p => (p.l -= .016) > 0);
     burst.forEach(p => {
@@ -286,6 +298,9 @@ const PAL = (() => {
     }
     fg.globalCompositeOperation = 'source-over';
   }
+  let dust = [], glint = [];
+  function addDust(x, y, rx, ry) { for (let i = 0; i < 26; i++) { const an = rnd(0, 6.283), r = rnd(0, 1); dust.push({ x: x + Math.cos(an) * rx * r, y: y + Math.sin(an) * ry * r, vx: Math.cos(an) * rnd(.3, 1.6), vy: rnd(-1.4, -.2), s: rnd(18, 46) * sc * 2.2, l: rnd(.7, 1), d: rnd(0, .25) }); } }
+  function addGlint(x, y) { glint.push({ x, y, vy: rnd(-1.6, -.6), l: 1, s: rnd(6, 13), r: rnd(0, 3) }); }
   function addBurst(x, y, n) {
     for (let i = 0; i < n; i++) { const an = rnd(0, 6.283), v = rnd(2, 9); burst.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 4, l: rnd(.6, 1), s: rnd(2, 6), h: rnd(38, 58) }); }
   }
@@ -346,10 +361,17 @@ const PAL = (() => {
     SV.stars -= t.c; (st().d[a.id] = st().d[a.id] || {})[t.id] = 1; save();
     const hs = document.getElementById('hStars'); if (hs) hs.textContent = SV.stars;
     try { SND.special(); } catch (e) {}
-    anim = { t, k: 0, ring: 1 }; const t0 = performance.now();
-    t.m.forEach(([x, y]) => addBurst(SX(x), SY(y), 40));
+    anim = { t, k: 0, ring: 0 };
+    t.m.forEach(([x, y, rx, ry]) => addDust(SX(x), SY(y), rx * sc, ry * sc));
+    root.classList.remove('palShake'); void root.offsetWidth; root.classList.add('palShake');
+    await new Promise(r => setTimeout(r, 650));
+    anim.ring = 1; const t0 = performance.now();
+    t.m.forEach(([x, y]) => addBurst(SX(x), SY(y), 50));
     root.querySelector('#palHot').style.display = 'none';
-    await new Promise(r => { (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 1500)); anim.k = 1 - Math.pow(1 - k, 3); if (!gl) draw(); if (k > .6 && !anim.fx) { anim.fx = 1; buildFx(); if (gl) up(3, fm); } if (k < 1) requestAnimationFrame(f); else r(); })(t0); });
+    await new Promise(r => { (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 1900)); anim.k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; if (!gl) draw(); if (k > .6 && !anim.fx) { anim.fx = 1; buildFx(); if (gl) up(3, fm); } if (k < 1) requestAnimationFrame(f); else r(); })(t0); });
+    anim.ring = 0; anim.flash = 1; t.m.forEach(([x, y]) => addBurst(SX(x), SY(y), 70));
+    root.classList.remove('palPop'); void root.offsetWidth; root.classList.add('palPop');
+    await new Promise(r => { const f0 = performance.now(); (function f(n) { anim.flash = Math.max(0, 1 - (n - f0) / 700); if (anim.flash > 0) requestAnimationFrame(f); else r(); })(f0); });
     anim = null; refresh(); ui();
     try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
     await talk(t.b);
@@ -384,7 +406,11 @@ const PAL = (() => {
   }
   function drawMap(now) {
     makeGrey(); if (!mapGrey) return;
-    const t = now / 1000, s = Math.max(W / IW, H / IH), mx = (W - IW * s) / 2, my = (H - IH * s) / 2;
+    const t = now / 1000, s0 = Math.max(W / IW, H / IH);
+    MC.z += (MC.tz - MC.z) * .08; const s = s0 * MC.z;
+    if (!MC.drag) { MC.x += (MC.tx - MC.x) * .06; MC.y += (MC.ty - MC.y) * .06; }
+    const hw = W / 2 / s, hh = H / 2 / s; MC.x = Math.max(hw, Math.min(IW - hw, MC.x)); MC.y = Math.max(hh, Math.min(IH - hh, MC.y));
+    const mx = W / 2 - MC.x * s, my = H / 2 - MC.y * s;
     const cg = mapCol.getContext('2d'); cg.globalCompositeOperation = 'source-over'; cg.clearRect(0, 0, IW, IH);
     const lim = st().a;
     AREAS.forEach((a, i) => {
@@ -405,6 +431,7 @@ const PAL = (() => {
       const x = (i * 97 + t * 8) % IW, y = i % 2 ? 1230 + Math.sin(i * 3.1) * 60 : 120 + Math.sin(i * 2.3) * 90, b = Math.max(0, Math.sin(t * 2 + i)) ** 4;
       mpg.fillStyle = `rgba(255,255,230,${.7 * b})`; mpg.beginPath(); mpg.arc(mx + x * s, my + y * s, 3 * s, 0, 7); mpg.fill();
     }
+    mapLife(t, s, mx, my, lim);
     if (unlockAnim) {
       const a = AREAS[unlockAnim.i], [x, y] = a.pin;
       mpg.strokeStyle = `rgba(255,220,120,${1 - unlockAnim.k})`; mpg.lineWidth = 8;
@@ -413,6 +440,54 @@ const PAL = (() => {
     mpg.globalCompositeOperation = 'source-over';
     AREAS.forEach((a, i) => { const el = pins[i]; if (el) { el.style.left = (mx + a.pin[0] * s) + 'px'; el.style.top = (my + a.pin[1] * s) + 'px'; } });
   }
+  // ---------- canlı harita: kamera, bulutlar, kuşlar, sis, gece-gündüz
+  const MC = { x: IW / 2, y: IH / 2, tx: IW / 2, ty: IH / 2, z: 1.15, tz: 1.3, drag: null };
+  const CLOUDS = Array.from({ length: 6 }, (_, i) => ({ x: rnd(0, IW), y: rnd(80, IH - 200), s: rnd(.7, 1.4), v: rnd(6, 14), sh: i }));
+  const FLOCK = Array.from({ length: 7 }, (_, i) => ({ dx: (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 26, dy: Math.ceil(i / 2) * 20, ph: rnd(0, 6) }));
+  let flockT = 0;
+  function cloud(g, x, y, s, a, sh) {
+    for (let k = 0; k < 5; k++) { const cx = x + (k - 2) * 46 * s, cy = y + Math.sin(k * 1.7 + sh) * 14 * s, r = (52 - Math.abs(k - 2) * 9) * s;
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }
+  }
+  function mapLife(t, s, mx, my, lim) {
+    const g = mpg, hr = new Date().getHours(), night = hr >= 19 || hr < 6, dusk = hr === 18 || hr === 6;
+    // sis: kilitli bölgeler
+    g.globalCompositeOperation = 'source-over';
+    AREAS.forEach((a, i) => { if (i <= lim) return; const [x, y] = a.pin;
+      for (let k = 0; k < 3; k++) { const X = mx + (x + Math.sin(t * .3 + k * 2 + i) * 40) * s, Y = my + (y + Math.cos(t * .25 + k) * 25) * s, R = (95 + k * 20) * s;
+        const gr = g.createRadialGradient(X, Y, 0, X, Y, R); gr.addColorStop(0, 'rgba(240,240,250,.2)'); gr.addColorStop(1, 'rgba(235,235,245,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill(); } });
+    // bulut gölgeleri ve bulutlar
+    CLOUDS.forEach(c => { const x = ((c.x + t * c.v) % (IW + 600)) - 300;
+      g.save(); g.globalAlpha = .18; g.filter = 'none'; const sx = mx + (x + 60) * s, sy = my + (c.y + 160) * s;
+      const gr = g.createRadialGradient(sx, sy, 0, sx, sy, 170 * c.s * s); gr.addColorStop(0, 'rgba(20,20,40,1)'); gr.addColorStop(1, 'rgba(20,20,40,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, 170 * c.s * s, 80 * c.s * s, 0, 0, 7); g.fill(); g.restore();
+      cloud(g, mx + x * s, my + c.y * s, c.s * s * 1.2, .55, c.sh); });
+    // kuş sürüsü
+    flockT = (t * 55) % (IW + 900) - 450; const fy = 260 + Math.sin(t * .2) * 120;
+    g.strokeStyle = 'rgba(40,30,30,.7)'; g.lineWidth = 2.2 * s; g.lineCap = 'round';
+    FLOCK.forEach(b => { const x = mx + (flockT - Math.abs(b.dx) * .9) * s, y = my + (fy + b.dy + b.dx * .1) * s, f = Math.sin(t * 9 + b.ph) * 7 * s, w = 11 * s;
+      g.beginPath(); g.moveTo(x - w, y - f); g.quadraticCurveTo(x - w * .4, y - w * .3, x, y); g.quadraticCurveTo(x + w * .4, y - w * .3, x + w, y - f); g.stroke(); });
+    // şu anki bölge: dönen altın ışık
+    const a = AREAS[Math.min(lim, AREAS.length - 1)], X = mx + a.pin[0] * s, Y = my + a.pin[1] * s;
+    g.save(); g.translate(X, Y); g.rotate(t * .4); g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 10; k++) { g.rotate(Math.PI / 5); const gr = g.createLinearGradient(0, 0, 0, 120 * s); gr.addColorStop(0, 'rgba(255,220,120,.45)'); gr.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.lineTo(-12 * s, 120 * s); g.lineTo(12 * s, 120 * s); g.fill(); }
+    g.restore();
+    // gece / akşam
+    if (night || dusk) {
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = night ? 'rgb(70,80,150)' : 'rgb(230,170,140)'; g.fillRect(0, 0, W, H);
+      if (night) { g.globalCompositeOperation = 'lighter';
+        AREAS.forEach((ar, i) => { if (i > lim) return; for (let k = 0; k < 4; k++) { const X = mx + (ar.pin[0] + Math.cos(k * 1.6 + i) * 70) * s, Y = my + (ar.pin[1] + Math.sin(k * 2.1 + i) * 50) * s, fl = .6 + .4 * Math.sin(t * 7 + k * 3 + i);
+          const gr = g.createRadialGradient(X, Y, 0, X, Y, 26 * s); gr.addColorStop(0, `rgba(255,190,90,${.8 * fl})`); gr.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X, Y, 26 * s, 0, 7); g.fill(); } });
+        for (let i = 0; i < 40; i++) { const x = (i * 137.5) % W, y = (i * 61.7) % (H * .35), b = .5 + .5 * Math.sin(t * 2 + i); g.fillStyle = `rgba(255,255,240,${.7 * b})`; g.beginPath(); g.arc(x, y, 1.4, 0, 7); g.fill(); } }
+      g.globalCompositeOperation = 'source-over';
+    }
+  }
+  mapCv.addEventListener('pointerdown', e => { MC.drag = { x: e.clientX, y: e.clientY, cx: MC.x, cy: MC.y }; });
+  addEventListener('pointermove', e => { if (!MC.drag) return; const s = Math.max(W / IW, H / IH) * MC.z; MC.x = MC.drag.cx - (e.clientX - MC.drag.x) / s; MC.y = MC.drag.cy - (e.clientY - MC.drag.y) / s; MC.tx = MC.x; MC.ty = MC.y; });
+  addEventListener('pointerup', () => { MC.drag = null; });
+  mapCv.addEventListener('wheel', e => { MC.tz = Math.max(1, Math.min(2.2, MC.tz * (e.deltaY < 0 ? 1.1 : .9))); }, { passive: true });
+  let pinch = null;
+  mapCv.addEventListener('touchmove', e => { if (e.touches.length !== 2) { pinch = null; return; } const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) { MC.tz = MC.z = Math.max(1, Math.min(2.2, pinch.z * d / pinch.d)); } else pinch = { d, z: MC.z }; MC.drag = null; }, { passive: true });
+  mapCv.addEventListener('touchend', () => { pinch = null; });
   const pinBox = root.querySelector('#palPins'), pins = [];
   function buildPins() {
     pinBox.textContent = ''; pins.length = 0;
@@ -437,6 +512,7 @@ const PAL = (() => {
   function openMap(unlockIdx) {
     if (!W) fit();
     mapFit(); buildPins(); root.classList.add('map');
+    { const a = AREAS[unlockIdx != null ? unlockIdx : Math.min(st().a, AREAS.length - 1)]; MC.z = 1.05; MC.tz = 1.35; MC.x = IW / 2; MC.y = IH / 2; MC.tx = a.pin[0]; MC.ty = a.pin[1]; }
     if (unlockIdx != null) {
       unlockAnim = { i: unlockIdx, k: 0 }; const t0 = performance.now(); if (pins[unlockIdx]) pins[unlockIdx].classList.add('new');
       (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 1800)); unlockAnim.k = 1 - Math.pow(1 - k, 3); if (k < 1) requestAnimationFrame(f); else unlockAnim = null; })(t0);

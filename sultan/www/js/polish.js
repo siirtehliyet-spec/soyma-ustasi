@@ -3,14 +3,26 @@
 (() => {
   // ---------- bildirimler: kısa sözcükler büyük altın yazı, uzun mesajlar her şeyin üstünde okunur balon
   const box = document.createElement('div'); box.id = 'note'; document.body.appendChild(box);
-  let noteT = null;
-  const _toast = window.toast;
-  window.toast = toast = function (s) {
-    const plain = String(s).replace(/<[^>]*>/g, '').trim();
-    // tüm uyarılar okunaklı balonda gösterilir
+  let noteT = null; const Q = []; let busyN = false;
+  const ICO = { '⭐': 'i_star', '✓': 'i_check', '✔': 'i_check', '❤️': 'i_heart', '❤': 'i_heart', '🪙': 'i_coin', '🎁': 'i_chest' };
+  function deco(s) {
+    s = String(s).replace(/🎬\s*/g, '').replace(/💪|🏆|👳|🍯/g, '');
+    for (const k in ICO) s = s.split(k).join('<img class="ic" src="img/' + ICO[k] + '.png">');
+    return s.trim();
+  }
+  function next() {
+    if (!Q.length) { busyN = false; return; } busyN = true;
+    const s = Q.shift(), plain = s.replace(/<[^>]*>/g, '').trim();
     box.innerHTML = '<span>' + s + '</span>';
     box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
-    clearTimeout(noteT); noteT = setTimeout(() => box.classList.remove('on'), Math.min(4200, 1600 + plain.length * 45));
+    clearTimeout(noteT);
+    noteT = setTimeout(() => { box.classList.remove('on'); setTimeout(next, 320); }, Math.min(3800, 1500 + plain.length * 40));
+  }
+  window.toast = toast = function (s) {
+    s = deco(s); if (!s) return;
+    if (Q.includes(s) || (busyN && box.textContent === s.replace(/<[^>]*>/g, ''))) return;
+    Q.push(s); if (Q.length > 4) Q.shift();
+    if (!busyN) next();
   };
 
   // ---------- ekran geçişi: altın parıltılı perde
