@@ -83,3 +83,5 @@
     return r;
   };
 })();
+// ---------- tahta çerçevesi (ince, Gemini): FRM ile seçilir
+(() => { const k = (typeof SV !== 'undefined' && SV.frm) || 1; document.body.classList.add('frm' + k); window.FRM_FB = 12; })();
