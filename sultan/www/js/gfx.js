@@ -22,7 +22,7 @@
   function place() {
     const b = $('board'), w = $('boardWrap'); if (!b || !w) return false;
     if (fx.parentNode !== w) w.appendChild(fx);
-    const D = Math.min(3, devicePixelRatio || 1), W = b.clientWidth, H = b.clientHeight;
+    const D = Math.min(2, devicePixelRatio || 1), W = b.clientWidth, H = b.clientHeight;
     fx.style.left = (b.offsetLeft + b.clientLeft) + 'px'; fx.style.top = (b.offsetTop + b.clientTop) + 'px';
     fx.style.width = W + 'px'; fx.style.height = H + 'px';
     if (fx.width !== Math.round(W * D) || fx.height !== Math.round(H * D)) { fx.width = Math.round(W * D); fx.height = Math.round(H * D); }

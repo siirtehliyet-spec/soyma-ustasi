@@ -112,10 +112,10 @@
     sul.style.opacity = Math.min(1, sk * 2) * (1 - lift);
     sulB.style.opacity = cheer; sulA.style.opacity = 1 - cheer;
     if (cheer > 0 && !sul.dataset.c) { sul.dataset.c = 1; for (let i = 0; i < 8; i++) glint(W / 2 + rnd(-.4, .4) * sw, sy0 + rnd(.05, .35) * sh, rnd(.8, 1.4)); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
-    const cy = ly + lh + Math.min(55, H * .065), R = Math.min(W * .42, 165), size = Math.min(58, W * .14);
+    const cy = ly + lh + Math.min(55, H * .065), R = Math.min(W * .42, 165), size = Math.min(56, (W - 36) / N * .86);
     C.forEach((im, i) => {
       const k = ease.back(seg(t, SWAP + 550 + i * 70, SWAP + 1200 + i * 70)), ang = Math.PI * (.14 + .72 * (i / (N - 1)));
-      const fx = W / 2 - Math.cos(ang) * R, fy = cy + Math.sin(ang) * R * .35, sx = W / 2 + (i < N / 2 ? -1 : 1) * sw * .36, sy = H - sh * .9, km = Math.min(1, k);
+      const stp = Math.min(64, (W - 36) / N), u = (i - (N - 1) / 2) / ((N - 1) / 2), fx = W / 2 + (i - (N - 1) / 2) * stp, fy = cy + (1 - u * u) * 22 - 4, sx = W / 2 + (i < N / 2 ? -1 : 1) * sw * .36, sy = H - sh * .9, km = Math.min(1, k);
       const x = sx + (fx - sx) * k, y = sy + (fy - sy) * k - Math.sin(km * Math.PI) * 120 + Math.sin(t / 380 + i) * 4 * km;
       im.style.width = im.style.height = size + 'px';
       im.style.transform = `translate3d(${x - size / 2}px,${y - size / 2 + lift * H * .5}px,0) rotate(${(1 - km) * 320 + Math.sin(t / 500 + i) * 6}deg) scale(${.25 + .75 * km})`;

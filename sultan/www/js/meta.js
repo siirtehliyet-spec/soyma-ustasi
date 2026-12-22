@@ -159,15 +159,15 @@
     let body = '';
     if (PTAB === 'p') {
       body = `<div class="pcard"><button class="pav" onclick="MET.avPick()"><img src="img/av${av}.png"><b>✎</b></button>
-        <div class="pinfo"><div class="prof"><input id="pName" maxlength="16" value="${esc(u.name || '')}" placeholder="İsmin"><button onclick="MET.saveName()">Kaydet</button></div>
-        <div class="punv">${unvan(L)}</div><div class="plv">Bölüm ${L}</div></div></div>
-        <div class="pstats">${[[L - 1, 'Geçilen bölüm', 'i_star'], [palDone(), 'Onarılan eser', 'i_chest'], [areasDone(), 'Biten bölge', 'i_check'], [SV.bestC | 0, 'En uzun kombo', 'i_coin']].map(([v, n, i]) => `<div><img src="img/${i}.png"><b>${v}</b><span>${n}</span></div>`).join('')}</div>
-        <h3 class="psub">Rozetler</h3><div class="pbdg">${BADGES.map(([i, n, d, f]) => `<div class="${f() ? 'got' : ''}" onclick="toast('${n}: ${d}')"><img src="img/${i}.png"><span>${n}</span></div>`).join('')}</div>`;
+        <div class="pinfo"><div class="punv">${unvan(L)}</div><div class="plv">Bölüm ${L}</div></div></div>
+        <div class="prof pname"><input id="pName" maxlength="16" value="${esc(u.name || '')}" placeholder="İsmin" aria-label="İsmin"><button onclick="MET.saveName()">Kaydet</button></div>
+        <div class="pstats">${[[L - 1, 'Geçilen bölüm', 'i_star'], [palDone(), 'Onarılan eser', 'i_chest'], [areasDone(), 'Biten bölge', 'i_check'], [SV.bestC | 0, 'En uzun kombo', 'i_coin']].map(([v, n, i]) => `<div><img src="img/${i}.png" alt=""><b>${v}</b><span>${n}</span></div>`).join('')}</div>
+        <h3 class="psub">Rozetler</h3><div class="pbdg">${BADGES.map(([i, n, d, f]) => `<div class="${f() ? 'got' : ''}" onclick="toast('${n}: ${d}')"><img src="img/${i}.png" alt=""><span>${n}</span></div>`).join('')}</div>`;
     } else if (PTAB === 'f') {
       let fr = [], gifts = []; try { if (AUTH) [fr, gifts] = await Promise.all([api('GET', '/friends'), api('GET', '/gifts')]); } catch (e) {}
       body = `${gifts.length ? `<div class="pgift"><img src="img/i_heart.png"><span><b>${esc(gifts[0].name || 'Bir arkadaşın')}</b>${gifts.length > 1 ? ' ve ' + (gifts.length - 1) + ' kişi' : ''} sana can gönderdi!</span><button onclick="MET.claimGifts()">Al</button></div>` : ''}
-        <div class="pcode">Arkadaş kodun <b>${code || '—'}</b><button onclick="MET.invite('${code}')">Davet et</button></div>
-        <div class="prof"><input id="pFr" maxlength="8" placeholder="Arkadaş kodu yaz"><button onclick="MET.addFriend()">Ekle</button></div>
+        <div class="pcode"><span>Arkadaş kodun</span><b>${code || '—'}</b><button onclick="MET.invite('${code}')">Davet et</button></div>
+        <div class="prof pname"><input id="pFr" maxlength="8" placeholder="Arkadaş kodu yaz"><button onclick="MET.addFriend()">Ekle</button></div>
         ${fr.length ? `<h3 class="psub">Bu haftanın sıralaması</h3><div class="pfr">${fr.map((f, i) => `<div class="fr"><em>${i + 1}</em><img src="img/av${(f.avatar | 0) % 6}.png"><span><b>${esc(f.name || 'Oyuncu')}</b><small>Bölüm ${f.lvl || 1} · ${f.week | 0} puan ${f.seen ? '· ' + ago(f.seen) : ''}</small></span>${f.sent ? '<button class="sent" disabled>✓</button>' : `<button onclick="MET.gift('${f.id}',this)"><img src="img/i_heart.png"></button>`}</div>`).join('')}</div>`
           : '<p class="pempty">Henüz arkadaşın yok. Kodunu paylaş, birlikte oynayın; her gün birbirinize can gönderin!</p>'}`;
     } else {

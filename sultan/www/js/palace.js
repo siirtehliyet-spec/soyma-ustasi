@@ -341,7 +341,7 @@ const PAL = (() => {
     tk.textContent = t.n;
     btn.innerHTML = t.c + ' <img src="img/i_star.png">';
     btn.classList.toggle('no', SV.stars < t.c);
-    const [x, y] = t.m[0]; hot.style.display = ''; hot.style.left = Math.max(40, Math.min(W - 40, SX(x))) + 'px'; hot.style.top = Math.max(150, Math.min(H - 260, SY(y))) + 'px';
+    const [x, y] = t.m[0]; hot.style.display = ''; hot.style.left = Math.max(118, Math.min(W - 118, SX(x))) + 'px'; hot.style.top = Math.max(150, Math.min(H - 260, SY(y))) + 'px';
     hot.querySelector('b').textContent = t.c;
   }
 
@@ -373,7 +373,7 @@ const PAL = (() => {
     await talk(t.a);
     const a = area();
     SV.stars -= t.c; (st().d[a.id] = st().d[a.id] || {})[t.id] = 1; save();
-    const hs = document.getElementById('hStars'); if (hs) hs.textContent = SV.stars;
+    const hs = document.getElementById('hStars'); if (hs) hs.textContent = window.fmtN ? fmtN(SV.stars) : SV.stars;
     try { SND.repair(); } catch (e) {}
     anim = { t, k: 0, ring: 0 };
     t.m.forEach(([x, y, rx, ry]) => addDust(SX(x), SY(y), rx * sc, ry * sc));

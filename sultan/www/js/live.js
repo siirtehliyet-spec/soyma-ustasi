@@ -6,7 +6,7 @@
   const T = s => (window.L ? L(s) : s);
   const api = (...a) => (window.MET && MET.api ? MET.api(...a) : Promise.reject(new Error('çevrimdışı')));
   const auth = () => (window.MET && MET.ensureAuth ? MET.ensureAuth() : Promise.resolve(null));
-  const sv = () => { try { save(); } catch (e) {} try { const c = document.getElementById('hCoins'); if (c) c.textContent = SV.coins; } catch (e) {} };
+  const sv = () => { try { save(); } catch (e) {} try { const c = document.getElementById('hCoins'); if (c) c.textContent = window.fmtN ? fmtN(SV.coins) : SV.coins; } catch (e) {} };
 
   // ---------------- KART ALBÜMÜ ----------------
   const SETS = [
@@ -85,7 +85,7 @@
       <div class="fsBar"><i style="width:${Math.min(100, f.p / mx * 100)}%"></i>${G.map(g => `<s style="left:${g / mx * 100}%"></s>`).join('')}<span>${f.p} 🍬</span></div>
       <div class="fsR">${G.map((g, i) => `<div class="${f.c[i] ? 'ok' : f.p >= g ? 'rdy' : ''}"><b>${g} 🍬</b><span>${rewTxt(e.rewards[i] || {})}</span>${f.c[i] ? '<em>✓</em>' : f.p >= g ? `<button onclick="LIVE.festClaim(${i})">${T('Al')}</button>` : ''}</div>`).join('')}</div>
       <p class="albP">${T('Bölüm kazan')}: +${e.per || 1} 🍬 · ${T('3 yıldız')}: +1 🍬</p><div id="evTop"></div><button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
-    api('GET', '/evtop?id=' + encodeURIComponent(e.id)).then(rows => { const el = $('evTop'); if (el && rows && rows.length) el.innerHTML = `<h3>${T('Sıralama')}</h3><div class="tList">${rows.slice(0, 10).map((r, i) => `<div class="tRow ${r.me ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${(r.avatar | 0) % 6}.png" alt=""><div><b>${esc(r.name)}</b></div><b>${r.p | 0} 🍬</b></div>`).join('')}</div>`; }).catch(() => {});
+    api('GET', '/evtop?id=' + encodeURIComponent(e.id)).then(rows => { const el = $('evTop'); if (el && rows && rows.length) el.innerHTML = `<h3>${T('Sıralama')}</h3><div class="tList">${rows.slice(0, 5).map((r, i) => `<div class="tRow ${r.me ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${(r.avatar | 0) % 6}.png" alt=""><div><b>${esc(r.name)}</b></div><b>${r.p | 0} 🍬</b></div>`).join('')}</div>`; }).catch(() => {});
   }
   function festClaim(i) {
     const e = ev(), f = fest(); if (f.c[i] || f.p < e.goals[i]) return; f.c[i] = 1; const r = e.rewards[i] || {};
