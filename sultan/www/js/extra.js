@@ -23,12 +23,12 @@
 
   // ---------- 2) Zorluk ayarı: herkesin istatistiği + oyuncunun kendi takıldığı bölümler
   let TUNE = {}; try { TUNE = JSON.parse(localStorage.getItem('sm_tune') || '{}'); } catch (e) {}
-  if (!TUNE.t || Date.now() - TUNE.t > 6 * 3600e3) fetch(API + '/tune').then(r => r.json()).then(j => { TUNE = { t: Date.now(), m: j.moves || {} }; try { localStorage.setItem('sm_tune', JSON.stringify(TUNE)); } catch (e) {} }).catch(() => {});
+  if (!TUNE.t || Date.now() - TUNE.t > 30 * 60e3) fetch(API + '/tune').then(r => r.json()).then(j => { TUNE = { t: Date.now(), m: j.moves || {}, all: j.all | 0 }; try { localStorage.setItem('sm_tune', JSON.stringify(TUNE)); } catch (e) {} }).catch(() => {});
   const _start = window.startLevel;
   window.startLevel = startLevel = function (n) {
     const r = _start.apply(this, arguments);
     if (!document.getElementById('game').classList.contains('on')) return r; // can yoksa başlamadı
-    const g = ((TUNE.m || {})[n] | 0), f = ((SV.fails || {})[n] | 0), own = f >= 5 ? 5 : f >= 3 ? 3 : 0;
+    const g = ((TUNE.m || {})[n] | 0) + (TUNE.all | 0), f = ((SV.fails || {})[n] | 0), own = f >= 5 ? 5 : f >= 3 ? 3 : 0;
     const add = Math.max(-3, Math.min(6, g + own));
     if (add) setTimeout(() => {
       try { moves = Math.max(8, moves + add); setMoves(); } catch (e) {}

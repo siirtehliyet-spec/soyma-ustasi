@@ -5,72 +5,154 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Sultan Match yönetim</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f0e4;--ink:#2a1a0c;--mut:#7a6650;--card:#fff;--pur:#4a1766;--gold:#e9a52a;--ok:#2f9a5a;--bad:#c8371e;--line:#e8dcc6}
+:root{--bg:#f6f0e4;--ink:#2a1a0c;--mut:#7a6650;--card:#fff;--pur:#4a1766;--gold:#e9a52a;--ok:#2f9a5a;--bad:#c8371e;--line:#e8dcc6;--tip:#fff7e2}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Baloo 2",system-ui,sans-serif}
-header{background:var(--pur);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-header h1{margin:0;font-size:24px;color:#ffd875}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--pur);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:21px;color:#ffd875}
+@media(max-width:600px){header{position:static}}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:#6a2a8a;min-height:40px;padding:6px 12px;font-size:14px}nav button.on{background:#ffd875;color:#3a1150}
 main{max-width:1180px;margin:auto;padding:16px;display:grid;gap:16px}
+main>div{display:grid;gap:16px}
 .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.k div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.k b{display:block;font-size:30px;line-height:1.1;color:var(--pur)}
+.k div{background:#fbf7ef;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.k b{display:block;font-size:28px;line-height:1.1;color:var(--pur);font-variant-numeric:tabular-nums}
 .k span{color:var(--mut);font-size:13px}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-h2{margin:0 0 10px;font-size:19px}
+h2{margin:0 0 6px;font-size:19px}h3{margin:12px 0 6px;font-size:16px}
+.tip{background:var(--tip);border-left:4px solid var(--gold);border-radius:8px;padding:8px 12px;margin:6px 0 12px;color:#5a4630;font-size:14px}
 .bars{display:grid;gap:4px}
-.bar{display:grid;grid-template-columns:70px 1fr 44px;gap:8px;align-items:center;font-size:13px}
-.bar i{display:block;height:14px;border-radius:7px;background:var(--gold)}
-.bar i.n{background:#9b6fc0}
+.bar{display:grid;grid-template-columns:52px 1fr 60px;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:11px;border-radius:6px;background:var(--gold)}.bar i.n{background:#9b6fc0;height:6px;margin-top:2px}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{color:var(--mut);font-weight:700;cursor:pointer}
-.wr{font-weight:800}.wr.lo{color:var(--bad)}.wr.hi{color:var(--ok)}
-input,button,select{font:inherit;font-size:16px}
-input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
-input.mv{width:70px;min-height:36px;padding:4px 8px}
-button{border:0;border-radius:12px;padding:8px 16px;min-height:44px;background:var(--pur);color:#fff;font-weight:700;cursor:pointer}
-button.alt{background:#eee3cf;color:var(--ink)}
+th{color:var(--mut);font-weight:700}
+.lo{color:var(--bad);font-weight:800}.hi{color:var(--ok);font-weight:800}
+input,button,select,textarea{font:inherit;font-size:16px}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:42px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:70px}
+input.s{width:80px}input.m{width:110px}
+button{border:0;border-radius:12px;padding:8px 16px;min-height:42px;background:var(--pur);color:#fff;font-weight:700;cursor:pointer}
+button.alt{background:#eee3cf;color:var(--ink)}button.del{background:#f6d9d2;color:var(--bad)}button.ok{background:var(--ok)}
 #login{max-width:380px;margin:60px auto;background:var(--card);border-radius:18px;padding:22px;display:grid;gap:12px;border:1px solid var(--line)}
-#login h2{color:var(--pur)}
-#err{color:var(--bad);min-height:20px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--bad);min-height:20px;margin:6px 0 0;font-weight:700}.msg{color:var(--ok);min-height:20px;margin:6px 0 0;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:6px}.dot.on{background:var(--ok)}
-.note{color:var(--mut);font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.pill.live{background:#d8f5df;color:var(--ok)}.pill.soon{background:#fff0c9;color:#9a6a00}.pill.done{background:#eee;color:#777}
+.ev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
+.rw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end}
+.rw b{font-size:12px;color:var(--mut)}.rw input{width:100%}
+.sl{display:flex;align-items:center;gap:10px}.sl input[type=range]{flex:1;min-height:auto}
+.sl output{font-size:26px;font-weight:800;color:var(--pur);width:56px;text-align:center}
+.toggle{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}.toggle input{width:22px;height:22px;min-height:auto;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Sultan Match yönetim paneli</h1><div class="row"><span id="who"></span><button class="alt" id="out" hidden>Çıkış</button></div></header>
+<header><h1>Sultan Match yönetim</h1><nav id="nav" hidden></nav><button class="alt" id="out" hidden>Çıkış</button></header>
 <form id="login" hidden>
 <h2 id="lt">Giriş</h2>
-<p class="note" id="ln"></p>
+<p class="tip" id="ln" hidden></p>
 <input id="code" placeholder="Kurulum kodu" autocomplete="off" hidden>
 <input id="pass" type="password" placeholder="Şifre" autocomplete="current-password">
 <input id="pass2" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password" hidden>
 <button type="submit" id="lb">Giriş yap</button>
-<div id="err"></div>
+<div class="err" id="err"></div>
 </form>
 <main id="app" hidden>
-<div class="k" id="kpi"></div>
-<section><h2>Son 14 gün</h2><p class="note">Turuncu: o gün oynayan oyuncu · mor: o gün yeni kaydolan</p><div class="bars" id="days"></div></section>
-<section><h2>Lokum Festivali</h2><div class="row"><span id="fest"></span><button id="fon">Şimdi aç (test)</button><button class="alt" id="foff">Otomatik</button></div><p class="note">Otomatik: her hafta Cuma 18:00 – Pazar gece yarısı.</p></section>
-<section><h2>Bölümler</h2><p class="note">Kazanma oranı düşükse (kırmızı) bölüm zor demek. “Hamle ayarı” kutusuna +3 yazarsan o bölüme 3 hamle eklenir, -2 yazarsan 2 hamle azalır. Boş bırakırsan sistem kendisi ayarlar.</p><div class="scroll"><table><thead><tr><th>Bölüm</th><th>Deneme</th><th>Kazanma</th><th>Oran</th><th>Ort. kalan hamle</th><th>Hamle ayarı</th></tr></thead><tbody id="lv"></tbody></table></div></section>
-<section><h2>Oyuncular</h2><div class="row" style="margin-bottom:10px"><input id="q" placeholder="İsimle ara"><select id="sort"><option value="seen">Son giriş</option><option value="lvl">Seviye</option><option value="created">Kayıt tarihi</option></select></div><div class="scroll"><table><thead><tr><th>İsim</th><th>Seviye</th><th>Lonca</th><th>Apple</th><th>Kayıt</th><th>Son giriş</th><th>Kod</th></tr></thead><tbody id="us"></tbody></table></div></section>
+
+<div data-p="ozet">
+<section><h2>Genel durum</h2><p class="tip">Oyunun sağlığını buradan izlersin. Sayılar her dakika kendiliğinden yenilenir. “Bugün oynayan”, Türkiye saatine göre bugün oyunu açan farklı kişi sayısıdır. “Dünkü yenilerden bugün dönen” oranı %30'un üstündeyse oyun iyi tutuyor demektir.</p><div class="k" id="kpi"></div></section>
+<section><h2>Son 14 gün</h2><p class="tip">Turuncu çubuk: o gün oyunu açan oyuncu. Mor çubuk: o gün yeni kaydolan oyuncu. Turuncu düşüyorsa oyuncular geri gelmiyor demektir; bir etkinlik ya da hediye duyurusu iyi gelir.</p><div class="bars" id="days"></div></section>
+<section><h2>Oyuncular nerede takılıyor?</h2><p class="tip">Kazanma oranı en düşük 10 bölüm (en az 5 kez oynanmış olanlar). Oran %20'nin altındaysa oyuncular orada sıkılıp bırakabilir. “Zorluk” sekmesinden o bölüme hamle ekleyebilirsin.</p><div class="scroll"><table><thead><tr><th>Bölüm</th><th>Deneme</th><th>Kazanma</th><th>Oran</th></tr></thead><tbody id="hard"></tbody></table></div></section>
+</div>
+
+<div data-p="etkinlik" hidden>
+<section><h2>Etkinlikler nasıl çalışır?</h2>
+<p class="tip">Etkinlik süresince oyuncular kazandıkları her bölümden puan toplar (3 yıldızda +1 bonus). Puanlarla basamak basamak ödül açılır. Ana ekranda sayaçlı etkinlik düğmesi görünür ve oyuncular kendi aralarında sıralanır.<br><b>Hafta sonu Lokum Festivali</b> açıksa her Cuma 18:00'den Pazar gece yarısına kadar kendiliğinden başlar. Senin oluşturduğun etkinlik o sırada yayındaysa onun yerine seninki görünür.</p>
+<label class="toggle"><input type="checkbox" id="fw"> Hafta sonu Lokum Festivali otomatik açılsın</label>
+<label class="toggle" style="margin-top:8px"><input type="checkbox" id="ff"> Lokum Festivalini hemen aç (deneme için)</label>
+<p id="evNow" class="msg"></p>
+</section>
+<section><h2 id="efT">Yeni etkinlik oluştur</h2>
+<p class="tip">1) Ad ve tema seç. 2) Başlangıç ve bitiş zamanını gir (en fazla 31 gün). 3) Her kazanılan bölümün kaç puan vereceğini seç. 4) Puan hedeflerini küçükten büyüğe yaz ve her hedefin ödülünü gir. “Yayınla”ya bastığında kaydolur; başlangıç zamanı gelince bütün oyuncularda kendiliğinden görünür. Aynı tarihlere iki etkinlik konamaz.</p>
+<div class="grid2">
+<label>Etkinlik adı<input id="eName" maxlength="30" placeholder="Örn: Baklava Haftası"></label>
+<label>Tema (simge)<select id="eTheme"><option value="lokum">Lokum</option><option value="baklava">Baklava</option><option value="lale">Lale bahçesi</option><option value="hazine">Hazine</option><option value="kandil">Kandil / zaman</option></select></label>
+<label>Başlangıç<input id="eStart" type="datetime-local"></label>
+<label>Bitiş<input id="eEnd" type="datetime-local"></label>
+<label>Bölüm başına puan<select id="ePer"><option>1</option><option>2</option><option>3</option></select></label>
+</div>
+<h3>Hedefler ve ödüller</h3>
+<div class="rw"><b>Hedef puan</b><b>Altın</b><b>Güçlendirici</b><b>Can</b><b>Kart paketi</b></div>
+<div id="eRw"></div>
+<div class="row" style="margin-top:8px"><button class="alt" id="eAddR" type="button">+ Basamak ekle</button><button class="alt" id="eRemR" type="button">− Son basamağı sil</button></div>
+<div class="row" style="margin-top:12px"><button class="ok" id="eSave">Yayınla</button><button class="alt" id="eReset" hidden>Vazgeç</button></div>
+<p class="err" id="eErr"></p><p class="msg" id="eMsg"></p>
+</section>
+<section><h2>Etkinlik listesi</h2><div id="evList"></div></section>
+</div>
+
+<div data-p="duyuru" hidden>
+<section><h2>Duyuru ve hediye gönder</h2>
+<p class="tip">Buraya yazdığın mesaj oyunu açan herkese bir kez gösterilir. İstersen altın, can, güçlendirici ya da kart paketi eklersin; oyuncu “Hediyeyi al” deyince hesabına geçer. Her oyuncu bir duyuruyu yalnızca bir kez alabilir. Yeni bölüm, bayram, bakım özrü ya da “seni özledik” mesajları için idealdir.</p>
+<div class="grid2">
+<label>Başlık<input id="nTitle" maxlength="40" placeholder="Örn: Bayramın kutlu olsun!"></label>
+<label>Bitiş (boş bırakırsan 7 gün)<input id="nEnd" type="datetime-local"></label>
+</div>
+<label style="margin-top:8px">Mesaj<textarea id="nBody" maxlength="300" placeholder="Sultan sana küçük bir hediye gönderdi..."></textarea></label>
+<div class="row" style="margin-top:8px"><label>Altın<input id="nC" class="m" type="number" min="0" max="5000" value="0"></label><label>Can<input id="nL" class="s" type="number" min="0" max="5" value="0"></label><label>Güçlendirici<input id="nB" class="s" type="number" min="0" max="5" value="0"></label><label>Kart paketi<input id="nP" class="s" type="number" min="0" max="3" value="0"></label></div>
+<div class="row" style="margin-top:12px"><button class="ok" id="nSave">Herkese gönder</button></div>
+<p class="err" id="nErr"></p><p class="msg" id="nMsg"></p>
+</section>
+<section><h2>Gönderilen duyurular</h2><div class="scroll"><table><thead><tr><th>Başlık</th><th>Hediye</th><th>Alan kişi</th><th>Bitiş</th><th></th></tr></thead><tbody id="nList"></tbody></table></div></section>
+</div>
+
+<div data-p="zorluk" hidden>
+<section><h2>Genel zorluk</h2>
+<p class="tip">Bu ayar <b>bütün bölümlere</b> eklenecek hamleyi belirler. 0 normaldir. +2 yaparsan her bölüm 2 hamle fazla başlar (oyun kolaylaşır), −2 yaparsan zorlaşır. Değişiklik oyunculara en geç 30 dakika içinde ulaşır.</p>
+<div class="sl"><span>Zor</span><input type="range" id="dAll" min="-3" max="6" step="1" value="0"><span>Kolay</span><output id="dAllO">0</output></div>
+<label class="toggle" style="margin-top:10px"><input type="checkbox" id="dAuto"> Otomatik zorluk: çok kaybedilen bölüme kendiliğinden hamle ekler, çok kolay geçilenden azaltır</label>
+<p class="msg" id="dMsg"></p>
+</section>
+<section><h2>Toplu ayar</h2>
+<p class="tip">Birden fazla bölümü aynı anda ayarlar. Örnek: 20'den 40'a kadar +2 hamle. Hamle kutusunu boş bırakıp uygularsan o aralıktaki elle ayarlar silinir ve sistem önerisine döner.</p>
+<div class="row"><label>Bölümden<input id="rFrom" class="s" type="number" min="1"></label><label>Bölüme<input id="rTo" class="s" type="number" min="1"></label><label>Hamle (+/−)<input id="rMv" class="s" type="number" min="-10" max="15"></label><button id="rSave">Uygula</button></div>
+<p class="err" id="rErr"></p><p class="msg" id="rMsg"></p>
+</section>
+<section><h2>Bölüm bölüm</h2>
+<p class="tip">Kırmızı oran: bölüm zor, yeşil: çok kolay. “Sistem önerisi” otomatik zorluğun o bölüme verdiği hamledir. “Senin ayarın” kutusuna yazdığın sayı önerinin yerine geçer; kutuyu boşaltırsan öneri kullanılır. Kutu yeşile dönerse kaydedilmiştir.</p>
+<div class="scroll"><table><thead><tr><th>Bölüm</th><th>Deneme</th><th>Kazanma</th><th>Oran</th><th>Ort. kalan hamle</th><th>Sistem önerisi</th><th>Senin ayarın</th></tr></thead><tbody id="lv"></tbody></table></div></section>
+</div>
+
+<div data-p="oyuncu" hidden>
+<section><h2>Oyuncular</h2><p class="tip">Yeşil nokta: son 1 saatte oyunda. “Kod” oyuncunun arkadaş kodudur; destek isterse onu bu kodla bulabilirsin. En fazla 200 oyuncu gösterilir.</p>
+<div class="row" style="margin-bottom:10px"><input id="q" placeholder="İsimle ara"><select id="sort" aria-label="Sıralama"><option value="seen">Son giriş</option><option value="lvl">Seviye</option><option value="created">Kayıt tarihi</option></select></div>
+<div class="scroll"><table><thead><tr><th>İsim</th><th>Seviye</th><th>Lonca</th><th>Apple</th><th>Kayıt</th><th>Son giriş</th><th>Kod</th></tr></thead><tbody id="us"></tbody></table></div></section>
+<section><h2>Loncalar</h2><p class="tip">Bu haftanın kupa puanına göre sıralı.</p><div class="scroll"><table><thead><tr><th>Lonca</th><th>Üye</th><th>Haftalık puan</th><th>Kuruluş</th></tr></thead><tbody id="tm"></tbody></table></div></section>
+</div>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let tok=null;try{tok=sessionStorage.getItem('smadm')}catch(e){}
-async function api(m,p,b){const r=await fetch(p,{method:m,headers:{'content-type':'application/json',...(tok?{authorization:'Admin '+tok}:{})},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status===401){tok=null;show();throw new Error('Oturum bitti')}if(!r.ok)throw new Error(j.error||'Hata');return j}
+async function api(m,p,b){const r=await fetch(p,{method:m,headers:{'content-type':'application/json',...(tok?{authorization:'Admin '+tok}:{})},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status===401&&p.startsWith('/admin/api')){tok=null;show();throw new Error('Oturum bitti, tekrar gir')}if(!r.ok)throw new Error(j.error||'Hata');return j}
+const PAGES=[['ozet','Özet'],['etkinlik','Etkinlikler'],['duyuru','Duyuru & hediye'],['zorluk','Zorluk'],['oyuncu','Oyuncular']];
+let page='ozet';try{page=sessionStorage.getItem('smpage')||'ozet'}catch(e){}
+function nav(){$('nav').innerHTML=PAGES.map(([k,t])=>`<button class="${k===page?'on':''}" data-k="${k}">${t}</button>`).join('');document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!==page)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;page=b.dataset.k;try{sessionStorage.setItem('smpage',page)}catch(x){}nav();load()});
 let setup=false;
-async function show(){if(tok){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;load();return}
- $('app').hidden=true;$('out').hidden=true;$('login').hidden=false;
+async function show(){if(tok){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('nav').hidden=false;nav();load();return}
+ $('app').hidden=true;$('out').hidden=true;$('nav').hidden=true;$('login').hidden=false;
  try{setup=(await api('GET','/admin/state')).setup}catch(e){}
- $('code').hidden=!setup;$('pass2').hidden=!setup;$('lt').textContent=setup?'İlk kurulum':'Giriş';$('lb').textContent=setup?'Şifreyi belirle':'Giriş yap';
- $('ln').textContent=setup?'Sana verilen kurulum kodunu gir ve kendi şifreni belirle. Bu şifreyi sadece sen bileceksin.':'';}
+ $('code').hidden=!setup;$('pass2').hidden=!setup;$('ln').hidden=!setup;$('lt').textContent=setup?'İlk kurulum':'Giriş';$('lb').textContent=setup?'Şifreyi belirle':'Giriş yap';
+ $('ln').textContent='Sana verilen kurulum kodunu gir ve kendi şifreni belirle. Bu şifreyi sadece sen bileceksin.'}
 $('login').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='';
  try{if(setup){if($('pass').value!==$('pass2').value)throw new Error('Şifreler aynı değil');tok=(await api('POST','/admin/setup',{code:$('code').value,pass:$('pass').value})).token}
  else tok=(await api('POST','/admin/login',{pass:$('pass').value})).token;
@@ -78,19 +160,57 @@ $('login').addEventListener('submit',async e=>{e.preventDefault();$('err').textC
 $('out').onclick=()=>{tok=null;try{sessionStorage.removeItem('smadm')}catch(e){}show()};
 const dt=t=>t?new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<60?Math.round(m)+' dk önce':m<1440?Math.round(m/60)+' sa önce':Math.round(m/1440)+' gün önce'};
-async function load(){let d;try{d=await api('GET','/admin/api/stats?sort='+$('sort').value+'&q='+encodeURIComponent($('q').value))}catch(e){return}
- $('kpi').innerHTML=[[d.total,'Toplam oyuncu'],[d.today,'Bugün oynayan'],[d.newToday,'Bugün yeni'],[d.wau,'Son 7 gün oynayan'],[d.apple,'Apple ile bağlı'],[d.teams,'Lonca']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+const loc=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const flash=(id,t)=>{$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=''},5000)};
+const rewTxt=r=>[r.c?r.c+' altın':'',r.b?r.b+' güçlendirici':'',r.l?r.l+' can':'',r.pk?r.pk+' paket':''].filter(Boolean).join(', ')||'-';
+
+async function loadStats(){let d;try{d=await api('GET','/admin/api/stats?sort='+$('sort').value+'&q='+encodeURIComponent($('q').value))}catch(e){return}
+ const d1=d.d1.c?Math.round(d.d1.b/d.d1.c*100)+'%':'-';
+ $('kpi').innerHTML=[[d.total,'Toplam oyuncu'],[d.today,'Bugün oynayan'],[d.newToday,'Bugün yeni kayıt'],[d.wau,'Son 7 gün oynayan'],[d1,'Dünkü yenilerden bugün dönen'],[d.avgLvl,'Ortalama bölüm'],[d.away,'3+ gündür gelmeyen'],[d.apple,'Apple ile bağlı'],[d.teams,'Lonca sayısı']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
  const days=[];for(let i=13;i>=0;i--){const k=new Date(Date.now()+3*36e5-i*864e5).toISOString().slice(0,10);days.push([k,(d.days.find(x=>x.day===k)||{}).n||0,(d.news.find(x=>x.day===k)||{}).n||0])}
  const mx=Math.max(1,...days.map(x=>Math.max(x[1],x[2])));
- $('days').innerHTML=days.map(([k,a,n])=>`<div class="bar"><span>${k.slice(8,10)}.${k.slice(5,7)}</span><div><i style="width:${a/mx*100}%"></i><i class="n" style="width:${n/mx*100}%;margin-top:2px;height:8px"></i></div><span>${a} / ${n}</span></div>`).join('');
- $('fest').textContent=d.fest.on?'Şu an AÇIK 🍬':'Şu an kapalı · sonraki: '+dt(d.fest.start);
- $('lv').innerHTML=d.lv.map(r=>{const wr=r.tries?r.wins/r.tries:0;return `<tr><td>${r.n}</td><td>${r.tries}</td><td>${r.wins}</td><td class="wr ${wr<.3?'lo':wr>.85?'hi':''}">%${Math.round(wr*100)}</td><td>${r.wins?(r.movesLeft/r.wins).toFixed(1):'-'}</td><td><input class="mv" data-n="${r.n}" value="${r.mv??''}" inputmode="numeric" aria-label="Bölüm ${r.n} hamle ayarı"></td></tr>`}).join('')||'<tr><td colspan="6">Henüz veri yok</td></tr>';
+ $('days').innerHTML=days.map(([k,a,n])=>`<div class="bar"><span>${k.slice(8,10)}.${k.slice(5,7)}</span><div><i style="width:${a/mx*100}%"></i><i class="n" style="width:${n/mx*100}%"></i></div><span>${a} / ${n}</span></div>`).join('');
+ $('hard').innerHTML=d.hard.map(r=>{const wr=r.wins/r.tries;return `<tr><td>${r.n}</td><td>${r.tries}</td><td>${r.wins}</td><td class="${wr<.3?'lo':''}">%${Math.round(wr*100)}</td></tr>`}).join('')||'<tr><td colspan="4">Henüz yeterli veri yok</td></tr>';
+ const auto=(d.tuneAuto&&d.tuneAuto.moves)||{};
+ if(!document.activeElement||!document.activeElement.classList.contains('mv'))$('lv').innerHTML=d.lv.map(r=>{const wr=r.tries?r.wins/r.tries:0,a=auto[r.n];return `<tr><td>${r.n}</td><td>${r.tries}</td><td>${r.wins}</td><td class="${wr<.3?'lo':wr>.85?'hi':''}">%${Math.round(wr*100)}</td><td>${r.wins?(r.movesLeft/r.wins).toFixed(1):'-'}</td><td>${a?(a>0?'+':'')+a:'-'}</td><td><input class="s mv" data-n="${r.n}" value="${r.mv??''}" inputmode="numeric" aria-label="Bölüm ${r.n} hamle"></td></tr>`}).join('')||'<tr><td colspan="7">Henüz veri yok</td></tr>';
  $('us').innerHTML=d.users.map(u=>`<tr><td><span class="dot ${Date.now()-u.seen<36e5?'on':''}"></span>${esc(u.name)}</td><td>${esc(u.lvl)}</td><td>${esc(u.team||'-')}</td><td>${u.apple?'✓':''}</td><td>${dt(u.created)}</td><td>${ago(u.seen)}</td><td>${esc(u.code)}</td></tr>`).join('')||'<tr><td colspan="7">Henüz oyuncu yok</td></tr>';
+ const f=d.fest;$('evNow').textContent=f?(f.on?`Şu an yayında: ${f.name} (bitişe ${Math.max(0,Math.round((f.end-Date.now())/36e5))} saat)`:`Şu an etkinlik yok. Sıradaki: ${f.name}, ${dt(f.start)}`):'';
 }
+async function loadSettings(){try{const s=await api('GET','/admin/api/settings');$('dAll').value=s.diff_all;$('dAllO').textContent=(s.diff_all>0?'+':'')+s.diff_all;$('dAuto').checked=s.diff_auto;$('fw').checked=s.fest_weekend;$('ff').checked=s.fest_force}catch(e){}}
+let EVS=[];
+async function loadEvents(){try{EVS=await api('GET','/admin/api/events')}catch(e){EVS=[]}
+ const n=Date.now();
+ $('evList').innerHTML=EVS.map((e,ix)=>{const st=e.start>n?['soon','Yakında']:e.end>n?['live','Yayında']:['done','Bitti'];return `<div class="ev"><div class="row" style="align-items:center"><b style="font-size:17px">${esc(e.name)}</b><span class="pill ${st[0]}">${st[1]}</span><span>${dt(e.start)} → ${dt(e.end)}</span></div><div>Bölüm başına ${e.per} puan · Hedefler: ${e.goals.map((g,i)=>`<b>${g}</b> (${esc(rewTxt(e.rewards[i]||{}))})`).join(' · ')}</div><div>Katılan: <b>${e.players}</b>${e.top.length?' · İlk 5: '+e.top.map(t=>esc(t.name)+' '+t.p).join(', '):''}</div><div class="row">${st[0]!=='done'?`<button class="alt" data-ed="${ix}">Düzenle</button>`:''}<button class="del" data-del="${e.num}">Sil</button></div></div>`}).join('')||'<p>Henüz etkinlik oluşturmadın.</p>'}
+async function loadNews(){let L=[];try{L=await api('GET','/admin/api/news')}catch(e){}
+ $('nList').innerHTML=L.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(rewTxt({c:x.coins,l:x.lives,b:x.boosters,pk:x.packs}))}</td><td>${x.claims}</td><td>${dt(x.end)}${x.end<Date.now()?' (bitti)':''}</td><td><button class="del" data-nd="${x.id}">Sil</button></td></tr>`).join('')||'<tr><td colspan="5">Henüz duyuru yok</td></tr>'}
+async function loadTeams(){let L=[];try{L=await api('GET','/admin/api/teams')}catch(e){}$('tm').innerHTML=L.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.n}</td><td>${t.score}</td><td>${dt(t.created)}</td></tr>`).join('')||'<tr><td colspan="4">Henüz lonca yok</td></tr>'}
+function load(){loadStats();if(page==='etkinlik'){loadEvents();loadSettings()}if(page==='duyuru')loadNews();if(page==='zorluk')loadSettings();if(page==='oyuncu')loadTeams()}
+// etkinlik formu
+let editId=0;
+function rwRows(rows){$('eRw').innerHTML=rows.map((r,i)=>`<div class="rw" style="margin-top:4px"><input class="g" type="number" min="1" value="${r.g}" aria-label="Hedef ${i+1}"><input class="c" type="number" min="0" value="${r.c||0}" aria-label="Altın"><input class="b" type="number" min="0" max="10" value="${r.b||0}" aria-label="Güçlendirici"><input class="l" type="number" min="0" max="5" value="${r.l||0}" aria-label="Can"><input class="pk" type="number" min="0" max="5" value="${r.pk||0}" aria-label="Paket"></div>`).join('')}
+const readRows=()=>[...$('eRw').querySelectorAll('.rw')].map(d=>({g:+d.querySelector('.g').value,c:+d.querySelector('.c').value,b:+d.querySelector('.b').value,l:+d.querySelector('.l').value,pk:+d.querySelector('.pk').value}));
+function resetForm(){editId=0;$('efT').textContent='Yeni etkinlik oluştur';$('eSave').textContent='Yayınla';$('eReset').hidden=true;$('eName').value='';$('eTheme').value='baklava';$('ePer').value='1';const s=new Date();s.setMinutes(0,0,0);s.setHours(s.getHours()+1);$('eStart').value=loc(s);$('eEnd').value=loc(s.getTime()+3*864e5);rwRows([{g:5,c:150},{g:12,b:2,pk:1},{g:25,c:300,l:3},{g:40,c:1000,pk:2}])}
+resetForm();
+$('eAddR').onclick=()=>{const r=readRows();const last=r[r.length-1]||{g:0};if(r.length>=6)return;r.push({g:last.g+10,c:200});rwRows(r)};
+$('eRemR').onclick=()=>{const r=readRows();if(r.length>1){r.pop();rwRows(r)}};
+$('eReset').onclick=resetForm;
+$('eSave').onclick=async()=>{$('eErr').textContent='';const r=readRows();try{await api('POST','/admin/api/events',{id:editId||undefined,name:$('eName').value,theme:$('eTheme').value,per:+$('ePer').value,start:new Date($('eStart').value).getTime(),end:new Date($('eEnd').value).getTime(),goals:r.map(x=>x.g),rewards:r});flash('eMsg',editId?'Etkinlik güncellendi ✓':'Etkinlik yayınlandı ✓ Başlangıç zamanında oyuncularda görünecek.');resetForm();loadEvents();loadStats()}catch(x){$('eErr').textContent=x.message}};
+$('evList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.del){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin? Tekrar bas';setTimeout(()=>{delete b.dataset.sure;b.textContent='Sil'},3000);return}await api('POST','/admin/api/events/del',{id:+b.dataset.del});loadEvents();loadStats();return}
+ if(b.dataset.ed!=null){const x=EVS[+b.dataset.ed];editId=x.num;$('efT').textContent='Etkinliği düzenle: '+x.name;$('eSave').textContent='Kaydet';$('eReset').hidden=false;$('eName').value=x.name;$('eTheme').value=x.theme;$('ePer').value=String(x.per);$('eStart').value=loc(x.start);$('eEnd').value=loc(x.end);rwRows(x.goals.map((g,i)=>({g,...(x.rewards[i]||{})})));$('efT').scrollIntoView({behavior:'smooth'})}});
+$('fw').onchange=async()=>{await api('POST','/admin/api/settings',{fest_weekend:$('fw').checked});loadStats()};
+$('ff').onchange=async()=>{await api('POST','/admin/api/settings',{fest_force:$('ff').checked});loadStats()};
+// duyuru
+$('nSave').onclick=async()=>{$('nErr').textContent='';try{await api('POST','/admin/api/news',{title:$('nTitle').value,body:$('nBody').value,coins:+$('nC').value,lives:+$('nL').value,boosters:+$('nB').value,packs:+$('nP').value,end:$('nEnd').value?new Date($('nEnd').value).getTime():undefined});['nTitle','nBody','nEnd'].forEach(i=>$(i).value='');['nC','nL','nB','nP'].forEach(i=>$(i).value=0);flash('nMsg','Duyuru gönderildi ✓ Oyuncular oyunu açınca görecek.');loadNews()}catch(x){$('nErr').textContent=x.message}};
+$('nList').addEventListener('click',async e=>{const b=e.target.closest('button[data-nd]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Sil'},3000);return}await api('POST','/admin/api/news/del',{id:+b.dataset.nd});loadNews()});
+// zorluk
+$('dAll').oninput=()=>{const v=+$('dAll').value;$('dAllO').textContent=(v>0?'+':'')+v};
+$('dAll').onchange=async()=>{await api('POST','/admin/api/settings',{diff_all:+$('dAll').value});flash('dMsg','Genel zorluk kaydedildi ✓')};
+$('dAuto').onchange=async()=>{await api('POST','/admin/api/settings',{diff_auto:$('dAuto').checked});flash('dMsg',$('dAuto').checked?'Otomatik zorluk açıldı ✓':'Otomatik zorluk kapatıldı ✓');loadStats()};
+$('rSave').onclick=async()=>{$('rErr').textContent='';try{const r=await api('POST','/admin/api/tune/range',{from:+$('rFrom').value,to:+$('rTo').value,mv:$('rMv').value===''?null:+$('rMv').value});flash('rMsg',r.n+' bölüm güncellendi ✓');loadStats()}catch(x){$('rErr').textContent=x.message}};
 $('lv').addEventListener('change',async e=>{const i=e.target.closest('input.mv');if(!i)return;try{await api('POST','/admin/api/tune',{n:+i.dataset.n,mv:i.value===''?null:+i.value});i.style.borderColor='#2f9a5a'}catch(x){i.style.borderColor='#c8371e'}});
-let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(load,350)});$('sort').addEventListener('change',load);
-$('fon').onclick=async()=>{await api('POST','/admin/api/fest',{on:1});load()};$('foff').onclick=async()=>{await api('POST','/admin/api/fest',{on:0});load()};
-setInterval(()=>{if(tok&&!document.hidden)load()},60000);
+let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(loadStats,350)});$('sort').addEventListener('change',loadStats);
+setInterval(()=>{if(tok&&!document.hidden&&page==='ozet')loadStats()},60000);
 show();
 }
 </script>

@@ -6,7 +6,7 @@
   const T = s => (window.L ? L(s) : s);
   const api = (...a) => (window.MET && MET.api ? MET.api(...a) : Promise.reject(new Error('çevrimdışı')));
   const auth = () => (window.MET && MET.ensureAuth ? MET.ensureAuth() : Promise.resolve(null));
-  const sv = () => { try { save(); } catch (e) {} };
+  const sv = () => { try { save(); } catch (e) {} try { const c = document.getElementById('hCoins'); if (c) c.textContent = SV.coins; } catch (e) {} };
 
   // ---------------- KART ALBÜMÜ ----------------
   const SETS = [
@@ -60,42 +60,58 @@
   }
 
   // ---------------- LOKUM FESTİVALİ ----------------
-  const GOALS = [5, 12, 25, 40];
+  const GOALS_D = [5, 12, 25, 40];
+  const REW_D = [{ c: 150 }, { b: 2, pk: 1 }, { c: 300, l: 3 }, { c: 1000, pk: 2 }];
+  const THEME = { lokum: 'img/i_fest.png', baklava: 'img/card_lz1.png', lale: 'img/card_hl3.png', hazine: 'img/card_hz3.png', kandil: 'img/i_time.png' };
   let EV = null;
   function localFest(t = Date.now()) {
     const tr = new Date(t + 3 * 36e5), dow = tr.getUTCDay(), h = tr.getUTCHours();
     const on = (dow === 5 && h >= 18) || dow === 6 || dow === 0;
     const d = Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate());
     const fri = d + (on ? -((dow + 2) % 7) : ((5 - dow + 7) % 7 || 7)) * 864e5;
-    return { id: 'lokum-' + new Date(fri).toISOString().slice(0, 10), on, start: fri + 15 * 36e5, end: fri + 3 * 864e5 - 3 * 36e5, goals: GOALS };
+    return { id: 'lokum-' + new Date(fri).toISOString().slice(0, 10), on, start: fri + 15 * 36e5, end: fri + 3 * 864e5 - 3 * 36e5, goals: GOALS_D, rewards: REW_D, per: 1, theme: 'lokum', name: 'Lokum Festivali' };
   }
   async function loadEv() { try { EV = await api('GET', '/event', null, true); } catch (e) { EV = localFest(); } festUI(); }
-  const fest = () => { const e = EV || localFest(); if (!SV.fest || SV.fest.id !== e.id) SV.fest = { id: e.id, p: 0, c: [] }; return SV.fest; };
+  const ev = () => { const e = EV || localFest(); e.goals = (e.goals && e.goals.length) ? e.goals : GOALS_D; e.rewards = (e.rewards && e.rewards.length) ? e.rewards : REW_D; return e; };
+  const fest = () => { const e = ev(); if (!SV.fest || SV.fest.id !== e.id) SV.fest = { id: e.id, p: 0, c: [] }; return SV.fest; };
   const left = ms => { ms = Math.max(0, ms); const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? `${d}${T('g')} ${h}${T('sa')}` : h ? `${h}${T('sa')} ${m}${T('dk')}` : `${m}${T('dk')}`; };
-  const REW = [
-    { c: 150, t: '150 🪙' }, { c: 0, b: 2, pk: 1, t: '2 🔨 + 1 📦' }, { c: 300, l: 3, t: '300 🪙 + 3 ❤️' }, { c: 1000, pk: 2, t: '1000 🪙 + 2 📦' }
-  ];
+  const rewTxt = r => [r.c ? r.c + ' 🪙' : '', r.b ? r.b + ' 🔨' : '', r.l ? r.l + ' ❤️' : '', r.pk ? r.pk + ' 📦' : ''].filter(Boolean).join(' + ') || '🎁';
+  const evTitle = e => e.theme === 'lokum' && /Lokum/.test(e.name) ? `<img class="mTtl" src="img/ttl_festival.png" alt="${esc(T(e.name))}">` : `<h2 class="evName">${esc(T(e.name))}</h2>`;
   function festModal() {
-    const e = EV || localFest(), f = fest();
-    if (!e.on) { modal(`<img class="mTtl" src="img/ttl_festival.png" alt="${T('Lokum Festivali')}"><img src="img/i_fest.png" style="width:120px"><p>${T('Festival her hafta sonu açılır.')}<br><b>${T('Başlamasına')}: ${left(e.start - Date.now())}</b></p><p>${T('Festivalde her kazandığın bölüm lokum getirir, lokumlarla büyük ödüller açılır!')}</p><button class="primary" onclick="closeModal()">${T('Tamam')}</button>`); return; }
-    const mx = GOALS[GOALS.length - 1];
-    modal(`<img class="mTtl" src="img/ttl_festival.png" alt="${T('Lokum Festivali')}"><p class="fsT">⏳ ${T('Bitişe')} ${left(e.end - Date.now())}</p>
-      <div class="fsBar"><i style="width:${Math.min(100, f.p / mx * 100)}%"></i>${GOALS.map(g => `<s style="left:${g / mx * 100}%"></s>`).join('')}<span>${f.p} 🍬</span></div>
-      <div class="fsR">${GOALS.map((g, i) => `<div class="${f.c[i] ? 'ok' : f.p >= g ? 'rdy' : ''}"><b>${g} 🍬</b><span>${REW[i].t}</span>${f.c[i] ? '<em>✓</em>' : f.p >= g ? `<button onclick="LIVE.festClaim(${i})">${T('Al')}</button>` : ''}</div>`).join('')}</div>
-      <p class="albP">${T('Bölüm kazan: +1 🍬 · 3 yıldız: +1 🍬 daha')}</p><button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
+    const e = ev(), f = fest(), G = e.goals;
+    if (!e.on) { modal(`${evTitle(e)}<img src="${THEME[e.theme] || THEME.lokum}" style="width:120px;border-radius:14px"><p>${e.theme === 'lokum' && /Lokum/.test(e.name) ? T('Festival her hafta sonu açılır.') + '<br>' : ''}<b>${T('Başlamasına')}: ${left(e.start - Date.now())}</b></p><p>${T('Etkinlikte her kazandığın bölüm puan getirir, puanlarla büyük ödüller açılır!')}</p><button class="primary" onclick="closeModal()">${T('Tamam')}</button>`); return; }
+    const mx = G[G.length - 1];
+    modal(`${evTitle(e)}<p class="fsT">⏳ ${T('Bitişe')} ${left(e.end - Date.now())}</p>
+      <div class="fsBar"><i style="width:${Math.min(100, f.p / mx * 100)}%"></i>${G.map(g => `<s style="left:${g / mx * 100}%"></s>`).join('')}<span>${f.p} 🍬</span></div>
+      <div class="fsR">${G.map((g, i) => `<div class="${f.c[i] ? 'ok' : f.p >= g ? 'rdy' : ''}"><b>${g} 🍬</b><span>${rewTxt(e.rewards[i] || {})}</span>${f.c[i] ? '<em>✓</em>' : f.p >= g ? `<button onclick="LIVE.festClaim(${i})">${T('Al')}</button>` : ''}</div>`).join('')}</div>
+      <p class="albP">${T('Bölüm kazan')}: +${e.per || 1} 🍬 · ${T('3 yıldız')}: +1 🍬</p><div id="evTop"></div><button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
+    api('GET', '/evtop?id=' + encodeURIComponent(e.id)).then(rows => { const el = $('evTop'); if (el && rows && rows.length) el.innerHTML = `<h3>${T('Sıralama')}</h3><div class="tList">${rows.slice(0, 10).map((r, i) => `<div class="tRow ${r.me ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${(r.avatar | 0) % 6}.png" alt=""><div><b>${esc(r.name)}</b></div><b>${r.p | 0} 🍬</b></div>`).join('')}</div>`; }).catch(() => {});
   }
   function festClaim(i) {
-    const f = fest(); if (f.c[i] || f.p < GOALS[i]) return; f.c[i] = 1; const r = REW[i];
+    const e = ev(), f = fest(); if (f.c[i] || f.p < e.goals[i]) return; f.c[i] = 1; const r = e.rewards[i] || {};
     if (r.c) SV.coins += r.c; if (r.b) giveBoost(r.b); if (r.l) addLife(r.l); if (r.pk) alb().packs += r.pk;
     sv(); badges(); try { SND.special(); coinRain && coinRain(); } catch (e) {} festModal();
+  }
+  // ---------------- DUYURU / HEDİYE ----------------
+  async function news() {
+    try {
+      if (!(await auth())) return; const list = await api('GET', '/news'); if (!list || !list.length) return;
+      const n = list[0], has = n.coins || n.lives || n.boosters || n.packs;
+      const show = () => modal(`<h2 class="evName">${esc(n.title)}</h2><img src="img/sultan_joy.png" style="width:110px"><p>${esc(n.body)}</p>${has ? `<p><b>${rewTxt({ c: n.coins, l: n.lives, b: n.boosters, pk: n.packs })}</b></p>` : ''}<button class="primary" onclick="LIVE.newsClaim(${n.id | 0})">${has ? T('Hediyeyi al') : T('Tamam')}</button>`);
+      if (window.INTRO_ON) setTimeout(show, 6000); else show();
+    } catch (e) {}
+  }
+  async function newsClaim(id) {
+    try { const r = await api('POST', '/news/claim', { id }); if (r.coins) SV.coins += r.coins; if (r.lives) addLife(r.lives); if (r.boosters) giveBoost(r.boosters); if (r.packs) alb().packs += r.packs; sv(); badges(); if (r.coins || r.lives || r.boosters || r.packs) { try { SND.special(); coinRain && coinRain(); } catch (e) {} } } catch (e) {}
+    closeModal(); setTimeout(news, 800);
   }
   function festUI() {
     let b = $('festB'); const pal = $('pal'); if (!pal) return;
     if (!b) { b = document.createElement('button'); b.id = 'festB'; b.innerHTML = '<img src="img/i_fest.png" alt=""><b></b><i class="bd"></i>'; b.onclick = () => { try { SND.click(); } catch (e) {} festModal(); }; pal.appendChild(b); }
-    const e = EV || localFest(), f = fest();
-    b.classList.toggle('on', !!e.on);
+    const e = ev(), f = fest();
+    b.classList.toggle('on', !!e.on); const im = b.querySelector('img'); if (im && THEME[e.theme] && !im.src.endsWith(THEME[e.theme])) im.src = THEME[e.theme];
     b.querySelector('b').textContent = e.on ? `${f.p} 🍬 · ${left(e.end - Date.now())}` : left(e.start - Date.now());
-    const ready = GOALS.some((g, i) => f.p >= g && !f.c[i]); const bd = b.querySelector('.bd'); bd.style.display = ready ? '' : 'none'; bd.textContent = '!';
+    const ready = e.goals.some((g, i) => f.p >= g && !f.c[i]); const bd = b.querySelector('.bd'); bd.style.display = ready ? '' : 'none'; bd.textContent = '!';
   }
 
   // ---------------- LONCA ----------------
@@ -151,7 +167,7 @@
     const mk = (id, img, t, f) => { const b = document.createElement('button'); b.id = id; b.className = 'metB'; b.innerHTML = `<span><img src="img/${img}.png" alt=""></span><b>${T(t)}</b><b class="bd"></b>`; b.onclick = () => { try { SND.click(); } catch (e) {} f(); }; pal.appendChild(b); };
     mk('metA', 'i_album', 'Albüm', () => (alb().packs ? openPack() : albumModal()));
     mk('metT', 'i_lonca', 'Lonca', teamModal);
-    badges(); loadEv();
+    badges(); loadEv(); setTimeout(news, 2500);
   }
 
   // ---------------- kazanınca: kart paketi + lokum ----------------
@@ -161,8 +177,8 @@
     try {
       let st = 1; try { const th = starTh(); st = SCORE >= th[2] ? 3 : SCORE >= th[1] ? 2 : 1; } catch (e) {}
       addPacks(st >= 3 ? 2 : 1);
-      const e = EV || localFest();
-      if (e.on) { const f = fest(); f.p += 1 + (st >= 3 ? 1 : 0); sv(); }
+      const e = ev();
+      if (e.on) { const f = fest(); f.p += (e.per || 1) + (st >= 3 ? 1 : 0); sv(); api('POST', '/evp', { id: e.id, p: f.p }).catch(() => {}); }
     } catch (e) {}
     return r;
   };
@@ -173,7 +189,7 @@
     if (typeof h === 'string' && h.includes('ttl_ayarlar')) h += `<div class="langRow"><b>${window.LANG === 'en' ? 'Language' : 'Dil'}</b><button class="${window.LANG !== 'en' ? 'on' : ''}" onclick="setLang('tr')">Türkçe</button><button class="${window.LANG === 'en' ? 'on' : ''}" onclick="setLang('en')">English</button></div>`;
     return om.call(this, h, ...a);
   };
-  window.LIVE = { album: albumModal, openPack, afterPack, festModal, festClaim, teamList, teamJoin, teamCreate, teamAsk, teamHelp, teamLeave, team: teamModal, addPacks, SETS };
+  window.LIVE = { newsClaim, album: albumModal, openPack, afterPack, festModal, festClaim, teamList, teamJoin, teamCreate, teamAsk, teamHelp, teamLeave, team: teamModal, addPacks, SETS };
   const boot = () => { const k = setInterval(() => { if ($('pal')) { mkBtns(); if ($('metA')) clearInterval(k); } }, 400); setInterval(() => { if ($('pal') && !document.hidden) festUI(); }, 30000); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 300);
 })();

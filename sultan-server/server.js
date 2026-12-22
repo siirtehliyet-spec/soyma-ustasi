@@ -28,7 +28,11 @@ CREATE TABLE IF NOT EXISTS tune(n INTEGER PRIMARY KEY,mv INTEGER);
 CREATE TABLE IF NOT EXISTS teams(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE COLLATE NOCASE,badge INTEGER DEFAULT 0,owner TEXT,created INTEGER);
 CREATE TABLE IF NOT EXISTS tmem(tid INTEGER REFERENCES teams(id) ON DELETE CASCADE,uid TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,joined INTEGER);
 CREATE TABLE IF NOT EXISTS treq(id INTEGER PRIMARY KEY AUTOINCREMENT,tid INTEGER,uid TEXT REFERENCES users(id) ON DELETE CASCADE,t INTEGER,got INTEGER DEFAULT 0,claimed INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS thelp(rid INTEGER,uid TEXT,PRIMARY KEY(rid,uid));`);
+CREATE TABLE IF NOT EXISTS thelp(rid INTEGER,uid TEXT,PRIMARY KEY(rid,uid));
+CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,theme TEXT,start INTEGER,end INTEGER,goals TEXT,rewards TEXT,per INTEGER DEFAULT 1,created INTEGER);
+CREATE TABLE IF NOT EXISTS evp(eid TEXT,uid TEXT REFERENCES users(id) ON DELETE CASCADE,p INTEGER DEFAULT 0,t INTEGER,PRIMARY KEY(eid,uid));
+CREATE TABLE IF NOT EXISTS news(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,body TEXT,coins INTEGER DEFAULT 0,lives INTEGER DEFAULT 0,boosters INTEGER DEFAULT 0,packs INTEGER DEFAULT 0,start INTEGER,end INTEGER,created INTEGER);
+CREATE TABLE IF NOT EXISTS newsc(nid INTEGER,uid TEXT,PRIMARY KEY(nid,uid));`);
 
 // ---------- yardımcılar
 const now = () => Date.now();
@@ -174,16 +178,19 @@ route('POST', '/v1/lvl', (q, b) => {
   return { ok: true };
 }, false);
 let tuneCache = { t: 0, v: null };
+const tune = () => R['GET /v1/tune'].f();
 route('GET', '/v1/tune', () => {
   if (now() - tuneCache.t < 600e3 && tuneCache.v) return tuneCache.v;
   const out = {};
-  for (const r of db.prepare('SELECT * FROM lvl WHERE tries>=15').all()) {
+  const auto = kvGet('diff_auto', '1') === '1';
+  for (const r of (auto ? db.prepare('SELECT * FROM lvl WHERE tries>=15').all() : [])) {
     const wr = r.wins / r.tries, avgLeft = r.wins ? r.movesLeft / r.wins : 0;
     if (wr < .2) out[r.n] = 5; else if (wr < .32) out[r.n] = 3; else if (wr < .42) out[r.n] = 2;
     else if (wr > .92 && avgLeft > 8) out[r.n] = -3; else if (wr > .85 && avgLeft > 6) out[r.n] = -2;
   }
+  const autoOnly = { ...out };
   for (const r of db.prepare('SELECT n,mv FROM tune').all()) out[r.n] = r.mv;
-  tuneCache = { t: now(), v: { moves: out } }; return tuneCache.v;
+  tuneCache = { t: now(), v: { moves: out, all: +kvGet('diff_all', '0') | 0 }, a: autoOnly }; return tuneCache.v;
 }, false);
 
 
@@ -242,17 +249,42 @@ route('POST', '/v1/team/claim', (q, b, uid) => {
   return { lives: n };
 });
 
-// ---------- Lokum Festivali (hafta sonu etkinliği; Türkiye saati Cuma 18:00 – Pazartesi 00:00)
+// ---------- Etkinlikler: panelden oluşturulanlar + otomatik hafta sonu Lokum Festivali
+const kvGet = (k, d) => { const r = db.prepare('SELECT v FROM kv WHERE k=?').get(k); return r ? r.v : d; };
+const kvSet = (k, v) => db.prepare('INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, String(v));
+const DEF_GOALS = [5, 12, 25, 40], DEF_REW = [{ c: 150 }, { b: 2, pk: 1 }, { c: 300, l: 3 }, { c: 1000, pk: 2 }];
 function festival(t = now()) {
   const tr = new Date(t + 3 * 36e5), dow = tr.getUTCDay(), h = tr.getUTCHours();
   const on = (dow === 5 && h >= 18) || dow === 6 || dow === 0;
   const d = new Date(Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate()));
   const toFri = (5 - dow + 7) % 7 || (on ? 0 : 7); const fri = new Date(d.getTime() + (on ? -((dow + 2) % 7) : toFri) * 864e5);
   const start = fri.getTime() + 18 * 36e5 - 3 * 36e5, end = fri.getTime() + 3 * 864e5 - 3 * 36e5;
-  const ov = db.prepare("SELECT v FROM kv WHERE k='fest'").get(); const force = !!(ov && ov.v === 'on');
-  return { id: 'lokum-' + new Date(start + 3 * 36e5).toISOString().slice(0, 10), on: on || force, start, end: on ? end : (force ? t + 864e5 : end), goals: [5, 12, 25, 40], name: 'Lokum Festivali' };
+  const force = kvGet('fest', 'auto') === 'on', weekend = kvGet('fest_weekend', '1') === '1';
+  return { id: 'lokum-' + new Date(start + 3 * 36e5).toISOString().slice(0, 10), on: (on && weekend) || force, start, end: on ? end : (force ? t + 864e5 : end), goals: DEF_GOALS, rewards: DEF_REW, per: 1, theme: 'lokum', name: 'Lokum Festivali', auto: true, weekend };
 }
-route('GET', '/v1/event', () => festival(), false);
+const evRow = r => r && { id: 'ev-' + r.id, num: r.id, name: r.name, theme: r.theme || 'lokum', start: r.start, end: r.end, goals: JSON.parse(r.goals || '[]'), rewards: JSON.parse(r.rewards || '[]'), per: r.per || 1 };
+function currentEvent(t = now()) {
+  const act = db.prepare('SELECT * FROM events WHERE start<=? AND end>? ORDER BY start DESC LIMIT 1').get(t, t);
+  if (act) return { ...evRow(act), on: true };
+  const f = festival(t); if (f.on) return f;
+  const next = db.prepare('SELECT * FROM events WHERE start>? ORDER BY start LIMIT 1').get(t);
+  if (next && (!f.weekend || next.start < f.start)) return { ...evRow(next), on: false };
+  return f;
+}
+route('GET', '/v1/event', () => currentEvent(), false);
+route('POST', '/v1/evp', (q, b, uid) => {
+  const id = String(b.id || '').slice(0, 40), p = Math.max(0, Math.min(10000, b.p | 0)); if (!id) throw Object.assign(new Error('id'), { code: 400 });
+  db.prepare('INSERT INTO evp(eid,uid,p,t) VALUES(?,?,?,?) ON CONFLICT(eid,uid) DO UPDATE SET p=MAX(p,excluded.p),t=excluded.t').run(id, uid, p, now());
+  return { ok: true };
+});
+route('GET', '/v1/evtop', (q, b, uid) => db.prepare('SELECT u.name,u.avatar,e.p,(e.uid=?) me FROM evp e JOIN users u ON u.id=e.uid WHERE e.eid=? ORDER BY e.p DESC LIMIT 20').all(uid, String(q.get('id') || '')));
+// ---------- Duyurular ve herkese hediye
+route('GET', '/v1/news', (q, b, uid) => db.prepare('SELECT id,title,body,coins,lives,boosters,packs FROM news WHERE start<=? AND end>? AND id NOT IN (SELECT nid FROM newsc WHERE uid=?) ORDER BY id LIMIT 3').all(now(), now(), uid));
+route('POST', '/v1/news/claim', (q, b, uid) => {
+  const n = db.prepare('SELECT * FROM news WHERE id=? AND start<=? AND end>?').get(b.id | 0, now(), now()); if (!n) throw Object.assign(new Error('Duyuru bitti'), { code: 404 });
+  if (!db.prepare('INSERT OR IGNORE INTO newsc(nid,uid) VALUES(?,?)').run(n.id, uid).changes) return { coins: 0, lives: 0, boosters: 0, packs: 0 };
+  return { coins: n.coins, lives: n.lives, boosters: n.boosters, packs: n.packs };
+});
 
 // ---------- Yönetim paneli
 const SETUP_SHA = 'd3f3089ddaf14d57ee7bd6c2f531ab72e94cabf98757126cf7535804b1badb1f';
@@ -297,7 +329,12 @@ admRoute('GET', '/admin/api/stats', (q) => {
   return {
     total: one('SELECT COUNT(*) n FROM users'), today: one('SELECT COUNT(*) n FROM act WHERE day=?', day), newToday: one('SELECT COUNT(*) n FROM users WHERE created>?', t - ((t + 3 * 36e5) % 864e5)),
     wau: one('SELECT COUNT(DISTINCT uid) n FROM act WHERE day>=?', new Date(t + 3 * 36e5 - 6 * 864e5).toISOString().slice(0, 10)), apple: one('SELECT COUNT(*) n FROM users WHERE apple IS NOT NULL'),
-    teams: one('SELECT COUNT(*) n FROM teams'), days, news, lv, dist, users, fest: festival()
+    teams: one('SELECT COUNT(*) n FROM teams'), days, news, lv, dist, users, fest: currentEvent(),
+    avgLvl: Math.round((db.prepare('SELECT AVG(lvl) a FROM saves').get().a || 0) * 10) / 10,
+    away: one('SELECT COUNT(*) n FROM users WHERE seen<?', t - 3 * 864e5),
+    d1: (() => { const y = new Date(t + 3 * 36e5 - 864e5).toISOString().slice(0, 10); const c = db.prepare("SELECT COUNT(*) n FROM users WHERE date((created+10800000)/1000,'unixepoch')=?").get(y).n; const b = db.prepare("SELECT COUNT(*) n FROM users u WHERE date((u.created+10800000)/1000,'unixepoch')=? AND EXISTS(SELECT 1 FROM act a WHERE a.uid=u.id AND a.day=?)").get(y, day).n; return { c, b }; })(),
+    hard: db.prepare('SELECT n,tries,wins FROM lvl WHERE tries>=5 ORDER BY (wins*1.0/tries) ASC LIMIT 10').all(),
+    tuneAuto: (tune(), { moves: tuneCache.a || {} }),
   };
 });
 admRoute('POST', '/admin/api/tune', (q, b) => {
@@ -306,6 +343,44 @@ admRoute('POST', '/admin/api/tune', (q, b) => {
   else db.prepare('INSERT INTO tune(n,mv) VALUES(?,?) ON CONFLICT(n) DO UPDATE SET mv=excluded.mv').run(n, Math.max(-10, Math.min(15, b.mv | 0)));
   tuneCache.t = 0; return { ok: true };
 });
+
+admRoute('GET', '/admin/api/settings', () => ({ diff_all: +kvGet('diff_all', '0'), diff_auto: kvGet('diff_auto', '1') === '1', fest_weekend: kvGet('fest_weekend', '1') === '1', fest_force: kvGet('fest', 'auto') === 'on' }));
+admRoute('POST', '/admin/api/settings', (q, b) => {
+  if (b.diff_all != null) kvSet('diff_all', Math.max(-3, Math.min(6, b.diff_all | 0)));
+  if (b.diff_auto != null) kvSet('diff_auto', b.diff_auto ? '1' : '0');
+  if (b.fest_weekend != null) kvSet('fest_weekend', b.fest_weekend ? '1' : '0');
+  if (b.fest_force != null) kvSet('fest', b.fest_force ? 'on' : 'auto');
+  tuneCache.t = 0; return { ok: true };
+});
+admRoute('POST', '/admin/api/tune/range', (q, b) => {
+  const a = Math.max(1, b.from | 0), z = Math.min(2000, b.to | 0); if (z < a || z - a > 500) throw Object.assign(new Error('Aralık hatalı'), { code: 400 });
+  for (let n = a; n <= z; n++) { if (b.mv === null || b.mv === '') db.prepare('DELETE FROM tune WHERE n=?').run(n); else db.prepare('INSERT INTO tune(n,mv) VALUES(?,?) ON CONFLICT(n) DO UPDATE SET mv=excluded.mv').run(n, Math.max(-10, Math.min(15, b.mv | 0))); }
+  tuneCache.t = 0; return { ok: true, n: z - a + 1 };
+});
+const cleanTxt = (v, n) => String(v || '').replace(/[<>]/g, '').trim().slice(0, n);
+admRoute('GET', '/admin/api/events', () => db.prepare('SELECT * FROM events ORDER BY start DESC LIMIT 50').all().map(r => ({ ...evRow(r), players: db.prepare('SELECT COUNT(*) n FROM evp WHERE eid=?').get('ev-' + r.id).n, top: db.prepare('SELECT u.name,e.p FROM evp e JOIN users u ON u.id=e.uid WHERE e.eid=? ORDER BY e.p DESC LIMIT 5').all('ev-' + r.id) })));
+admRoute('POST', '/admin/api/events', (q, b) => {
+  const name = cleanTxt(b.name, 30); if (name.length < 3) throw Object.assign(new Error('Etkinlik adı en az 3 harf'), { code: 400 });
+  const start = +b.start, end = +b.end; if (!(start > 0) || !(end > start)) throw Object.assign(new Error('Bitiş, başlangıçtan sonra olmalı'), { code: 400 });
+  if (end - start > 31 * 864e5) throw Object.assign(new Error('Etkinlik en fazla 31 gün sürebilir'), { code: 400 });
+  const goals = (b.goals || []).map(x => Math.max(1, Math.min(9999, x | 0))).slice(0, 6); if (goals.length < 1 || goals.some((g, i) => i && g <= goals[i - 1])) throw Object.assign(new Error('Hedefler küçükten büyüğe sıralı olmalı'), { code: 400 });
+  const rewards = goals.map((_, i) => { const r = (b.rewards || [])[i] || {}; return { c: Math.max(0, Math.min(10000, r.c | 0)), b: Math.max(0, Math.min(10, r.b | 0)), l: Math.max(0, Math.min(5, r.l | 0)), pk: Math.max(0, Math.min(5, r.pk | 0)) }; });
+  const ov = db.prepare('SELECT id FROM events WHERE start<? AND end>? AND id!=?').get(end, start, b.id | 0); if (ov) throw Object.assign(new Error('Bu tarihlerde başka bir etkinlik var'), { code: 409 });
+  const theme = ['lokum', 'baklava', 'lale', 'hazine', 'kandil'].includes(b.theme) ? b.theme : 'lokum', per = Math.max(1, Math.min(5, b.per | 0));
+  if (b.id) db.prepare('UPDATE events SET name=?,theme=?,start=?,end=?,goals=?,rewards=?,per=? WHERE id=?').run(name, theme, start, end, JSON.stringify(goals), JSON.stringify(rewards), per, b.id | 0);
+  else db.prepare('INSERT INTO events(name,theme,start,end,goals,rewards,per,created) VALUES(?,?,?,?,?,?,?,?)').run(name, theme, start, end, JSON.stringify(goals), JSON.stringify(rewards), per, now());
+  return { ok: true };
+});
+admRoute('POST', '/admin/api/events/del', (q, b) => { db.prepare('DELETE FROM events WHERE id=?').run(b.id | 0); return { ok: true }; });
+admRoute('GET', '/admin/api/news', () => db.prepare('SELECT n.*,(SELECT COUNT(*) FROM newsc c WHERE c.nid=n.id) claims FROM news n ORDER BY id DESC LIMIT 50').all());
+admRoute('POST', '/admin/api/news', (q, b) => {
+  const title = cleanTxt(b.title, 40), body = cleanTxt(b.body, 300); if (title.length < 2) throw Object.assign(new Error('Başlık gerekli'), { code: 400 });
+  const start = +b.start || now(), end = +b.end || now() + 7 * 864e5; if (end <= start) throw Object.assign(new Error('Bitiş tarihi hatalı'), { code: 400 });
+  db.prepare('INSERT INTO news(title,body,coins,lives,boosters,packs,start,end,created) VALUES(?,?,?,?,?,?,?,?,?)').run(title, body, Math.max(0, Math.min(5000, b.coins | 0)), Math.max(0, Math.min(5, b.lives | 0)), Math.max(0, Math.min(5, b.boosters | 0)), Math.max(0, Math.min(3, b.packs | 0)), start, end, now());
+  return { ok: true };
+});
+admRoute('POST', '/admin/api/news/del', (q, b) => { db.prepare('DELETE FROM news WHERE id=?').run(b.id | 0); db.prepare('DELETE FROM newsc WHERE nid=?').run(b.id | 0); return { ok: true }; });
+admRoute('GET', '/admin/api/teams', () => db.prepare(`SELECT t.name,t.created,COUNT(m.uid) n,COALESCE(SUM(c.score),0) score FROM teams t LEFT JOIN tmem m ON m.tid=t.id LEFT JOIN cup c ON c.uid=m.uid AND c.week=? GROUP BY t.id ORDER BY score DESC,n DESC LIMIT 50`).all(week()));
 admRoute('POST', '/admin/api/fest', (q, b) => { db.prepare("INSERT INTO kv(k,v) VALUES('fest',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(b.on ? 'on' : 'auto'); return festival(); });
 
 route('DELETE', '/v1/account', (q, b, uid) => { db.prepare('DELETE FROM users WHERE id=?').run(uid); return { ok: true, deleted: true }; });
