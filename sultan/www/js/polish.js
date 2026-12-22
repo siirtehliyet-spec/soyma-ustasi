@@ -97,7 +97,7 @@ let BGC = null, BGG = null;
 function boardBG(now) {
   const wrap = document.getElementById('boardWrap'), bd = document.getElementById('board'); if (!wrap || !bd) return;
   if (!BGC) { BGC = document.createElement('canvas'); BGC.id = 'boardBg'; wrap.insertBefore(BGC, wrap.firstChild); BGG = BGC.getContext('2d'); }
-  const M = Math.round(CS * .35), D = Math.min(2, devicePixelRatio || 1), W = COLS * CS + 2 * M, H = ROWS * CS + 2 * M;
+  const M = Math.round(CS * .35), D = Math.min(3, devicePixelRatio || 1), W = COLS * CS + 2 * M, H = ROWS * CS + 2 * M;
   if (BGC.width !== Math.round(W * D) || BGC.height !== Math.round(H * D)) { BGC.width = Math.round(W * D); BGC.height = Math.round(H * D); BGC.style.width = W + 'px'; BGC.style.height = H + 'px'; }
   BGC.style.left = (bd.offsetLeft + (bd.clientLeft || 0) - M) + 'px'; BGC.style.top = (bd.offsetTop + (bd.clientTop || 0) - M) + 'px';
   const key = CS + '|' + box.map(r => r.map(v => v === HOLE ? 1 : 0).join('')).join('') + '|' + ((typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1);

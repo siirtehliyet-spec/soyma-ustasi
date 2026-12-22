@@ -184,7 +184,23 @@ let ice=[],chn=[],vas=[],grid=[],box=[],goals=[],moves=0,busy=false,lvl=null,ove
 const parts=[],beams=[];
 function P(k,sp){return{k,sp:sp||null,id:++uid,x:0,y:0,s:1,die:0}}
 function inB(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS}
-function layout(){DPR=Math.min(2,devicePixelRatio||1);const wrap=$('boardWrap');const FB=window.FRM_FB||18;const W=Math.min(innerWidth>=700?660:480,innerWidth*.99)-FB*2,H=wrap.clientHeight-4-FB*2;CS=Math.floor(Math.min(W/COLS,H/ROWS));BW=CS*COLS;BH=CS*ROWS;
+
+// ---- grafik kalitesi: önceden ölçeklenmiş net taş görselleri, hazır gölge, parlama süpürmesi
+let SPRC={};
+const SHADOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,15,1)');r.addColorStop(.55,'rgba(0,0,15,.45)');r.addColorStop(1,'rgba(0,0,15,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c})();
+function sprC(img){if(!img||!img.naturalWidth)return img;const key=img.src;let c=SPRC[key];if(c)return c;
+ const T=Math.max(16,Math.round(CS*1.1*DPR));let src=img,w=img.naturalWidth;
+ while(w/2>=T){const h=document.createElement('canvas');h.width=h.height=Math.round(w/2);const g=h.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,h.width,h.height);src=h;w=h.width}
+ c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,T,T);
+ // hafif netleştirme + canlılık
+ try{const d=g.getImageData(0,0,T,T),a=d.data;for(let i=0;i<a.length;i+=4){const m=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++){a[i+j]=Math.max(0,Math.min(255,m+(a[i+j]-m)*1.08))}}g.putImageData(d,0,0)}catch(e){}
+ SPRC[key]=c;return c}
+let shineT=performance.now()+2500;
+function shineSweep(now){const k=(now-shineT)/1100;if(k<0)return;if(k>1){shineT=now+4500+Math.random()*3000;return}
+ const W=BW,H=BH,x=-W*.6+k*(W*2.2);cx.save();cx.globalCompositeOperation='source-atop';
+ const g=cx.createLinearGradient(x-H*.5-CS*1.2,0,x-H*.5+CS*1.2,H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,225,.42)');g.addColorStop(1,'rgba(255,255,255,0)');
+ cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.restore()}
+function layout(){DPR=Math.min(3,devicePixelRatio||1);SPRC={};const wrap=$('boardWrap');const FB=window.FRM_FB||18;const W=Math.min(innerWidth>=700?660:480,innerWidth*.99)-FB*2,H=wrap.clientHeight-4-FB*2;CS=Math.floor(Math.min(W/COLS,H/ROWS));BW=CS*COLS;BH=CS*ROWS;
  cv.width=BW*DPR;cv.height=BH*DPR;cv.style.width=BW+'px';cv.style.height=BH+'px';cx.setTransform(DPR,0,0,DPR,0,0);requestAnimationFrame(()=>{const f=$('frameImg');if(!f)return;f.style.left=(cv.offsetLeft+18+BW/2-24)+'px';f.style.top=(cv.offsetTop-30)+'px'})}
 addEventListener('resize',()=>{if($('game').classList.contains('on'))layout()});
 function randK(){const pl=lvl&&lvl.pal||[0,1,2,3,4];return pl[(rnd()*pl.length)|0]}
@@ -263,8 +279,8 @@ async function gravity(){let moved=true,steps=0;
    if(r===0){const p=(DROPS.left>0&&grid.flat().filter(q=>q&&q.dr).length<2&&rnd()<.3)?(DROPS.left--,Object.assign(P(-2),{dr:1})):P(randK());p.x=c;p.y=-1;grid[0][c]=p;moved=true;continue}
    if(!box[r-1][c]&&grid[r-1][c]&&!locked(r-1,c)){grid[r][c]=grid[r-1][c];grid[r-1][c]=null;moved=true;continue}
    if(box[r-1][c]||locked(r-1,c)||blockedAbove(r,c)){for(const dc of rnd()<.5?[-1,1]:[1,-1]){const c2=c+dc;if(inB(r-1,c2)&&grid[r-1][c2]&&!box[r-1][c2]&&!locked(r-1,c2)){grid[r][c]=grid[r-1][c2];grid[r-1][c2]=null;moved=true;break}}}}
-  if(moved)await sleep(55)}
- await sleep(120)}
+  if(moved)await sleep(38)}
+ await sleep(90)}
 function blockedAbove(r,c){for(let i=r-1;i>=0;i--){if(box[i][c]||locked(i,c))return true;if(grid[i][c])return false}return false}
 
 // ---------- turn
@@ -326,15 +342,16 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);la
   for(let i=cinFx.length-1;i>=0;i--){const f=cinFx[i];f.t+=dt*1.4;if(f.t>1){cinFx.splice(i,1);continue}if(SPRITE.cin2){cx.globalAlpha=Math.sin(f.t*Math.PI);cx.drawImage(SPRITE.cin2,f.c*CS+1,f.r*CS+1,CS-2,CS-2);cx.globalAlpha=1}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=box[r][c];if(!b||b===HOLE)continue;const im=vas[r][c]?SPRITE[b>1?'vase':'vase2']:SPRITE[b>2?'marble':b>1?'box2':'box1'];if(im)cx.drawImage(im,c*CS+1,r*CS+1,CS-2,CS-2)}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p)continue;
-   const tx=c,ty=r;p.x+=(tx-p.x)*Math.min(1,dt*22);if(p.y<ty-.001){p.vy=(p.vy||0)+dt*46;p.y=Math.min(ty,p.y+p.vy*dt);if(p.y>=ty&&p.vy>3){p.sq=1;p.vy=0}}else{p.y+=(ty-p.y)*Math.min(1,dt*22);p.vy=0}
+   const tx=c,ty=r;p.x+=(tx-p.x)*Math.min(1,dt*22);if(p.y<ty-.001){p.vy=Math.min(26,(p.vy||0)+dt*60);p.y=Math.min(ty,p.y+p.vy*dt);if(p.y>=ty&&p.vy>3){p.sq=1;p.vy=0}}else{p.y+=(ty-p.y)*Math.min(1,dt*22);p.vy=0}
    let sx=1,sy=1;
    if(p.die){p.dt=(p.dt||0)+dt*5;const d=p.dt;p.s=d<.3?1+d*.9:Math.max(0,1.27*(1-(d-.3)/.7))}else p.s+=(1-p.s)*Math.min(1,dt*12);
    if(p.sq){p.sq=Math.max(0,p.sq-dt*5);const k=Math.sin(p.sq*Math.PI)*.22;sx=1+k;sy=1-k}
    const bob=p.sp?Math.sin(now/260+p.id)*.05:0;if(p.jig>0){p.jig=Math.max(0,p.jig-dt*1.6);const j=Math.sin(p.jig*26)*p.jig*.16;sx*=1+j;sy*=1-j}if(p.pop>0){p.pop=Math.max(0,p.pop-dt*4);sx*=1+p.pop*.22;sy*=1+p.pop*.22}if(down&&down.r===r&&down.c===c&&!down.moved){const k=1.12+Math.sin(now/90)*.04;sx*=k;sy*=k}const sz=CS*.95*p.s*(1+bob),img=SPRITE[p.dr?'drop':(p.sp||('p'+p.k))];if(!img)continue;
-   let wav=p.die?0:Math.sin(now/650-(c+r)*.55)*.025;if(hintMv&&!busy&&((hintMv[0]===r&&hintMv[1]===c)||(hintMv[2]===r&&hintMv[3]===c))){const hk=Math.sin(now/90)*.5+.5;wav+=.08*hk;sx*=1+.06*hk}sx*=1+wav;sy*=1+wav;const lift=p.die?0:CS*(.09+.06*(.5+.5*Math.sin(now/620+p.id*1.7)));const hold=down&&down.r===r&&down.c===c&&!down.moved;const px=(p.x+.5)*CS+(hold?down.ox||0:0),py0=(p.y+.5)*CS+CS*.46*(1-sy)*.5+(hold?down.oy||0:0),py=py0-lift;if(!p.die){const k=1-lift/(CS*.25);const sw=CS*.36*p.s*sx*(.75+.25*k),sh=CS*.1*p.s*(.75+.25*k);const sgy=py0+CS*.38*p.s;const sg=cx.createRadialGradient(px,sgy,0,px,sgy,sw);sg.addColorStop(0,"rgba(0,0,15,"+(.55*k+.15)+")");sg.addColorStop(1,'rgba(0,0,15,0)');cx.save();cx.translate(px,sgy);cx.scale(1,sh/sw);cx.translate(-px,-sgy);cx.fillStyle=sg;cx.beginPath();cx.arc(px,sgy,sw,0,7);cx.fill();cx.restore()}
+   let wav=p.die?0:Math.sin(now/650-(c+r)*.55)*.025;if(hintMv&&!busy&&((hintMv[0]===r&&hintMv[1]===c)||(hintMv[2]===r&&hintMv[3]===c))){const hk=Math.sin(now/90)*.5+.5;wav+=.08*hk;sx*=1+.06*hk}sx*=1+wav;sy*=1+wav;const lift=p.die?0:CS*(.09+.06*(.5+.5*Math.sin(now/620+p.id*1.7)));const hold=down&&down.r===r&&down.c===c&&!down.moved;const px=(p.x+.5)*CS+(hold?down.ox||0:0),py0=(p.y+.5)*CS+CS*.46*(1-sy)*.5+(hold?down.oy||0:0),py=py0-lift;if(!p.die){const k=1-lift/(CS*.25);const sw=CS*.36*p.s*sx*(.75+.25*k),sh=CS*.1*p.s*(.75+.25*k);const sgy=py0+CS*.38*p.s;cx.globalAlpha=.55*k+.15;cx.drawImage(SHADOW,px-sw,sgy-sh,sw*2,sh*2);cx.globalAlpha=1}
    if(p.sp){const gr=cx.createRadialGradient(px,py,2,px,py,CS*.6);gr.addColorStop(0,'rgba(255,240,170,'+(.55+.25*Math.sin(now/180+p.id))+')');gr.addColorStop(1,'rgba(255,200,80,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(px,py,CS*.6,0,7);cx.fill()}
-   cx.save();cx.translate(px,py);if(p.sp==='light')cx.rotate(now/900);cx.scale(sx,sy);cx.drawImage(img,-sz/2,-sz/2,sz,sz);
+   cx.save();cx.translate(px,py);if(p.sp==='light')cx.rotate(now/900);cx.scale(sx,sy);cx.drawImage(sprC(img),-sz/2,-sz/2,sz,sz);
    if(p.die&&p.dt<.5){if(FXI.fx_orb&&p.k>=0){cx.globalCompositeOperation='lighter';cx.globalAlpha=(.5-p.dt)*1.2;cx.drawImage(FXI.fx_orb,-sz*.8,-sz*.8,sz*1.6,sz*1.6);cx.globalAlpha=1}cx.globalCompositeOperation='lighter';cx.globalAlpha=(.5-p.dt)*1.6;cx.drawImage(img,-sz/2,-sz/2,sz,sz);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}cx.restore()}
+  shineSweep(now);
   // twinkles
   if(rnd()<dt*3){const r=(rnd()*ROWS)|0,c=(rnd()*COLS)|0;if(grid[r][c]&&!grid[r][c].die)twinkles.push({c,r,t:0,ox:(rnd()-.5)*.4,oy:(rnd()-.5)*.4})}
   for(let i=twinkles.length-1;i>=0;i--){const w=twinkles[i];w.t+=dt*1.8;if(w.t>1){twinkles.splice(i,1);continue}const p=grid[w.r][w.c];if(!p)continue;const a=Math.sin(w.t*Math.PI),sz=CS*.45*a;cx.globalAlpha=a;cx.save();cx.translate((p.x+.5+w.ox-.12)*CS,(p.y+.5+w.oy-.18)*CS);cx.rotate(w.t*2);cx.drawImage(SPRITE.spark,-sz/2,-sz/2,sz,sz);cx.restore();cx.globalAlpha=1}
