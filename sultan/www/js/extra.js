@@ -14,7 +14,7 @@
   const _combo = window.comboSpecial;
   if (typeof _combo === 'function') window.comboSpecial = comboSpecial = async function () {
     flash(true);
-    setTimeout(() => { try { bigTtl('padisah'); } catch (e) {} }, 120);
+    setTimeout(() => { try { bigTtl('padisah'); if (typeof voice === 'function') voice('padisah', true); } catch (e) {} }, 120);
     try { if (typeof confettiBurst === 'function') confettiBurst(); } catch (e) {}
     return _combo.apply(this, arguments);
   };

@@ -1,0 +1,179 @@
+'use strict';
+// ================= Lokum Festivali · Kart Albümü · Lonca =================
+(() => {
+  const $ = i => document.getElementById(i);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const T = s => (window.L ? L(s) : s);
+  const api = (...a) => (window.MET && MET.api ? MET.api(...a) : Promise.reject(new Error('çevrimdışı')));
+  const auth = () => (window.MET && MET.ensureAuth ? MET.ensureAuth() : Promise.resolve(null));
+  const sv = () => { try { save(); } catch (e) {} };
+
+  // ---------------- KART ALBÜMÜ ----------------
+  const SETS = [
+    { id: 'hz', n: 'Saray Hazineleri', c: ['Padişah Kavuğu', 'Mücevherli Hançer', 'Altın Kaftan', 'Hazine Sandığı', 'Altın İbrik', 'Çini Tabak', 'Saray Anahtarı', 'Murassa Kılıç', 'Büyük Elmas'] },
+    { id: 'lz', n: 'Osmanlı Lezzetleri', c: ['Lokum', 'Baklava', 'Şerbet', 'Türk Kahvesi', 'Simit', 'Pişmaniye', 'Kebap', 'Maraş Dondurması', 'Helva'] },
+    { id: 'hl', n: 'Saray Halkı', c: ['Sultan', 'Vezir', 'Aşçıbaşı', 'Bahçıvan', 'Yeniçeri', 'Hattat', 'Muhafız', 'Tüccar', 'Minyatürcü'] }
+  ];
+  const RAR = i => (i >= 8 ? 3 : i >= 5 ? 2 : 1); // 1 sıradan, 2 nadir, 3 efsane
+  const W = i => [0, 10, 4, 1][RAR(i)];
+  const alb = () => { SV.alb = SV.alb || { h: {}, packs: 0, done: {} }; return SV.alb; };
+  function drawCard() {
+    const pool = []; SETS.forEach((s, si) => s.c.forEach((_, ci) => { for (let k = 0; k < W(ci); k++) pool.push(si + ':' + ci); }));
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  const cardImg = k => { const [s, c] = k.split(':'); return `img/card_${SETS[s].id}${c}.png`; };
+  const cardName = k => { const [s, c] = k.split(':'); return T(SETS[s].c[c]); };
+  function addPacks(n) { alb().packs += n; sv(); badges(); }
+  function openPack() {
+    const A = alb(); if (A.packs < 1) return;
+    A.packs--; const got = [drawCard(), drawCard()]; let coins = 0; const fresh = [];
+    got.forEach(k => { if (A.h[k]) { A.h[k]++; coins += 15; } else { A.h[k] = 1; fresh.push(k); } });
+    SV.coins += coins;
+    // set bitti mi?
+    const doneNow = [];
+    SETS.forEach((s, si) => { if (!A.done[s.id] && s.c.every((_, ci) => A.h[si + ':' + ci])) { A.done[s.id] = 1; doneNow.push(si); } });
+    sv(); badges();
+    try { SND.special(); } catch (e) {}
+    modal(`<img class="mTtl" src="img/ttl_yenikart.png" alt="${T('Yeni Kart')}"><div class="pkOpen">${got.map((k, i) => `<div class="pkC" style="animation-delay:${.15 + i * .35}s"><div class="pkIn r${RAR(+k.split(':')[1])}"><img src="${cardImg(k)}" alt=""><b>${esc(cardName(k))}</b>${fresh.includes(k) ? `<i class="nw">${T('YENİ')}</i>` : `<i class="dp">+15</i>`}</div></div>`).join('')}</div>${coins ? `<p>${T('Tekrar çıkan kartlar altına dönüştü')}: +${coins} 🪙</p>` : ''}<button class="primary" onclick="LIVE.afterPack(${JSON.stringify(doneNow)})">${A.packs ? T('Sıradaki paketi aç') + ` (${A.packs})` : T('Albüme bak')}</button>`);
+  }
+  function afterPack(doneNow) {
+    if (doneNow && doneNow.length) { const si = doneNow[0]; return setDone(si); }
+    if (alb().packs) return openPack();
+    albumModal();
+  }
+  function setDone(si) {
+    const g = giveBoost(3); SV.coins += 500; addLife(2); sv();
+    const all = SETS.every(s => alb().done[s.id]);
+    if (all) { SV.coins += 2000; SV.bdgAlb = 1; sv(); }
+    try { SND.win(); coinRain && coinRain(); } catch (e) {}
+    modal(`<img class="mTtl" src="img/ttl_settamam.png" alt="${T('Set Tamam')}"><h3>${esc(T(SETS[si].n))}</h3>${rwHtml(g, 500)}<p>+2 ❤️</p>${all ? `<p><b>${T('Bütün albümü tamamladın!')}</b> +2000 🪙</p>` : ''}<button class="primary" onclick="LIVE.album()">${T('Harika!')}</button>`);
+  }
+  function albumModal(tab) {
+    const A = alb(); tab = tab | 0;
+    const s = SETS[tab], have = s.c.filter((_, ci) => A.h[tab + ':' + ci]).length;
+    const total = SETS.reduce((a, ss, si) => a + ss.c.filter((_, ci) => A.h[si + ':' + ci]).length, 0);
+    modal(`<img class="mTtl" src="img/ttl_album.png" alt="${T('Albüm')}"><p class="albP">${T('Toplam')} ${total}/27 · ${T('Bölüm geçtikçe kart paketi kazanırsın')}</p>
+      <div class="albTabs">${SETS.map((x, i) => `<button class="${i === tab ? 'on' : ''}" onclick="LIVE.album(${i})">${esc(T(x.n))}${A.done[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="albBar"><i style="width:${have / 9 * 100}%"></i><span>${have}/9 · ${T('Set ödülü')}: 500 🪙 + 3 🔨</span></div>
+      <div class="albG">${s.c.map((n, ci) => { const k = tab + ':' + ci, h = A.h[k] | 0; return `<div class="albC r${RAR(ci)} ${h ? '' : 'no'}"><img src="${h ? cardImg(k) : 'img/card_back.png'}" alt=""><b>${h ? esc(T(n)) : '?'}</b>${h > 1 ? `<i>x${h}</i>` : ''}</div>`; }).join('')}</div>
+      ${A.packs ? `<button class="primary" onclick="LIVE.openPack()"><img src="img/i_pack.png" style="width:30px;vertical-align:middle"> ${T('Paket aç')} (${A.packs})</button>` : ''}<button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
+  }
+
+  // ---------------- LOKUM FESTİVALİ ----------------
+  const GOALS = [5, 12, 25, 40];
+  let EV = null;
+  function localFest(t = Date.now()) {
+    const tr = new Date(t + 3 * 36e5), dow = tr.getUTCDay(), h = tr.getUTCHours();
+    const on = (dow === 5 && h >= 18) || dow === 6 || dow === 0;
+    const d = Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate());
+    const fri = d + (on ? -((dow + 2) % 7) : ((5 - dow + 7) % 7 || 7)) * 864e5;
+    return { id: 'lokum-' + new Date(fri).toISOString().slice(0, 10), on, start: fri + 15 * 36e5, end: fri + 3 * 864e5 - 3 * 36e5, goals: GOALS };
+  }
+  async function loadEv() { try { EV = await api('GET', '/event', null, true); } catch (e) { EV = localFest(); } festUI(); }
+  const fest = () => { const e = EV || localFest(); if (!SV.fest || SV.fest.id !== e.id) SV.fest = { id: e.id, p: 0, c: [] }; return SV.fest; };
+  const left = ms => { ms = Math.max(0, ms); const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? `${d}${T('g')} ${h}${T('sa')}` : h ? `${h}${T('sa')} ${m}${T('dk')}` : `${m}${T('dk')}`; };
+  const REW = [
+    { c: 150, t: '150 🪙' }, { c: 0, b: 2, pk: 1, t: '2 🔨 + 1 📦' }, { c: 300, l: 3, t: '300 🪙 + 3 ❤️' }, { c: 1000, pk: 2, t: '1000 🪙 + 2 📦' }
+  ];
+  function festModal() {
+    const e = EV || localFest(), f = fest();
+    if (!e.on) { modal(`<img class="mTtl" src="img/ttl_festival.png" alt="${T('Lokum Festivali')}"><img src="img/i_fest.png" style="width:120px"><p>${T('Festival her hafta sonu açılır.')}<br><b>${T('Başlamasına')}: ${left(e.start - Date.now())}</b></p><p>${T('Festivalde her kazandığın bölüm lokum getirir, lokumlarla büyük ödüller açılır!')}</p><button class="primary" onclick="closeModal()">${T('Tamam')}</button>`); return; }
+    const mx = GOALS[GOALS.length - 1];
+    modal(`<img class="mTtl" src="img/ttl_festival.png" alt="${T('Lokum Festivali')}"><p class="fsT">⏳ ${T('Bitişe')} ${left(e.end - Date.now())}</p>
+      <div class="fsBar"><i style="width:${Math.min(100, f.p / mx * 100)}%"></i>${GOALS.map(g => `<s style="left:${g / mx * 100}%"></s>`).join('')}<span>${f.p} 🍬</span></div>
+      <div class="fsR">${GOALS.map((g, i) => `<div class="${f.c[i] ? 'ok' : f.p >= g ? 'rdy' : ''}"><b>${g} 🍬</b><span>${REW[i].t}</span>${f.c[i] ? '<em>✓</em>' : f.p >= g ? `<button onclick="LIVE.festClaim(${i})">${T('Al')}</button>` : ''}</div>`).join('')}</div>
+      <p class="albP">${T('Bölüm kazan: +1 🍬 · 3 yıldız: +1 🍬 daha')}</p><button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
+  }
+  function festClaim(i) {
+    const f = fest(); if (f.c[i] || f.p < GOALS[i]) return; f.c[i] = 1; const r = REW[i];
+    if (r.c) SV.coins += r.c; if (r.b) giveBoost(r.b); if (r.l) addLife(r.l); if (r.pk) alb().packs += r.pk;
+    sv(); badges(); try { SND.special(); coinRain && coinRain(); } catch (e) {} festModal();
+  }
+  function festUI() {
+    let b = $('festB'); const pal = $('pal'); if (!pal) return;
+    if (!b) { b = document.createElement('button'); b.id = 'festB'; b.innerHTML = '<img src="img/i_fest.png" alt=""><b></b><i class="bd"></i>'; b.onclick = () => { try { SND.click(); } catch (e) {} festModal(); }; pal.appendChild(b); }
+    const e = EV || localFest(), f = fest();
+    b.classList.toggle('on', !!e.on);
+    b.querySelector('b').textContent = e.on ? `${f.p} 🍬 · ${left(e.end - Date.now())}` : left(e.start - Date.now());
+    const ready = GOALS.some((g, i) => f.p >= g && !f.c[i]); const bd = b.querySelector('.bd'); bd.style.display = ready ? '' : 'none'; bd.textContent = '!';
+  }
+
+  // ---------------- LONCA ----------------
+  let TEAM = null;
+  const BADGES = [0, 40, 90, 150, 200, 270];
+  const tImg = b => `<img class="tBdg" src="img/i_lonca.png" style="filter:hue-rotate(${BADGES[b % 6]}deg)" alt="">`;
+  async function teamModal() {
+    modal(`<img class="mTtl" src="img/ttl_lonca.png" alt="${T('Lonca')}"><p>${T('Yükleniyor')}…</p>`);
+    if (!(await auth())) { modal(`<img class="mTtl" src="img/ttl_lonca.png" alt="${T('Lonca')}"><p>${T('Lonca için internet bağlantısı gerekli.')}</p><button class="primary" onclick="closeModal()">${T('Tamam')}</button>`); return; }
+    try {
+      TEAM = await api('GET', '/team');
+      const c = await api('POST', '/team/claim', {}).catch(() => ({ lives: 0 }));
+      if (c.lives) { addLife(c.lives); try { toast(`+${c.lives} ❤️ ${T('loncadan geldi')}`); } catch (e) {} }
+    } catch (e) { TEAM = { none: true }; }
+    TEAM.none ? teamList() : teamView();
+  }
+  async function teamList(q) {
+    let rows = []; try { rows = await api('GET', '/teams?q=' + encodeURIComponent(q || '')); } catch (e) {}
+    modal(`<img class="mTtl" src="img/ttl_lonca.png" alt="${T('Lonca')}"><p>${T('Bir loncaya katıl, arkadaşlarınla birbirinize can gönderin ve haftalık kupada birlikte yarışın!')}</p>
+      <div class="tSearch"><input id="tQ" placeholder="${T('Lonca ara')}" value="${esc(q || '')}"><button onclick="LIVE.teamList(document.getElementById('tQ').value)">🔍</button></div>
+      <div class="tList">${rows.map(r => `<div class="tRow">${tImg(r.badge)}<div><b>${esc(r.name)}</b><span>${r.n}/30 ${T('üye')} · ${r.score} 🏆</span></div><button onclick="LIVE.teamJoin(${r.id | 0})" ${r.n >= 30 ? 'disabled' : ''}>${T('Katıl')}</button></div>`).join('') || `<p class="albP">${T('Henüz lonca yok. İlkini sen kur!')}</p>`}</div>
+      <div class="tNew"><input id="tName" maxlength="16" placeholder="${T('Yeni lonca adı')}"><div class="tBs">${BADGES.map((_, i) => `<label><input type="radio" name="tb" value="${i}" ${i ? '' : 'checked'}>${tImg(i)}</label>`).join('')}</div><button class="primary" onclick="LIVE.teamCreate()">${T('Lonca kur')}</button></div>
+      <button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
+  }
+  function teamView() {
+    const t = TEAM, mine = t.reqs.find(r => r.mine);
+    modal(`<div class="tHead">${tImg(t.badge)}<div><h2>${esc(t.name)}</h2><span>${t.members.length}/30 ${T('üye')} · ${T('Bu hafta')} ${t.total} 🏆</span></div></div>
+      <div class="tAsk">${mine ? `<span>❤️ ${T('Can isteğin')}: ${mine.got}/5</span>` : `<button class="primary" onclick="LIVE.teamAsk()"><img src="img/i_ask.png" style="width:30px;vertical-align:middle"> ${T('Can iste')}</button>`}</div>
+      ${t.reqs.filter(r => !r.mine).length ? `<h3>${T('Can isteyenler')}</h3><div class="tList">${t.reqs.filter(r => !r.mine).map(r => `<div class="tRow"><img class="av" src="img/av${r.avatar % 6}.png" alt=""><div><b>${esc(r.name)}</b><span>${r.got}/5 ❤️</span></div>${r.helped ? '<em>✓</em>' : `<button onclick="LIVE.teamHelp(${r.id | 0})">${T('Gönder')} +5🪙</button>`}</div>`).join('')}</div>` : ''}
+      <h3>${T('Üyeler')}</h3><div class="tList">${t.members.map((m, i) => `<div class="tRow ${m.id === 'me' ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${m.avatar % 6}.png" alt=""><div><b>${m.on ? '<i class="dot"></i>' : ''}${esc(m.name)}</b><span>${T('Bölüm')} ${m.lvl} · ${m.score} 🏆</span></div></div>`).join('')}</div>
+      <button class="ghost" onclick="LIVE.teamLeave()">${T('Loncadan ayrıl')}</button><button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
+  }
+  const err = e => { try { toast(e.message || T('Olmadı')); } catch (x) {} };
+  async function teamJoin(id) { try { TEAM = await api('POST', '/team/join', { id }); try { SND.special(); } catch (e) {} teamView(); } catch (e) { err(e); } }
+  async function teamCreate() {
+    const n = ($('tName') || {}).value || '', b = +((document.querySelector('input[name=tb]:checked') || {}).value || 0);
+    try { TEAM = await api('POST', '/team/create', { name: n, badge: b }); try { SND.win(); } catch (e) {} teamView(); } catch (e) { err(e); }
+  }
+  async function teamAsk() { try { TEAM = await api('POST', '/team/ask', {}); teamView(); toast(T('Can isteğin loncaya gönderildi')); } catch (e) { err(e); } }
+  async function teamHelp(id) { try { const r = await api('POST', '/team/help', { id }); SV.coins += r.coins | 0; sv(); TEAM = r.team; try { SND.click(); } catch (e) {} teamView(); } catch (e) { err(e); } }
+  async function teamLeave() {
+    if (!LIVE._lv) { LIVE._lv = 1; toast(T('Ayrılmak için tekrar bas')); setTimeout(() => LIVE._lv = 0, 3000); return; }
+    try { await api('POST', '/team/leave', {}); TEAM = { none: true }; teamList(); } catch (e) { err(e); }
+  }
+
+  // ---------------- ana ekran butonları + rozetler ----------------
+  function badges() {
+    const a = document.querySelector('#metA .bd'); if (a) { const n = alb().packs; a.textContent = n; a.style.display = n ? '' : 'none'; }
+    festUI();
+  }
+  function mkBtns() {
+    const pal = $('pal'); if (!pal || $('metA')) return;
+    const mk = (id, img, t, f) => { const b = document.createElement('button'); b.id = id; b.className = 'metB'; b.innerHTML = `<span><img src="img/${img}.png" alt=""></span><b>${T(t)}</b><b class="bd"></b>`; b.onclick = () => { try { SND.click(); } catch (e) {} f(); }; pal.appendChild(b); };
+    mk('metA', 'i_album', 'Albüm', () => (alb().packs ? openPack() : albumModal()));
+    mk('metT', 'i_lonca', 'Lonca', teamModal);
+    badges(); loadEv();
+  }
+
+  // ---------------- kazanınca: kart paketi + lokum ----------------
+  const ow = window.win;
+  if (typeof ow === 'function') window.win = win = function () {
+    const r = ow.apply(this, arguments);
+    try {
+      let st = 1; try { const th = starTh(); st = SCORE >= th[2] ? 3 : SCORE >= th[1] ? 2 : 1; } catch (e) {}
+      addPacks(st >= 3 ? 2 : 1);
+      const e = EV || localFest();
+      if (e.on) { const f = fest(); f.p += 1 + (st >= 3 ? 1 : 0); sv(); }
+    } catch (e) {}
+    return r;
+  };
+
+  // ayarlara dil seçimi
+  const om = window.modal;
+  if (typeof om === 'function') window.modal = modal = function (h, ...a) {
+    if (typeof h === 'string' && h.includes('ttl_ayarlar')) h += `<div class="langRow"><b>${window.LANG === 'en' ? 'Language' : 'Dil'}</b><button class="${window.LANG !== 'en' ? 'on' : ''}" onclick="setLang('tr')">Türkçe</button><button class="${window.LANG === 'en' ? 'on' : ''}" onclick="setLang('en')">English</button></div>`;
+    return om.call(this, h, ...a);
+  };
+  window.LIVE = { album: albumModal, openPack, afterPack, festModal, festClaim, teamList, teamJoin, teamCreate, teamAsk, teamHelp, teamLeave, team: teamModal, addPacks, SETS };
+  const boot = () => { const k = setInterval(() => { if ($('pal')) { mkBtns(); if ($('metA')) clearInterval(k); } }, 400); setInterval(() => { if ($('pal') && !document.hidden) festUI(); }, 30000); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 300);
+})();

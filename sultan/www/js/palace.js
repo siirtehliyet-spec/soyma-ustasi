@@ -374,7 +374,7 @@ const PAL = (() => {
     const a = area();
     SV.stars -= t.c; (st().d[a.id] = st().d[a.id] || {})[t.id] = 1; save();
     const hs = document.getElementById('hStars'); if (hs) hs.textContent = SV.stars;
-    try { SND.special(); } catch (e) {}
+    try { SND.repair(); } catch (e) {}
     anim = { t, k: 0, ring: 0 };
     t.m.forEach(([x, y, rx, ry]) => addDust(SX(x), SY(y), rx * sc, ry * sc));
     root.classList.remove('palShake'); void root.offsetWidth; root.classList.add('palShake');
@@ -531,7 +531,7 @@ const PAL = (() => {
       unlockAnim = { i: unlockIdx, k: 0 }; const t0 = performance.now(); if (pins[unlockIdx]) pins[unlockIdx].classList.add('new');
       (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 1800)); unlockAnim.k = 1 - Math.pow(1 - k, 3); if (k < 1) requestAnimationFrame(f); else unlockAnim = null; })(t0);
       setTimeout(() => talk([[V, 'Yeni bölge açıldı: ' + AREAS[unlockIdx].n + '! Üstüne dokunun Sultanım.']]), 1900);
-      try { SND.special(); } catch (e) {}
+      try { SND.unlock(); } catch (e) {}
     }
   }
   function closeMap() { root.classList.remove('map'); fit(); }

@@ -21,7 +21,14 @@ CREATE TABLE IF NOT EXISTS cup(week TEXT,uid TEXT REFERENCES users(id) ON DELETE
 CREATE INDEX IF NOT EXISTS cup_w ON cup(week,score DESC);
 CREATE TABLE IF NOT EXISTS lvl(n INTEGER PRIMARY KEY,tries INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,quits INTEGER DEFAULT 0,movesLeft INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY AUTOINCREMENT,src TEXT REFERENCES users(id) ON DELETE CASCADE,dst TEXT REFERENCES users(id) ON DELETE CASCADE,day TEXT,claimed INTEGER DEFAULT 0,UNIQUE(src,dst,day));
-CREATE TABLE IF NOT EXISTS friends(a TEXT REFERENCES users(id) ON DELETE CASCADE,b TEXT REFERENCES users(id) ON DELETE CASCADE,PRIMARY KEY(a,b));`);
+CREATE TABLE IF NOT EXISTS friends(a TEXT REFERENCES users(id) ON DELETE CASCADE,b TEXT REFERENCES users(id) ON DELETE CASCADE,PRIMARY KEY(a,b));
+CREATE TABLE IF NOT EXISTS act(day TEXT,uid TEXT,PRIMARY KEY(day,uid));
+CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);
+CREATE TABLE IF NOT EXISTS tune(n INTEGER PRIMARY KEY,mv INTEGER);
+CREATE TABLE IF NOT EXISTS teams(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE COLLATE NOCASE,badge INTEGER DEFAULT 0,owner TEXT,created INTEGER);
+CREATE TABLE IF NOT EXISTS tmem(tid INTEGER REFERENCES teams(id) ON DELETE CASCADE,uid TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,joined INTEGER);
+CREATE TABLE IF NOT EXISTS treq(id INTEGER PRIMARY KEY AUTOINCREMENT,tid INTEGER,uid TEXT REFERENCES users(id) ON DELETE CASCADE,t INTEGER,got INTEGER DEFAULT 0,claimed INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS thelp(rid INTEGER,uid TEXT,PRIMARY KEY(rid,uid));`);
 
 // ---------- yardımcılar
 const now = () => Date.now();
@@ -175,8 +182,131 @@ route('GET', '/v1/tune', () => {
     if (wr < .2) out[r.n] = 5; else if (wr < .32) out[r.n] = 3; else if (wr < .42) out[r.n] = 2;
     else if (wr > .92 && avgLeft > 8) out[r.n] = -3; else if (wr > .85 && avgLeft > 6) out[r.n] = -2;
   }
+  for (const r of db.prepare('SELECT n,mv FROM tune').all()) out[r.n] = r.mv;
   tuneCache = { t: now(), v: { moves: out } }; return tuneCache.v;
 }, false);
+
+
+// ---------- Takım (lonca)
+const TMAX = 30;
+const myTeam = uid => db.prepare('SELECT t.* FROM tmem m JOIN teams t ON t.id=m.tid WHERE m.uid=?').get(uid);
+function teamInfo(t, uid) {
+  const wk = week();
+  const mem = db.prepare(`SELECT u.id,u.name,u.avatar,u.seen,COALESCE(s.lvl,0) lvl,COALESCE(c.score,0) score FROM tmem m JOIN users u ON u.id=m.uid LEFT JOIN saves s ON s.uid=u.id LEFT JOIN cup c ON c.uid=u.id AND c.week=? WHERE m.tid=? ORDER BY score DESC,lvl DESC`).all(wk, t.id);
+  const reqs = db.prepare(`SELECT r.id,r.uid,r.t,r.got,u.name,u.avatar,EXISTS(SELECT 1 FROM thelp h WHERE h.rid=r.id AND h.uid=?) helped FROM treq r JOIN users u ON u.id=r.uid WHERE r.tid=? AND r.t>? AND r.got<5 ORDER BY r.id DESC LIMIT 20`).all(uid, t.id, now() - 864e5);
+  return { id: t.id, name: t.name, badge: t.badge, owner: t.owner === uid, members: mem.map(m => ({ id: m.id === uid ? 'me' : m.id.slice(0, 8), name: m.name, avatar: m.avatar, lvl: m.lvl, score: m.score, on: now() - m.seen < 36e5 })), total: mem.reduce((a, m) => a + m.score, 0), reqs: reqs.map(r => ({ id: r.id, mine: r.uid === uid, name: r.name, avatar: r.avatar, got: r.got, helped: !!r.helped })) };
+}
+route('GET', '/v1/teams', (q) => {
+  const term = String(q.get('q') || '').trim().slice(0, 16), wk = week();
+  const rows = db.prepare(`SELECT t.id,t.name,t.badge,COUNT(m.uid) n,COALESCE(SUM(c.score),0) score FROM teams t LEFT JOIN tmem m ON m.tid=t.id LEFT JOIN cup c ON c.uid=m.uid AND c.week=? WHERE t.name LIKE ? GROUP BY t.id ORDER BY score DESC,n DESC LIMIT 30`).all(wk, '%' + term.replace(/[%_]/g, '') + '%');
+  return rows;
+});
+route('GET', '/v1/team', (q, b, uid) => { const t = myTeam(uid); return t ? teamInfo(t, uid) : { none: true }; });
+route('POST', '/v1/team/create', (q, b, uid) => {
+  if (myTeam(uid)) throw Object.assign(new Error('Zaten bir loncadasın'), { code: 400 });
+  const n = cleanName(b.name); if (!n || n.length < 3) throw Object.assign(new Error('Bu isim kullanılamaz'), { code: 400 });
+  if (db.prepare('SELECT 1 FROM teams WHERE name=?').get(n)) throw Object.assign(new Error('Bu isim alınmış'), { code: 409 });
+  const r = db.prepare('INSERT INTO teams(name,badge,owner,created) VALUES(?,?,?,?)').run(n, Math.max(0, Math.min(11, b.badge | 0)), uid, now());
+  db.prepare('INSERT INTO tmem(tid,uid,joined) VALUES(?,?,?)').run(r.lastInsertRowid, uid, now());
+  return teamInfo(myTeam(uid), uid);
+});
+route('POST', '/v1/team/join', (q, b, uid) => {
+  if (myTeam(uid)) throw Object.assign(new Error('Önce loncandan ayrıl'), { code: 400 });
+  const t = db.prepare('SELECT * FROM teams WHERE id=?').get(b.id | 0); if (!t) throw Object.assign(new Error('Lonca bulunamadı'), { code: 404 });
+  if (db.prepare('SELECT COUNT(*) n FROM tmem WHERE tid=?').get(t.id).n >= TMAX) throw Object.assign(new Error('Lonca dolu'), { code: 400 });
+  db.prepare('INSERT INTO tmem(tid,uid,joined) VALUES(?,?,?)').run(t.id, uid, now());
+  return teamInfo(t, uid);
+});
+route('POST', '/v1/team/leave', (q, b, uid) => {
+  const t = myTeam(uid); if (!t) return { none: true };
+  db.prepare('DELETE FROM tmem WHERE uid=?').run(uid);
+  const left = db.prepare('SELECT uid FROM tmem WHERE tid=? ORDER BY joined LIMIT 1').get(t.id);
+  if (!left) db.prepare('DELETE FROM teams WHERE id=?').run(t.id); else if (t.owner === uid) db.prepare('UPDATE teams SET owner=? WHERE id=?').run(left.uid, t.id);
+  return { none: true };
+});
+route('POST', '/v1/team/ask', (q, b, uid) => {
+  const t = myTeam(uid); if (!t) throw Object.assign(new Error('Loncan yok'), { code: 400 });
+  const last = db.prepare('SELECT t FROM treq WHERE uid=? ORDER BY id DESC LIMIT 1').get(uid);
+  if (last && now() - last.t < 4 * 36e5) throw Object.assign(new Error('Can isteğini ' + Math.ceil((4 * 36e5 - (now() - last.t)) / 6e4) + ' dk sonra yenileyebilirsin'), { code: 429 });
+  db.prepare('INSERT INTO treq(tid,uid,t) VALUES(?,?,?)').run(t.id, uid, now()); return teamInfo(t, uid);
+});
+route('POST', '/v1/team/help', (q, b, uid) => {
+  const t = myTeam(uid); if (!t) throw Object.assign(new Error('Loncan yok'), { code: 400 });
+  const r = db.prepare('SELECT * FROM treq WHERE id=? AND tid=?').get(b.id | 0, t.id);
+  if (!r || r.uid === uid || r.got >= 5) throw Object.assign(new Error('Bu istek kapandı'), { code: 400 });
+  if (db.prepare('INSERT OR IGNORE INTO thelp(rid,uid) VALUES(?,?)').run(r.id, uid).changes) db.prepare('UPDATE treq SET got=got+1 WHERE id=?').run(r.id);
+  return { ok: true, coins: 5, team: teamInfo(t, uid) };
+});
+route('POST', '/v1/team/claim', (q, b, uid) => {
+  let n = 0; for (const r of db.prepare('SELECT id,got,claimed FROM treq WHERE uid=? AND got>claimed').all(uid)) { n += r.got - r.claimed; db.prepare('UPDATE treq SET claimed=got WHERE id=?').run(r.id); }
+  return { lives: n };
+});
+
+// ---------- Lokum Festivali (hafta sonu etkinliği; Türkiye saati Cuma 18:00 – Pazartesi 00:00)
+function festival(t = now()) {
+  const tr = new Date(t + 3 * 36e5), dow = tr.getUTCDay(), h = tr.getUTCHours();
+  const on = (dow === 5 && h >= 18) || dow === 6 || dow === 0;
+  const d = new Date(Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate()));
+  const toFri = (5 - dow + 7) % 7 || (on ? 0 : 7); const fri = new Date(d.getTime() + (on ? -((dow + 2) % 7) : toFri) * 864e5);
+  const start = fri.getTime() + 18 * 36e5 - 3 * 36e5, end = fri.getTime() + 3 * 864e5 - 3 * 36e5;
+  const ov = db.prepare("SELECT v FROM kv WHERE k='fest'").get(); const force = !!(ov && ov.v === 'on');
+  return { id: 'lokum-' + new Date(start + 3 * 36e5).toISOString().slice(0, 10), on: on || force, start, end: on ? end : (force ? t + 864e5 : end), goals: [5, 12, 25, 40], name: 'Lokum Festivali' };
+}
+route('GET', '/v1/event', () => festival(), false);
+
+// ---------- Yönetim paneli
+const SETUP_SHA = 'd3f3089ddaf14d57ee7bd6c2f531ab72e94cabf98757126cf7535804b1badb1f';
+const ASECRET = crypto.createHash('sha256').update(SECRET + ':admin').digest();
+const admTok = () => { const p = b64u(JSON.stringify({ a: 1, e: now() + 12 * 36e5 })); return p + '.' + crypto.createHmac('sha256', ASECRET).update(p).digest('base64url'); };
+function admOk(h) {
+  const tok = String(h || '').replace(/^Admin /, ''); const [p, s] = tok.split('.'); if (!p || !s) return false;
+  const want = crypto.createHmac('sha256', ASECRET).update(p).digest('base64url');
+  if (s.length !== want.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(want))) return false;
+  try { return JSON.parse(Buffer.from(p, 'base64url')).e > now(); } catch { return false; }
+}
+const ALIM = new Map();
+function admLimit(ip) { const t = now(), r = ALIM.get(ip) || { t, n: 0 }; if (t - r.t > 6e5) { r.t = t; r.n = 0; } r.n++; ALIM.set(ip, r); if (r.n > 6) throw Object.assign(new Error('Çok fazla deneme, 10 dk bekle'), { code: 429 }); }
+const hashPw = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString('hex');
+route('GET', '/admin/state', () => ({ setup: !db.prepare("SELECT 1 FROM kv WHERE k='admpw'").get() }), false);
+route('POST', '/admin/setup', (q, b, uid, ip) => {
+  admLimit(ip);
+  if (db.prepare("SELECT 1 FROM kv WHERE k='admpw'").get()) throw Object.assign(new Error('Şifre zaten belirlenmiş'), { code: 400 });
+  if (crypto.createHash('sha256').update(String(b.code || '').trim()).digest('hex') !== SETUP_SHA) throw Object.assign(new Error('Kurulum kodu yanlış'), { code: 403 });
+  if (String(b.pass || '').length < 8) throw Object.assign(new Error('Şifre en az 8 karakter olmalı'), { code: 400 });
+  const salt = crypto.randomBytes(16).toString('hex'); db.prepare("INSERT INTO kv(k,v) VALUES('admpw',?)").run(salt + ':' + hashPw(b.pass, salt));
+  return { token: admTok() };
+}, false);
+route('POST', '/admin/login', (q, b, uid, ip) => {
+  admLimit(ip);
+  const r = db.prepare("SELECT v FROM kv WHERE k='admpw'").get(); if (!r) throw Object.assign(new Error('Önce şifre belirle'), { code: 400 });
+  const [salt, h] = r.v.split(':'), x = hashPw(b.pass || '', salt);
+  if (!crypto.timingSafeEqual(Buffer.from(x), Buffer.from(h))) throw Object.assign(new Error('Şifre yanlış'), { code: 403 });
+  ALIM.delete(ip); return { token: admTok() };
+}, false);
+const admRoute = (m, p, f) => route(m, p, (q, b, uid, ip, hdr) => { if (!admOk(hdr)) throw Object.assign(new Error('Yetki yok'), { code: 401 }); return f(q, b); }, false);
+admRoute('GET', '/admin/api/stats', (q) => {
+  const day = new Date(now() + 3 * 36e5).toISOString().slice(0, 10), t = now();
+  const one = (sql, ...a) => db.prepare(sql).get(...a).n;
+  const days = db.prepare('SELECT day,COUNT(*) n FROM act WHERE day>=? GROUP BY day ORDER BY day').all(new Date(t + 3 * 36e5 - 13 * 864e5).toISOString().slice(0, 10));
+  const news = db.prepare("SELECT date((created+10800000)/1000,'unixepoch') day,COUNT(*) n FROM users WHERE created>? GROUP BY day ORDER BY day").all(t - 14 * 864e5);
+  const lv = db.prepare('SELECT n,tries,wins,quits,movesLeft,(SELECT mv FROM tune WHERE tune.n=lvl.n) mv FROM lvl ORDER BY n LIMIT 400').all();
+  const dist = db.prepare('SELECT (lvl/10)*10 b,COUNT(*) n FROM saves GROUP BY b ORDER BY b').all();
+  const ord = { seen: 'u.seen DESC', lvl: 'lvl DESC', created: 'u.created DESC' }[q.get('sort')] || 'u.seen DESC';
+  const term = String(q.get('q') || '').slice(0, 20);
+  const users = db.prepare(`SELECT u.name,u.avatar,u.created,u.seen,u.apple IS NOT NULL apple,COALESCE(s.lvl,0) lvl,substr(u.id,1,8) code,(SELECT t.name FROM tmem m JOIN teams t ON t.id=m.tid WHERE m.uid=u.id) team FROM users u LEFT JOIN saves s ON s.uid=u.id WHERE u.name LIKE ? ORDER BY ${ord} LIMIT 200`).all('%' + term.replace(/[%_]/g, '') + '%');
+  return {
+    total: one('SELECT COUNT(*) n FROM users'), today: one('SELECT COUNT(*) n FROM act WHERE day=?', day), newToday: one('SELECT COUNT(*) n FROM users WHERE created>?', t - ((t + 3 * 36e5) % 864e5)),
+    wau: one('SELECT COUNT(DISTINCT uid) n FROM act WHERE day>=?', new Date(t + 3 * 36e5 - 6 * 864e5).toISOString().slice(0, 10)), apple: one('SELECT COUNT(*) n FROM users WHERE apple IS NOT NULL'),
+    teams: one('SELECT COUNT(*) n FROM teams'), days, news, lv, dist, users, fest: festival()
+  };
+});
+admRoute('POST', '/admin/api/tune', (q, b) => {
+  const n = b.n | 0; if (n < 1) throw Object.assign(new Error('bölüm'), { code: 400 });
+  if (b.mv === null || b.mv === '' || b.mv === undefined) db.prepare('DELETE FROM tune WHERE n=?').run(n);
+  else db.prepare('INSERT INTO tune(n,mv) VALUES(?,?) ON CONFLICT(n) DO UPDATE SET mv=excluded.mv').run(n, Math.max(-10, Math.min(15, b.mv | 0)));
+  tuneCache.t = 0; return { ok: true };
+});
+admRoute('POST', '/admin/api/fest', (q, b) => { db.prepare("INSERT INTO kv(k,v) VALUES('fest',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(b.on ? 'on' : 'auto'); return festival(); });
 
 route('DELETE', '/v1/account', (q, b, uid) => { db.prepare('DELETE FROM users WHERE id=?').run(uid); return { ok: true, deleted: true }; });
 
@@ -205,6 +335,7 @@ const srv = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(204, {});
   if (limited(ip)) return send(429, { error: 'Çok fazla istek' });
   const u = new URL(req.url, 'http://x');
+  if (req.method === 'GET' && (u.pathname === '/admin' || u.pathname === '/admin/')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:" }); return res.end(fs.readFileSync(path.join(__dirname, 'admin.html'))); }
   const r = R[req.method + ' ' + u.pathname]; if (!r) return send(404, { error: 'yok' });
   let body = '';
   for await (const ch of req) { body += ch; if (body.length > 70000) return send(413, { error: 'büyük' }); }
@@ -212,7 +343,8 @@ const srv = http.createServer(async (req, res) => {
   const uid = verify((req.headers.authorization || '').replace(/^Bearer /, ''));
   if (r.auth && !uid) return send(401, { error: 'giriş gerekli' });
   if (uid && !db.prepare('UPDATE users SET seen=? WHERE id=?').run(now(), uid).changes && r.auth) return send(401, { error: 'hesap yok' });
-  try { send(200, await r.f(u.searchParams, b, uid)); }
+  if (uid) db.prepare('INSERT OR IGNORE INTO act(day,uid) VALUES(?,?)').run(new Date(now() + 3 * 36e5).toISOString().slice(0, 10), uid);
+  try { send(200, await r.f(u.searchParams, b, uid, ip, req.headers.authorization)); }
   catch (e) { send(e.code || 400, { error: e.code ? e.message : 'istek hatalı' }); if (!e.code) console.warn(req.method, u.pathname, e.message); }
 });
 srv.listen(PORT, '127.0.0.1', () => console.log('sultan sunucusu', PORT));

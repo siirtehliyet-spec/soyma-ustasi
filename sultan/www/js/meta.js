@@ -183,6 +183,7 @@
   }
 
   window.MET = {
+    api, ensureAuth,
     useCloud() { const d = MET._cloud; if (!d) return; SV = Object.assign(SV, d); save(); closeModal(); location.reload(); },
     keepLocal() { closeModal(); api('POST', '/save', { data: SV, force: true }).catch(() => {}); },
     async adLife() { closeModal(); const ok = await showRewarded(); if (ok) { addLife(1); bigTtl && bigTtl('bedava'); SND.special(); toast('+1 can ❤️'); } },

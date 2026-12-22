@@ -10,6 +10,7 @@
   ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/sultan.png" alt=""><img class="b" src="img/sultan_win.png" alt=""></div><div id="inCandy"></div><div id="inSkip">Geç ›</div>';
   D.body.appendChild(ov);
     window.INTRO_ON = true;
+  const ISFX = (k, v) => { try { if (localStorage.getItem('sm_mute') === '1') return; const a = new Audio('sfx/' + k + '.m4a?v=6'); a.volume = v || .7; const pr = a.play(); if (pr) pr.catch(() => {}); } catch (e) {} };
   const img = src => { const i = new Image(); i.src = src; return i; };
   const SPR = img('img/intro_letters.png'), PLATE = img('img/intro_plate.png');
   requestAnimationFrame(() => requestAnimationFrame(() => { try { const S = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen; if (S) S.hide({ fadeOutDuration: 0 }); } catch (e) {} }));
@@ -95,6 +96,7 @@
     const sa = seg(t, 0, 600) * (1 - lift);
     stars.forEach(st => { const b = .3 + .7 * Math.pow(Math.max(0, Math.sin(t / 700 + st.p)), 3); g.globalAlpha = sa * b; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(st.x * W, st.y * H, st.r, 0, 7); g.fill(); });
     g.globalAlpha = 1;
+    if (!window.__inMus && t >= SWAP - 2400) { window.__inMus = 1; ISFX('intro', .8); }
     if (!swapped) { drawLetters(t); if (t >= SWAP) { swapped = true; logo.style.visibility = 'visible'; sweepAt = t + 80; } }
     const k2 = ease.out(seg(t, SWAP, SWAP + 600)), ty = -H * .3 * lift;
     logo.style.transform = `translate3d(0,${ty}px,0) scale(${1 + .03 * Math.sin((t - SWAP) / 420) * k2})`;
@@ -137,7 +139,7 @@
   }
   function leave(now) {
     leaving = now;
-    ov.classList.add('open');
+    ov.classList.add('open'); ISFX('curtain', .7);
     const hm = D.getElementById('home'); if (hm) { hm.classList.remove('inZoom'); void hm.offsetWidth; hm.classList.add('inZoom'); } for (let i = 0; i < 12; i++) glint(W / 2 + rnd(-.4, .4) * W, H * .45 + rnd(-.25, .25) * H, 1.2); }
   function finish() {
     done = true; ov.remove(); window.INTRO_ON = false;

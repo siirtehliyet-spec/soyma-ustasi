@@ -5,7 +5,7 @@
   const mbox = document.getElementById('mbox');
 
   // ---------- reklam butonları: Gemini görselleri
-  const AD = [[/2 kat/i, 'coin2x'], [/\+5 hamle/i, 'moves'], [/\+1 can/i, 'life'], [/bedava/i, 'boost'], [/hediye/i, 'gift']];
+  const AD = [[/2 kat|2x gold/i, 'coin2x'], [/\+5 hamle|\+5 moves/i, 'moves'], [/\+1 can|\+1 life/i, 'life'], [/bedava|free/i, 'boost'], [/hediye|gift/i, 'gift']];
   function adButtons(root) {
     root.querySelectorAll('button.adb:not(.adI)').forEach(b => {
       const t = b.textContent; const m = AD.find(([r]) => r.test(t)); if (!m) return;
@@ -17,7 +17,7 @@
   function winPolish(root) {
     if (!root.querySelector('.ribbon') || root.querySelector('button.primary,button.ghost')) return;
     const btns = [...root.querySelectorAll(':scope > button')];
-    const next = btns.find(b => /Sonraki/.test(b.textContent)), home = btns.find(b => /Saraya/.test(b.textContent));
+    const next = btns.find(b => /Sonraki|Next Level/.test(b.textContent)), home = btns.find(b => /Saraya|Back to Palace/.test(b.textContent));
     if (next) { next.classList.add('primary'); const ad = root.querySelector('button.adb'); (ad || btns[0]).before(next); }
     if (home) { home.classList.add('ghost'); }
     // altın sayacı

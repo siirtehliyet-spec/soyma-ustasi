@@ -38,6 +38,17 @@ platform :ios do
     rescue => e
       UI.important("Bundle ID kontrolu: #{e}")
     end
+    # Apple ile giris yetenegi (Sign in with Apple) App ID'de acik olsun
+    begin
+      bid = Spaceship::ConnectAPI::BundleId.find(app_id)
+      has = bid.get_capabilities.any? { |c| c.capability_type == "APPLE_ID_AUTH" } rescue false
+      unless has
+        bid.create_capability("APPLE_ID_AUTH", settings: [{ key: "APPLE_ID_AUTH_APP_CONSENT", options: [{ key: "PRIMARY_APP_CONSENT" }] }])
+        UI.message("Sign in with Apple yetenegi acildi")
+      end
+    rescue => e
+      UI.important("Apple giris yetenegi: #{e}")
+    end
     get_certificates(api_key: key, development: false, keychain_path: kc, keychain_password: "")
     sh("security find-identity -v -p codesigning #{kc} || true")
     get_provisioning_profile(api_key: key, app_identifier: app_id, force: true)
