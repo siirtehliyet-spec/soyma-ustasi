@@ -130,4 +130,4 @@ function boardBG(now) {
   g.lineWidth = CS * .2; g.strokeStyle = 'rgba(0,0,30,.28)'; shape(P); g.stroke();
   g.restore();
 }
-document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 16;
+document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 13;
