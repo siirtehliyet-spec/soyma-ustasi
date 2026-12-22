@@ -303,13 +303,17 @@ const PAL = (() => {
   function addGlint(x, y) { glint.push({ x, y, vy: rnd(-1.6, -.6), l: 1, s: rnd(6, 13), r: rnd(0, 3) }); }
   // Sultan'ın yüz ifadesi konuşmanın havasına göre
   function sultanMood(t) {
-    t = String(t || '').toLocaleLowerCase('tr');
+    t = String(t || '').toLocaleLowerCase('tr').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
     if (/(yazık|ah |ahh|üzül|harap|yıkıl|kırık|perişan|eyvah)/.test(t)) return 'sultan_sad';
     if (/(kız|olmaz|sinir|yeter|hiddet|haddini)/.test(t)) return 'sultan_angry';
     if (/(vay|aman|ne\?|inanılmaz|şaşır|hayret|aaa)/.test(t)) return 'sultan_shock';
     if (/\?|(acaba|düşün|bakalım|nasıl|hmm)/.test(t)) return 'sultan_think';
-    if (/(harika|muhteşem|maşallah|şahane|güzel|bravo|aferin|yaşa|mükemmel|sevin)/.test(t)) return 'sultan_joy';
+    if (/(harika|muhteşem|maşallah|şahane|güzel|bravo|aferin|yaşa|mükemmel|sevin|ferah|parlıyor|nefis|oh be)/.test(t)) return 'sultan_joy';
     return 'sultan';
+  }
+  function vezirMood(t) {
+    const m = sultanMood(t);
+    return m === 'sultan_joy' ? 'vezir_joy' : m === 'sultan_sad' || m === 'sultan_angry' ? 'vezir_sad' : m === 'sultan_shock' ? 'vezir_shock' : 'vezir';
   }
   function addBurst(x, y, n) {
     for (let i = 0; i < n; i++) { const an = rnd(0, 6.283), v = rnd(2, 9); burst.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 4, l: rnd(.6, 1), s: rnd(2, 6), h: rnd(38, 58) }); }
@@ -350,7 +354,7 @@ const PAL = (() => {
         if (i >= lines.length) { box.classList.remove('on'); box.onclick = null; return setTimeout(res, 150); }
         const [who, txt] = lines[i++];
         box.classList.toggle('vz', who === V);
-        const fc = root.querySelector('#palFace'); fc.onerror = () => { fc.style.visibility = 'hidden'; }; fc.style.visibility = ''; fc.src = who === V ? 'img/vezir.png' : 'img/' + sultanMood(txt) + '.png';
+        const fc = root.querySelector('#palFace'); fc.onerror = () => { fc.style.visibility = 'hidden'; }; fc.style.visibility = ''; fc.src = 'img/' + (who === V ? vezirMood(txt) : sultanMood(txt)) + '.png';
         root.querySelector('#palWho').textContent = who === V ? 'Hasan Paşa' : 'Sultan';
         root.querySelector('#palTxt').textContent = txt;
         box.classList.remove('pop'); void box.offsetWidth; box.classList.add('on', 'pop');
