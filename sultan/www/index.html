@@ -515,6 +515,8 @@ body.frm0 #frameImg{display:none!important}
 @keyframes curR{0%{transform:none}12%{transform:translateX(-1.5%) skewX(-.6deg)}100%{transform:translateX(104%) skewX(3deg)}}
 #intro.open #inCv,#intro.open #inRays,#intro.open #inSkip{opacity:0!important;transition:opacity .3s}
 #intro.open #inLogoW,#intro.open #inSul,#intro.open #inCandy{transition:opacity .35s .05s!important}
+#shardCv{position:absolute;pointer-events:none;z-index:3}
+.bgImg2.areaBg{background-size:cover!important;background-position:center 30%!important;filter:saturate(1.2) brightness(.8) blur(1.5px)}
 </style>
 <script>(function(){var B='60';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(v&&v!==B&&!sessionStorage.getItem('rl'+v)){sessionStorage.setItem('rl'+v,1);location.replace(location.pathname+'?v='+v)}}).catch(function(){})}catch(e){}
 document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&(+i.dataset.r||0)<3){i.dataset.r=(+i.dataset.r||0)+1;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+Date.now()},700)}},true)})();</script></head>
@@ -540,7 +542,7 @@ document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=68"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=5"></script><script src="js/meta.js?v=4"></script><script src="js/polish.js?v=5"></script><script src="js/extra.js?v=2"></script><script src="js/ui2.js?v=5"></script>
+<script src="js/game.js?v=68"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=5"></script><script src="js/meta.js?v=4"></script><script src="js/polish.js?v=5"></script><script src="js/extra.js?v=2"></script><script src="js/ui2.js?v=5"></script><script src="js/gfx.js?v=2"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
