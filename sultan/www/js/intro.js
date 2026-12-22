@@ -4,7 +4,7 @@
 // parçalarından birleşir 3) logo parlar, şekerler fırlar, yükleme dolar 4) altın halkayla ana ekran açılır.
 (() => {
   const D = document;
-  const LET = [[0, 0, 155, 211, 11, 113], [159, 0, 149, 159, 158, 145], [312, 0, 70, 204, 303, 90], [386, 0, 110, 194, 364, 103], [500, 0, 145, 159, 460, 146], [649, 0, 153, 167, 594, 161], [806, 0, 184, 185, 85, 309], [994, 0, 119, 143, 261, 329], [1117, 0, 97, 164, 364, 306], [1218, 0, 119, 134, 445, 341], [1341, 0, 130, 186, 546, 309]];
+  const LET = [[0, 0, 161, 221, 6, 108], [167, 0, 154, 169, 153, 140], [327, 0, 77, 214, 301, 85], [410, 0, 110, 204, 364, 98], [526, 0, 150, 169, 455, 141], [682, 0, 159, 177, 593, 156], [847, 0, 192, 195, 80, 304], [1045, 0, 123, 153, 261, 324], [1174, 0, 104, 174, 362, 301], [1284, 0, 123, 144, 441, 336], [1413, 0, 138, 194, 543, 306]];
   const LW0 = 760, LH0 = 536;
   const ov = D.createElement('div'); ov.id = 'intro';
   ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/sultan.png" alt=""><img class="b" src="img/sultan_win.png" alt=""></div><div id="inCandy"></div><div id="inSkip">Geç ›</div>';
@@ -80,7 +80,7 @@
         g.translate(px, py); g.rotate(q.rot * off); g.scale(zs, zs); g.translate(-q.cx * s, -q.cy * s);
         g.beginPath(); g.moveTo(q.tri[0][0] * s, q.tri[0][1] * s); g.lineTo(q.tri[1][0] * s, q.tri[1][1] * s); g.lineTo(q.tri[2][0] * s, q.tri[2][1] * s); g.closePath();
         g.save(); g.clip(); g.drawImage(SPR, sx, sy, w, h, 0, 0, w * s, h * s); g.restore();
-        if (off > .05) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,226,140,${.9 * off})`; g.lineWidth = 1.6; g.stroke(); g.globalCompositeOperation = 'source-over'; }
+        if (off > .05) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,230,160,${.55 * off})`; g.lineWidth = 1; g.stroke(); g.globalCompositeOperation = 'source-over'; }
         g.restore();
         if (off > .2 && Math.random() < .05) dust.push({ x: px, y: py, vx: rnd(-.4, .4), vy: rnd(-.6, .1), l: 1, s: rnd(1, 2.4) });
       });
@@ -144,8 +144,26 @@
     D.dispatchEvent(new Event('introdone'));
     const q = window.__introQ || []; window.__introQ = null; setTimeout(() => q.forEach(f => { try { f(); } catch (e) {} }), 350);
   }
-  ov.addEventListener('click', () => { const t = performance.now() - T0; if (ready && !leaving && t > 900) { if (!swapped) shards.forEach(S => { S.start = -FLY; }); leave(performance.now()); } });
-  Promise.race([Promise.all([SPR, PLATE].map(i => i.decode ? i.decode().catch(() => {}) : null)), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(frame));
+  ov.addEventListener('click', () => { if (VID) { if (ready && !leaving) leave(performance.now()); return; } const t = performance.now() - T0; if (ready && !leaving && t > 900) { if (!swapped) shards.forEach(S => { S.start = -FLY; }); leave(performance.now()); } });
+  // Gemini açılış videosu varsa (img/intro.mp4) onu oynat; yoksa çizilen açılış
+  let VID = null;
+  const startDrawn = () => Promise.race([Promise.all([SPR, PLATE].map(i => i.decode ? i.decode().catch(() => {}) : null)), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(frame));
+  (() => {
+    const v = D.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.id = 'inVid';
+    let decided = false;
+    const useDrawn = () => { if (decided) return; decided = true; startDrawn(); };
+    v.oncanplay = () => {
+      if (decided) return; decided = true; VID = v; ov.classList.add('vid'); ov.insertBefore(v, ov.firstChild);
+      v.play().catch(() => {});
+      const first = !localStorage.getItem('sm_intro_seen');
+      const t0 = performance.now(), end = () => { if (!leaving) { leave(performance.now()); try { localStorage.setItem('sm_intro_seen', '1'); } catch (e) {} } };
+      v.onended = () => { const w = () => ready ? end() : setTimeout(w, 100); w(); };
+      if (!first) setTimeout(() => { const w = () => ready ? end() : setTimeout(w, 100); w(); }, 4500);
+      (function tick(now) { if (done) return; if (leaving && now - leaving > 1500) return finish(); requestAnimationFrame(tick); })(t0);
+    };
+    v.onerror = useDrawn; setTimeout(useDrawn, 700);
+    v.src = 'img/intro.mp4';
+  })();
   window.__introQ = [];
   const hook = () => {
     if (typeof window.modal !== 'function' || window.modal.__iq) return;

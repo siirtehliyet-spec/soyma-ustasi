@@ -11,7 +11,9 @@
       const r = (Math.random() * ROWS) | 0, c = (Math.random() * COLS) | 0, p = grid[r] && grid[r][c];
       if (!p || p.die || p.dr) return;
       const m = Math.random();
-      if (m < .45) p.jig = .55; else if (m < .8) p.pop = .55; else { p.sq = 1; }
+      if (p.k === 1 && !p.sp && m < .7) { p.bl = 1; if (Math.random() < .3) setTimeout(() => { p.bl = 1; }, 260); }   // nazar göz kırpar
+      else if (p.k === 3 && !p.sp) p.jig = .7;                                                     // lale sallanır
+      else if (m < .45) p.jig = .55; else if (m < .8) p.pop = .55; else p.sq = 1;
     } catch (e) {}
   }
 
@@ -75,6 +77,14 @@
       setTimeout(() => { [...L.querySelectorAll('.bgImg2')].forEach(x => { if (x !== d) x.remove(); }); const b = $('bgImg'); if (b) b.style.opacity = 0; }, 1300);
     } catch (e) { return _sb.apply(this, arguments); }
   };
+
+  // ---------- 4) gece-gündüz: saray ve bölüm ekranı telefonun saatine göre
+  function dayNight() {
+    const h = new Date().getHours(), mode = (h >= 20 || h < 6) ? 'night' : (h >= 18 || h < 7) ? 'dusk' : 'day';
+    document.body.classList.remove('tod-night', 'tod-dusk', 'tod-day'); document.body.classList.add('tod-' + mode);
+  }
+  { const t = document.createElement('div'); t.id = 'todFx'; document.body.appendChild(t); }
+  dayNight(); setInterval(dayNight, 60000);
 
   let lt = performance.now();
   (function loop(now) { const dt = Math.min(.05, (now - lt) / 1000); lt = now; idle(now); try { drawShards(dt); } catch (e) {} requestAnimationFrame(loop); })(lt);
