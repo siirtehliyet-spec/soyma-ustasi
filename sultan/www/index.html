@@ -411,6 +411,13 @@ body[class*="frm"] #frameImg{display:none!important}
 body.frm0 #board{border:0!important;border-image:none!important;filter:none!important;position:relative;z-index:1}
 #boardBg{position:absolute;z-index:0;pointer-events:none}
 body.frm0 #frameImg{display:none!important}
+
+#bigFlash{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,250,220,.9),rgba(255,200,80,.35) 40%,rgba(255,160,40,0) 70%)}
+#bigFlash.on{animation:bflash .45s ease-out}#bigFlash.on.big{animation:bflash .8s ease-out}
+@keyframes bflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+#boardWrap.quake{animation:quake .35s}#boardWrap.quake2{animation:quake2 .7s}
+@keyframes quake{0%,100%{transform:none}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+@keyframes quake2{0%,100%{transform:none}10%{transform:translate(-9px,5px) scale(1.03)}25%{transform:translate(9px,-6px) scale(1.04)}40%{transform:translate(-7px,-4px) scale(1.02)}55%{transform:translate(6px,4px)}70%{transform:translate(-4px,2px)}85%{transform:translate(2px,-1px)}}
 </style>
 <script>(function(){var B='60';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(v&&v!==B&&!sessionStorage.getItem('rl'+v)){sessionStorage.setItem('rl'+v,1);location.replace(location.pathname+'?v='+v)}}).catch(function(){})}catch(e){}
 document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&(+i.dataset.r||0)<3){i.dataset.r=(+i.dataset.r||0)+1;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+Date.now()},700)}},true)})();</script></head>
@@ -436,7 +443,7 @@ document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=63"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=3"></script><script src="js/meta.js?v=2"></script><script src="js/polish.js?v=1"></script>
+<script src="js/game.js?v=64"></script><script src="js/palace_data.js?v=2"></script><script src="js/palace.js?v=3"></script><script src="js/meta.js?v=3"></script><script src="js/polish.js?v=2"></script><script src="js/extra.js?v=1"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>

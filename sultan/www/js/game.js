@@ -253,7 +253,7 @@ function mostColor(){const n=Array(44).fill(0);for(const row of grid)for(const p
 const zaps=[];let shake=0;
 const fxc=$('fx'),fx=fxc.getContext('2d');function fxResize(){const d=Math.min(2,devicePixelRatio||1);fxc.width=innerWidth*d;fxc.height=innerHeight*d;fx.setTransform(d,0,0,d,0,0)}addEventListener('resize',fxResize);fxResize();
 const flyers=[],confetti=[],rings=[],rockets=[],twinkles=[];
-function boardXY(c,r){const b=cv.getBoundingClientRect();return{x:b.left+18+(c+.5)*CS,y:b.top+18+(r+.5)*CS}}
+function boardXY(c,r){const b=cv.getBoundingClientRect();return{x:b.left+cv.clientLeft+(c+.5)*CS,y:b.top+cv.clientTop+(r+.5)*CS}}
 function flyToGoal(c,r,img,gi){const el=$('gI'+gi);if(!el)return;const t=el.getBoundingClientRect(),s=boardXY(c,r);flyers.push({x:s.x,y:s.y,sx:s.x,sy:s.y,tx:t.left+t.width/2,ty:t.top+t.height/2,t:0,img,gi,d:.55+rnd()*.25})}
 
 // ---------- gravity

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,avatar INTEGER DE
 CREATE TABLE IF NOT EXISTS saves(uid TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,data TEXT,lvl INTEGER,updated INTEGER);
 CREATE TABLE IF NOT EXISTS cup(week TEXT,uid TEXT REFERENCES users(id) ON DELETE CASCADE,score INTEGER DEFAULT 0,last INTEGER DEFAULT 0,PRIMARY KEY(week,uid));
 CREATE INDEX IF NOT EXISTS cup_w ON cup(week,score DESC);
+CREATE TABLE IF NOT EXISTS lvl(n INTEGER PRIMARY KEY,tries INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,quits INTEGER DEFAULT 0,movesLeft INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS friends(a TEXT REFERENCES users(id) ON DELETE CASCADE,b TEXT REFERENCES users(id) ON DELETE CASCADE,PRIMARY KEY(a,b));`);
 
 // ---------- yardımcılar
@@ -141,6 +142,26 @@ route('POST', '/v1/friends', (q, b, uid) => {
   db.prepare('INSERT OR IGNORE INTO friends(a,b) VALUES(?,?)').run(uid, f.id); db.prepare('INSERT OR IGNORE INTO friends(a,b) VALUES(?,?)').run(f.id, uid);
   return { ok: true };
 });
+
+
+// Bölüm istatistikleri: zorluk ayarı için (kişisel veri yok, sadece sayaç)
+route('POST', '/v1/lvl', (q, b) => {
+  const n = b.n | 0, r = String(b.r || ''); if (n < 1 || n > 100000 || !/^(win|lose|quit)$/.test(r)) throw Object.assign(new Error('veri'), { code: 400 });
+  db.prepare('INSERT INTO lvl(n) VALUES(?) ON CONFLICT(n) DO NOTHING').run(n);
+  db.prepare(`UPDATE lvl SET tries=tries+1,wins=wins+?,quits=quits+?,movesLeft=movesLeft+? WHERE n=?`).run(r === 'win' ? 1 : 0, r === 'quit' ? 1 : 0, r === 'win' ? Math.max(0, Math.min(50, b.m | 0)) : 0, n);
+  return { ok: true };
+}, false);
+let tuneCache = { t: 0, v: null };
+route('GET', '/v1/tune', () => {
+  if (now() - tuneCache.t < 600e3 && tuneCache.v) return tuneCache.v;
+  const out = {};
+  for (const r of db.prepare('SELECT * FROM lvl WHERE tries>=15').all()) {
+    const wr = r.wins / r.tries, avgLeft = r.wins ? r.movesLeft / r.wins : 0;
+    if (wr < .2) out[r.n] = 5; else if (wr < .32) out[r.n] = 3; else if (wr < .42) out[r.n] = 2;
+    else if (wr > .92 && avgLeft > 8) out[r.n] = -3; else if (wr > .85 && avgLeft > 6) out[r.n] = -2;
+  }
+  tuneCache = { t: now(), v: { moves: out } }; return tuneCache.v;
+}, false);
 
 route('DELETE', '/v1/account', (q, b, uid) => { db.prepare('DELETE FROM users WHERE id=?').run(uid); return { ok: true, deleted: true }; });
 
