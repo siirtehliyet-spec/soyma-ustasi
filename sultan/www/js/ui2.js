@@ -50,7 +50,7 @@
   // ---------- ayarlara künye
   function setPolish(root) {
     if (!root.querySelector('img[src*="ttl_ayarlar"]') || root.querySelector('.kunye')) return;
-    const d = document.createElement('div'); d.className = 'kunye'; d.textContent = 'Emeği geçenler · Müzik: Envato Elements · Ses efektleri: ElevenLabs'; root.appendChild(d);
+    const d = document.createElement('div'); d.className = 'kunye'; d.textContent = 'Emeği geçenler · Müzik: Envato Elements · Ses efektleri: ElevenLabs'; void d;
   }
 
   new MutationObserver(() => { adButtons(mbox); winPolish(mbox); losePolish(mbox); setPolish(mbox); }).observe(mbox, { childList: true, subtree: true });

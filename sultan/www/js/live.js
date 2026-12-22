@@ -187,7 +187,7 @@
   // ayarlara dil seçimi
   const om = window.modal;
   if (typeof om === 'function') window.modal = modal = function (h, ...a) {
-    if (typeof h === 'string' && h.includes('ttl_ayarlar')) h += `<div class="langRow"><b>${window.LANG === 'en' ? 'Language' : 'Dil'}</b><button class="${window.LANG !== 'en' ? 'on' : ''}" onclick="setLang('tr')">Türkçe</button><button class="${window.LANG === 'en' ? 'on' : ''}" onclick="setLang('en')">English</button></div>`;
+    if (typeof h === 'string' && h.includes('ttl_ayarlar')) { const row = `<div class="langRow"><b>${window.LANG === 'en' ? 'Language' : 'Dil'}</b><button class="${window.LANG !== 'en' ? 'on' : ''}" onclick="setLang('tr')">Türkçe</button><button class="${window.LANG === 'en' ? 'on' : ''}" onclick="setLang('en')">English</button></div>`; const k = h.lastIndexOf('<button class="gray" onclick="closeModal()">'); h = k >= 0 ? h.slice(0, k) + row + h.slice(k) : h + row; }
     return om.call(this, h, ...a);
   };
   window.LIVE = { ev: () => EV, newsClaim, album: albumModal, openPack, afterPack, festModal, festClaim, teamList, teamJoin, teamCreate, teamAsk, teamHelp, teamLeave, team: teamModal, addPacks, SETS };
