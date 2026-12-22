@@ -7,18 +7,20 @@
   const LET = [[0, 0, 155, 211, 11, 113], [159, 0, 149, 159, 158, 145], [312, 0, 70, 204, 303, 90], [386, 0, 110, 194, 364, 103], [500, 0, 145, 159, 460, 146], [649, 0, 153, 167, 594, 161], [806, 0, 184, 185, 85, 309], [994, 0, 119, 143, 261, 329], [1117, 0, 97, 164, 364, 306], [1218, 0, 119, 134, 445, 341], [1341, 0, 130, 186, 546, 309]];
   const LW0 = 760, LH0 = 536;
   const ov = D.createElement('div'); ov.id = 'intro';
-  ov.innerHTML = '<canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inCandy"></div><div id="inBar"><b></b></div><div id="inSkip">Geç ›</div>';
+  ov.innerHTML = '<canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/sultan.png" alt=""><img class="b" src="img/sultan_win.png" alt=""></div><div id="inCandy"></div><div id="inBar"><b></b></div><div id="inSkip">Geç ›</div>';
   D.body.appendChild(ov);
   const ring = D.createElement('div'); ring.id = 'inRing'; D.body.appendChild(ring);
   window.INTRO_ON = true;
   const img = src => { const i = new Image(); i.src = src; return i; };
   const SPR = img('img/intro_letters.png'), PLATE = img('img/intro_plate.png');
   requestAnimationFrame(() => requestAnimationFrame(() => { try { const S = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen; if (S) S.hide({ fadeOutDuration: 0 }); } catch (e) {} }));
-  const cv = ov.querySelector('#inCv'), g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, lw = 300, lh = 211, lx = 0, ly = 0;
+  const cv = ov.querySelector('#inCv'), g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, lw = 300, lh = 211, lx = 0, ly = 0, sw = 300, sh = 290;
   const fit = () => {
     dpr = Math.min(3, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.imageSmoothingQuality = 'high';
-    lw = Math.min(W * .84, 360, H * .42); lh = lw * LH0 / LW0; lx = (W - lw) / 2; ly = H * .36 - lh / 2;
+    lw = Math.min(W * .8, 340, H * .38); lh = lw * LH0 / LW0; lx = (W - lw) / 2; ly = H * .2 - lh / 2;
+    sw = Math.min(W * .95, H * .44 * 535 / 520); sh = sw * 520 / 535;
+    const B = ov.querySelector('#inBar'); B.style.top = (ly + lh + Math.min(150, H * .18)) + 'px'; B.style.bottom = 'auto';
     const L = ov.querySelector('#inLogoW'); L.style.width = lw + 'px'; L.style.left = lx + 'px'; L.style.top = ly + 'px';
   };
   fit(); addEventListener('resize', fit);
@@ -42,7 +44,7 @@
   const glint = (x, y, s) => glints.push({ x, y, s: s || 1, t: 0, r: rnd(0, 3) });
   const box = ov.querySelector('#inCandy'), N = 6, C = [];
   for (let i = 0; i < N; i++) { const im = D.createElement('img'); im.src = 'img/p' + i + '.png'; box.appendChild(im); C.push(im); }
-  const want = ['img/intro_logo.png', 'img/p0.png', 'img/p1.png', 'img/p2.png', 'img/p3.png', 'img/p4.png', 'img/p5.png', 'img/sultan.png', 'img/area/harita.webp'];
+  const want = ['img/intro_logo.png', 'img/sultan_win.png', 'img/p0.png', 'img/p1.png', 'img/p2.png', 'img/p3.png', 'img/p4.png', 'img/p5.png', 'img/sultan.png', 'img/area/harita.webp'];
   try {
     const sv = JSON.parse(localStorage.getItem('sm_save_v2') || '{}');
     const ids = ['avlu', 'lale', 'taht', 'harem', 'hazine', 'bahce', 'hamam', 'mutfak', 'kutuphane', 'divan', 'ahir', 'rasathane'];
@@ -54,7 +56,8 @@
   Promise.race([Promise.all([Promise.all(want.map(load)), pageLoad]), new Promise(r => setTimeout(r, 8000))]).then(() => { ready = true; });
   const ease = { out: k => 1 - Math.pow(1 - k, 3), back: k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2 };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
-  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, MIN = SWAP + 1300;
+  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, MIN = SWAP + 2000;
+  const sul = ov.querySelector('#inSul'), sulA = sul.querySelector('.a'), sulB = sul.querySelector('.b');
   const logo = ov.querySelector('#inLogoW'), bar = ov.querySelector('#inBar b'), barW = ov.querySelector('#inBar'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
   let T0 = 0, shown = 0, leaving = 0, done = false, sweepAt = 0, swapped = false;
   function drawLetters(t) {
@@ -101,11 +104,19 @@
     if (swapped && t > sweepAt) { logo.classList.remove('sw'); void logo.offsetWidth; logo.classList.add('sw'); sweepAt = t + 2400; glint(lx + lw * .9, ly + lh * .2, 1.4); }
     const rk = ease.out(seg(t, PLATE_T, SWAP + 500)) * (1 - lift);
     rays.style.opacity = rk; rays.style.top = (ly + lh / 2 + ty) + 'px'; rays.style.transform = `translate3d(-50%,-50%,0) rotate(${t / 70}deg) scale(${.7 + .4 * rk})`;
-    const cy = ly + lh + Math.min(70, H * .08), R = Math.min(W * .42, 170), size = Math.min(60, W * .14);
+    // Sultan alttan yükselir, sonra elleri havada sevinir
+    const sk = ease.back(seg(t, SWAP - 150, SWAP + 550)), cheer = seg(t, SWAP + 450, SWAP + 650);
+    const sy0 = H - sh * (.98 * sk) + sh * .5 * lift, br = 1 + .012 * Math.sin(t / 380);
+    sul.style.width = sw + 'px'; sul.style.height = sh + 'px';
+    sul.style.transform = `translate3d(${(W - sw) / 2}px,${sy0}px,0) scale(${br},${2 - br})`;
+    sul.style.opacity = Math.min(1, sk * 2) * (1 - lift);
+    sulB.style.opacity = cheer; sulA.style.opacity = 1 - cheer;
+    if (cheer > 0 && !sul.dataset.c) { sul.dataset.c = 1; for (let i = 0; i < 8; i++) glint(W / 2 + rnd(-.4, .4) * sw, sy0 + rnd(.05, .35) * sh, rnd(.8, 1.4)); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
+    const cy = ly + lh + Math.min(55, H * .065), R = Math.min(W * .42, 165), size = Math.min(58, W * .14);
     C.forEach((im, i) => {
-      const k = ease.back(seg(t, SWAP + 150 + i * 70, SWAP + 800 + i * 70)), ang = Math.PI * (.14 + .72 * (i / (N - 1)));
-      const fx = W / 2 - Math.cos(ang) * R, fy = cy + Math.sin(ang) * R * .35, sx = W / 2, sy = ly + lh * .55, km = Math.min(1, k);
-      const x = sx + (fx - sx) * k, y = sy + (fy - sy) * k - Math.sin(km * Math.PI) * 70 + Math.sin(t / 380 + i) * 4 * km;
+      const k = ease.back(seg(t, SWAP + 550 + i * 70, SWAP + 1200 + i * 70)), ang = Math.PI * (.14 + .72 * (i / (N - 1)));
+      const fx = W / 2 - Math.cos(ang) * R, fy = cy + Math.sin(ang) * R * .35, sx = W / 2 + (i < N / 2 ? -1 : 1) * sw * .36, sy = H - sh * .9, km = Math.min(1, k);
+      const x = sx + (fx - sx) * k, y = sy + (fy - sy) * k - Math.sin(km * Math.PI) * 120 + Math.sin(t / 380 + i) * 4 * km;
       im.style.width = im.style.height = size + 'px';
       im.style.transform = `translate3d(${x - size / 2}px,${y - size / 2 + lift * H * .5}px,0) rotate(${(1 - km) * 320 + Math.sin(t / 500 + i) * 6}deg) scale(${.25 + .75 * km})`;
       im.style.opacity = Math.min(1, k * 3) * (1 - lift);
