@@ -124,7 +124,7 @@ route('POST', '/v1/cup/win', (q, b, uid) => {
   return { ok: true, add, score: db.prepare('SELECT score FROM cup WHERE week=? AND uid=?').get(w, uid).score };
 });
 route('GET', '/v1/cup', (q, b, uid) => {
-  const w = week();
+  const w = q.get('week') === 'prev' ? week(now() - 7 * 864e5) : week();
   const top = db.prepare('SELECT u.id,u.name,u.avatar,c.score FROM cup c JOIN users u ON u.id=c.uid WHERE c.week=? ORDER BY c.score DESC LIMIT 50').all(w);
   const me = db.prepare('SELECT score FROM cup WHERE week=? AND uid=?').get(w, uid);
   const rank = me ? db.prepare('SELECT COUNT(*)+1 n FROM cup WHERE week=? AND score>?').get(w, me.score).n : null;

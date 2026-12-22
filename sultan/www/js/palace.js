@@ -32,7 +32,7 @@ const PAL = (() => {
   root.innerHTML = `<canvas id="palCv"></canvas><canvas id="palFx"></canvas>
    <div id="palHot"><img src="img/i_star.png"><b></b></div>
    <div id="palTop"><div id="palName"></div><div id="palBar"><i></i></div></div>
-   <button id="palMapBtn"><span>🏰</span><b>Harita</b></button>
+   <button id="palMapBtn"><span><img src="img/btn_harita.png"></span><b>Harita</b></button>
    <div id="palCard"><div id="palTask"></div><button id="palDo"></button></div>
    <div id="palTalk"><img id="palFace"><div id="palBub"><b id="palWho"></b><span id="palTxt"></span><em>dokun ›</em></div></div>
    <div id="palMap"><canvas id="palMapCv"></canvas><div id="palPins"></div><div id="palMapHead">Sultanın Sarayı<small></small></div><button id="palMapX">✕</button></div>`;
