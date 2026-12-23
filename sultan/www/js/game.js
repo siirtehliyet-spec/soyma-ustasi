@@ -574,7 +574,7 @@ window.SM&&(window.SM.startLevel=(...a)=>window.startLevel(...a));
 // ---- reklamlar (web'de test reklamı; uygulamada AdMob)
 const AD={contUsed:0,wins:0,lastRw:0};
 const CAPP=window.Capacitor,AMB=CAPP&&CAPP.isNativePlatform&&CAPP.isNativePlatform()&&CAPP.Plugins&&CAPP.Plugins.AdMob;
-const ADID=(CAPP&&CAPP.getPlatform&&CAPP.getPlatform()==='android')?{rw:'ca-app-pub-3940256099942544/5224354917',in:'ca-app-pub-3940256099942544/1033173712'}:{rw:'ca-app-pub-9944945984155251/1411322304',in:'ca-app-pub-9944945984155251/6440966324'};
+const ADID=(CAPP&&CAPP.getPlatform&&CAPP.getPlatform()==='android')?{rw:'ca-app-pub-9944945984155251/2444365627',in:'ca-app-pub-9944945984155251/2351857126'}:{rw:'ca-app-pub-9944945984155251/1411322304',in:'ca-app-pub-9944945984155251/6440966324'};
 const ADS={ok:false,ready:{},busy:{}};
 function adPrep(k){if(!AMB||!ADS.ok||ADS.ready[k]||ADS.busy[k])return;ADS.busy[k]=1;(k==='rw'?AMB.prepareRewardVideoAd({adId:ADID.rw}):AMB.prepareInterstitial({adId:ADID.in})).then(()=>{ADS.ready[k]=true}).catch(()=>{}).finally(()=>{ADS.busy[k]=0})}
 function adInit(){if(!AMB)return;setTimeout(()=>{Promise.resolve(AMB.trackingAuthorizationStatus?AMB.trackingAuthorizationStatus():{status:'authorized'}).then(r=>(r&&r.status==='notDetermined'&&AMB.requestTrackingAuthorization?AMB.requestTrackingAuthorization():0)).catch(()=>{}).then(()=>AMB.initialize({maxAdContentRating:'General'})).then(()=>{ADS.ok=true;adPrep('rw');adPrep('in')}).catch(()=>{})},2500)}

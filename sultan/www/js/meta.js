@@ -165,7 +165,7 @@
     if (tab) PTAB = tab;
     await ensureAuth();
     const u = (AUTH && AUTH.user) || {}, code = (u.id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
-    const apple = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple;
+    const andr = window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'android'; const apple = !andr && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple;
     const av = SV.av | 0, L = SV.lvl | 0;
     const tabs = `<div class="ptabs">${[['p', 'Profil'], ['f', 'Arkadaşlar'], ['h', 'Hesap']].map(([k, n]) => `<button class="${PTAB === k ? 'on' : ''}" onclick="MET.profile('${k}')">${n}</button>`).join('')}</div>`;
     let body = '';
@@ -183,7 +183,7 @@
         ${fr.length ? `<h3 class="psub">Bu haftanın sıralaması</h3><div class="pfr">${fr.map((f, i) => `<div class="fr"><em>${i + 1}</em><img src="img/av${(f.avatar | 0) % 6}.png"><span><b>${nmTag('user', f.id, f.name || 'Oyuncu')}</b><small>Bölüm ${f.lvl || 1} · ${f.week | 0} puan ${f.seen ? '· ' + ago(f.seen) : ''}</small></span>${f.sent ? '<button class="sent" disabled>✓</button>' : `<button onclick="MET.gift('${f.id}',this)"><img src="img/i_heart.png"></button>`}</div>`).join('')}</div>`
           : '<p class="pempty">Henüz arkadaşın yok. Kodunu paylaş, birlikte oynayın; her gün birbirinize can gönderin!</p>'}`;
     } else {
-      body = `<p class="pacc">${u.apple ? 'Apple hesabına bağlı. İlerlemen bulutta güvende.' : u.google ? 'Google hesabına bağlı.' : 'Misafir oynuyorsun. Telefon değişirse ilerlemen kaybolmasın diye hesabına bağla.'}</p>
+      body = `<p class="pacc">${u.apple ? 'Apple hesabına bağlı. İlerlemen bulutta güvende.' : u.google ? 'Google hesabına bağlı.' : andr ? 'Misafir oynuyorsun. İlerlemen buluta kaydedilir.' : 'Misafir oynuyorsun. Telefon değişirse ilerlemen kaybolmasın diye hesabına bağla.'}</p>
         ${!u.apple && apple ? '<button class="apple" onclick="MET.appleLogin()"> Apple ile giriş yap</button><br>' : ''}
         <button class="alt" onclick="MET.syncNow()">Buluta kaydet</button><br>
         <button class="link" onclick="MET.delAsk()">Hesabımı sil</button>`;
