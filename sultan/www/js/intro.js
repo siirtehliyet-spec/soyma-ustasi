@@ -13,6 +13,7 @@
   // Sesler baştan çözülür; hepsi animasyonla aynı saatten başlatılır (gecikme/kayma olmaz)
   const MUTE = (() => { try { return localStorage.getItem('sm_mute') === '1'; } catch (e) { return false; } })();
   const SB = {}, live = []; let A = null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
   try { if (!MUTE) { A = window.__iAC = new (window.AudioContext || window.webkitAudioContext)(); A.resume().catch(() => {}); } } catch (e) {}
   const sndReady = A ? Promise.all(['intro', 'unlock', 'curtain'].map(k => fetch('sfx/' + k + '.m4a?v=6').then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(b => { SB[k] = b; }).catch(() => {}))) : Promise.resolve();
   const ISFX = (k, v, at) => { // at: introda çalması gereken an (ms); ses geç açılırsa kaldığı yerden girer
