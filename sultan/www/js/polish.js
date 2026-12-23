@@ -98,7 +98,7 @@
 // ---------- tahta çerçevesi (ince, Gemini): FRM ile seçilir
 (() => { const k = (typeof SV !== 'undefined' && SV.frm) || 1; document.body.classList.add('frm' + k); window.FRM_FB = 12; })();
 // ---------- Tahta zemini (Royal tarzı): tek parça, köşeleri yuvarlak, açık renk kenarlı, şekle uyan
-const BOARD_TINT = [[34, 46, 110], [22, 70, 100], [64, 34, 100], [20, 74, 70], [92, 48, 40]];
+const BOARD_TINT = [[128, 134, 205], [112, 160, 200], [160, 134, 205], [112, 168, 170], [196, 158, 150]];
 function cellPath(g, x, y, w, h, tl, tr, br, bl) {
   g.moveTo(x + tl, y); g.lineTo(x + w - tr, y); tr ? g.arcTo(x + w, y, x + w, y + tr, tr) : g.lineTo(x + w, y);
   g.lineTo(x + w, y + h - br); br ? g.arcTo(x + w, y + h, x + w - br, y + h, br) : g.lineTo(x + w, y + h);
