@@ -98,7 +98,7 @@
 // ---------- tahta çerçevesi (ince, Gemini): FRM ile seçilir
 (() => { const k = (typeof SV !== 'undefined' && SV.frm) || 1; document.body.classList.add('frm' + k); window.FRM_FB = 12; })();
 // ---------- Tahta zemini (Royal tarzı): tek parça, köşeleri yuvarlak, açık renk kenarlı, şekle uyan
-const BOARD_TINT = [[128, 134, 205], [112, 160, 200], [160, 134, 205], [112, 168, 170], [196, 158, 150]];
+const BOARD_TINT = [[116, 134, 200], [104, 146, 198], [126, 132, 196], [102, 152, 188], [116, 140, 190]];
 function cellPath(g, x, y, w, h, tl, tr, br, bl) {
   g.moveTo(x + tl, y); g.lineTo(x + w - tr, y); tr ? g.arcTo(x + w, y, x + w, y + tr, tr) : g.lineTo(x + w, y);
   g.lineTo(x + w, y + h - br); br ? g.arcTo(x + w, y + h, x + w - br, y + h, br) : g.lineTo(x + w, y + h);
@@ -135,11 +135,10 @@ function boardBG(now) {
   shape(P); g.fillStyle = `rgba(${T[0]},${T[1]},${T[2]},.88)`; g.fill();
   g.save(); shape(P); g.clip();
   g.fillStyle = 'rgba(255,255,255,.07)';
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c) && (r + c) % 2) g.fillRect(c * CS, r * CS, CS, CS);
   const gr = g.createLinearGradient(0, 0, 0, ROWS * CS);
   gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,20,.18)');
   g.fillStyle = gr; g.fillRect(-P, -P, COLS * CS + 2 * P, ROWS * CS + 2 * P);
-  g.lineWidth = CS * .2; g.strokeStyle = 'rgba(0,0,30,.28)'; shape(P); g.stroke();
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c)) { const m = CS * .035, q = CS * .17; g.beginPath(); cellPath(g, c * CS + m, r * CS + m, CS - 2 * m, CS - 2 * m, q, q, q, q); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(); }
   g.restore();
 }
 document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 13;
