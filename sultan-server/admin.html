@@ -13,7 +13,7 @@ header{background:var(--pur);color:#fff;padding:12px 18px;display:flex;gap:12px;
 header h1{margin:0;font-size:21px;color:#ffd875}
 @media(max-width:600px){header{position:static}}
 nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{background:#6a2a8a;min-height:40px;padding:6px 12px;font-size:14px}nav button.on{background:#ffd875;color:#3a1150}
+nav button{background:#6a2a8a;min-height:40px;padding:6px 12px;font-size:14px}nav .nb{background:#e0342b;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px}nav button.on{background:#ffd875;color:#3a1150}
 main{max-width:1180px;margin:auto;padding:16px;display:grid;gap:16px}
 main>div{display:grid;gap:16px}
 .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -146,7 +146,8 @@ let tok=null;try{tok=sessionStorage.getItem('smadm')}catch(e){}
 async function api(m,p,b){const r=await fetch(p,{method:m,headers:{'content-type':'application/json',...(tok?{authorization:'Admin '+tok}:{})},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status===401&&p.startsWith('/admin/api')){tok=null;show();throw new Error('Oturum bitti, tekrar gir')}if(!r.ok)throw new Error(j.error||'Hata');return j}
 const PAGES=[['ozet','Özet'],['etkinlik','Etkinlikler'],['duyuru','Duyuru & hediye'],['zorluk','Zorluk'],['oyuncu','Oyuncular']];
 let page='ozet';try{page=sessionStorage.getItem('smpage')||'ozet'}catch(e){}
-function nav(){$('nav').innerHTML=PAGES.map(([k,t])=>`<button class="${k===page?'on':''}" data-k="${k}">${t}</button>`).join('');document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!==page)}
+let REPN=0;
+function nav(){$('nav').innerHTML=PAGES.map(([k,t])=>`<button class="${k===page?'on':''}" data-k="${k}">${t}${k==='oyuncu'&&REPN?` <span class="nb">${REPN}</span>`:''}</button>`).join('');document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!==page)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;page=b.dataset.k;try{sessionStorage.setItem('smpage',page)}catch(x){}nav();load()});
 let setup=false;
 async function show(){if(tok){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('nav').hidden=false;nav();load();return}
@@ -185,9 +186,9 @@ async function loadEvents(){try{EVS=await api('GET','/admin/api/events')}catch(e
 async function loadNews(){let L=[];try{L=await api('GET','/admin/api/news')}catch(e){}
  $('nList').innerHTML=L.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(rewTxt({c:x.coins,l:x.lives,b:x.boosters,pk:x.packs}))}</td><td>${x.claims}</td><td>${dt(x.end)}${x.end<Date.now()?' (bitti)':''}</td><td><button class="del" data-nd="${x.id}">Sil</button></td></tr>`).join('')||'<tr><td colspan="5">Henüz duyuru yok</td></tr>'}
 async function loadTeams(){let L=[];try{L=await api('GET','/admin/api/teams')}catch(e){}$('tm').innerHTML=L.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.n}</td><td>${t.score}</td><td>${dt(t.created)}</td></tr>`).join('')||'<tr><td colspan="4">Henüz lonca yok</td></tr>'}
-async function loadRep(){let L=[];try{L=await api('GET','/admin/api/reports')}catch(e){}$('rp').innerHTML=L.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.kind==='team'?'Lonca':'Oyuncu'}</td><td>${r.n}</td><td>${dt(r.t)}</td><td><button class="del" data-rs="1" data-k="${r.kind}" data-t="${esc(r.target)}">İsmi sıfırla</button> <button class="alt" data-rs="0" data-k="${r.kind}" data-t="${esc(r.target)}">Yoksay</button></td></tr>`).join('')||'<tr><td colspan="5">Bildirim yok</td></tr>'}
+async function loadRep(){let L=[];try{L=await api('GET','/admin/api/reports')}catch(e){}REPN=L.length;nav();$('rp').innerHTML=L.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.kind==='team'?'Lonca':'Oyuncu'}</td><td>${r.n}</td><td>${dt(r.t)}</td><td><button class="del" data-rs="1" data-k="${r.kind}" data-t="${esc(r.target)}">İsmi sıfırla</button> <button class="alt" data-rs="0" data-k="${r.kind}" data-t="${esc(r.target)}">Yoksay</button></td></tr>`).join('')||'<tr><td colspan="5">Bildirim yok</td></tr>'}
 $('rp').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;await api('POST','/admin/api/reports',{kind:b.dataset.k,target:b.dataset.t,reset:b.dataset.rs==='1'});loadRep();loadStats()});
-function load(){loadStats();if(page==='etkinlik'){loadEvents();loadSettings()}if(page==='duyuru')loadNews();if(page==='zorluk')loadSettings();if(page==='oyuncu'){loadTeams();loadRep()}}
+function load(){loadStats();if(page==='etkinlik'){loadEvents();loadSettings()}if(page==='duyuru')loadNews();if(page==='zorluk')loadSettings();loadRep();if(page==='oyuncu')loadTeams()}
 // etkinlik formu
 let editId=0;
 function rwRows(rows){$('eRw').innerHTML=rows.map((r,i)=>`<div class="rw" style="margin-top:4px"><input class="g" type="number" min="1" value="${r.g}" aria-label="Hedef ${i+1}"><input class="c" type="number" min="0" value="${r.c||0}" aria-label="Altın"><input class="b" type="number" min="0" max="10" value="${r.b||0}" aria-label="Güçlendirici"><input class="l" type="number" min="0" max="5" value="${r.l||0}" aria-label="Can"><input class="pk" type="number" min="0" max="5" value="${r.pk||0}" aria-label="Paket"></div>`).join('')}
