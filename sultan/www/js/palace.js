@@ -341,7 +341,7 @@ const PAL = (() => {
     tk.textContent = t.n;
     btn.innerHTML = t.c + ' <img src="img/i_star.png">';
     btn.classList.toggle('no', SV.stars < t.c);
-    const [x, y] = t.m[0]; hot.style.display = ''; hot.style.left = Math.max(118, Math.min(W - 118, SX(x))) + 'px'; hot.style.top = Math.max(150, Math.min(H - 260, SY(y))) + 'px';
+    const [x, y] = t.m[0]; hot.style.display = ''; hot.style.left = Math.max(118, Math.min(W - 118, SX(x))) + 'px'; { const pt = document.getElementById('palTop'), fb = document.getElementById('festB'); let mn = 150; [pt, fb].forEach(e => { if (e && e.offsetParent) { const r = e.getBoundingClientRect(); if (r.height) mn = Math.max(mn, r.bottom + 44); } }); hot.style.top = Math.max(mn, Math.min(H - 260, SY(y))) + 'px'; }
     hot.querySelector('b').textContent = t.c;
   }
 
