@@ -1,3 +1,4 @@
+window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528oohvfrlsoc67l0po.apps.googleusercontent.com';
 'use strict';
 // ================= Üyelik, bulut kayıt, Padişah Kupası, can sistemi, günlük görevler, zor bölümler =================
 (() => {

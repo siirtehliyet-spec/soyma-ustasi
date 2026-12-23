@@ -10,7 +10,7 @@ const PORT = +process.env.PORT || 8787;
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SECRET = process.env.JWT_SECRET || (() => { throw new Error('JWT_SECRET yok'); })();
 const APPLE_AUD = (process.env.APPLE_AUD || 'com.hozancelepkolu.sultanmatch').split(',');
-const GOOGLE_AUD = (process.env.GOOGLE_AUD || '').split(',').filter(Boolean);
+const GOOGLE_AUD = (process.env.GOOGLE_AUD || '195867408307-puikrj6gr809p528oohvfrlsoc67l0po.apps.googleusercontent.com').split(',').filter(Boolean);
 fs.mkdirSync(DATA, { recursive: true });
 
 const db = new DatabaseSync(path.join(DATA, 'sultan.db'));
