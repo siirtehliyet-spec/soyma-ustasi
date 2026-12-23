@@ -54,6 +54,7 @@
   }
   function loseLife() { lives(); if (SV.lives >= MAXL) SV.lifeT = Date.now(); SV.lives = Math.max(0, SV.lives - 1); save(); heartUI(); }
   window.loseLife = () => loseLife();
+  window.addLife = n => addLife(n);
   function addLife(n) { lives(); SV.lives = Math.min(MAXL, SV.lives + n); if (SV.lives >= MAXL) SV.lifeT = 0; save(); heartUI(); }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   function heartUI() {

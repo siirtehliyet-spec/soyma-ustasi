@@ -42,7 +42,7 @@
     albumModal();
   }
   function setDone(si) {
-    const g = giveBoost(3); SV.coins += 500; addLife(2); sv();
+    const g = giveBoost(3); SV.coins += 500; (window.addLife && window.addLife(2)); sv();
     const all = SETS.every(s => alb().done[s.id]);
     if (all) { SV.coins += 2000; SV.bdgAlb = 1; sv(); }
     try { SND.win(); coinRain && coinRain(); } catch (e) {}
@@ -75,7 +75,8 @@
   const ev = () => { const e = EV || localFest(); e.goals = (e.goals && e.goals.length) ? e.goals : GOALS_D; e.rewards = (e.rewards && e.rewards.length) ? e.rewards : REW_D; return e; };
   const fest = () => { const e = ev(); if (!SV.fest || SV.fest.id !== e.id) SV.fest = { id: e.id, p: 0, c: [] }; return SV.fest; };
   const left = ms => { ms = Math.max(0, ms); const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? `${d}${T('g')} ${h}${T('sa')}` : h ? `${h}${T('sa')} ${m}${T('dk')}` : `${m}${T('dk')}`; };
-  const rewTxt = r => [r.c ? r.c + ' 🪙' : '', r.b ? r.b + ' 🔨' : '', r.l ? r.l + ' ❤️' : '', r.pk ? r.pk + ' 📦' : ''].filter(Boolean).join(' + ') || '🎁';
+  const IC = n => `<img src="img/${n}.png" alt="" style="width:1.25em;height:1.25em;vertical-align:-.3em">`;
+  const rewTxt = r => [r.c ? r.c + ' ' + IC('i_coin') : '', r.b ? r.b + ' ' + IC('i_hammer') : '', r.l ? r.l + ' ' + IC('i_heart') : '', r.pk ? r.pk + ' ' + IC('i_pack') : ''].filter(Boolean).join(' + ') || '🎁';
   const evTitle = e => e.theme === 'lokum' && /Lokum/.test(e.name) ? `<img class="mTtl" src="img/ttl_festival.png" alt="${esc(T(e.name))}">` : `<h2 class="evName">${esc(T(e.name))}</h2>`;
   function festModal() {
     const e = ev(), f = fest(), G = e.goals;
@@ -89,7 +90,7 @@
   }
   function festClaim(i) {
     const e = ev(), f = fest(); if (f.c[i] || f.p < e.goals[i]) return; f.c[i] = 1; const r = e.rewards[i] || {};
-    if (r.c) SV.coins += r.c; if (r.b) giveBoost(r.b); if (r.l) addLife(r.l); if (r.pk) alb().packs += r.pk;
+    if (r.c) SV.coins += r.c; if (r.b) giveBoost(r.b); if (r.l) (window.addLife && window.addLife(r.l)); if (r.pk) alb().packs += r.pk;
     sv(); badges(); try { SND.special(); coinRain && coinRain(); } catch (e) {} festModal();
   }
   // ---------------- DUYURU / HEDİYE ----------------
@@ -103,7 +104,7 @@
     } catch (e) {}
   }
   async function newsClaim(id) {
-    try { const r = await api('POST', '/news/claim', { id }); if (r.coins) SV.coins += r.coins; if (r.lives) addLife(r.lives); if (r.boosters) giveBoost(r.boosters); if (r.packs) alb().packs += r.packs; sv(); badges(); if (r.coins || r.lives || r.boosters || r.packs) { try { SND.special(); coinRain && coinRain(); } catch (e) {} } } catch (e) {}
+    try { const r = await api('POST', '/news/claim', { id }); if (r.coins) SV.coins += r.coins; if (r.lives) (window.addLife && window.addLife(r.lives)); if (r.boosters) giveBoost(r.boosters); if (r.packs) alb().packs += r.packs; sv(); badges(); if (r.coins || r.lives || r.boosters || r.packs) { try { SND.special(); coinRain && coinRain(); } catch (e) {} } } catch (e) {}
     closeModal(); setTimeout(news, 800);
   }
   function festUI() {
@@ -125,7 +126,7 @@
     try {
       TEAM = await api('GET', '/team');
       const c = await api('POST', '/team/claim', {}).catch(() => ({ lives: 0 }));
-      if (c.lives) { addLife(c.lives); try { toast(`+${c.lives} ❤️ ${T('loncadan geldi')}`); } catch (e) {} }
+      if (c.lives) { (window.addLife && window.addLife(c.lives)); try { toast(`+${c.lives} ❤️ ${T('loncadan geldi')}`); } catch (e) {} }
     } catch (e) { TEAM = { none: true }; }
     TEAM.none ? teamList() : teamView();
   }

@@ -7,10 +7,10 @@
   const LET = [[0, 0, 161, 221, 6, 108], [167, 0, 154, 169, 153, 140], [327, 0, 77, 214, 301, 85], [410, 0, 110, 204, 364, 98], [526, 0, 150, 169, 455, 141], [682, 0, 159, 177, 593, 156], [847, 0, 192, 195, 80, 304], [1045, 0, 123, 153, 261, 324], [1174, 0, 104, 174, 362, 301], [1284, 0, 123, 144, 441, 336], [1413, 0, 138, 194, 543, 306]];
   const LW0 = 760, LH0 = 536;
   const ov = D.createElement('div'); ov.id = 'intro';
-  ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/intro_sul_a.png" alt=""><img class="b" src="img/intro_sul_b.png" alt=""></div><div id="inCandy"></div><div id="inSkip">Geç ›</div>';
+  ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/intro_sul_a.png" alt=""><img class="b" src="img/intro_sul_b.png" alt=""></div><div id="inCandy"></div><div id="inFlash"></div><div id="inSkip">Geç ›</div>';
   D.body.appendChild(ov);
     window.INTRO_ON = true;
-  const ISFX = (k, v) => { try { if (localStorage.getItem('sm_mute') === '1') return; const a = new Audio('sfx/' + k + '.m4a?v=6'); a.volume = v || .7; const pr = a.play(); if (pr) pr.catch(() => {}); } catch (e) {} };
+  const ISFX = (k, v) => { try { if (localStorage.getItem('sm_mute') === '1') return; const A = window.__iAC || (window.__iAC = new (window.AudioContext || window.webkitAudioContext)()); try { A.resume(); } catch (e) {} fetch('sfx/' + k + '.m4a?v=6').then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(buf => { const s = A.createBufferSource(), g = A.createGain(); g.gain.value = v || .7; s.buffer = buf; s.connect(g); g.connect(A.destination); s.start(); }).catch(() => {}); } catch (e) {} };
   const img = src => { const i = new Image(); i.src = src; return i; };
   const SPR = img('img/intro_letters.png'), PLATE = img('img/intro_plate.png');
   requestAnimationFrame(() => requestAnimationFrame(() => { try { const S = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen; if (S) S.hide({ fadeOutDuration: 0 }); } catch (e) {} }));
@@ -55,9 +55,9 @@
   Promise.race([Promise.all([Promise.all(want.map(load)), pageLoad]), new Promise(r => setTimeout(r, 8000))]).then(() => { ready = true; });
   const ease = { out: k => 1 - Math.pow(1 - k, 3), back: k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2 };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
-  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, MIN = SWAP + 2000;
+  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, ZOOM_T = SWAP + 3200, MIN = ZOOM_T + 680;
   const sul = ov.querySelector('#inSul'), sulA = sul.querySelector('.a'), sulB = sul.querySelector('.b');
-  const logo = ov.querySelector('#inLogoW'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
+  const flash = ov.querySelector('#inFlash'), logo = ov.querySelector('#inLogoW'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
   let T0 = 0, shown = 0, leaving = 0, done = false, sweepAt = 0, swapped = false;
   function drawLetters(t) {
     const s = sc();
@@ -112,16 +112,28 @@
     sul.style.opacity = Math.min(1, sk * 2) * (1 - lift);
     sulB.style.opacity = cheer; sulA.style.opacity = 1 - cheer;
     if (cheer > 0 && !sul.dataset.c) { sul.dataset.c = 1; for (let i = 0; i < 8; i++) glint(W / 2 + rnd(-.4, .4) * sw, sy0 + rnd(.05, .35) * sh, rnd(.8, 1.4)); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
-    const cy = ly + lh + Math.min(55, H * .065), R = Math.min(W * .42, 165), size = Math.min(56, (W - 36) / N * .86);
+    // Şekerler: Sultan'dan fırlar, logonun etrafında döner, sonra ekrana doğru uçar; ekran morarır, perde açılır
+    const size = Math.min(70, W * .16), ocx = W / 2, ocy = ly + lh * .52, rx = Math.min(W * .5 - size * .62, lw * .62), ry = Math.max(lh * .78, 70);
+    const tIn = SWAP + 550, tOrb = SWAP + 1250, tZ = ZOOM_T;
+    const zk = seg(t, tZ, tZ + 620), fl = ease.io(seg(t, tZ + 250, tZ + 650));
+    flash.style.opacity = leaving ? Math.max(0, 1 - (now - leaving) / 260) : fl;
     C.forEach((im, i) => {
-      const k = ease.back(seg(t, SWAP + 550 + i * 70, SWAP + 1200 + i * 70)), ang = Math.PI * (.14 + .72 * (i / (N - 1)));
-      const stp = Math.min(64, (W - 36) / N), u = (i - (N - 1) / 2) / ((N - 1) / 2), fx = W / 2 + (i - (N - 1) / 2) * stp, fy = cy + (1 - u * u) * 22 - 4, sx = W / 2 + (i < N / 2 ? -1 : 1) * sw * .36, sy = H - sh * .9, km = Math.min(1, k);
-      const x = sx + (fx - sx) * k, y = sy + (fy - sy) * k - Math.sin(km * Math.PI) * 120 + Math.sin(t / 380 + i) * 4 * km;
+      const k = ease.back(seg(t, tIn + i * 70, tOrb + i * 70)), km = Math.min(1, k);
+      const ang = i / N * Math.PI * 2 + Math.max(0, t - tIn) / 1000 * 1.9;
+      const ox = ocx + Math.cos(ang) * rx, oy = ocy + Math.sin(ang) * ry * .62, depth = Math.sin(ang);
+      const sx = W / 2 + (i < N / 2 ? -1 : 1) * sw * .36, sy = H - sh * .9;
+      let x = sx + (ox - sx) * k, y = sy + (oy - sy) * k - Math.sin(km * Math.PI) * 90;
+      let scl = (.25 + .75 * km) * (1 + .22 * depth * km);
+      if (zk > 0) { const z = ease.io(zk); x += (x - ocx) * z * 1.6; y += (y - ocy) * z * 1.6; scl *= 1 + z * 7; }
+      im.style.zIndex = depth > 0 || zk > 0 ? 4 : 2;
       im.style.width = im.style.height = size + 'px';
-      im.style.transform = `translate3d(${x - size / 2}px,${y - size / 2 + lift * H * .5}px,0) rotate(${(1 - km) * 320 + Math.sin(t / 500 + i) * 6}deg) scale(${.25 + .75 * km})`;
-      im.style.opacity = Math.min(1, k * 3) * (1 - lift);
+      im.style.filter = `drop-shadow(0 6px 8px rgba(20,0,40,.5)) brightness(${1 + .12 * depth * km})` + (zk > 0 ? ` blur(${zk * 6}px)` : '');
+      im.style.transform = `translate3d(${x - size / 2}px,${y - size / 2}px,0) rotate(${(1 - km) * 320 + Math.sin(t / 500 + i) * 8}deg) scale(${scl})`;
+      im.style.opacity = Math.min(1, k * 3) * (1 - zk * .9);
       if (k >= 1 && !im.dataset.g) { im.dataset.g = 1; glint(x + size * .25, y - size * .25, .8); }
     });
+    if (zk > 0 && !ov.dataset.z) { ov.dataset.z = 1; ISFX('unlock', .5); try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} }
+    logo.style.opacity = (1 - lift) * (1 - fl); sul.style.opacity = Math.min(1, sk * 2) * (1 - lift) * (1 - fl);
     skip.style.opacity = t > 900 && !leaving ? .75 : 0;
     g.globalCompositeOperation = 'lighter';
     if (swapped && !lift && Math.random() < .05) glint(lx + rnd(.1, .9) * lw, ly + rnd(.15, .85) * lh, .7);
