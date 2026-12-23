@@ -401,6 +401,68 @@ admRoute('POST', '/admin/api/reports', (q, b) => {
 
 route('DELETE', '/v1/account', (q, b, uid) => { db.prepare('DELETE FROM users WHERE id=?').run(uid); for (const t of ['act', 'newsc', 'thelp']) db.prepare(`DELETE FROM ${t} WHERE uid=?`).run(uid); db.prepare("DELETE FROM rep WHERE kind='user' AND target=?").run(uid); return { ok: true, deleted: true }; });
 
+// ---------- Herkese açık sohbet: mesajlar 5 saat durur, sonra tamamen silinir
+db.exec(`CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT REFERENCES users(id) ON DELETE CASCADE,t INTEGER,m TEXT,hid INTEGER DEFAULT 0);
+CREATE INDEX IF NOT EXISTS chat_t ON chat(t);
+CREATE TABLE IF NOT EXISTS chrep(mid INTEGER,uid TEXT REFERENCES users(id) ON DELETE CASCADE,src TEXT,m TEXT,t INTEGER,PRIMARY KEY(mid,src));
+CREATE TABLE IF NOT EXISTS chban(uid TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,till INTEGER);`);
+const CH_TTL = 5 * 36e5, CH_MAX = 140, CH_REP = 3, REP_TTL = 7 * 864e5;
+const chatClean = () => { db.prepare('DELETE FROM chat WHERE t<?').run(now() - CH_TTL); db.prepare('DELETE FROM chrep WHERE t<?').run(now() - REP_TTL); db.prepare('DELETE FROM chban WHERE till<?').run(now()); };
+chatClean(); setInterval(chatClean, 60000).unref();
+// kelime kelime bakar ("eksik", "klasik" gibi temiz sözcükler takılmaz)
+const CB_EX = new Set('aq amk amq mk sik sg siktir göt piç oç yarak yarrak ibne gavat fuck shit bitch dick cock pussy cunt nigger nigga fag porn porno sex seks slut whore rape kys'.split(' '));
+const CB_ST = ['amına', 'amina', 'amcık', 'amcik', 'orosp', 'orusp', 'sikt', 'sikey', 'sikim', 'sikiş', 'sikis', 'siker', 'sikik', 'yarra', 'götün', 'gotun', 'götver', 'gotver', 'piçin', 'picin', 'kahpe', 'pezev', 'kaltak', 'fahiş', 'fahis', 'anan', 'fuck', 'shit', 'bitch', 'asshole', 'motherf', 'porn', 'nigg', 'whore', 'faggot', 'intihar'];
+const CB_OK = ['ananas', 'anane', 'anneanne'];
+function chatBad(m) {
+  const n = m.toLocaleLowerCase('tr').replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/4|@/g, 'a').replace(/5|\$/g, 's');
+  const w = n.split(/[^a-zçğıöşüâîû]+/).filter(Boolean), q = x => x.replace(/(.)\1+/g, '$1');
+  const hit = x => !CB_OK.some(k => x.startsWith(k)) && (CB_EX.has(x) || CB_EX.has(q(x)) || CB_ST.some(k => x.startsWith(k) || q(x).startsWith(k)));
+  if (w.some(hit)) return true;
+  let run = ''; for (const x of [...w, 'xx']) { if (x.length === 1) run += x; else { if (run.length > 2 && hit(run)) return true; run = ''; } } // "s i k t i r"
+  return false;
+}
+const chatPrivate = m => /(https?:|www\.|\b[a-z0-9-]+\.(com|net|org|tr|io|me|co|xyz|info|app|gg|ru)\b|t\.me|wa\.me|discord)/i.test(m) || /[^\s@]+@[^\s@]+\.[a-z]/i.test(m) || (m.match(/\d/g) || []).length >= 7;
+const fail = (code, msg) => { throw Object.assign(new Error(msg), { code }); };
+const chBan = uid => { const r = db.prepare('SELECT till FROM chban WHERE uid=? AND till>?').get(uid, now()); return r ? r.till : 0; };
+function chatList(uid, after) {
+  const rows = db.prepare(`SELECT c.id,c.uid,c.t,c.m,u.name,u.avatar,COALESCE(s.lvl,1) lvl,t.name team FROM chat c JOIN users u ON u.id=c.uid LEFT JOIN saves s ON s.uid=c.uid LEFT JOIN tmem m ON m.uid=c.uid LEFT JOIN teams t ON t.id=m.tid WHERE c.hid=0 AND c.t>? AND c.id>? ORDER BY c.id DESC LIMIT 80`).all(now() - CH_TTL, after).reverse();
+  return rows.map(r => ({ id: r.id, u: r.uid.slice(0, 8), me: r.uid === uid, name: r.name, avatar: r.avatar, lvl: r.lvl, team: r.team || '', t: r.t, m: r.m }));
+}
+// ids: gizlenen/silinen mesajlar telefondan da kalksın diye ekrandaki geçerli mesaj numaraları
+const chatOut = (uid, after) => ({ now: now(), ttl: CH_TTL, ban: chBan(uid), msgs: chatList(uid, after), ids: db.prepare('SELECT id FROM chat WHERE hid=0 AND t>? ORDER BY id DESC LIMIT 80').all(now() - CH_TTL).map(r => r.id), on: db.prepare('SELECT COUNT(*) n FROM users WHERE seen>?').get(now() - 5 * 60000).n });
+route('GET', '/v1/chat', (q, b, uid) => chatOut(uid, Math.max(0, +q.get('after') | 0)));
+route('POST', '/v1/chat', (q, b, uid) => {
+  const m = String(b.m || '').normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!m) fail(400, 'Boş mesaj'); if ([...m].length > CH_MAX) fail(400, 'Mesaj çok uzun');
+  if (chBan(uid)) fail(403, 'Sohbete yazman geçici olarak kapatıldı');
+  if (chatBad(m)) fail(400, 'Mesajda uygunsuz söz var');
+  if (chatPrivate(m)) fail(400, 'Telefon, e-posta ve bağlantı paylaşılamaz');
+  const l = db.prepare('SELECT t,m FROM chat WHERE uid=? ORDER BY id DESC LIMIT 20').all(uid);
+  if (l[0] && now() - l[0].t < 3000) fail(429, 'Biraz yavaş, birkaç saniye bekle');
+  if (l[0] && l[0].m === m && now() - l[0].t < 60000) fail(429, 'Aynı mesajı az önce yazdın');
+  if (l.length >= 20 && now() - l[19].t < 600000) fail(429, 'Çok mesaj yazdın, biraz ara ver');
+  db.prepare('INSERT INTO chat(uid,t,m) VALUES(?,?,?)').run(uid, now(), m);
+  return chatOut(uid, Math.max(0, b.after | 0));
+});
+route('POST', '/v1/chat/del', (q, b, uid) => { db.prepare('DELETE FROM chat WHERE id=? AND uid=?').run(b.id | 0, uid); return { ok: true }; });
+route('POST', '/v1/chat/report', (q, b, uid) => {
+  const c = db.prepare('SELECT id,uid,m FROM chat WHERE id=?').get(b.id | 0); if (!c) fail(404, 'Mesaj bulunamadı'); if (c.uid === uid) fail(400, 'Kendi mesajın');
+  db.prepare('INSERT OR IGNORE INTO chrep(mid,uid,src,m,t) VALUES(?,?,?,?,?)').run(c.id, c.uid, uid, c.m, now());
+  if (db.prepare('SELECT COUNT(*) n FROM chrep WHERE mid=?').get(c.id).n >= CH_REP) db.prepare('UPDATE chat SET hid=1 WHERE id=?').run(c.id);
+  return { ok: true };
+});
+admRoute('GET', '/admin/api/chat', () => ({
+  reps: db.prepare('SELECT r.mid,r.uid,r.m,COUNT(*) n,MAX(r.t) t,u.name,EXISTS(SELECT 1 FROM chban b WHERE b.uid=r.uid AND b.till>?) ban FROM chrep r JOIN users u ON u.id=r.uid GROUP BY r.mid ORDER BY n DESC,t DESC LIMIT 100').all(now()),
+  last: db.prepare('SELECT c.id mid,c.uid,c.m,c.t,c.hid,u.name,EXISTS(SELECT 1 FROM chban b WHERE b.uid=c.uid AND b.till>?) ban FROM chat c JOIN users u ON u.id=c.uid WHERE c.t>? ORDER BY c.id DESC LIMIT 100').all(now(), now() - CH_TTL) }));
+admRoute('POST', '/admin/api/chat', (q, b) => {
+  const id = b.mid | 0, u = String(b.uid || '');
+  if (b.act === 'del') { db.prepare('DELETE FROM chat WHERE id=?').run(id); db.prepare('DELETE FROM chrep WHERE mid=?').run(id); }
+  else if (b.act === 'ok') { db.prepare('UPDATE chat SET hid=0 WHERE id=?').run(id); db.prepare('DELETE FROM chrep WHERE mid=?').run(id); }
+  else if (b.act === 'ban') { db.prepare('INSERT INTO chban(uid,till) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET till=excluded.till').run(u, now() + Math.max(1, Math.min(3650, b.days | 0 || 1)) * 864e5); db.prepare('DELETE FROM chat WHERE uid=?').run(u); db.prepare('DELETE FROM chrep WHERE uid=?').run(u); }
+  else if (b.act === 'unban') db.prepare('DELETE FROM chban WHERE uid=?').run(u);
+  return { ok: true };
+});
+
 // ---------- http
 // ---------- Pilatesim test sunucusu (/p altında, test modu: giriş kodu ekranda görünür)
 const PIL_PORT = 8790, PIL_ADMIN = process.env.PIL_ADMIN || 'admin-1e6728a9@pilatesim.test';
@@ -439,4 +501,4 @@ const srv = http.createServer(async (req, res) => {
   catch (e) { send(e.code || 400, { error: e.code ? e.message : 'istek hatalı' }); if (!e.code) console.warn(req.method, u.pathname, e.message); }
 });
 srv.listen(PORT, '127.0.0.1', () => console.log('sultan sunucusu', PORT));
-module.exports = { srv, db, sign, verify, week, cleanName };
+module.exports = { srv, db, sign, verify, week, cleanName, chatBad, chatPrivate, chatClean };
