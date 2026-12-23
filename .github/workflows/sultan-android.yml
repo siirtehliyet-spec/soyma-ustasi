@@ -25,6 +25,8 @@ jobs:
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/; s/compileSdkVersion = [0-9]*/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle
           echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
           grep -n 'SdkVersion' android/variables.gradle
+          sed -i 's/com.android.tools.build:gradle:8\.7\.[0-9]*/com.android.tools.build:gradle:8.9.1/' android/build.gradle
+          grep -n 'tools.build' android/build.gradle; grep distributionUrl android/gradle/wrapper/gradle-wrapper.properties
       - name: Manifest (dikey ekran, AdMob)
         run: |
           M=android/app/src/main/AndroidManifest.xml
