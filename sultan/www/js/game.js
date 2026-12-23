@@ -278,14 +278,18 @@ function boardXY(c,r){const b=cv.getBoundingClientRect();return{x:b.left+cv.clie
 function flyToGoal(c,r,img,gi){const el=$('gI'+gi);if(!el)return;const t=el.getBoundingClientRect(),s=boardXY(c,r);flyers.push({x:s.x,y:s.y,sx:s.x,sy:s.y,tx:t.left+t.width/2,ty:t.top+t.height/2,t:0,img,gi,d:.55+rnd()*.25})}
 
 // ---------- gravity
-async function gravity(){let moved=true,steps=0;
- while(moved&&steps<40){moved=false;steps++;
-  for(let r=ROWS-1;r>=0;r--)for(let c=0;c<COLS;c++){if(grid[r][c]||box[r][c])continue;
-   if(r===0){const p=(DROPS.left>0&&grid.flat().filter(q=>q&&q.dr).length<2&&rnd()<.3)?(DROPS.left--,Object.assign(P(-2),{dr:1})):P(randK());p.x=c;p.y=-1;grid[0][c]=p;moved=true;continue}
-   if(!box[r-1][c]&&grid[r-1][c]&&!locked(r-1,c)){grid[r][c]=grid[r-1][c];grid[r-1][c]=null;moved=true;continue}
-   if(box[r-1][c]||locked(r-1,c)||blockedAbove(r,c)){for(const dc of rnd()<.5?[-1,1]:[1,-1]){const c2=c+dc;if(inB(r-1,c2)&&grid[r-1][c2]&&!box[r-1][c2]&&!locked(r-1,c2)){grid[r][c]=grid[r-1][c2];grid[r-1][c2]=null;moved=true;break}}}}
-  if(moved)await sleep(20)}
- const t0=performance.now();while(performance.now()-t0<420){let up=0;for(let r=0;r<ROWS&&!up;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&r-p.y>.35){up=1;break}}if(!up)break;await sleep(16)}await sleep(25)}
+// taslar her zaman kendi sutununda dumduz iner: sandik/buz altindaki bosluklar da engelin arkasindan, ayni sutundan dolar
+async function gravity(){let any=0;
+ const fresh=top=>{const p=top&&DROPS.left>0&&grid.flat().filter(q=>q&&q.dr).length<2&&rnd()<.3?(DROPS.left--,Object.assign(P(-2),{dr:1})):P(randK());return p};
+ for(let c=0;c<COLS;c++){const segs=[];let seg=null,under=false;
+  for(let r=0;r<ROWS;r++){if(box[r][c]===HOLE)continue;if(box[r][c]||(locked(r,c)&&grid[r][c])){seg=null;under=true;continue}if(!seg){seg={u:under,cells:[]};segs.push(seg)}seg.cells.push(r)}
+  for(const g of segs){const ps=[];for(const r of g.cells)if(grid[r][c])ps.push(grid[r][c]);const need=g.cells.length-ps.length;if(!need)continue;any=1;
+   let y=Math.min(g.cells[0]-1,ps.length?ps[0].y-1:99);for(let i=0;i<need;i++){const p=fresh(!g.u);p.x=c;p.y=y--;p.vy=0;if(g.u)p.cl=g.cells[0];ps.unshift(p)}
+   g.cells.forEach((r,i)=>{grid[r][c]=ps[i]})}}
+ if(!any)return;const t0=performance.now();await sleep(40);
+ while(performance.now()-t0<1100){let up=0;for(let r=0;r<ROWS&&!up;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&r-p.y>(p.dr?.03:.3)){up=1;break}}if(!up)break;await sleep(16)}await sleep(25)}
+// dususte tas, bosluklarin ve tahtanin disinin ustunde gorunmez
+let CLIPP=null,CLIPK='';function boardClip(){const k=CS+'|'+box.map(r=>r.map(v=>v===HOLE?1:0).join('')).join();if(k!==CLIPK){CLIPK=k;CLIPP=new Path2D();const on=(r,c)=>inB(r,c)&&box[r][c]!==HOLE,m=CS*.2;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(on(r,c)){const u=on(r-1,c)?0:m,d=on(r+1,c)?0:m,l=on(r,c-1)?0:m,q=on(r,c+1)?0:m;CLIPP.rect(c*CS-l,r*CS-u,CS+l+q,CS+u+d)}}return CLIPP}
 function blockedAbove(r,c){for(let i=r-1;i>=0;i--){if(box[i][c]||locked(i,c))return true;if(grid[i][c])return false}return false}
 
 // ---------- turn
@@ -346,16 +350,18 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);la
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(cin[r]&&cin[r][c]>0&&SPRITE.cin1)cx.drawImage(SPRITE.cin1,c*CS+1,r*CS+1,CS-2,CS-2);
   for(let i=cinFx.length-1;i>=0;i--){const f=cinFx[i];f.t+=dt*1.4;if(f.t>1){cinFx.splice(i,1);continue}if(SPRITE.cin2){cx.globalAlpha=Math.sin(f.t*Math.PI);cx.drawImage(SPRITE.cin2,f.c*CS+1,f.r*CS+1,CS-2,CS-2);cx.globalAlpha=1}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=box[r][c];if(!b||b===HOLE)continue;const im=vas[r][c]?SPRITE[b>1?'vase':'vase2']:SPRITE[b>2?'marble':b>1?'box2':'box1'];if(im)cx.drawImage(im,c*CS+1,r*CS+1,CS-2,CS-2)}
+  let FALL=0;for(let r=0;r<ROWS&&!FALL;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&p.y<r-.05){FALL=1;break}}if(FALL){cx.save();cx.clip(boardClip())}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p)continue;
    const tx=c,ty=r;p.x+=(tx-p.x)*Math.min(1,dt*22);if(p.y<ty-.001){p.vy=Math.min(34,(p.vy||2)+dt*95);p.y=Math.min(ty,p.y+p.vy*dt);if(p.y>=ty&&p.vy>3){p.sq=1;p.vy=0}}else{p.y+=(ty-p.y)*Math.min(1,dt*22);p.vy=0}
    let sx=1,sy=1;
    if(p.die){p.dt=(p.dt||0)+dt*5;const d=p.dt;p.s=d<.3?1+d*.9:Math.max(0,1.27*(1-(d-.3)/.7))}else p.s+=(1-p.s)*Math.min(1,dt*12);
    if(p.sq){p.sq=Math.max(0,p.sq-dt*5);const k=Math.sin(p.sq*Math.PI)*.22;sx=1+k;sy=1-k}if(p.bl>0){p.bl=Math.max(0,p.bl-dt*5);sy*=1-.75*Math.sin(p.bl*Math.PI)}
-   const bob=p.sp?Math.sin(now/260+p.id)*.05:0;if(p.jig>0){p.jig=Math.max(0,p.jig-dt*1.6);const j=Math.sin(p.jig*26)*p.jig*.16;sx*=1+j;sy*=1-j}if(p.pop>0){p.pop=Math.max(0,p.pop-dt*4);sx*=1+p.pop*.22;sy*=1+p.pop*.22}if(down&&down.r===r&&down.c===c&&!down.moved){const k=1.12+Math.sin(now/90)*.04;sx*=k;sy*=k}const sz=CS*.95*p.s*(1+bob),img=SPRITE[p.dr?'drop':(p.sp||('p'+p.k))];if(!img)continue;
+   const bob=p.sp?Math.sin(now/260+p.id)*.05:0;if(p.jig>0){p.jig=Math.max(0,p.jig-dt*1.6);const j=Math.sin(p.jig*26)*p.jig*.16;sx*=1+j;sy*=1-j}if(p.pop>0){p.pop=Math.max(0,p.pop-dt*4);sx*=1+p.pop*.22;sy*=1+p.pop*.22}if(down&&down.r===r&&down.c===c&&!down.moved){const k=1.12+Math.sin(now/90)*.04;sx*=k;sy*=k}const sz=CS*.95*p.s*(1+bob),img=SPRITE[p.dr?'drop':(p.sp||('p'+p.k))];if(!img)continue;let CLP=0;if(p.cl!=null){if(p.y>=p.cl)p.cl=null;else{CLP=1;cx.save();cx.beginPath();cx.rect(c*CS-CS*.1,p.cl*CS,CS*1.2,CS*ROWS);cx.clip()}}
    let wav=p.die?0:Math.sin(now/650-(c+r)*.55)*.025;let hx=0,hy=0,hGl=0;if(hintMv&&!busy&&hintMv.on&&hintMv.on.has(r*100+c)){const ph=((now-hintT)/1000)%1.7,hk=ph<.9?Math.sin(ph/.9*Math.PI):0;hGl=.32*hk;wav+=.05*hk;if(hintMv[0]===r&&hintMv[1]===c){const q=ph<.9?Math.sin(ph/.9*Math.PI*2-Math.PI/2)*.5+.5:0;hx=hintMv.dc*q*CS*.24;hy=hintMv.dr*q*CS*.24}}sx*=1+wav;sy*=1+wav;const lift=p.die?0:CS*(.09+.06*(.5+.5*Math.sin(now/620+p.id*1.7)));const hold=down&&down.r===r&&down.c===c&&!down.moved;const px=(p.x+.5)*CS+hx+(hold?down.ox||0:0),py0=(p.y+.5)*CS+hy+CS*.46*(1-sy)*.5+(hold?down.oy||0:0),py=py0-lift;if(!p.die){const k=1-lift/(CS*.25);const sw=CS*.36*p.s*sx*(.75+.25*k),sh=CS*.1*p.s*(.75+.25*k);const sgy=py0+CS*.38*p.s;cx.globalAlpha=.55*k+.15;cx.drawImage(SHADOW,px-sw,sgy-sh,sw*2,sh*2);cx.globalAlpha=1}
    if(p.sp){cx.globalAlpha=.6+.27*Math.sin(now/180+p.id);cx.drawImage(SPGLOW,px-CS*.6,py-CS*.6,CS*1.2,CS*1.2);cx.globalAlpha=1}
    cx.save();cx.translate(px,py);if(p.sp==='light')cx.rotate(now/900);cx.scale(sx,sy);cx.drawImage(sprC(img),-sz/2,-sz/2,sz,sz);if(hGl>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=hGl;cx.drawImage(sprC(img),-sz/2,-sz/2,sz,sz);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}if(!p.die){const sh=SHEEN[img.src];if(sh){const ph=((now/1000*.45-(c+r)*.07)%1+1)%1;if(ph<.22){cx.globalCompositeOperation='lighter';cx.globalAlpha=.7;cx.drawImage(sh[Math.min(9,(ph/.22*10)|0)],-sz/2,-sz/2,sz,sz);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}}}
-   if(p.die&&p.dt<.5){if(FXI.fx_orb&&p.k>=0){cx.globalCompositeOperation='lighter';cx.globalAlpha=(.5-p.dt)*1.2;cx.drawImage(FXI.fx_orb,-sz*.8,-sz*.8,sz*1.6,sz*1.6);cx.globalAlpha=1}cx.globalCompositeOperation='lighter';cx.globalAlpha=(.5-p.dt)*1.6;cx.drawImage(img,-sz/2,-sz/2,sz,sz);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}cx.restore()}
+   if(p.die&&p.dt<.5){if(FXI.fx_orb&&p.k>=0){cx.globalCompositeOperation='lighter';cx.globalAlpha=(.5-p.dt)*1.2;cx.drawImage(FXI.fx_orb,-sz*.8,-sz*.8,sz*1.6,sz*1.6);cx.globalAlpha=1}cx.globalCompositeOperation='lighter';cx.globalAlpha=(.5-p.dt)*1.6;cx.drawImage(img,-sz/2,-sz/2,sz,sz);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}cx.restore();if(CLP)cx.restore()}
+  if(FALL)cx.restore();
   // twinkles
   if(rnd()<dt*8){const r=(rnd()*ROWS)|0,c=(rnd()*COLS)|0;if(grid[r][c]&&!grid[r][c].die)twinkles.push({c,r,t:0,ox:(rnd()-.5)*.4,oy:(rnd()-.5)*.4})}
   for(let i=twinkles.length-1;i>=0;i--){const w=twinkles[i];w.t+=dt*1.8;if(w.t>1){twinkles.splice(i,1);continue}const p=grid[w.r][w.c];if(!p)continue;const a=Math.sin(w.t*Math.PI),sz=CS*.62*a;cx.globalAlpha=a;cx.globalCompositeOperation='lighter';cx.save();cx.translate((p.x+.5+w.ox-.12)*CS,(p.y+.5+w.oy-.18)*CS);cx.rotate(w.t*2);cx.drawImage(SPRITE.spark,-sz/2,-sz/2,sz,sz);cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
@@ -577,7 +583,7 @@ const cinFx=[];
 function hitBal(r,c){if(!bal[r][c])return;bal[r][c]=0;HS.hit=1;goalTick('bal',c,r);burstAt(c,r,'#ffb21a',14);bfx('fx_smoke',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.4,s1:CS*1.3,add:0,a0:.5});SND.ice&&SND.ice()}
 function spreadBal(){const src=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(bal[r][c])src.push([r,c]);if(!src.length)return;const opts=[];for(const [r,c] of src)for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const R=r+dr,C=c+dc;if(inB(R,C)&&grid[R][C]&&!grid[R][C].sp&&!grid[R][C].dr&&!box[R][C]&&!locked(R,C))opts.push([R,C])}if(!opts.length)return;const [R,C]=opts[(rnd()*opts.length)|0];bal[R][C]=1;const g=goals.find(g=>g.t==='bal');if(g)g.left++;bfx('fx_ring',(C+.5)*CS,(R+.5)*CS,{dur:.5,s0:CS*.2,s1:CS*1.1});bigTtl('serbet')}
 function bottomRow(c){for(let r=ROWS-1;r>=0;r--)if(!box[r][c]||box[r][c]!==HOLE)return r;return ROWS-1}
-function collectDrops(){let n=0;for(let c=0;c<COLS;c++){const r=bottomRow(c);const p=grid[r][c];if(p&&p.dr&&!p.die&&Math.abs(p.y-r)<.05){p.die=1;p.dt=0;goalTick('drop',c,r);burstAt(c,r,'#ffd24a',16);bfx('fx_rays',(c+.5)*CS,(r+.5)*CS,{dur:.7,s0:CS*.4,s1:CS*2});SND.special();n++}}return n}
+function collectDrops(){let n=0;for(let c=0;c<COLS;c++){const r=bottomRow(c);const p=grid[r][c];if(p&&p.dr&&!p.die&&Math.abs(p.y-r)<.12){p.die=1;p.dt=0;goalTick('drop',c,r);burstAt(c,r,'#ffd24a',16);bfx('fx_rays',(c+.5)*CS,(r+.5)*CS,{dur:.7,s0:CS*.4,s1:CS*2});SND.special();n++}}return n}
 (function(){const gv=gravity;gravity=async function(){await gv.apply(this,arguments);let k=0;while(collectDrops()&&k++<6){await sleep(260);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&grid[r][c].die)grid[r][c]=null;await gv.apply(this,arguments)}}})();
 (function(){const sl=startLevel;startLevel=function(n){const r=sl.apply(this,arguments);if(DROPS.left>0){let put=0;for(let c=1;c<COLS&&put<Math.min(2,DROPS.left);c+=3){if(grid[0][c]&&!box[0][c]&&!locked(0,c)){const p=Object.assign(P(-2),{dr:1});p.x=c;p.y=grid[0][c].y;grid[0][c]=p;put++}}DROPS.left-=put}return r};window.startLevel=startLevel})();
 window.SM&&(window.SM.startLevel=(...a)=>window.startLevel(...a));

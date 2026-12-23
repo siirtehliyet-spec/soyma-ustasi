@@ -57,18 +57,20 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
 .nxB>img{width:38px;height:38px;object-fit:contain;flex:none}.nxB>div{flex:1}.nxB s{display:block;text-decoration:none;height:11px;border-radius:9px;background:#1c0640;margin-top:4px;overflow:hidden}.nxB s i{display:block;height:100%;background:linear-gradient(#9bf07a,#35b437);border-radius:9px}
 #tipS{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden;pointer-events:none;overflow:hidden}
 #tipS.sh{visibility:visible;pointer-events:auto}
-#tipS .dr{position:absolute;top:-2px;bottom:-2px;width:calc(50% + 1px);transition:transform .42s cubic-bezier(.45,.05,.3,1);will-change:transform;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='white' stroke-opacity='.08' stroke-width='3'%3E%3Crect x='25' y='25' width='40' height='40'/%3E%3Crect x='25' y='25' width='40' height='40' transform='rotate(45 45 45)'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(#4a1f8c,#6a35b4 45%,#33105f)}
-#tipS .dL{left:0;transform:translateX(-104%);box-shadow:inset -5px 0 0 #f0b93a,inset -8px 0 0 #8a5a10}
-#tipS .dR{right:0;transform:translateX(104%);box-shadow:inset 5px 0 0 #f0b93a,inset 8px 0 0 #8a5a10}
-#tipS.on .dr{transform:none}
-#tipS .dr::after{content:"";position:absolute;top:50%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c0,#f0b93a 55%,#a06a10);box-shadow:0 0 0 4px #2a0b57,0 3px 6px rgba(0,0,0,.5);opacity:1;transition:opacity .15s}
-#tipS .dL::after{right:18px}#tipS .dR::after{left:18px}
-#tipS.tx .dr::after{opacity:0}#tipS.tx .dL{box-shadow:none}#tipS.tx .dR{box-shadow:none}
-#tipS .tc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.86);transition:opacity .16s,transform .3s cubic-bezier(.2,1.5,.4,1)}
-#tipS.tx .tc{opacity:1;transform:none}
+#tipS .dr{position:absolute;top:0;bottom:0;width:calc(50% + 1px);background:url(img/perde.webp) center/100% 100% no-repeat #7a0f26;will-change:transform;transition:transform .62s cubic-bezier(.55,.02,.3,1)}
+#tipS .dL{left:0;transform-origin:0 0;transform:translateX(-14%) scaleX(.1) skewX(5deg)}
+#tipS .dR{right:0;transform-origin:100% 0;background:none!important;transform:translateX(14%) scaleX(.1) skewX(-5deg)}
+#tipS .dR::before{content:"";position:absolute;inset:0;background:url(img/perde.webp) center/100% 100% no-repeat #7a0f26;transform:scaleX(-1)}
+#tipS.on .dr{transform:none;transition:transform .5s cubic-bezier(.35,.1,.25,1)}
+#tipS .pv{position:absolute;left:-2%;top:0;width:104%;height:auto;transform:translateY(-105%);transition:transform .42s cubic-bezier(.4,0,.6,1);filter:drop-shadow(0 8px 8px rgba(30,0,10,.55))}
+#tipS.on .pv{transform:none;transition:transform .45s cubic-bezier(.2,1.25,.4,1)}
+#tipS .tc{position:absolute;left:50%;top:51%;width:min(350px,90vw);box-sizing:border-box;padding:30px 14px 22px;border-radius:28px;background:linear-gradient(#6a35b4,#3a1470);box-shadow:inset 0 0 0 4px #f0b93a,0 0 0 4px #7a4a08,0 18px 34px rgba(30,0,10,.6);display:flex;flex-direction:column;align-items:center;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .15s,transform .32s cubic-bezier(.2,1.45,.4,1)}
+#tipS.tx .tc{opacity:1;transform:translate(-50%,-50%)}
+#tipS h2{margin:0 0 26px!important}#tipS p{margin:26px 0 0!important}#tipS .ld{position:static!important;margin-top:18px;font-size:17px!important;opacity:.85}
+@media (max-width:374px){#tipS .tpR{zoom:.86}}
+@media (prefers-reduced-motion:reduce){#tipS .dr,#tipS .pv{transition-duration:.01s!important}}
 #modal.off{display:flex!important;pointer-events:none;animation:mdO .17s ease-in forwards}#modal.off #mbox{animation:mbO .17s ease-in forwards!important}
 @keyframes mdO{to{opacity:0}}@keyframes mbO{to{transform:scale(.8)}}
-@media (prefers-reduced-motion:reduce){#tipS .dr{transition-duration:.01s}}
 #tipS h2{position:relative;margin:0 0 7vh;font:800 clamp(38px,12vw,60px)/1 Barlow,sans-serif;color:#fff3c4;-webkit-text-stroke:11px #8a3a00;paint-order:stroke fill;filter:drop-shadow(0 0 0 #f0b93a) drop-shadow(0 5px 0 #4a1a00);transform:rotate(-2deg);text-align:center;padding:0 12px}
 #tipS .tpR{position:relative;display:flex;align-items:center;gap:12px}
 #tipS .tpL{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -122,15 +124,15 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
     { t: ['Çapraz Roket', 'Cross Rockets'], a: 'rh', b: 'rv', o: 'X', d: ['İki roketi birleştir, satır ve sütun birden temizlensin!', 'Combine two rockets to clear a row and a column!'] },
     { t: ['Roket Yağmuru', 'Rocket Storm'], a: 'light', b: 'rh', o: 'rh', big: 1, d: ['Küreyi roketle birleştir, taşlar rokete dönüşsün!', 'Combine the orb with a rocket to turn pieces into rockets!'] },
     { t: ['Büyük Temizlik', 'Total Blast'], a: 'light', b: 'light', o: 'light', big: 1, d: ['İki küreyi birleştir, bütün tahta patlasın!', 'Combine two orbs to blast the whole board!'] }];
-  const el = document.createElement('div'); el.id = 'tipS'; el.innerHTML = '<div class="dr dL"></div><div class="dr dR"></div><div class="tc"></div>'; document.body.appendChild(el); const tc = el.lastChild;
+  const el = document.createElement('div'); el.id = 'tipS'; el.innerHTML = '<div class="dr dL"></div><div class="dr dR"></div><img class="pv" src="img/perde_ust.webp" alt=""><div class="tc"></div>'; document.body.appendChild(el); const tc = el.lastChild;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const shut = async () => { el.classList.add('sh'); void el.offsetWidth; el.classList.add('on'); SND.swap && SND.swap(); await wait(430); };
+  const shut = async () => { el.classList.add('sh'); void el.offsetWidth; el.classList.add('on'); SND.swap && SND.swap(); await wait(510); };
   // ilk kullanimda takilmasin: yuz ifadeleri ve efekt resimleri kapi kapaliyken cozulur
   let warm = 0; const warmUp = async () => { if (warm) return; warm = 1; const c = document.createElement('canvas'); c.width = c.height = 148; const q = c.getContext('2d');
     const L = [...Object.values(typeof SIMG !== 'undefined' ? SIMG : {}), ...Object.values(typeof FXI !== 'undefined' ? FXI : {}), ...Object.values(typeof SANI !== 'undefined' ? SANI : {})].filter(x => x instanceof HTMLImageElement && x.naturalWidth > 200);
     for (const im of L) { try { await im.decode(); q.drawImage(im, 0, 0, 148, 148); } catch (e) {} } q.getImageData(0, 0, 1, 1);
     for (const n of ['kombo', 'muhtesem', 'masallah', 'sahane', 'karistir']) { const i = new Image(); i.src = 'img/ttl_' + n + '.png'; i.decode && i.decode().catch(() => {}); warmUp['i' + n] = i; } };
-  const open = async () => { el.classList.remove('tx'); await wait(130); el.classList.remove('on'); await wait(430); el.classList.remove('sh'); };
+  const open = async () => { el.classList.remove('tx'); await wait(110); el.classList.remove('on'); await wait(640); if (!el.classList.contains('on')) el.classList.remove('sh'); };
   window.saDoor = async fn => { await shut(); try { fn && fn(); } finally { await wait(60); await open(); } };
   const cvs = k => `<canvas width="192" height="192" data-k="${k}"></canvas>`, box1 = (k, s) => `<div class="tpC ${s ? 'sm' : ''}">${cvs(k)}</div>`;
   const paint = () => el.querySelectorAll('canvas').forEach(c => { const g = c.getContext('2d'), k = c.dataset.k, d = (q, r) => { const im = SPRITE[q]; if (!im) return; g.save(); g.translate(96, 96); g.rotate(r || 0); g.drawImage(im, -96, -96, 192, 192); g.restore(); }; g.clearRect(0, 0, 192, 192); if (k === 'X') { d('rh'); d('rv'); } else d(k); });
