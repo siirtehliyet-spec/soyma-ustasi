@@ -21,7 +21,7 @@ jobs:
       - name: Inceleme bilgisi (yoksa olustur)
         run: |
           pip3 install --break-system-packages -q pyjwt cryptography requests || pip3 install -q pyjwt cryptography requests
-          export REVIEW_NOTES='Sultan Match is a free, offline Turkish match-3 puzzle game (Ottoman palace theme) for a general casual audience. No account, login or sign-in; no user-generated content; no in-app purchases. HOW TO TEST: Open the app, tap the green Bölüm 1 (Level 1) button. Swap two neighbouring pieces to line up 3 or more of the same kind; reach the goals shown at the top before moves run out. Levels 1-2 contain a guided tutorial. Settings (gear icon, top right of home screen) include sound, a Nasıl Oynanır (How to play) guide and a progress reset. EXTERNAL SERVICES: Google AdMob only (ads). The App Tracking Transparency prompt is shown before ads are requested; if declined, non-personalized ads are served. Ads: optional rewarded videos (double coins after a win, +5 moves after running out, a free booster) and an occasional interstitial between levels after level 10 (never during a level). All game content (art, levels) is original; music is licensed from Envato Elements and sound effects and voice lines were generated with ElevenLabs. The game works the same in all regions; it is in Turkish. A screen recording from a physical iPhone is attached.'
+          export REVIEW_NOTES="$(cat sultan/store/review_notes.txt)"
           python3 tools/asc_review_init.py 6849690893 6848011746 6844022881 6841924238 6841688045 6842365246 6841643037 6839672646
       - name: Ekran goruntuleri ve metinleri yukle (fastlane deliver)
         env:

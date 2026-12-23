@@ -1,1 +1,1 @@
-lokum,nazar,eşleştirme,match 3,bulmaca,saray,osmanlı,sultan,taş patlatma,şeker,oyun,çevrimdışı
+lokum,eşleştirme,match 3,bulmaca,osmanlı,taş patlatma,şeker,lonca,kupa,zeka,baklava

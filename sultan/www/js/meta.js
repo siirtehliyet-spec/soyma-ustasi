@@ -119,7 +119,7 @@
       const left = c.ends - Date.now(), d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5);
       modal(`<h2>Padişah Kupası</h2><p style="font-size:13px">Her bölüm galibiyeti puan getirir. Hafta bitimine: <b>${d}g ${h}sa</b></p>
        <div class="cupP">🥇 1.: 1500 <img class="ic" src="img/i_coin.png"> · 🥈 2-3.: 800 · 🥉 4-10.: 400 · 11-50.: 150</div>
-       <div class="cupL">${c.top.length ? c.top.map((u, i) => `<div class="cr ${u.id === me.id ? 'me' : ''}"><b>${i + 1}</b><span>${esc(u.name)}</span><em>${u.score}</em></div>`).join('') : '<p>Bu hafta henüz kimse yok. İlk sen ol!</p>'}</div>
+       <div class="cupL">${c.top.length ? c.top.map((u, i) => `<div class="cr ${u.id === me.id ? 'me' : ''}"><b>${i + 1}</b><span>${nmTag('user', u.id, u.name, u.id === me.id)}</span><em>${u.score}</em></div>`).join('') : '<p>Bu hafta henüz kimse yok. İlk sen ol!</p>'}</div>
        ${c.me ? `<p>Senin sıran: <b>${c.me.rank}.</b> · ${c.me.score} puan</p>` : '<p>Bir bölüm kazan, sıralamaya gir!</p>'}
        <button onclick="MET.profile()">Profilim</button> <button class="gray" onclick="closeModal()">Kapat</button>`);
     } catch (e) { modal('<h2>Padişah Kupası</h2><p>Sunucuya ulaşılamadı, biraz sonra tekrar dene.</p><button class="gray" onclick="closeModal()">Tamam</button>'); }
@@ -135,6 +135,16 @@
       SND.win();
     } catch (e) {}
   }
+  // Uygunsuz isim: bildir + bu telefonda gizle
+  const hid = () => (SV.hid = SV.hid || []);
+  window.nmTag = (kind, id, name, me) => { const k = kind + ':' + String(id).slice(0, 8), h = hid().includes(k); return (h ? (kind === 'team' ? 'Gizli lonca' : 'Gizli oyuncu') : esc(name)) + (me || h ? '' : `<i class="rp" role="button" aria-label="Bildir" data-k="${kind}" data-i="${esc(String(id))}" data-n="${esc(name)}">⚑</i>`); };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.rp'); if (!t) return; e.stopPropagation(); e.preventDefault();
+    const o = document.createElement('div'); o.id = 'rpSheet'; o.innerHTML = '<div><h3>Uygunsuz isim mi?</h3><p class="rpN"></p><p>Yönetime bildirilir ve bu telefonda gizlenir.</p><button class="y">Bildir ve gizle</button><button class="n">Vazgeç</button></div>'; o.querySelector('.rpN').textContent = '“' + t.dataset.n + '”';
+    o.onclick = ev => { if (ev.target === o || ev.target.className === 'n') o.remove(); };
+    o.querySelector('.y').onclick = () => { hid().push(t.dataset.k + ':' + t.dataset.i.slice(0, 8)); save(); api('POST', '/report', { kind: t.dataset.k, id: t.dataset.i }).then(() => toast('Bildirildi, teşekkürler')).catch(() => toast('Gizlendi')); const b = t.parentElement; if (b) b.textContent = t.dataset.k === 'team' ? 'Gizli lonca' : 'Gizli oyuncu'; o.remove(); };
+    document.body.appendChild(o);
+  }, true);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- profil ve hesap
@@ -170,7 +180,7 @@
       body = `${gifts.length ? `<div class="pgift"><img src="img/i_heart.png"><span><b>${esc(gifts[0].name || 'Bir arkadaşın')}</b>${gifts.length > 1 ? ' ve ' + (gifts.length - 1) + ' kişi' : ''} sana can gönderdi!</span><button onclick="MET.claimGifts()">Al</button></div>` : ''}
         <div class="pcode"><span>Arkadaş kodun</span><b>${code || '—'}</b><button onclick="MET.invite('${code}')">Davet et</button></div>
         <div class="prof pname"><input id="pFr" maxlength="8" placeholder="Arkadaş kodu yaz"><button onclick="MET.addFriend()">Ekle</button></div>
-        ${fr.length ? `<h3 class="psub">Bu haftanın sıralaması</h3><div class="pfr">${fr.map((f, i) => `<div class="fr"><em>${i + 1}</em><img src="img/av${(f.avatar | 0) % 6}.png"><span><b>${esc(f.name || 'Oyuncu')}</b><small>Bölüm ${f.lvl || 1} · ${f.week | 0} puan ${f.seen ? '· ' + ago(f.seen) : ''}</small></span>${f.sent ? '<button class="sent" disabled>✓</button>' : `<button onclick="MET.gift('${f.id}',this)"><img src="img/i_heart.png"></button>`}</div>`).join('')}</div>`
+        ${fr.length ? `<h3 class="psub">Bu haftanın sıralaması</h3><div class="pfr">${fr.map((f, i) => `<div class="fr"><em>${i + 1}</em><img src="img/av${(f.avatar | 0) % 6}.png"><span><b>${nmTag('user', f.id, f.name || 'Oyuncu')}</b><small>Bölüm ${f.lvl || 1} · ${f.week | 0} puan ${f.seen ? '· ' + ago(f.seen) : ''}</small></span>${f.sent ? '<button class="sent" disabled>✓</button>' : `<button onclick="MET.gift('${f.id}',this)"><img src="img/i_heart.png"></button>`}</div>`).join('')}</div>`
           : '<p class="pempty">Henüz arkadaşın yok. Kodunu paylaş, birlikte oynayın; her gün birbirinize can gönderin!</p>'}`;
     } else {
       body = `<p class="pacc">${u.apple ? 'Apple hesabına bağlı. İlerlemen bulutta güvende.' : u.google ? 'Google hesabına bağlı.' : 'Misafir oynuyorsun. Telefon değişirse ilerlemen kaybolmasın diye hesabına bağla.'}</p>

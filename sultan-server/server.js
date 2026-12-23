@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS thelp(rid INTEGER,uid TEXT,PRIMARY KEY(rid,uid));
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,theme TEXT,start INTEGER,end INTEGER,goals TEXT,rewards TEXT,per INTEGER DEFAULT 1,created INTEGER);
 CREATE TABLE IF NOT EXISTS evp(eid TEXT,uid TEXT REFERENCES users(id) ON DELETE CASCADE,p INTEGER DEFAULT 0,t INTEGER,PRIMARY KEY(eid,uid));
 CREATE TABLE IF NOT EXISTS news(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,body TEXT,coins INTEGER DEFAULT 0,lives INTEGER DEFAULT 0,boosters INTEGER DEFAULT 0,packs INTEGER DEFAULT 0,start INTEGER,end INTEGER,created INTEGER);
-CREATE TABLE IF NOT EXISTS newsc(nid INTEGER,uid TEXT,PRIMARY KEY(nid,uid));`);
+CREATE TABLE IF NOT EXISTS newsc(nid INTEGER,uid TEXT,PRIMARY KEY(nid,uid));
+CREATE TABLE IF NOT EXISTS rep(kind TEXT,target TEXT,name TEXT,uid TEXT REFERENCES users(id) ON DELETE CASCADE,t INTEGER,PRIMARY KEY(kind,target,uid));`);
 
 // ---------- yardımcılar
 const now = () => Date.now();
@@ -201,7 +202,7 @@ function teamInfo(t, uid) {
   const wk = week();
   const mem = db.prepare(`SELECT u.id,u.name,u.avatar,u.seen,COALESCE(s.lvl,0) lvl,COALESCE(c.score,0) score FROM tmem m JOIN users u ON u.id=m.uid LEFT JOIN saves s ON s.uid=u.id LEFT JOIN cup c ON c.uid=u.id AND c.week=? WHERE m.tid=? ORDER BY score DESC,lvl DESC`).all(wk, t.id);
   const reqs = db.prepare(`SELECT r.id,r.uid,r.t,r.got,u.name,u.avatar,EXISTS(SELECT 1 FROM thelp h WHERE h.rid=r.id AND h.uid=?) helped FROM treq r JOIN users u ON u.id=r.uid WHERE r.tid=? AND r.t>? AND r.got<5 ORDER BY r.id DESC LIMIT 20`).all(uid, t.id, now() - 864e5);
-  return { id: t.id, name: t.name, badge: t.badge, owner: t.owner === uid, members: mem.map(m => ({ id: m.id === uid ? 'me' : m.id.slice(0, 8), name: m.name, avatar: m.avatar, lvl: m.lvl, score: m.score, on: now() - m.seen < 36e5 })), total: mem.reduce((a, m) => a + m.score, 0), reqs: reqs.map(r => ({ id: r.id, mine: r.uid === uid, name: r.name, avatar: r.avatar, got: r.got, helped: !!r.helped })) };
+  return { id: t.id, name: t.name, badge: t.badge, owner: t.owner === uid, members: mem.map(m => ({ id: m.id === uid ? 'me' : m.id.slice(0, 8), name: m.name, avatar: m.avatar, lvl: m.lvl, score: m.score, on: now() - m.seen < 36e5 })), total: mem.reduce((a, m) => a + m.score, 0), reqs: reqs.map(r => ({ id: r.id, mine: r.uid === uid, u: r.uid.slice(0, 8), name: r.name, avatar: r.avatar, got: r.got, helped: !!r.helped })) };
 }
 route('GET', '/v1/teams', (q) => {
   const term = String(q.get('q') || '').trim().slice(0, 16), wk = week();
@@ -277,7 +278,7 @@ route('POST', '/v1/evp', (q, b, uid) => {
   db.prepare('INSERT INTO evp(eid,uid,p,t) VALUES(?,?,?,?) ON CONFLICT(eid,uid) DO UPDATE SET p=MAX(p,excluded.p),t=excluded.t').run(id, uid, p, now());
   return { ok: true };
 });
-route('GET', '/v1/evtop', (q, b, uid) => db.prepare('SELECT u.name,u.avatar,e.p,(e.uid=?) me FROM evp e JOIN users u ON u.id=e.uid WHERE e.eid=? ORDER BY e.p DESC LIMIT 20').all(uid, String(q.get('id') || '')));
+route('GET', '/v1/evtop', (q, b, uid) => db.prepare('SELECT substr(u.id,1,8) i,u.name,u.avatar,e.p,(e.uid=?) me FROM evp e JOIN users u ON u.id=e.uid WHERE e.eid=? ORDER BY e.p DESC LIMIT 20').all(uid, String(q.get('id') || '')));
 // ---------- Duyurular ve herkese hediye
 route('GET', '/v1/news', (q, b, uid) => db.prepare('SELECT id,title,body,coins,lives,boosters,packs FROM news WHERE start<=? AND end>? AND id NOT IN (SELECT nid FROM newsc WHERE uid=?) ORDER BY id LIMIT 3').all(now(), now(), uid));
 route('POST', '/v1/news/claim', (q, b, uid) => {
@@ -383,7 +384,22 @@ admRoute('POST', '/admin/api/news/del', (q, b) => { db.prepare('DELETE FROM news
 admRoute('GET', '/admin/api/teams', () => db.prepare(`SELECT t.name,t.created,COUNT(m.uid) n,COALESCE(SUM(c.score),0) score FROM teams t LEFT JOIN tmem m ON m.tid=t.id LEFT JOIN cup c ON c.uid=m.uid AND c.week=? GROUP BY t.id ORDER BY score DESC,n DESC LIMIT 50`).all(week()));
 admRoute('POST', '/admin/api/fest', (q, b) => { db.prepare("INSERT INTO kv(k,v) VALUES('fest',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(b.on ? 'on' : 'auto'); return festival(); });
 
-route('DELETE', '/v1/account', (q, b, uid) => { db.prepare('DELETE FROM users WHERE id=?').run(uid); return { ok: true, deleted: true }; });
+// ---------- Uygunsuz isim bildirimi (oyuncu ve lonca adları)
+route('POST', '/v1/report', (q, b, uid) => {
+  const team = b.kind === 'team', id = String(b.id || '');
+  const x = team ? db.prepare('SELECT id,name FROM teams WHERE id=?').get(+id | 0) : /^[0-9a-zA-Z-]{8,40}$/.test(id) ? db.prepare('SELECT id,name FROM users WHERE substr(id,1,?)=?').get(id.length, id) : null;
+  if (!x) throw Object.assign(new Error('Bulunamadı'), { code: 404 });
+  db.prepare('INSERT OR IGNORE INTO rep(kind,target,name,uid,t) VALUES(?,?,?,?,?)').run(team ? 'team' : 'user', String(x.id), x.name, uid, now());
+  return { ok: true };
+});
+admRoute('GET', '/admin/api/reports', () => db.prepare(`SELECT r.kind,r.target,COUNT(*) n,MAX(r.t) t,CASE r.kind WHEN 'team' THEN (SELECT name FROM teams WHERE id=CAST(r.target AS INTEGER)) ELSE (SELECT name FROM users WHERE id=r.target) END name FROM rep r GROUP BY r.kind,r.target ORDER BY n DESC,t DESC LIMIT 100`).all().filter(r => r.name));
+admRoute('POST', '/admin/api/reports', (q, b) => {
+  const id = String(b.target || ''), k = b.kind === 'team' ? 'team' : 'user', nn = crypto.randomInt(1000, 1e6);
+  if (b.reset) { if (k === 'team') db.prepare('UPDATE teams SET name=? WHERE id=?').run('Lonca' + nn, +id | 0); else db.prepare('UPDATE users SET name=? WHERE id=?').run('Oyuncu' + nn, id); }
+  db.prepare('DELETE FROM rep WHERE kind=? AND target=?').run(k, id); return { ok: true };
+});
+
+route('DELETE', '/v1/account', (q, b, uid) => { db.prepare('DELETE FROM users WHERE id=?').run(uid); for (const t of ['act', 'newsc', 'thelp']) db.prepare(`DELETE FROM ${t} WHERE uid=?`).run(uid); db.prepare("DELETE FROM rep WHERE kind='user' AND target=?").run(uid); return { ok: true, deleted: true }; });
 
 // ---------- http
 // ---------- Pilatesim test sunucusu (/p altında, test modu: giriş kodu ekranda görünür)

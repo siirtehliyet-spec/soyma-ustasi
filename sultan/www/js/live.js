@@ -86,7 +86,7 @@
       <div class="fsBar"><i style="width:${Math.min(100, f.p / mx * 100)}%"></i>${G.map(g => `<s style="left:${g / mx * 100}%"></s>`).join('')}<span>${f.p} 🍬</span></div>
       <div class="fsR">${G.map((g, i) => `<div class="${f.c[i] ? 'ok' : f.p >= g ? 'rdy' : ''}"><b>${g} 🍬</b><span>${rewTxt(e.rewards[i] || {})}</span>${f.c[i] ? '<em>✓</em>' : f.p >= g ? `<button onclick="LIVE.festClaim(${i})">${T('Al')}</button>` : ''}</div>`).join('')}</div>
       <p class="albP">${T('Bölüm kazan')}: +${e.per || 1} 🍬 · ${T('3 yıldız')}: +1 🍬</p><div id="evTop"></div><button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
-    api('GET', '/evtop?id=' + encodeURIComponent(e.id)).then(rows => { const el = $('evTop'); if (el && rows && rows.length) el.innerHTML = `<h3>${T('Sıralama')}</h3><div class="tList">${rows.slice(0, 5).map((r, i) => `<div class="tRow ${r.me ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${(r.avatar | 0) % 6}.png" alt=""><div><b>${esc(r.name)}</b></div><b>${r.p | 0} 🍬</b></div>`).join('')}</div>`; }).catch(() => {});
+    api('GET', '/evtop?id=' + encodeURIComponent(e.id)).then(rows => { const el = $('evTop'); if (el && rows && rows.length) el.innerHTML = `<h3>${T('Sıralama')}</h3><div class="tList">${rows.slice(0, 5).map((r, i) => `<div class="tRow ${r.me ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${(r.avatar | 0) % 6}.png" alt=""><div><b>${r.i ? nmTag('user', r.i, r.name, r.me) : esc(r.name)}</b></div><b>${r.p | 0} 🍬</b></div>`).join('')}</div>`; }).catch(() => {});
   }
   function festClaim(i) {
     const e = ev(), f = fest(); if (f.c[i] || f.p < e.goals[i]) return; f.c[i] = 1; const r = e.rewards[i] || {};
@@ -134,16 +134,16 @@
     let rows = []; try { rows = await api('GET', '/teams?q=' + encodeURIComponent(q || '')); } catch (e) {}
     modal(`<img class="mTtl" src="img/ttl_lonca.png" alt="${T('Lonca')}"><p>${T('Bir loncaya katıl, arkadaşlarınla birbirinize can gönderin ve haftalık kupada birlikte yarışın!')}</p>
       <div class="tSearch"><input id="tQ" placeholder="${T('Lonca ara')}" value="${esc(q || '')}"><button onclick="LIVE.teamList(document.getElementById('tQ').value)">🔍</button></div>
-      <div class="tList">${rows.map(r => `<div class="tRow">${tImg(r.badge)}<div><b>${esc(r.name)}</b><span>${r.n}/30 ${T('üye')} · ${r.score} 🏆</span></div><button onclick="LIVE.teamJoin(${r.id | 0})" ${r.n >= 30 ? 'disabled' : ''}>${T('Katıl')}</button></div>`).join('') || `<p class="albP">${T('Henüz lonca yok. İlkini sen kur!')}</p>`}</div>
+      <div class="tList">${rows.map(r => `<div class="tRow">${tImg(r.badge)}<div><b>${nmTag('team', r.id, r.name)}</b><span>${r.n}/30 ${T('üye')} · ${r.score} 🏆</span></div><button onclick="LIVE.teamJoin(${r.id | 0})" ${r.n >= 30 ? 'disabled' : ''}>${T('Katıl')}</button></div>`).join('') || `<p class="albP">${T('Henüz lonca yok. İlkini sen kur!')}</p>`}</div>
       <div class="tNew"><input id="tName" maxlength="16" placeholder="${T('Yeni lonca adı')}"><div class="tBs">${BADGES.map((_, i) => `<label><input type="radio" name="tb" value="${i}" ${i ? '' : 'checked'}>${tImg(i)}</label>`).join('')}</div><button class="primary" onclick="LIVE.teamCreate()">${T('Lonca kur')}</button></div>
       <button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
   }
   function teamView() {
     const t = TEAM, mine = t.reqs.find(r => r.mine);
-    modal(`<div class="tHead">${tImg(t.badge)}<div><h2>${esc(t.name)}</h2><span>${t.members.length}/30 ${T('üye')} · ${T('Bu hafta')} ${t.total} 🏆</span></div></div>
+    modal(`<div class="tHead">${tImg(t.badge)}<div><h2>${nmTag('team', t.id, t.name)}</h2><span>${t.members.length}/30 ${T('üye')} · ${T('Bu hafta')} ${t.total} 🏆</span></div></div>
       <div class="tAsk">${mine ? `<span>❤️ ${T('Can isteğin')}: ${mine.got}/5</span>` : `<button class="primary" onclick="LIVE.teamAsk()"><img src="img/i_ask.png" style="width:30px;vertical-align:middle"> ${T('Can iste')}</button>`}</div>
-      ${t.reqs.filter(r => !r.mine).length ? `<h3>${T('Can isteyenler')}</h3><div class="tList">${t.reqs.filter(r => !r.mine).map(r => `<div class="tRow"><img class="av" src="img/av${r.avatar % 6}.png" alt=""><div><b>${esc(r.name)}</b><span>${r.got}/5 ❤️</span></div>${r.helped ? '<em>✓</em>' : `<button onclick="LIVE.teamHelp(${r.id | 0})">${T('Gönder')} +5🪙</button>`}</div>`).join('')}</div>` : ''}
-      <h3>${T('Üyeler')}</h3><div class="tList">${t.members.map((m, i) => `<div class="tRow ${m.id === 'me' ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${m.avatar % 6}.png" alt=""><div><b>${m.on ? '<i class="dot"></i>' : ''}${esc(m.name)}</b><span>${T('Bölüm')} ${m.lvl} · ${m.score} 🏆</span></div></div>`).join('')}</div>
+      ${t.reqs.filter(r => !r.mine).length ? `<h3>${T('Can isteyenler')}</h3><div class="tList">${t.reqs.filter(r => !r.mine).map(r => `<div class="tRow"><img class="av" src="img/av${r.avatar % 6}.png" alt=""><div><b>${r.u ? nmTag('user', r.u, r.name) : esc(r.name)}</b><span>${r.got}/5 ❤️</span></div>${r.helped ? '<em>✓</em>' : `<button onclick="LIVE.teamHelp(${r.id | 0})">${T('Gönder')} +5🪙</button>`}</div>`).join('')}</div>` : ''}
+      <h3>${T('Üyeler')}</h3><div class="tList">${t.members.map((m, i) => `<div class="tRow ${m.id === 'me' ? 'me' : ''}"><span class="rk">${i + 1}</span><img class="av" src="img/av${m.avatar % 6}.png" alt=""><div><b>${m.on ? '<i class="dot"></i>' : ''}${nmTag('user', m.id, m.name, m.id === 'me')}</b><span>${T('Bölüm')} ${m.lvl} · ${m.score} 🏆</span></div></div>`).join('')}</div>
       <button class="ghost" onclick="LIVE.teamLeave()">${T('Loncadan ayrıl')}</button><button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
   }
   const err = e => { try { toast(e.message || T('Olmadı')); } catch (x) {} };
