@@ -35,6 +35,12 @@
 #boosters .lkI i{font:800 11px/1 Barlow,sans-serif;color:#fff;margin-top:1px;white-space:nowrap}
 #boosters button.bx{background:radial-gradient(circle at 50% 28%,#7a4bd0,#3a1470 72%)!important}
 #boosters .gear{width:38px;height:38px}
+html body #modal #mbox{border:0!important;border-image:none!important;border-radius:28px!important;background:linear-gradient(#fffdf4,#fbeccb)!important;box-shadow:inset 0 0 0 4px #f0b93a,inset 0 8px 14px rgba(150,90,10,.16),0 0 0 7px #5b2a9c,0 0 0 11px #f0b93a,0 0 0 13px #7a4a08,0 22px 30px 8px rgba(10,0,40,.45)!important;padding:30px 24px 22px!important;margin-top:26px!important}
+body #modal #mbox:not(.sul)::before{top:-46px!important}
+body #mbox button.primary,body #mbox button.alt,body #mbox button.gray,body #mbox button.setI,body #mbox button:not([class]){border:0!important;border-image:none!important;border-radius:18px!important;background:linear-gradient(#9be85a,#46b82e 52%,#2f9a20)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(10,70,0,.32),0 0 0 3px #1f6a14,0 6px 0 2px rgba(20,60,10,.55)!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,50,0,.55)!important;padding:12px 28px 14px!important;margin:10px auto 13px!important;filter:none!important}
+body #mbox button.primary{background:linear-gradient(#ffc24a,#f98a16 52%,#e06c08)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -5px 0 rgba(120,40,0,.32),0 0 0 3px #9a4604,0 6px 0 2px rgba(90,40,0,.5)!important;text-shadow:0 2px 0 rgba(110,40,0,.6)!important}
+body #mbox button.alt:not(.primary){background:linear-gradient(#ff7a6a,#e0332e 52%,#b81f20)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(90,0,0,.32),0 0 0 3px #7c1113,0 6px 0 2px rgba(80,0,0,.5)!important;text-shadow:0 2px 0 rgba(90,0,0,.6)!important}
+body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(30,0,70,.28),0 0 0 3px #46307c,0 6px 0 2px rgba(40,20,80,.5)!important;text-shadow:0 2px 0 rgba(40,10,80,.6)!important}
 .qh{position:relative;width:132px;height:118px;margin:4px auto 8px}
 .qh img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(90,0,20,.35))}
 .qh img:first-child{clip-path:polygon(0 0,50% 0,58% 25%,42% 45%,58% 66%,48% 100%,0 100%);transform:translateX(-7px) rotate(-6deg);animation:qhl 1.6s ease-in-out infinite alternate}
