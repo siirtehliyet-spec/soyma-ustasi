@@ -41,49 +41,26 @@
   // ---------- canlı arka plan (bölüm ekranı): yıldız, ışık hüzmesi, uçuşan parıltı, kayan yıldız
   const cv = document.createElement('canvas'); cv.id = 'bgFx'; document.body.appendChild(cv);
   const g = cv.getContext('2d'); let W = 0, H = 0, D = 1;
-  function fit() { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; g.setTransform(D, 0, 0, D, 0, 0); }
+  function fit() { W = innerWidth; H = innerHeight; cv.width = W; cv.height = H; }
   fit(); addEventListener('resize', fit);
   const R = (a, b) => a + Math.random() * (b - a);
-  const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * .55, s: R(.6, 2), p: R(0, 9), v: R(.6, 2) }));
-  const motes = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), s: R(1, 3.2), vx: R(-.01, .01), vy: R(-.03, -.008), p: R(0, 9), h: Math.random() < .5 ? '255,215,120' : '255,170,230' }));
-  let shoot = null, lastT = 0;
+  // hafif surum: hazir parilti resmi, tek cozunurluk, saniyede 30 kare; pencere acikken durur
+  const dot = c => { const k = document.createElement('canvas'); k.width = k.height = 32; const q = k.getContext('2d'), r = q.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, `rgba(${c},.85)`); r.addColorStop(1, `rgba(${c},0)`); q.fillStyle = r; q.fillRect(0, 0, 32, 32); return k; };
+  const DOT = [dot('255,215,120'), dot('255,170,230'), dot('255,250,230')];
+  const motes = Array.from({ length: 22 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: R(3, 9), vx: R(-.01, .01), vy: R(-.03, -.008), p: R(0, 9), d: DOT[i % 3] }));
+  let lastT = 0, shown = null;
   function loop(now) {
     requestAnimationFrame(loop);
-    const on = document.getElementById('game') && document.getElementById('game').classList.contains('on');
-    cv.style.opacity = on ? 1 : 0; if (!on) { lastT = now; return; }
-    const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now; const t = now / 1000;
+    const on = $g.classList.contains('on') && !$m.classList.contains('on');
+    if (on !== shown) { shown = on; if (!$g.classList.contains('on')) g.clearRect(0, 0, W, H); }
+    if (!on || document.hidden || now - lastT < 32) return;
+    const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; const t = now / 1000;
     g.clearRect(0, 0, W, H);
-    // ışık hüzmeleri
-    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(W * .5, -H * .08);
-    for (let i = 0; i < 5; i++) {
-      const a = -0.55 + i * .27 + Math.sin(t * .15 + i) * .05, al = .05 + .035 * Math.sin(t * .6 + i * 1.7);
-      g.save(); g.rotate(a); const gr = g.createLinearGradient(0, 0, 0, H * 1.1);
-      gr.addColorStop(0, `rgba(255,225,150,${al})`); gr.addColorStop(1, 'rgba(255,225,150,0)');
-      g.fillStyle = gr; g.beginPath(); g.moveTo(-14, 0); g.lineTo(14, 0); g.lineTo(90, H * 1.1); g.lineTo(-90, H * 1.1); g.fill(); g.restore();
-    }
-    g.restore();
-    // yıldızlar
-    g.globalCompositeOperation = 'lighter';
-    stars.forEach(s => { const b = .25 + .75 * Math.abs(Math.sin(t * s.v + s.p)); g.fillStyle = `rgba(255,250,230,${b * .9})`; g.beginPath(); g.arc(s.x * W, s.y * H, s.s * b, 0, 7); g.fill(); if (b > .93 && s.s > 1.4) { g.fillRect(s.x * W - s.s * 4, s.y * H - .5, s.s * 8, 1); g.fillRect(s.x * W - .5, s.y * H - s.s * 4, 1, s.s * 8); } });
-    // uçuşan parıltılar
-    motes.forEach(m => {
-      m.x += m.vx * dt + Math.sin(t + m.p) * .0004; m.y += m.vy * dt; if (m.y < -.05) { m.y = 1.05; m.x = Math.random(); }
-      const b = .4 + .6 * Math.abs(Math.sin(t * 1.3 + m.p)), r = m.s * 3;
-      const gr = g.createRadialGradient(m.x * W, m.y * H, 0, m.x * W, m.y * H, r);
-      gr.addColorStop(0, `rgba(${m.h},${.75 * b})`); gr.addColorStop(1, `rgba(${m.h},0)`);
-      g.fillStyle = gr; g.beginPath(); g.arc(m.x * W, m.y * H, r, 0, 7); g.fill();
-    });
-    // kayan yıldız
-    if (!shoot && Math.random() < dt * .12) shoot = { x: R(.1, .7) * W, y: R(.02, .25) * H, l: 1 };
-    if (shoot) {
-      shoot.l -= dt * 1.4; shoot.x += 520 * dt; shoot.y += 200 * dt;
-      const gr = g.createLinearGradient(shoot.x, shoot.y, shoot.x - 120, shoot.y - 46);
-      gr.addColorStop(0, `rgba(255,255,255,${Math.max(0, shoot.l)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      g.strokeStyle = gr; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(shoot.x, shoot.y); g.lineTo(shoot.x - 120, shoot.y - 46); g.stroke();
-      if (shoot.l <= 0) shoot = null;
-    }
-    g.globalCompositeOperation = 'source-over';
+    for (const m of motes) { m.x += m.vx * dt + Math.sin(t + m.p) * .0008; m.y += m.vy * dt; if (m.y < -.05) { m.y = 1.05; m.x = Math.random(); }
+      g.globalAlpha = .35 + .6 * Math.abs(Math.sin(t * 1.3 + m.p)); g.drawImage(m.d, m.x * W - m.s, m.y * H - m.s, m.s * 2, m.s * 2); }
+    g.globalAlpha = 1;
   }
+  const $g = document.getElementById('game'), $m = document.getElementById('modal');
   requestAnimationFrame(loop);
 
   // ---------- pencere açılınca altın parıltı halkası
@@ -107,12 +84,14 @@ function cellPath(g, x, y, w, h, tl, tr, br, bl) {
 }
 let BGC = null, BGG = null;
 function boardBG(now) {
+  if (BGC && BGC._l === lvl && BGC._cs === CS && now - BGC._t < 500) return;
   const wrap = document.getElementById('boardWrap'), bd = document.getElementById('board'); if (!wrap || !bd) return;
   if (!BGC) { BGC = document.createElement('canvas'); BGC.id = 'boardBg'; wrap.insertBefore(BGC, wrap.firstChild); BGG = BGC.getContext('2d'); }
   const M = Math.round(CS * .35), D = Math.min(2, devicePixelRatio || 1), W = COLS * CS + 2 * M, H = ROWS * CS + 2 * M;
   if (BGC.width !== Math.round(W * D) || BGC.height !== Math.round(H * D)) { BGC.width = Math.round(W * D); BGC.height = Math.round(H * D); BGC.style.width = W + 'px'; BGC.style.height = H + 'px'; }
   BGC.style.left = (bd.offsetLeft + (bd.clientLeft || 0) - M) + 'px'; BGC.style.top = (bd.offsetTop + (bd.clientTop || 0) - M) + 'px';
-  const key = CS + '|' + box.map(r => r.map(v => v === HOLE ? 1 : 0).join('')).join('') + '|' + ((typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1);
+  const key = (document.body.classList.contains('hardLv') ? 'h' : '') + CS + '|' + box.map(r => r.map(v => v === HOLE ? 1 : 0).join('')).join('') + '|' + ((typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1);
+  BGC._l = lvl; BGC._cs = CS; BGC._t = now;
   if (BGC._k === key) return; BGC._k = key;
   const n = (typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1, T = BOARD_TINT[Math.floor((n - 1) / 5) % BOARD_TINT.length];
   const g = BGG; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.translate(M, M);
@@ -129,7 +108,7 @@ function boardBG(now) {
     }
   };
   const P = CS * .1;
-  g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 16; g.shadowOffsetY = 7;
+  const hd = document.body.classList.contains('hardLv'); g.save(); g.shadowColor = hd ? 'rgba(255,50,30,.95)' : 'rgba(0,0,0,.5)'; g.shadowBlur = 16; g.shadowOffsetY = 7;
   shape(P + 6); g.fillStyle = 'rgba(25,12,60,.6)'; g.fill(); g.restore();
   shape(P + 4); g.fillStyle = 'rgba(236,232,255,.95)'; g.fill();
   shape(P); g.fillStyle = `rgba(${T[0]},${T[1]},${T[2]},.88)`; g.fill();

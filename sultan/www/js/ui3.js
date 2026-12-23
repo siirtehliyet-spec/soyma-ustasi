@@ -4,6 +4,11 @@
   const $ = id => document.getElementById(id), T = (t, e) => window.LANG === 'en' ? e : t;
   const css = document.createElement('style'); css.textContent = `
 #curtain{display:none!important}
+.bgImg2.areaBg,body.tod-night .bgImg2.areaBg,body.tod-dusk .bgImg2.areaBg{filter:none!important;animation:none!important}
+body.tod-night .bgImg2.areaBg::after{content:"";position:absolute;inset:0;background:rgba(12,14,70,.42)}
+body:has(#game.on) #bgL::after{display:none!important}
+body.hardLv #boardWrap{filter:none!important}
+#modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(14,4,34,.72)!important}
 #game{padding-top:calc(max(env(safe-area-inset-top),6px) + 9px)!important}#hud{position:relative;align-items:stretch!important;gap:9px!important;margin-bottom:16px!important;z-index:3}
 #hud::before,#boosters::before{content:"";position:absolute;left:-60vw;right:-60vw;z-index:-1;background:linear-gradient(#3a1470,#5b2a9c)}
 #hud::before{top:-240px;bottom:-9px;border-bottom:4px solid #f0b93a;box-shadow:0 2px 0 #8a5a10,0 8px 18px rgba(10,0,40,.45)}
@@ -120,6 +125,11 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
   const el = document.createElement('div'); el.id = 'tipS'; el.innerHTML = '<div class="dr dL"></div><div class="dr dR"></div><div class="tc"></div>'; document.body.appendChild(el); const tc = el.lastChild;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const shut = async () => { el.classList.add('sh'); void el.offsetWidth; el.classList.add('on'); SND.swap && SND.swap(); await wait(430); };
+  // ilk kullanimda takilmasin: yuz ifadeleri ve efekt resimleri kapi kapaliyken cozulur
+  let warm = 0; const warmUp = async () => { if (warm) return; warm = 1; const c = document.createElement('canvas'); c.width = c.height = 148; const q = c.getContext('2d');
+    const L = [...Object.values(typeof SIMG !== 'undefined' ? SIMG : {}), ...Object.values(typeof FXI !== 'undefined' ? FXI : {}), ...Object.values(typeof SANI !== 'undefined' ? SANI : {})].filter(x => x instanceof HTMLImageElement && x.naturalWidth > 200);
+    for (const im of L) { try { await im.decode(); q.drawImage(im, 0, 0, 148, 148); } catch (e) {} } q.getImageData(0, 0, 1, 1);
+    for (const n of ['kombo', 'muhtesem', 'masallah', 'sahane', 'karistir']) { const i = new Image(); i.src = 'img/ttl_' + n + '.png'; i.decode && i.decode().catch(() => {}); warmUp['i' + n] = i; } };
   const open = async () => { el.classList.remove('tx'); await wait(130); el.classList.remove('on'); await wait(430); el.classList.remove('sh'); };
   window.saDoor = async fn => { await shut(); try { fn && fn(); } finally { await wait(60); await open(); } };
   const cvs = k => `<canvas width="192" height="192" data-k="${k}"></canvas>`, box1 = (k, s) => `<div class="tpC ${s ? 'sm' : ''}">${cvs(k)}</div>`;
@@ -135,7 +145,7 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
 
   // bölüm başlarken: önce yönerge, sonra tahta (1. bölümde eğitim zaten var)
   const sl = startLevel; let going = 0;
-  const go = async n => { if (going) return; going = 1; try { if (n > 1 && !window.NOTIP) { const i = SV.tipI | 0; SV.tipI = i + 1; save(); await shut(); closeModal(); await showTip(i); } else { await shut(); closeModal(); } sl(n); lockUI(); await wait(90); open(); const k = Object.keys(LV).find(q => LV[q] === n); if (k && !(SV.seen = SV.seen || {})['bo_' + k]) { SV.seen['bo_' + k] = 1; if ((SV[k] || 0) < 2) SV[k] = 2; save(); boostUI(); if (k === 'shuffle') $('bShuffle').textContent = SV.shuffle; setTimeout(() => { if (!over) modal(`<h2>${T('Yeni araç açıldı!', 'New tool unlocked!')}</h2><img src="img/i_${k}.png" alt="" style="width:120px"><p class="qtx">${nm(k)}</p><p>${T(...HOWT[k])}</p><button onclick="closeModal()">${T('Harika!', 'Great!')}</button>`); }, 2500); } } finally { going = 0; } };
+  const go = async n => { if (going) return; going = 1; try { if (n > 1 && !window.NOTIP) { const i = SV.tipI | 0; SV.tipI = i + 1; save(); await shut(); closeModal(); await showTip(i); } else { await shut(); closeModal(); } await Promise.race([warmUp(), wait(1500)]); sl(n); lockUI(); await wait(90); open(); const k = Object.keys(LV).find(q => LV[q] === n); if (k && !(SV.seen = SV.seen || {})['bo_' + k]) { SV.seen['bo_' + k] = 1; if ((SV[k] || 0) < 2) SV[k] = 2; save(); boostUI(); if (k === 'shuffle') $('bShuffle').textContent = SV.shuffle; setTimeout(() => { if (!over) modal(`<h2>${T('Yeni araç açıldı!', 'New tool unlocked!')}</h2><img src="img/i_${k}.png" alt="" style="width:120px"><p class="qtx">${nm(k)}</p><p>${T(...HOWT[k])}</p><button onclick="closeModal()">${T('Harika!', 'Great!')}</button>`); }, 2500); } } finally { going = 0; } };
   window.startLevel = startLevel = go; if (window.SM) window.SM.startLevel = go;
   lockUI();
   // saraya donus de kapidan gecer; pencereler kuculerek kapanir

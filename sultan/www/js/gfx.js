@@ -72,7 +72,7 @@
     try {
       const id = AREA_IDS[Math.min(AREA_IDS.length - 1, (SV.pal && SV.pal.a) | 0)], k = 'area_' + id, L = $('bgL');
       if (!L || L.dataset.k === k) return; L.dataset.k = k;
-      const d = document.createElement('div'); d.className = 'bgImg2 areaBg'; d.style.backgroundImage = `url(img/area/${id}.webp)`;
+      const d = document.createElement('div'); d.className = 'bgImg2 areaBg'; d.style.backgroundImage = `url(img/area/${id}_g.webp)`;
       L.insertBefore(d, L.querySelector('.lg')); requestAnimationFrame(() => d.classList.add('on'));
       setTimeout(() => { [...L.querySelectorAll('.bgImg2')].forEach(x => { if (x !== d) x.remove(); }); const b = $('bgImg'); if (b) b.style.opacity = 0; }, 1300);
     } catch (e) { return _sb.apply(this, arguments); }
