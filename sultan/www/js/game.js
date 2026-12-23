@@ -384,7 +384,7 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);la
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];if(f.delay>0){f.delay-=dt;continue}f.t+=dt/f.dur;if(f.t>=1){fxs.splice(i,1);continue}const im=FXI[f.k];if(!im)continue;const e=1-Math.pow(1-f.t,3),sz=f.s0+(f.s1-f.s0)*e;f.rot+=f.vr*dt;
    cx.globalAlpha=f.a0*(f.t<.15?f.t/.15:1-(f.t-.15)/.85);if(f.add)cx.globalCompositeOperation='lighter';cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);const ar=im.naturalHeight/im.naturalWidth;cx.drawImage(im,-sz/2,-sz*ar/2,sz,sz*ar);cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
   if(NX&&!busy){const n=NX;NX=null;if(!over&&!tool&&!$('modal').classList.contains('on')&&now-n.t<900&&grid[n.r][n.c]&&grid[n.r2][n.c2]&&grid[n.r][n.c].id===n.a&&grid[n.r2][n.c2].id===n.b)trySwap(n.r,n.c,n.r2,n.c2)}
-  if(!busy&&!over&&now-lastAct>4500){if(!hintMv){hintMv=bestHint();hintT=now}}else if(busy||now-lastAct<4500)hintMv=null;
+  if(!busy&&!over&&now-lastAct>4500){if(!hintMv){hintMv=bestHint()||{};hintT=now}}else if(busy||now-lastAct<4500)hintMv=null;
   if(hintMv&&hintMv.area&&!busy)hintFrame(now);
   if(flash>0){cx.fillStyle='rgba(255,250,220,'+flash*.5+')';cx.fillRect(-20,-20,BW+40,BH+40);flash=Math.max(0,flash-dt*3)}
   cx.restore()}
