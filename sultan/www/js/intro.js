@@ -10,7 +10,16 @@
   ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/intro_sul_a.png" alt=""><img class="b" src="img/intro_sul_b.png" alt=""></div><div id="inCandy"></div><div id="inFlash"></div><div id="inSkip">Geç ›</div>';
   D.body.appendChild(ov);
     window.INTRO_ON = true;
-  const ISFX = (k, v) => { try { if (localStorage.getItem('sm_mute') === '1') return; const A = window.__iAC || (window.__iAC = new (window.AudioContext || window.webkitAudioContext)()); try { A.resume(); } catch (e) {} fetch('sfx/' + k + '.m4a?v=6').then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(buf => { const s = A.createBufferSource(), g = A.createGain(); g.gain.value = v || .7; s.buffer = buf; s.connect(g); g.connect(A.destination); s.start(); }).catch(() => {}); } catch (e) {} };
+  // Sesler baştan çözülür; hepsi animasyonla aynı saatten başlatılır (gecikme/kayma olmaz)
+  const MUTE = (() => { try { return localStorage.getItem('sm_mute') === '1'; } catch (e) { return false; } })();
+  const SB = {}, live = []; let A = null;
+  try { if (!MUTE) { A = window.__iAC = new (window.AudioContext || window.webkitAudioContext)(); A.resume().catch(() => {}); } } catch (e) {}
+  const sndReady = A ? Promise.all(['intro', 'unlock', 'curtain'].map(k => fetch('sfx/' + k + '.m4a?v=6').then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(b => { SB[k] = b; }).catch(() => {}))) : Promise.resolve();
+  const ISFX = (k, v, at) => { // at: introda çalması gereken an (ms); ses geç açılırsa kaldığı yerden girer
+    if (!A) return; if (!SB[k]) { if (at != null) sndReady.then(() => { if (SB[k] && !leaving) ISFX(k, v, at); }); return; }
+    const go = () => { try { const el = T0 ? performance.now() - T0 : 0, d = at == null ? 0 : (at - el) / 1000; if (d < -SB[k].duration || done) return; const n = A.createBufferSource(), q = A.createGain(); q.gain.value = v; n.buffer = SB[k]; n.connect(q); q.connect(A.destination); n.start(A.currentTime + Math.max(0, d), Math.max(0, -d)); live.push([n, q]); } catch (e) {} };
+    if (A.state === 'running') go(); else A.resume().then(go).catch(() => {});
+  };
   const img = src => { const i = new Image(); i.src = src; return i; };
   const SPR = img('img/intro_letters.png'), PLATE = img('img/intro_plate.png');
   requestAnimationFrame(() => requestAnimationFrame(() => { try { const S = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen; if (S) S.hide({ fadeOutDuration: 0 }); } catch (e) {} }));
@@ -36,7 +45,7 @@
         T.push({ tri, cx, cy, dx: Math.cos(an) * dist, dy: Math.sin(an) * dist - .25, rot: rnd(-3, 3), d: rnd(0, 120) });
       }
     }
-    return { L, T, start: 260 + li * 135, snapped: false, flash: 0 };
+    return { L, T, start: 120 + li * 131, snapped: false, flash: 0 };
   });
   const stars = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.6, p: Math.random() * 6 }));
   const glints = [], dust = [];
@@ -55,7 +64,7 @@
   Promise.race([Promise.all([Promise.all(want.map(load)), pageLoad]), new Promise(r => setTimeout(r, 8000))]).then(() => { ready = true; });
   const ease = { out: k => 1 - Math.pow(1 - k, 3), back: k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2 };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
-  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, ZOOM_T = SWAP + 3200, MIN = ZOOM_T + 1100;
+  const FLY = 600, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 300, SWAP = LAST + 200, ZOOM_T = SWAP + 350, ZD = 700, MIN = ZOOM_T + ZD + 20, OPEN = 1080;
   const sul = ov.querySelector('#inSul'), sulA = sul.querySelector('.a'), sulB = sul.querySelector('.b');
   const flash = ov.querySelector('#inFlash'), logo = ov.querySelector('#inLogoW'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
   let T0 = 0, shown = 0, leaving = 0, done = false, sweepAt = 0, swapped = false;
@@ -89,14 +98,13 @@
   }
   function frame(now) {
     if (done) return;
-    if (!T0) T0 = now;
+    if (!T0) { T0 = now; ISFX('intro', .85, 0); ISFX('unlock', .5, ZOOM_T + 380); }
     const t = now - T0;
     g.clearRect(0, 0, W, H);
     const lift = leaving ? ease.io(cl((now - leaving) / 380, 0, 1)) : 0;
     const sa = seg(t, 0, 600) * (1 - lift);
-    stars.forEach(st => { const b = .3 + .7 * Math.pow(Math.max(0, Math.sin(t / 700 + st.p)), 3); g.globalAlpha = sa * b; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(st.x * W, st.y * H, st.r, 0, 7); g.fill(); });
+    const sTop = 1 - sh * .95 * seg(t, 500, 1100) / H; stars.forEach(st => { if (st.y > sTop) return; const b = .3 + .7 * Math.pow(Math.max(0, Math.sin(t / 700 + st.p)), 3); g.globalAlpha = sa * b; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(st.x * W, st.y * H, st.r, 0, 7); g.fill(); });
     g.globalAlpha = 1;
-    if (!window.__inMus && t >= SWAP - 2400) { window.__inMus = 1; ISFX('intro', .8); }
     if (!swapped) { drawLetters(t); if (t >= SWAP) { swapped = true; logo.style.visibility = 'visible'; sweepAt = t + 80; } }
     const k2 = ease.out(seg(t, SWAP, SWAP + 600)), ty = -H * .3 * lift;
     logo.style.transform = `translate3d(0,${ty}px,0) scale(${1 + .03 * Math.sin((t - SWAP) / 420) * k2})`;
@@ -105,34 +113,34 @@
     const rk = ease.out(seg(t, PLATE_T, SWAP + 500)) * (1 - lift);
     rays.style.opacity = rk; rays.style.top = (ly + lh / 2 + ty) + 'px'; rays.style.transform = `translate3d(-50%,-50%,0) rotate(${t / 70}deg) scale(${.7 + .4 * rk})`;
     // Sultan alttan yükselir, sonra elleri havada sevinir
-    const sk = ease.back(seg(t, SWAP - 150, SWAP + 550)), cheer = seg(t, SWAP + 450, SWAP + 650);
+    const sk = ease.back(seg(t, 500, 1250)), cheer = seg(t, SWAP - 60, SWAP + 120);
     const sy0 = Math.max(H - sh, H - sh * (.98 * sk)) + sh * .5 * lift, br = 1 + .012 * Math.sin(t / 380);
     sul.style.width = sw + 'px'; sul.style.height = sh + 'px';
     sul.style.transform = `translate3d(${(W - sw) / 2}px,${sy0}px,0) scale(${br},${2 - br})`;
     sul.style.opacity = Math.min(1, sk * 2) * (1 - lift);
-    sulB.style.opacity = cheer; sulA.style.opacity = 1 - cheer;
+    sulB.style.opacity = cheer; sulA.style.opacity = cheer >= 1 ? 0 : 1;
     if (cheer > 0 && !sul.dataset.c) { sul.dataset.c = 1; for (let i = 0; i < 8; i++) glint(W / 2 + rnd(-.4, .4) * sw, sy0 + rnd(.05, .35) * sh, rnd(.8, 1.4)); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
     // Şekerler: Sultan'dan fırlar, logonun etrafında döner, sonra ekrana doğru uçar; ekran morarır, perde açılır
     const size = Math.min(70, W * .16), ocx = W / 2, ocy = ly + lh * .52, rx = Math.min(W * .5 - size * .62, lw * .62), ry = Math.max(lh * .78, 70);
-    const tIn = SWAP + 550, tOrb = SWAP + 1250, tZ = ZOOM_T;
-    const zk = seg(t, tZ, tZ + 950), scat = ease.out(seg(t, tZ, tZ + 520)), grow = zk * zk * zk;
+    const tIn = 60, tOrb = 900, tZ = ZOOM_T;
+    const zk = seg(t, tZ, tZ + ZD), scat = ease.out(seg(t, tZ, tZ + 380)), grow = zk * zk * zk;
     // mor taşın içinden perdeyle aynı mor büyür: sekizgen maske, taşla birlikte ekranı kaplar
-    const fl = seg(t, tZ + 520, tZ + 800), full = Math.hypot(W, H) * .56, rr = size * .46 + (full - size * .46) * grow;
+    const fl = seg(t, tZ + 390, tZ + 590), full = Math.hypot(W, H) * .56, rr = size * .46 + (full - size * .46) * grow;
     if (zk >= 1) { rays.style.visibility = 'hidden'; cv.style.visibility = 'hidden'; }
     if (zk <= 0) flash.style.opacity = 0;
     else flash.style.opacity = leaving ? Math.max(0, 1 - (now - leaving) / 220) : fl;
     C.forEach((im, i) => {
-      const k = ease.back(seg(t, tIn + i * 70, tOrb + i * 70)), km = Math.min(1, k);
-      const ang = i / N * Math.PI * 2 + Math.max(0, t - tIn) / 1000 * 1.9;
+      const k = ease.back(seg(t, tIn + i * 60, tOrb + i * 60)), km = Math.min(1, k);
+      const ang = i / N * Math.PI * 2 + Math.max(0, t - tIn) / 1000 * 2.7;
       const ox = ocx + Math.cos(ang) * rx, oy = ocy + Math.sin(ang) * ry * .62, depth = Math.sin(ang);
-      const sx = W / 2 + (i < N / 2 ? -1 : 1) * sw * .36, sy = H - sh * .9;
-      let x = sx + (ox - sx) * k, y = sy + (oy - sy) * k - Math.sin(km * Math.PI) * 90;
+      const sx = ocx, sy = ocy;
+      let x = sx + (ox - sx) * k, y = sy + (oy - sy) * k;
       let scl = (.25 + .75 * km) * (1 + .22 * depth * km);
       const hero = i === 4; let op = 1, rot = (1 - km) * 320 + Math.sin(t / 500 + i) * 8;
       if (zk > 0 && hero) {
-        const m = ease.io(seg(t, tZ, tZ + 520)); x += (W / 2 - x) * m; y += (H / 2 - y) * m; rot *= 1 - m; scl = scl * (1 - m) + (rr / (size * .46)) * m;
+        const m = ease.io(seg(t, tZ, tZ + 380)); x += (W / 2 - x) * m; y += (H / 2 - y) * m; rot *= 1 - m; scl = scl * (1 - m) + (rr / (size * .46)) * m;
         const pt = []; for (let q = 0; q < 8; q++) { const A = Math.PI / 8 + q * Math.PI / 4; pt.push(`${(x + Math.cos(A) * size * .5 * scl).toFixed(1)}px ${(y + Math.sin(A) * size * .5 * scl).toFixed(1)}px`); }
-        const poly = zk >= 1 || leaving ? 'none' : `polygon(${pt.join(',')})`; flash.style.clipPath = poly; flash.style.webkitClipPath = poly; op = 1 - seg(t, tZ + 800, tZ + 860);
+        const poly = zk >= 1 || leaving ? 'none' : `polygon(${pt.join(',')})`; flash.style.clipPath = poly; flash.style.webkitClipPath = poly; op = 1 - seg(t, tZ + 590, tZ + 640);
       } else if (zk > 0) { x += (x - ocx) * scat * 1.5; y += (y - ocy) * scat * 1.5; scl *= 1 + scat * .9; op = 1 - scat; }
       im.style.zIndex = zk > 0 && hero ? 5 : depth > 0 || zk > 0 ? 4 : 2;
       im.style.width = im.style.height = size + 'px';
@@ -141,7 +149,7 @@
       im.style.opacity = Math.min(1, k * 3) * op * (1 - lift);
       if (k >= 1 && !im.dataset.g) { im.dataset.g = 1; glint(x + size * .25, y - size * .25, .8); }
     });
-    if (zk > 0 && !ov.dataset.z) { ov.dataset.z = 1; ISFX('unlock', .5); try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} }
+    if (zk > 0 && !ov.dataset.z) { ov.dataset.z = 1; try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} }
     logo.style.opacity = (1 - lift) * (zk >= 1 ? 0 : 1); sul.style.opacity = Math.min(1, sk * 2) * (1 - lift) * (zk >= 1 ? 0 : 1);
     skip.style.opacity = t > 900 && !leaving ? .75 : 0;
     g.globalCompositeOperation = 'lighter';
@@ -155,38 +163,23 @@
     }
     g.globalCompositeOperation = 'source-over';
     if (!leaving && ready && t > MIN) leave(now);
-    if (leaving && now - leaving > 1500) return finish();
+    if (leaving && now - leaving > OPEN) return finish();
     requestAnimationFrame(frame);
   }
   function leave(now) {
     leaving = now;
+    if (now - T0 < ZOOM_T) live.forEach(([n, q]) => { try { q.gain.setTargetAtTime(0, A.currentTime, .06); n.stop(A.currentTime + .4); } catch (e) {} });
+    try { if (MUS.on) musStart(); } catch (e) {} // oyun müziği perdeyle birlikte yumuşakça girer
     ov.classList.add('open'); ISFX('curtain', .7);
     const hm = D.getElementById('home'); if (hm) { hm.classList.remove('inZoom'); void hm.offsetWidth; hm.classList.add('inZoom'); } for (let i = 0; i < 12; i++) glint(W / 2 + rnd(-.4, .4) * W, H * .45 + rnd(-.25, .25) * H, 1.2); }
   function finish() {
-    done = true; ov.remove(); window.INTRO_ON = false;
+    done = true; ov.remove(); window.INTRO_ON = false; setTimeout(() => { try { A && A.close(); } catch (e) {} }, 2500);
     D.dispatchEvent(new Event('introdone'));
     const q = window.__introQ || []; window.__introQ = null; setTimeout(() => q.forEach(f => { try { f(); } catch (e) {} }), 350);
   }
-  ov.addEventListener('click', () => { if (VID) { if (ready && !leaving) leave(performance.now()); return; } const t = performance.now() - T0; if (ready && !leaving && t > 900) { if (!swapped) shards.forEach(S => { S.start = -FLY; }); leave(performance.now()); } });
-  // Gemini açılış videosu varsa (img/intro.mp4) onu oynat; yoksa çizilen açılış
-  let VID = null;
-  const startDrawn = () => Promise.race([Promise.all([SPR, PLATE].map(i => i.decode ? i.decode().catch(() => {}) : null)), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(frame));
-  (() => {
-    const v = D.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.id = 'inVid';
-    let decided = false;
-    const useDrawn = () => { if (decided) return; decided = true; startDrawn(); };
-    v.oncanplay = () => {
-      if (decided) return; decided = true; VID = v; ov.classList.add('vid'); ov.insertBefore(v, ov.firstChild);
-      v.play().catch(() => {});
-      const first = !localStorage.getItem('sm_intro_seen');
-      const t0 = performance.now(), end = () => { if (!leaving) { leave(performance.now()); try { localStorage.setItem('sm_intro_seen', '1'); } catch (e) {} } };
-      v.onended = () => { const w = () => ready ? end() : setTimeout(w, 100); w(); };
-      if (!first) setTimeout(() => { const w = () => ready ? end() : setTimeout(w, 100); w(); }, 4500);
-      (function tick(now) { if (done) return; if (leaving && now - leaving > 1500) return finish(); requestAnimationFrame(tick); })(t0);
-    };
-    v.onerror = useDrawn; setTimeout(useDrawn, 700);
-    v.src = 'img/intro.mp4';
-  })();
+  ov.addEventListener('click', () => { const t = performance.now() - T0; if (ready && !leaving && t > 900) { if (!swapped) shards.forEach(S => { S.start = -FLY; }); leave(performance.now()); } });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  Promise.all([Promise.race([Promise.all([SPR, PLATE].map(i => i.decode ? i.decode().catch(() => {}) : null)), wait(1200)]), Promise.race([sndReady, wait(500)])]).then(() => requestAnimationFrame(frame));
   window.__introQ = [];
   const hook = () => {
     if (typeof window.modal !== 'function' || window.modal.__iq) return;
