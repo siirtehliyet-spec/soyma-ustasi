@@ -55,7 +55,7 @@
   Promise.race([Promise.all([Promise.all(want.map(load)), pageLoad]), new Promise(r => setTimeout(r, 8000))]).then(() => { ready = true; });
   const ease = { out: k => 1 - Math.pow(1 - k, 3), back: k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2 };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
-  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, ZOOM_T = SWAP + 3200, MIN = ZOOM_T + 680;
+  const FLY = 620, LAST = shards[shards.length - 1].start + FLY + 120, PLATE_T = LAST - 250, SWAP = LAST + 250, ZOOM_T = SWAP + 3200, MIN = ZOOM_T + 1100;
   const sul = ov.querySelector('#inSul'), sulA = sul.querySelector('.a'), sulB = sul.querySelector('.b');
   const flash = ov.querySelector('#inFlash'), logo = ov.querySelector('#inLogoW'), rays = ov.querySelector('#inRays'), skip = ov.querySelector('#inSkip');
   let T0 = 0, shown = 0, leaving = 0, done = false, sweepAt = 0, swapped = false;
@@ -106,7 +106,7 @@
     rays.style.opacity = rk; rays.style.top = (ly + lh / 2 + ty) + 'px'; rays.style.transform = `translate3d(-50%,-50%,0) rotate(${t / 70}deg) scale(${.7 + .4 * rk})`;
     // Sultan alttan yükselir, sonra elleri havada sevinir
     const sk = ease.back(seg(t, SWAP - 150, SWAP + 550)), cheer = seg(t, SWAP + 450, SWAP + 650);
-    const sy0 = H - sh * (.98 * sk) + sh * .5 * lift, br = 1 + .012 * Math.sin(t / 380);
+    const sy0 = Math.max(H - sh, H - sh * (.98 * sk)) + sh * .5 * lift, br = 1 + .012 * Math.sin(t / 380);
     sul.style.width = sw + 'px'; sul.style.height = sh + 'px';
     sul.style.transform = `translate3d(${(W - sw) / 2}px,${sy0}px,0) scale(${br},${2 - br})`;
     sul.style.opacity = Math.min(1, sk * 2) * (1 - lift);
@@ -115,8 +115,12 @@
     // Şekerler: Sultan'dan fırlar, logonun etrafında döner, sonra ekrana doğru uçar; ekran morarır, perde açılır
     const size = Math.min(70, W * .16), ocx = W / 2, ocy = ly + lh * .52, rx = Math.min(W * .5 - size * .62, lw * .62), ry = Math.max(lh * .78, 70);
     const tIn = SWAP + 550, tOrb = SWAP + 1250, tZ = ZOOM_T;
-    const zk = seg(t, tZ, tZ + 620), fl = ease.io(seg(t, tZ + 250, tZ + 650));
-    flash.style.opacity = leaving ? Math.max(0, 1 - (now - leaving) / 260) : fl;
+    const zk = seg(t, tZ, tZ + 950), scat = ease.out(seg(t, tZ, tZ + 520)), grow = zk * zk * zk;
+    // mor taşın içinden perdeyle aynı mor büyür: sekizgen maske, taşla birlikte ekranı kaplar
+    const fl = seg(t, tZ + 520, tZ + 800), full = Math.hypot(W, H) * .56, rr = size * .46 + (full - size * .46) * grow;
+    if (zk >= 1) { rays.style.visibility = 'hidden'; cv.style.visibility = 'hidden'; }
+    if (zk <= 0) flash.style.opacity = 0;
+    else flash.style.opacity = leaving ? Math.max(0, 1 - (now - leaving) / 220) : fl;
     C.forEach((im, i) => {
       const k = ease.back(seg(t, tIn + i * 70, tOrb + i * 70)), km = Math.min(1, k);
       const ang = i / N * Math.PI * 2 + Math.max(0, t - tIn) / 1000 * 1.9;
@@ -124,16 +128,21 @@
       const sx = W / 2 + (i < N / 2 ? -1 : 1) * sw * .36, sy = H - sh * .9;
       let x = sx + (ox - sx) * k, y = sy + (oy - sy) * k - Math.sin(km * Math.PI) * 90;
       let scl = (.25 + .75 * km) * (1 + .22 * depth * km);
-      if (zk > 0) { const z = ease.io(zk); x += (x - ocx) * z * 1.6; y += (y - ocy) * z * 1.6; scl *= 1 + z * 7; }
-      im.style.zIndex = depth > 0 || zk > 0 ? 4 : 2;
+      const hero = i === 4; let op = 1, rot = (1 - km) * 320 + Math.sin(t / 500 + i) * 8;
+      if (zk > 0 && hero) {
+        const m = ease.io(seg(t, tZ, tZ + 520)); x += (W / 2 - x) * m; y += (H / 2 - y) * m; rot *= 1 - m; scl = scl * (1 - m) + (rr / (size * .46)) * m;
+        const pt = []; for (let q = 0; q < 8; q++) { const A = Math.PI / 8 + q * Math.PI / 4; pt.push(`${(x + Math.cos(A) * size * .5 * scl).toFixed(1)}px ${(y + Math.sin(A) * size * .5 * scl).toFixed(1)}px`); }
+        const poly = zk >= 1 || leaving ? 'none' : `polygon(${pt.join(',')})`; flash.style.clipPath = poly; flash.style.webkitClipPath = poly; op = 1 - seg(t, tZ + 800, tZ + 860);
+      } else if (zk > 0) { x += (x - ocx) * scat * 1.5; y += (y - ocy) * scat * 1.5; scl *= 1 + scat * .9; op = 1 - scat; }
+      im.style.zIndex = zk > 0 && hero ? 5 : depth > 0 || zk > 0 ? 4 : 2;
       im.style.width = im.style.height = size + 'px';
-      im.style.filter = `drop-shadow(0 6px 8px rgba(20,0,40,.5)) brightness(${1 + .12 * depth * km})` + (zk > 0 ? ` blur(${zk * 6}px)` : '');
-      im.style.transform = `translate3d(${x - size / 2}px,${y - size / 2}px,0) rotate(${(1 - km) * 320 + Math.sin(t / 500 + i) * 8}deg) scale(${scl})`;
-      im.style.opacity = Math.min(1, k * 3) * (1 - zk * .9);
+      im.style.filter = `drop-shadow(0 6px 8px rgba(20,0,40,.5)) brightness(${1 + .12 * depth * km})`;
+      im.style.transform = `translate3d(${x - size / 2}px,${y - size / 2}px,0) rotate(${rot}deg) scale(${scl})`;
+      im.style.opacity = Math.min(1, k * 3) * op * (1 - lift);
       if (k >= 1 && !im.dataset.g) { im.dataset.g = 1; glint(x + size * .25, y - size * .25, .8); }
     });
     if (zk > 0 && !ov.dataset.z) { ov.dataset.z = 1; ISFX('unlock', .5); try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} }
-    logo.style.opacity = (1 - lift) * (1 - fl); sul.style.opacity = Math.min(1, sk * 2) * (1 - lift) * (1 - fl);
+    logo.style.opacity = (1 - lift) * (zk >= 1 ? 0 : 1); sul.style.opacity = Math.min(1, sk * 2) * (1 - lift) * (zk >= 1 ? 0 : 1);
     skip.style.opacity = t > 900 && !leaving ? .75 : 0;
     g.globalCompositeOperation = 'lighter';
     if (swapped && !lift && Math.random() < .05) glint(lx + rnd(.1, .9) * lw, ly + rnd(.15, .85) * lh, .7);
