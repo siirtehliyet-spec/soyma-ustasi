@@ -83,7 +83,7 @@
     const need = d.classList.contains('no') && d.style.display !== 'none' && !d.dataset.go;
     p.classList.toggle('nudge', need);
     let h = document.getElementById('palHint');
-    if (need && !h) { h = document.createElement('div'); h.id = 'palHint'; h.innerHTML = 'Bölüm oyna, <img class="ic" src="img/i_star.png"> kazan'; p.parentElement.appendChild(h); }
+    if (need && !h) { h = document.createElement('div'); h.id = 'palHint'; h.innerHTML = window.LANG === 'en' ? 'Play and win <img class="ic" src="img/i_star.png">' : 'Bölüm oyna, <img class="ic" src="img/i_star.png"> kazan'; p.parentElement.appendChild(h); }
     if (h) h.classList.toggle('on', need && document.getElementById('home').classList.contains('on'));
   }, 400);
 

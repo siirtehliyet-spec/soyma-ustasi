@@ -171,7 +171,7 @@
     const pal = $('pal'); if (!pal || $('metA')) return;
     const mk = (id, img, t, f) => { const b = document.createElement('button'); b.id = id; b.className = 'metB'; b.innerHTML = `<span><img src="img/${img}.png" alt=""></span><b>${T(t)}</b><b class="bd"></b>`; b.onclick = () => { try { SND.click(); } catch (e) {} f(); }; pal.appendChild(b); };
     mk('metA', 'i_album', 'Albüm', () => (alb().packs ? openPack() : albumModal()));
-    mk('metT', 'i_lonca', 'Lonca', teamModal);
+    mk('metT', 'i_lonca', 'Lonca', () => (window.chatModal && window.CH_LAST ? chatModal() : teamModal()));
     badges(); loadEv(); setTimeout(news, 2500);
   }
 
