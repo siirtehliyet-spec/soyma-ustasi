@@ -21,4 +21,4 @@ jobs:
         run: |
           python3 tools/asc_setbuild.py "${{ inputs.app }}" || true
           python3 tools/asc_notes.py "${{ inputs.app }}" "${{ inputs.notes }}"
-          python3 tools/asc_attach.py "${{ inputs.app }}" "assets/${{ inputs.asset }}"
+          python3 tools/asc_attach.py "${{ inputs.app }}" "assets/${{ inputs.asset }}" --replace

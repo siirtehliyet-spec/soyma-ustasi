@@ -6,3 +6,4 @@ USER-GENERATED CONTENT: only player nicknames and guild names. There is no chat,
 EXTERNAL SERVICES: Google AdMob (ads) and our own game server (cup, guilds, friends, events, cloud save). The App Tracking Transparency prompt is shown before ads are requested; if declined, non-personalized ads are served. Rewarded videos are optional; an occasional interstitial may appear between levels after level 10, never during a level.
 NOTIFICATIONS: optional local reminders only.
 Art and levels are original; music is licensed from Envato Elements; sound effects and voice lines were made with ElevenLabs.
+A screen recording from a physical iPhone is attached.

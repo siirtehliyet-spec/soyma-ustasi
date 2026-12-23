@@ -11,6 +11,9 @@ d = requests.get(f"{B}/appStoreVersions/{v['id']}/appStoreReviewDetail", headers
 if not d:
     r = requests.post(f'{B}/appStoreReviewDetails', headers=h(), json={'data': {'type': 'appStoreReviewDetails', 'attributes': {}, 'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': v['id']}}}}})
     print('DETAIL', r.status_code); d = r.json()['data']
+if '--replace' in sys.argv:
+    for o in requests.get(f"{B}/appStoreReviewDetails/{d['id']}/appStoreReviewAttachments", headers=h()).json().get('data', []):
+        print('ESKI EK', o['attributes'].get('fileName'), requests.delete(f"{B}/appStoreReviewAttachments/{o['id']}", headers=h()).status_code)
 r = requests.post(f'{B}/appStoreReviewAttachments', headers=h(), json={'data': {'type': 'appStoreReviewAttachments', 'attributes': {'fileName': name, 'fileSize': len(data)}, 'relationships': {'appStoreReviewDetail': {'data': {'type': 'appStoreReviewDetails', 'id': d['id']}}}}})
 print('RESERVE', r.status_code)
 if r.status_code >= 300: print(r.text[:800]); sys.exit(1)
