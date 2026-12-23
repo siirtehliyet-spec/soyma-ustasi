@@ -523,7 +523,7 @@ const bflies=[];
 async function sultanBonus(){window.LASTM=moves;busy=true;over=true;let skip=0,fin=0;const end=()=>{if(fin)return;fin=1;off&&off();window.BONUS=0;busy=false;win()};
  {const ce=$('comboT');if(ce)ce.classList.remove('on')}mood('sultan_win',9000);SND.combo();setTimeout(()=>voice('masallah',true),Math.max(0,VEND-performance.now()));
  let owe=0;const off=window.fest&&window.fest.on(()=>{if(skip)return;skip=1;SV.coins+=moves+owe;moves=0;setMoves();bflies.length=0;end()});
- await sleep(1700);if(skip)return;window.fest&&window.fest.dim(0);await sleep(260);if(skip)return;
+ await sleep(2500);if(skip)return;window.fest&&window.fest.dim(0);await sleep(260);if(skip)return;
  if(moves<=0)return end();
  window.BONUS=1;const kinds=['rh','rv','bomb','rh','rv','carpet'],used=new Set();let k=0;window.fest&&window.fest.prize(0);let got=0;
  while(moves>0){moves--;setMoves();$('movesBox').classList.remove('bump');void $('movesBox').offsetWidth;$('movesBox').classList.add('bump');
