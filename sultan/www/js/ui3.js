@@ -3,6 +3,7 @@
 (() => {
   const $ = id => document.getElementById(id), T = (t, e) => window.LANG === 'en' ? e : t;
   const css = document.createElement('style'); css.textContent = `
+#curtain{display:none!important}
 #game{padding-top:calc(max(env(safe-area-inset-top),6px) + 9px)!important}#hud{position:relative;align-items:stretch!important;gap:9px!important;margin-bottom:16px!important;z-index:3}
 #hud::before,#boosters::before{content:"";position:absolute;left:-60vw;right:-60vw;z-index:-1;background:linear-gradient(#3a1470,#5b2a9c)}
 #hud::before{top:-240px;bottom:-9px;border-bottom:4px solid #f0b93a;box-shadow:0 2px 0 #8a5a10,0 8px 18px rgba(10,0,40,.45)}
@@ -42,9 +43,20 @@
 .qtx{font:800 21px/1.2 Barlow,sans-serif!important;color:#4a1a7a;margin:4px 0 10px!important}
 .nxB{display:flex;align-items:center;gap:10px;margin:10px auto 2px;padding:7px 12px;border-radius:14px;background:linear-gradient(#4a1f8c,#33105f);box-shadow:inset 0 0 0 2px #f0b93a;color:#fff;font:800 13px/1.15 Barlow,sans-serif;text-align:left;width:min(250px,100%);box-sizing:border-box}
 .nxB>img{width:38px;height:38px;object-fit:contain;flex:none}.nxB>div{flex:1}.nxB s{display:block;text-decoration:none;height:11px;border-radius:9px;background:#1c0640;margin-top:4px;overflow:hidden}.nxB s i{display:block;height:100%;background:linear-gradient(#9bf07a,#35b437);border-radius:9px}
-#tipS{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#7a3fc4,#3a1470 55%,#1d0742);opacity:0;pointer-events:none;transition:opacity .22s}
-#tipS.on{opacity:1;pointer-events:auto}
-#tipS::before{content:"";position:absolute;inset:0;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='white' stroke-width='3'%3E%3Crect x='25' y='25' width='40' height='40'/%3E%3Crect x='25' y='25' width='40' height='40' transform='rotate(45 45 45)'/%3E%3C/g%3E%3C/svg%3E")}
+#tipS{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden;pointer-events:none;overflow:hidden}
+#tipS.sh{visibility:visible;pointer-events:auto}
+#tipS .dr{position:absolute;top:-2px;bottom:-2px;width:calc(50% + 1px);transition:transform .42s cubic-bezier(.45,.05,.3,1);will-change:transform;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='white' stroke-opacity='.08' stroke-width='3'%3E%3Crect x='25' y='25' width='40' height='40'/%3E%3Crect x='25' y='25' width='40' height='40' transform='rotate(45 45 45)'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(#4a1f8c,#6a35b4 45%,#33105f)}
+#tipS .dL{left:0;transform:translateX(-104%);box-shadow:inset -5px 0 0 #f0b93a,inset -8px 0 0 #8a5a10}
+#tipS .dR{right:0;transform:translateX(104%);box-shadow:inset 5px 0 0 #f0b93a,inset 8px 0 0 #8a5a10}
+#tipS.on .dr{transform:none}
+#tipS .dr::after{content:"";position:absolute;top:50%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c0,#f0b93a 55%,#a06a10);box-shadow:0 0 0 4px #2a0b57,0 3px 6px rgba(0,0,0,.5);opacity:1;transition:opacity .15s}
+#tipS .dL::after{right:18px}#tipS .dR::after{left:18px}
+#tipS.tx .dr::after{opacity:0}#tipS.tx .dL{box-shadow:none}#tipS.tx .dR{box-shadow:none}
+#tipS .tc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.86);transition:opacity .16s,transform .3s cubic-bezier(.2,1.5,.4,1)}
+#tipS.tx .tc{opacity:1;transform:none}
+#modal.off{display:flex!important;pointer-events:none;animation:mdO .17s ease-in forwards}#modal.off #mbox{animation:mbO .17s ease-in forwards!important}
+@keyframes mdO{to{opacity:0}}@keyframes mbO{to{transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){#tipS .dr{transition-duration:.01s}}
 #tipS h2{position:relative;margin:0 0 7vh;font:800 clamp(38px,12vw,60px)/1 Barlow,sans-serif;color:#fff3c4;-webkit-text-stroke:11px #8a3a00;paint-order:stroke fill;filter:drop-shadow(0 0 0 #f0b93a) drop-shadow(0 5px 0 #4a1a00);transform:rotate(-2deg);text-align:center;padding:0 12px}
 #tipS .tpR{position:relative;display:flex;align-items:center;gap:12px}
 #tipS .tpL{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -98,7 +110,11 @@
     { t: ['Çapraz Roket', 'Cross Rockets'], a: 'rh', b: 'rv', o: 'X', d: ['İki roketi birleştir, satır ve sütun birden temizlensin!', 'Combine two rockets to clear a row and a column!'] },
     { t: ['Roket Yağmuru', 'Rocket Storm'], a: 'light', b: 'rh', o: 'rh', big: 1, d: ['Küreyi roketle birleştir, taşlar rokete dönüşsün!', 'Combine the orb with a rocket to turn pieces into rockets!'] },
     { t: ['Büyük Temizlik', 'Total Blast'], a: 'light', b: 'light', o: 'light', big: 1, d: ['İki küreyi birleştir, bütün tahta patlasın!', 'Combine two orbs to blast the whole board!'] }];
-  const el = document.createElement('div'); el.id = 'tipS'; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'tipS'; el.innerHTML = '<div class="dr dL"></div><div class="dr dR"></div><div class="tc"></div>'; document.body.appendChild(el); const tc = el.lastChild;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const shut = async () => { el.classList.add('sh'); void el.offsetWidth; el.classList.add('on'); SND.swap && SND.swap(); await wait(430); };
+  const open = async () => { el.classList.remove('tx'); await wait(130); el.classList.remove('on'); await wait(430); el.classList.remove('sh'); };
+  window.saDoor = async fn => { await shut(); try { fn && fn(); } finally { await wait(60); await open(); } };
   const cvs = k => `<canvas width="192" height="192" data-k="${k}"></canvas>`, box1 = (k, s) => `<div class="tpC ${s ? 'sm' : ''}">${cvs(k)}</div>`;
   const paint = () => el.querySelectorAll('canvas').forEach(c => { const g = c.getContext('2d'), k = c.dataset.k, d = (q, r) => { const im = SPRITE[q]; if (!im) return; g.save(); g.translate(96, 96); g.rotate(r || 0); g.drawImage(im, -96, -96, 192, 192); g.restore(); }; g.clearRect(0, 0, 192, 192); if (k === 'X') { d('rh'); d('rv'); } else d(k); });
   let done = null, tm = 0;
@@ -106,13 +122,17 @@
     if (x.a) L = `<div class="tpL">${box1(x.a)}<span class="pl">+</span>${box1(x.b)}</div>`;
     else { const cell = (r, c) => `<div style="grid-area:${r}/${c}">${box1(pk, 1)}</div>`, P = x.m === 22 ? [[1, 1], [1, 2], [2, 1], [2, 2]] : x.m === 'L' ? [[1, 1], [2, 1], [3, 1], [3, 2], [3, 3]] : [...Array(x.m)].map((_, j) => [j + 1, 1]); L = `<div class="tpG">${P.map(p => cell(...p)).join('')}</div>`; }
     const sp = [...Array(20)].map((_, j) => { const a = j / 20 * Math.PI * 2, r = j % 2 ? 33 : 49; return (50 + Math.cos(a) * r).toFixed(1) + ',' + (50 + Math.sin(a) * r).toFixed(1); }).join(' ');
-    el.innerHTML = `<h2>${T(...x.t)}</h2><div class="tpR">${L}<svg class="ar" viewBox="0 0 62 46"><path d="M4 17q18-7 32-3V4l22 19-22 19V32q-15-3-29 3z" fill="#b79be6" stroke="#fff6dc" stroke-width="5" stroke-linejoin="round"/></svg><div class="bs"><svg viewBox="0 0 100 100"><polygon points="${sp}" fill="#fff6dc" stroke="#f0b93a" stroke-width="2.500" stroke-linejoin="round"/></svg>${cvs(x.o)}</div></div><p>${T(...x.d)}</p><div class="ld">${T('Geçmek için dokun', 'Tap to continue')}</div>`;
-    paint(); el.classList.add('on'); done = () => { clearTimeout(tm); done = null; el.classList.remove('on'); res(); }; tm = setTimeout(() => done && done(), ms || 2600); });
+    tc.innerHTML = `<h2>${T(...x.t)}</h2><div class="tpR">${L}<svg class="ar" viewBox="0 0 62 46"><path d="M4 17q18-7 32-3V4l22 19-22 19V32q-15-3-29 3z" fill="#b79be6" stroke="#fff6dc" stroke-width="5" stroke-linejoin="round"/></svg><div class="bs"><svg viewBox="0 0 100 100"><polygon points="${sp}" fill="#fff6dc" stroke="#f0b93a" stroke-width="2.500" stroke-linejoin="round"/></svg>${cvs(x.o)}</div></div><p>${T(...x.d)}</p><div class="ld">${T('Geçmek için dokun', 'Tap to continue')}</div>`;
+    paint(); el.classList.add('sh', 'on', 'tx'); done = () => { clearTimeout(tm); done = null; res(); }; tm = setTimeout(() => done && done(), ms || 2600); });
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (done) done(); });
 
   // bölüm başlarken: önce yönerge, sonra tahta (1. bölümde eğitim zaten var)
   const sl = startLevel; let going = 0;
-  const go = async n => { if (going) return; going = 1; try { if (n > 1 && !window.NOTIP) { const i = SV.tipI | 0; SV.tipI = i + 1; save(); closeModal(); await showTip(i); } sl(n); lockUI(); const k = Object.keys(LV).find(q => LV[q] === n); if (k && !(SV.seen = SV.seen || {})['bo_' + k]) { SV.seen['bo_' + k] = 1; if ((SV[k] || 0) < 2) SV[k] = 2; save(); boostUI(); if (k === 'shuffle') $('bShuffle').textContent = SV.shuffle; setTimeout(() => { if (!over) modal(`<h2>${T('Yeni araç açıldı!', 'New tool unlocked!')}</h2><img src="img/i_${k}.png" alt="" style="width:120px"><p class="qtx">${nm(k)}</p><p>${T(...HOWT[k])}</p><button onclick="closeModal()">${T('Harika!', 'Great!')}</button>`); }, 2500); } } finally { going = 0; } };
+  const go = async n => { if (going) return; going = 1; try { if (n > 1 && !window.NOTIP) { const i = SV.tipI | 0; SV.tipI = i + 1; save(); await shut(); closeModal(); await showTip(i); } else { await shut(); closeModal(); } sl(n); lockUI(); await wait(90); open(); const k = Object.keys(LV).find(q => LV[q] === n); if (k && !(SV.seen = SV.seen || {})['bo_' + k]) { SV.seen['bo_' + k] = 1; if ((SV[k] || 0) < 2) SV[k] = 2; save(); boostUI(); if (k === 'shuffle') $('bShuffle').textContent = SV.shuffle; setTimeout(() => { if (!over) modal(`<h2>${T('Yeni araç açıldı!', 'New tool unlocked!')}</h2><img src="img/i_${k}.png" alt="" style="width:120px"><p class="qtx">${nm(k)}</p><p>${T(...HOWT[k])}</p><button onclick="closeModal()">${T('Harika!', 'Great!')}</button>`); }, 2500); } } finally { going = 0; } };
   window.startLevel = startLevel = go; if (window.SM) window.SM.startLevel = go;
   lockUI();
+  // saraya donus de kapidan gecer; pencereler kuculerek kapanir
+  const gh = goHome; window.goHome = goHome = function () { if (!$('game').classList.contains('on') || el.classList.contains('sh')) return gh.apply(this, arguments); const a = arguments; saDoor(() => gh.apply(this, a)); };
+  let mt = 0; const mm = window.modal; window.modal = modal = function () { clearTimeout(mt); $('modal').classList.remove('off'); return mm.apply(this, arguments); };
+  window.closeModal = () => { const m = $('modal'); if (!m.classList.contains('on')) return; m.classList.remove('on'); m.classList.add('off'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('off'), 180); };
 })();
