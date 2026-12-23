@@ -31,7 +31,7 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
   const realSet = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { realSet.apply(this, arguments); if (k === 'sm_save_v2' && this === localStorage) { clearTimeout(syncT); syncT = setTimeout(pushSave, 4000); } };
   async function pushSave() {
-    if (syncing || !online()) return; syncing = true;
+    if (syncing || !online() || (window.TESTB && localStorage.getItem('sm_test'))) return; syncing = true; // deneme kaydı buluta gitmez
     try { if (await ensureAuth()) { const r = await api('POST', '/save', { data: SV }); if (r && r.conflict) offerCloud(); } } catch (e) {} finally { syncing = false; }
   }
   async function offerCloud() {
@@ -249,7 +249,7 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
     const r = _win.apply(this, arguments);
     const st = document.querySelectorAll('#mbox .stars2 img.on').length || 1;
     qBump('win'); if (st >= 3) { qBump('star3'); SV.s3 = (SV.s3 | 0) + 1; save(); } qBump('streak', SV.streak2 || 0);
-    ensureAuth().then(a => a && api('POST', '/cup/win', { stars: st, streak: SV.streak2 || 0 }).catch(() => {}));
+    (window.TESTB && localStorage.getItem('sm_test') ? Promise.resolve(null) : ensureAuth()).then(a => a && api('POST', '/cup/win', { stars: st, streak: SV.streak2 || 0 }).catch(() => {}));
     return r;
   };
   const _give = window.giveUp;

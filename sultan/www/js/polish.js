@@ -75,7 +75,7 @@
 // ---------- tahta çerçevesi (ince, Gemini): FRM ile seçilir
 (() => { const k = (typeof SV !== 'undefined' && SV.frm) || 1; document.body.classList.add('frm' + k); window.FRM_FB = 12; })();
 // ---------- Tahta zemini (Royal tarzı): tek parça, köşeleri yuvarlak, açık renk kenarlı, şekle uyan
-const BOARD_TINT = [[116, 134, 200], [104, 146, 198], [126, 132, 196], [102, 152, 188], [116, 140, 190]];
+const BOARD_TINT = [[24, 92, 112], [42, 70, 128], [74, 56, 124], [22, 100, 98], [96, 48, 92]];
 function cellPath(g, x, y, w, h, tl, tr, br, bl) {
   g.moveTo(x + tl, y); g.lineTo(x + w - tr, y); tr ? g.arcTo(x + w, y, x + w, y + tr, tr) : g.lineTo(x + w, y);
   g.lineTo(x + w, y + h - br); br ? g.arcTo(x + w, y + h, x + w - br, y + h, br) : g.lineTo(x + w, y + h);
@@ -110,14 +110,16 @@ function boardBG(now) {
   const P = CS * .1;
   const hd = document.body.classList.contains('hardLv'); g.save(); g.shadowColor = hd ? 'rgba(255,50,30,.95)' : 'rgba(0,0,0,.5)'; g.shadowBlur = 16; g.shadowOffsetY = 7;
   shape(P + 6); g.fillStyle = 'rgba(25,12,60,.6)'; g.fill(); g.restore();
-  shape(P + 4); g.fillStyle = 'rgba(236,232,255,.95)'; g.fill();
-  shape(P); g.fillStyle = `rgba(${T[0]},${T[1]},${T[2]},.88)`; g.fill();
+  shape(P + 7); g.fillStyle = '#6b3b06'; g.fill(); const fg = g.createLinearGradient(0, 0, 0, ROWS * CS); fg.addColorStop(0, '#ffe38a'); fg.addColorStop(.5, '#f0b030'); fg.addColorStop(1, '#c97f14'); shape(P + 5.500); g.fillStyle = fg; g.fill(); shape(P + 1.500); g.fillStyle = '#6b3b06'; g.fill();
+  shape(P); g.fillStyle = `rgba(${T[0]},${T[1]},${T[2]},.95)`; g.fill();
   g.save(); shape(P); g.clip();
   g.fillStyle = 'rgba(255,255,255,.07)';
   const gr = g.createLinearGradient(0, 0, 0, ROWS * CS);
   gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,20,.18)');
   g.fillStyle = gr; g.fillRect(-P, -P, COLS * CS + 2 * P, ROWS * CS + 2 * P);
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c)) { const m = CS * .035, q = CS * .17; g.beginPath(); cellPath(g, c * CS + m, r * CS + m, CS - 2 * m, CS - 2 * m, q, q, q, q); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(); }
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (on(r, c)) { const m = CS * .03, q = CS * .2, x = c * CS + m, y = r * CS + m, s = CS - 2 * m; g.beginPath(); g.moveTo(x + q, y); g.lineTo(x + s - q, y); g.lineTo(x + s, y + q); g.lineTo(x + s, y + s - q); g.lineTo(x + s - q, y + s); g.lineTo(x + q, y + s); g.lineTo(x, y + s - q); g.lineTo(x, y + q); g.closePath(); g.fillStyle = (r + c) % 2 ? 'rgba(255,255,255,.15)' : 'rgba(255,255,255,.21)'; g.fill(); }
+  // cini derzi: hucre kosesinde kucuk altin sekiz kollu yildiz
+  g.fillStyle = 'rgba(246,198,83,.8)'; for (let r = 1; r < ROWS; r++) for (let c = 1; c < COLS; c++) if (on(r, c) && on(r - 1, c) && on(r, c - 1) && on(r - 1, c - 1)) { const x = c * CS, y = r * CS, k = CS * .075; g.fillRect(x - k, y - k, 2 * k, 2 * k); g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-k, -k, 2 * k, 2 * k); g.restore(); }
   g.restore();
 }
 document.body.classList.remove('frm1', 'frm2', 'frm3', 'frm4'); document.body.classList.add('frm0'); window.FRM_FB = 13;

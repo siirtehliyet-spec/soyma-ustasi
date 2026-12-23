@@ -184,7 +184,7 @@
       const A = alb(); A.pt = (A.pt | 0) + st; const np = Math.floor(A.pt / PACK_ST); A.pt %= PACK_ST; if (np) addPacks(np); else sv();
       if (window.packStrip) packStrip(np, A.pt, PACK_ST);
       const e = ev();
-      if (e.on) { const f = fest(); f.p += (e.per || 1) + (st >= 3 ? 1 : 0); sv(); api('POST', '/evp', { id: e.id, p: f.p }).catch(() => {}); }
+      if (e.on) { const f = fest(); f.p += (e.per || 1) + (st >= 3 ? 1 : 0); sv(); if (!(window.TESTB && localStorage.getItem('sm_test'))) api('POST', '/evp', { id: e.id, p: f.p }).catch(() => {}); }
     } catch (e) {}
     return r;
   };
