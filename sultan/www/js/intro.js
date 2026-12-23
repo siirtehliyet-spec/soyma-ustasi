@@ -7,7 +7,7 @@
   const LET = [[0, 0, 161, 221, 6, 108], [167, 0, 154, 169, 153, 140], [327, 0, 77, 214, 301, 85], [410, 0, 110, 204, 364, 98], [526, 0, 150, 169, 455, 141], [682, 0, 159, 177, 593, 156], [847, 0, 192, 195, 80, 304], [1045, 0, 123, 153, 261, 324], [1174, 0, 104, 174, 362, 301], [1284, 0, 123, 144, 441, 336], [1413, 0, 138, 194, 543, 306]];
   const LW0 = 760, LH0 = 536;
   const ov = D.createElement('div'); ov.id = 'intro';
-  ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/sultan.png" alt=""><img class="b" src="img/sultan_win.png" alt=""></div><div id="inCandy"></div><div id="inSkip">Geç ›</div>';
+  ov.innerHTML = '<div class="cur l"><i></i></div><div class="cur r"><i></i></div><canvas id="inCv"></canvas><div id="inRays"></div><div id="inLogoW"><img id="inLogo" src="img/intro_logo.png" alt=""><i></i></div><div id="inSul"><img class="a" src="img/intro_sul_a.png" alt=""><img class="b" src="img/intro_sul_b.png" alt=""></div><div id="inCandy"></div><div id="inSkip">Geç ›</div>';
   D.body.appendChild(ov);
     window.INTRO_ON = true;
   const ISFX = (k, v) => { try { if (localStorage.getItem('sm_mute') === '1') return; const a = new Audio('sfx/' + k + '.m4a?v=6'); a.volume = v || .7; const pr = a.play(); if (pr) pr.catch(() => {}); } catch (e) {} };
@@ -43,7 +43,7 @@
   const glint = (x, y, s) => glints.push({ x, y, s: s || 1, t: 0, r: rnd(0, 3) });
   const box = ov.querySelector('#inCandy'), N = 6, C = [];
   for (let i = 0; i < N; i++) { const im = D.createElement('img'); im.src = 'img/p' + i + '.png'; box.appendChild(im); C.push(im); }
-  const want = ['img/intro_logo.png', 'img/sultan_win.png', 'img/p0.png', 'img/p1.png', 'img/p2.png', 'img/p3.png', 'img/p4.png', 'img/p5.png', 'img/sultan.png', 'img/area/harita.webp'];
+  const want = ['img/intro_logo.png', 'img/intro_sul_b.png', 'img/p0.png', 'img/p1.png', 'img/p2.png', 'img/p3.png', 'img/p4.png', 'img/p5.png', 'img/intro_sul_a.png', 'img/area/harita.webp'];
   try {
     const sv = JSON.parse(localStorage.getItem('sm_save_v2') || '{}');
     const ids = ['avlu', 'lale', 'taht', 'harem', 'hazine', 'bahce', 'hamam', 'mutfak', 'kutuphane', 'divan', 'ahir', 'rasathane'];
