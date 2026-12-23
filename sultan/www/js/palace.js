@@ -321,7 +321,7 @@ const PAL = (() => {
   (function loop(now) {
     requestAnimationFrame(loop);
     if (!root.classList.contains('on')) return;
-    try { if (root.classList.contains('map')) drawMap(now); else { if (gl) draw(); drawFx(now); } } catch (e) { console.warn('pal loop', e); }
+    try { if (root.classList.contains('map')) drawMap(now); else if (window.ADA && ADA.on) ADA.draw(now); else { if (gl) draw(); drawFx(now); } } catch (e) { console.warn('pal loop', e); }
   })(0);
 
   // ---------- UI
@@ -370,10 +370,11 @@ const PAL = (() => {
     if (btn.dataset.go) { st().view = st().a; save(); refresh(); ui(); return; }
     const t = nextTask(); if (!t || anim) return;
     if (SV.stars < t.c) { toast('Yıldız yetmiyor! Bölüm oyna, yıldız kazan ⭐'); return; }
-    if (doTask.b) return; doTask.b = 1; try { if (window.spendStars) await window.spendStars(t.c, btn); await talk(t.a); } finally { doTask.b = 0; }
+    if (doTask.b) return; doTask.b = 1; try { if (window.ADA && ADA.busy) return; if (window.spendStars) await window.spendStars(t.c, btn); await talk(t.a); } finally { doTask.b = 0; }
     const a = area();
     SV.stars -= t.c; (st().d[a.id] = st().d[a.id] || {})[t.id] = 1; save();
     const hs = document.getElementById('hStars'); if (hs) hs.textContent = window.fmtN ? fmtN(SV.stars) : SV.stars;
+    if (window.ADA && ADA.on) { doTask.b = 1; try { await ADA.build(); ui(); await talk(t.b); } finally { doTask.b = 0; } return after(a); }
     try { SND.repair(); } catch (e) {}
     anim = { t, k: 0, ring: 0 };
     t.m.forEach(([x, y, rx, ry]) => addDust(SX(x), SY(y), rx * sc, ry * sc));
@@ -388,8 +389,11 @@ const PAL = (() => {
     await new Promise(r => { const f0 = performance.now(); (function f(n) { anim.flash = Math.max(0, 1 - (n - f0) / 700); if (anim.flash > 0) requestAnimationFrame(f); else r(); })(f0); });
     anim = null; refresh(); ui();
     try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
-    await talk(t.b);
+    await talk(t.b); return after(a);
+  }
+  async function after(a) {
     if (areaDone(a)) {
+      if (window.ADA) await ADA.finale();
       try { SND.win(); } catch (e) {}
       for (let i = 0; i < 6; i++) setTimeout(() => addBurst(rnd(W * .15, W * .85), rnd(H * .2, H * .6), 50), i * 220);
       refresh(); ui();
@@ -400,6 +404,7 @@ const PAL = (() => {
       }
     }
   }
+  window.PALX = { AREAS, done, areaDone, st, root, ui, refresh };
   root.querySelector('#palDo').onclick = doTask;
   root.querySelector('#palHot').onclick = doTask;
 
@@ -509,7 +514,7 @@ const PAL = (() => {
     const lim = st().a;
     if (window.YOL) return YOL.build({ AREAS, lim, un, cnt: AREAS.map(a => a.tasks.filter(x => done(a, x.id)).length), tot: AREAS.map(a => a.tasks.length), close: () => { closeMap(); ui(); }, go: i => {
       if (i > lim) { toast('Önce ' + AREAS[lim].n + ' bölgesini tamamla!'); return; }
-      st().view = i; save(); closeMap(); refresh(); ui();
+      st().view = i; save(); closeMap(); refresh(); ui(); if (window.ADA) { if (i === lim && !areaDone(AREAS[i])) ADA.focus(i); else ADA.mode(false); }
       if (i === lim && !(st().seenA || {})[AREAS[i].id]) { (st().seenA = st().seenA || {})[AREAS[i].id] = 1; save(); setTimeout(() => talk(AREAS[i].intro), 400); } } });
     AREAS.forEach((a, i) => {
       const ok = i < lim || (i === lim && areaDone(a));
