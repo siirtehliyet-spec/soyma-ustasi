@@ -114,6 +114,10 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
     if (typeof h === 'string' && h.includes('data-an="win"')) { const k = Object.keys(LV).find(q => SV.lvl < LV[q]); if (k) { const ks = Object.keys(LV), prev = LV[ks[ks.indexOf(k) - 1]] || 1, n = LV[k] - SV.lvl, pc = Math.max(6, (SV.lvl - prev) / (LV[k] - prev) * 100);
       $('mbox').insertAdjacentHTML('beforeend', `<div class="nxB"><img src="img/i_${k}.png" alt=""><div>${T(`${n} bölüm sonra: ${nm(k)}`, `${nm(k)} in ${n} level${n > 1 ? 's' : ''}`)}<s><i style="width:${pc}%"></i></s></div></div>`); } } return r; };
 
+  // kazanma penceresi: kart paketi ilerlemesi (arac seridi bitince ya da paket kazaninca)
+  window.packStrip = (np, pt, need) => { const mb = $('mbox'); if (!mb || !mb.querySelector('[data-an="win"]')) return; const old = mb.querySelector('.nxB'); if (old && !np) return; if (old) old.remove();
+    mb.insertAdjacentHTML('beforeend', `<div class="nxB"><img src="img/i_pack.png" alt=""><div>${np ? T('Kart paketi kazandın!', 'You won a card pack!') : T(`Kart paketi: ${pt}/${need} yıldız`, `Card pack: ${pt}/${need} stars`)}<s><i style="width:${np ? 100 : Math.max(6, pt / need * 100)}%"></i></s></div></div>`); };
+
   // ---------- bölüm öncesi yönerge ekranı
   const TIPS = [
     { t: ['Roket', 'Rocket'], m: 4, o: 'rh', d: ['4 taşı yan yana getir, bütün sırayı temizle!', 'Line up 4 pieces to clear a whole line!'] },

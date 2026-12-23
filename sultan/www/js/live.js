@@ -23,10 +23,13 @@
   }
   const cardImg = k => { const [s, c] = k.split(':'); return `img/card_${SETS[s].id}${c}.png`; };
   const cardName = k => { const [s, c] = k.split(':'); return T(SETS[s].c[c]); };
+  const PACK_ST = 8; // kac yildizda bir kart paketi (bolum basina 1-3 yildiz)
   function addPacks(n) { alb().packs += n; sv(); badges(); }
   function openPack() {
     const A = alb(); if (A.packs < 1) return;
     A.packs--; const got = [drawCard(), drawCard()]; let coins = 0; const fresh = [];
+    // ust uste 3 paket bos ciktiysa 4.de eksik kartlardan biri garanti (once siradan olanlar)
+    if (got.every(k => A.h[k])) { A.dry = (A.dry | 0) + 1; if (A.dry >= 4) { const m = []; SETS.forEach((x, si) => x.c.forEach((_, ci) => { if (!A.h[si + ':' + ci]) m.push([si + ':' + ci, RAR(ci)]); })); if (m.length) { const lo = Math.min(...m.map(q => q[1])), c = m.filter(q => q[1] === lo); got[1] = c[Math.floor(Math.random() * c.length)][0]; } A.dry = 0; } } else A.dry = 0;
     got.forEach(k => { if (A.h[k]) { A.h[k]++; coins += 15; } else { A.h[k] = 1; fresh.push(k); } });
     SV.coins += coins;
     // set bitti mi?
@@ -34,7 +37,7 @@
     SETS.forEach((s, si) => { if (!A.done[s.id] && s.c.every((_, ci) => A.h[si + ':' + ci])) { A.done[s.id] = 1; doneNow.push(si); } });
     sv(); badges();
     try { SND.special(); } catch (e) {}
-    modal(`<img class="mTtl" src="img/ttl_yenikart.png" alt="${T('Yeni Kart')}"><div class="pkOpen">${got.map((k, i) => `<div class="pkC" style="animation-delay:${.15 + i * .35}s"><div class="pkIn r${RAR(+k.split(':')[1])}"><img src="${cardImg(k)}" alt=""><b>${esc(cardName(k))}</b>${fresh.includes(k) ? `<i class="nw">${T('YENİ')}</i>` : `<i class="dp">+15</i>`}</div></div>`).join('')}</div>${coins ? `<p>${T('Tekrar çıkan kartlar altına dönüştü')}: +${coins} 🪙</p>` : ''}<button class="primary" onclick="LIVE.afterPack(${JSON.stringify(doneNow)})">${A.packs ? T('Sıradaki paketi aç') + ` (${A.packs})` : T('Albüme bak')}</button>`);
+    modal(`<img class="mTtl" src="img/ttl_yenikart.png" alt="${T('Yeni Kart')}"><div class="pkOpen">${got.map((k, i) => `<div class="pkC" style="animation-delay:${.25 + i * .75}s"><div class="pkIn r${RAR(+k.split(':')[1])}"><img src="${cardImg(k)}" alt=""><b>${esc(cardName(k))}</b>${fresh.includes(k) ? `<i class="nw">${T('YENİ')}</i>` : `<i class="dp">+15</i>`}</div></div>`).join('')}</div>${coins ? `<p>${T('Tekrar çıkan kartlar altına dönüştü')}: +${coins} 🪙</p>` : ''}<button class="primary" onclick="LIVE.afterPack(${JSON.stringify(doneNow)})">${A.packs ? T('Sıradaki paketi aç') + ` (${A.packs})` : T('Albüme bak')}</button>`);
   }
   function afterPack(doneNow) {
     if (doneNow && doneNow.length) { const si = doneNow[0]; return setDone(si); }
@@ -52,7 +55,7 @@
     const A = alb(); tab = tab | 0;
     const s = SETS[tab], have = s.c.filter((_, ci) => A.h[tab + ':' + ci]).length;
     const total = SETS.reduce((a, ss, si) => a + ss.c.filter((_, ci) => A.h[si + ':' + ci]).length, 0);
-    modal(`<img class="mTtl" src="img/ttl_album.png" alt="${T('Albüm')}"><p class="albP">${T('Toplam')} ${total}/27 · ${T('Bölüm geçtikçe kart paketi kazanırsın')}</p>
+    modal(`<img class="mTtl" src="img/ttl_album.png" alt="${T('Albüm')}"><p class="albP">${T('Toplam')} ${total}/27 · ${T('Her 8 yıldızda 1 kart paketi')} · ${A.pt | 0}/${PACK_ST} ⭐</p>
       <div class="albTabs">${SETS.map((x, i) => `<button class="${i === tab ? 'on' : ''}" onclick="LIVE.album(${i})">${esc(T(x.n))}${A.done[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="albBar"><i style="width:${have / 9 * 100}%"></i><span>${have}/9 · ${T('Set ödülü')}: 500 🪙 + 3 🔨</span></div>
       <div class="albG">${s.c.map((n, ci) => { const k = tab + ':' + ci, h = A.h[k] | 0; return `<div class="albC r${RAR(ci)} ${h ? '' : 'no'}"><img src="${h ? cardImg(k) : 'img/card_back.png'}" alt=""><b>${h ? esc(T(n)) : '?'}</b>${h > 1 ? `<i>x${h}</i>` : ''}</div>`; }).join('')}</div>
@@ -178,7 +181,8 @@
     const r = ow.apply(this, arguments);
     try {
       let st = 1; try { const th = starTh(); st = SCORE >= th[2] ? 3 : SCORE >= th[1] ? 2 : 1; } catch (e) {}
-      addPacks(st >= 3 ? 2 : 1);
+      const A = alb(); A.pt = (A.pt | 0) + st; const np = Math.floor(A.pt / PACK_ST); A.pt %= PACK_ST; if (np) addPacks(np); else sv();
+      if (window.packStrip) packStrip(np, A.pt, PACK_ST);
       const e = ev();
       if (e.on) { const f = fest(); f.p += (e.per || 1) + (st >= 3 ? 1 : 0); sv(); api('POST', '/evp', { id: e.id, p: f.p }).catch(() => {}); }
     } catch (e) {}
