@@ -165,7 +165,7 @@
     if (tab) PTAB = tab;
     await ensureAuth();
     const u = (AUTH && AUTH.user) || {}, code = (u.id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
-    const andr = window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'android'; const apple = !andr && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple;
+    const andr = window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'android'; const google = andr && window.GOOGLE_WEB_ID && Capacitor.Plugins && Capacitor.Plugins.SocialLogin; const apple = !andr && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple;
     const av = SV.av | 0, L = SV.lvl | 0;
     const tabs = `<div class="ptabs">${[['p', 'Profil'], ['f', 'Arkadaşlar'], ['h', 'Hesap']].map(([k, n]) => `<button class="${PTAB === k ? 'on' : ''}" onclick="MET.profile('${k}')">${n}</button>`).join('')}</div>`;
     let body = '';
@@ -183,8 +183,9 @@
         ${fr.length ? `<h3 class="psub">Bu haftanın sıralaması</h3><div class="pfr">${fr.map((f, i) => `<div class="fr"><em>${i + 1}</em><img src="img/av${(f.avatar | 0) % 6}.png"><span><b>${nmTag('user', f.id, f.name || 'Oyuncu')}</b><small>Bölüm ${f.lvl || 1} · ${f.week | 0} puan ${f.seen ? '· ' + ago(f.seen) : ''}</small></span>${f.sent ? '<button class="sent" disabled>✓</button>' : `<button onclick="MET.gift('${f.id}',this)"><img src="img/i_heart.png"></button>`}</div>`).join('')}</div>`
           : '<p class="pempty">Henüz arkadaşın yok. Kodunu paylaş, birlikte oynayın; her gün birbirinize can gönderin!</p>'}`;
     } else {
-      body = `<p class="pacc">${u.apple ? 'Apple hesabına bağlı. İlerlemen bulutta güvende.' : u.google ? 'Google hesabına bağlı.' : andr ? 'Misafir oynuyorsun. İlerlemen buluta kaydedilir.' : 'Misafir oynuyorsun. Telefon değişirse ilerlemen kaybolmasın diye hesabına bağla.'}</p>
+      body = `<p class="pacc">${u.apple ? 'Apple hesabına bağlı. İlerlemen bulutta güvende.' : u.google ? 'Google hesabına bağlı. İlerlemen bulutta güvende.' : andr && !google ? 'Misafir oynuyorsun. İlerlemen buluta kaydedilir.' : 'Misafir oynuyorsun. Telefon değişirse ilerlemen kaybolmasın diye hesabına bağla.'}</p>
         ${!u.apple && apple ? '<button class="apple" onclick="MET.appleLogin()"> Apple ile giriş yap</button><br>' : ''}
+        ${!u.google && google ? '<button class="google" onclick="MET.googleLogin(this)"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg> Google ile giriş yap</button><br>' : ''}
         <button class="alt" onclick="MET.syncNow()">Buluta kaydet</button><br>
         <button class="link" onclick="MET.delAsk()">Hesabımı sil</button>`;
     }
@@ -204,6 +205,17 @@
     openChest() { const q = quests(); if (q.chest || !q.list.every(x => x.c)) return; q.chest = 1; SV.chests = (SV.chests | 0) + 1; SV.coins += 200; const g = giveBoost(2); addLife(1); save(); modal(`<img src="img/i_chest.png" style="width:110px"><h2>Sultan Sandığı</h2>${rwHtml(g, 200)}<p>+1 ❤️</p><button onclick="closeModal();goHome()">Harika!</button>`); SND.win(); badge(); },
     async saveName() { const n = document.getElementById('pName').value; try { const u = await api('POST', '/profile', { name: n }); AUTH.user = u; putAuth(AUTH); toast('İsim kaydedildi'); } catch (e) { toast(e.message || 'Olmadı'); } },
     async addFriend() { const c = document.getElementById('pFr').value; try { await api('POST', '/friends', { code: c }); toast('Arkadaş eklendi'); profileModal('f'); } catch (e) { toast(e.message || 'Bulunamadı'); } },
+    async googleLogin(btn) {
+      if (btn) btn.disabled = true;
+      try {
+        const P = Capacitor.Plugins.SocialLogin;
+        if (!MET._gi) { await P.initialize({ google: { webClientId: window.GOOGLE_WEB_ID, mode: 'online', skipAuthOnlyAuthorizationAfterSignIn: true } }); MET._gi = 1; }
+        const r = await P.login({ provider: 'google', options: {} });
+        const j = await api('POST', '/auth/google', { idToken: r.result.idToken });
+        putAuth({ token: j.token, user: j.user });
+        if (j.save && j.save.data && (j.save.data.lvl | 0) > (SV.lvl | 0)) { MET._cloud = j.save.data; offerCloud(); } else { pushSave(); toast('Google hesabına bağlandı ✓'); profileModal('h'); }
+      } catch (e) { toast('Giriş yapılamadı'); if (btn) btn.disabled = false; }
+    },
     async appleLogin() {
       try {
         const P = Capacitor.Plugins.SignInWithApple;

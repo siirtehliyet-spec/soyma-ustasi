@@ -13,6 +13,14 @@
    "launchFadeOutDuration": 0,
    "backgroundColor": "#3A1150",
    "showSpinner": false
+  },
+  "SocialLogin": {
+   "providers": {
+    "google": true,
+    "facebook": false,
+    "apple": false,
+    "twitter": false
+   }
   }
  }
 }
