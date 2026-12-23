@@ -151,7 +151,7 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
 
   // bölüm başlarken: önce yönerge, sonra tahta (1. bölümde eğitim zaten var)
   const sl = startLevel; let going = 0;
-  const go = async n => { if (going) return; going = 1; try { if (n > 1 && !window.NOTIP) { const i = SV.tipI | 0; SV.tipI = i + 1; save(); await shut(); closeModal(); await showTip(i); } else { await shut(); closeModal(); } await Promise.race([warmUp(), wait(1500)]); sl(n); lockUI(); await wait(90); open(); const k = Object.keys(LV).find(q => LV[q] === n); if (k && !(SV.seen = SV.seen || {})['bo_' + k]) { SV.seen['bo_' + k] = 1; if ((SV[k] || 0) < 2) SV[k] = 2; save(); boostUI(); if (k === 'shuffle') $('bShuffle').textContent = SV.shuffle; setTimeout(() => { if (!over) modal(`<h2>${T('Yeni araç açıldı!', 'New tool unlocked!')}</h2><img src="img/i_${k}.png" alt="" style="width:120px"><p class="qtx">${nm(k)}</p><p>${T(...HOWT[k])}</p><button onclick="closeModal()">${T('Harika!', 'Great!')}</button>`); }, 2500); } } finally { going = 0; } };
+  const go = async n => { if (going) return; going = 1; try { if (n > 1 && !window.NOTIP) { const i = SV.tipI | 0; SV.tipI = i + 1; save(); await shut(); closeModal(); await showTip(i); } else { await shut(); closeModal(); } await Promise.race([warmUp(), wait(1500)]); sl(n); lockUI(); $('game').classList.remove('ent'); $('game').classList.add('pre'); await wait(90); open(); setTimeout(() => { const G = $('game'); G.classList.remove('pre'); G.classList.add('ent'); SND.swap && setTimeout(() => SND.swap(), 260); setTimeout(() => G.classList.remove('ent'), 1000); }, 330); const k = Object.keys(LV).find(q => LV[q] === n); if (k && !(SV.seen = SV.seen || {})['bo_' + k]) { SV.seen['bo_' + k] = 1; if ((SV[k] || 0) < 2) SV[k] = 2; save(); boostUI(); if (k === 'shuffle') $('bShuffle').textContent = SV.shuffle; setTimeout(() => { if (!over) modal(`<h2>${T('Yeni araç açıldı!', 'New tool unlocked!')}</h2><img src="img/i_${k}.png" alt="" style="width:120px"><p class="qtx">${nm(k)}</p><p>${T(...HOWT[k])}</p><button onclick="closeModal()">${T('Harika!', 'Great!')}</button>`); }, 2500); } } finally { going = 0; } };
   window.startLevel = startLevel = go; if (window.SM) window.SM.startLevel = go;
   lockUI();
   // saraya donus de kapidan gecer; pencereler kuculerek kapanir
@@ -174,6 +174,31 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
       an.onfinish = () => { e.remove(); if (!$('home').classList.contains('on')) return; $('hStars').textContent = fmtN(i === n - 1 ? SV.stars : g.s0 + i + 1); chip.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 260 }); SND.click && SND.click(); };
     }, 350 + i * 260);
   }
+  // saray onarimi: yildizlar ust bardan dugmeye ucar
+  window.spendStars = (n, btn) => new Promise(res => { const chip = $('hStars').closest('.chip'), a = (chip.querySelector('.ci') || chip).getBoundingClientRect(), b = btn.getBoundingClientRect(), m = Math.min(n, 5), z = 46, x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0; if (!b.width) return res(); $('hStars').textContent = fmtN(SV.stars - n);
+    for (let i = 0; i < m; i++) setTimeout(() => { const e = document.createElement('img'); e.src = 'img/i_star.png'; e.alt = ''; e.className = 'gfl'; e.style.cssText = `width:${z}px;height:${z}px;left:${x0 - z / 2}px;top:${y0 - z / 2}px`; document.body.appendChild(e);
+      e.animate([{ transform: 'translate(0,0) scale(.6)', easing: 'cubic-bezier(.45,0,.7,.6)' }, { transform: `translate(${dx * .5 - 40}px,${dy * .45}px) scale(1.25) rotate(140deg)`, offset: .5, easing: 'cubic-bezier(.3,.4,.6,1)' }, { transform: `translate(${dx}px,${dy}px) scale(.7) rotate(300deg)` }], { duration: 560, fill: 'forwards' }).onfinish = () => { e.remove(); SND.click && SND.click(); btn.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 160 }); if (i === m - 1) setTimeout(res, 140); }; }, i * 110); });
+
+  // bolum bitti: kutlama, dokununca gecer
+  const fe = document.createElement('div'); fe.id = 'fest'; fe.innerHTML = `<div class="fd"></div><img class="ft" src="img/ttl_harika.png" alt=""><i class="fl l"></i><i class="fl r"></i><p>${T('Geçmek için dokun', 'Tap to skip')}</p>`; document.body.appendChild(fe); let fcb = null;
+  fe.addEventListener('pointerdown', e => { e.stopPropagation(); fcb && fcb(); });
+  window.fest = {
+    on(cb) { fcb = cb; fe.className = 'on dm'; confettiBurst(); return () => { fcb = null; fe.className = ''; }; },
+    dim(v) { fe.classList.toggle('dm', !!v); },
+    prize(n) { let q = $('prz'); if (!q) { $('goals').insertAdjacentHTML('beforeend', '<div id="prz"><img src="img/i_coin.png" alt=""><b></b></div>'); q = $('prz'); } q.lastChild.textContent = n; if (n) q.animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 150 }); },
+    coin(x, y, cb) { const q = $('prz'); if (!q || document.querySelectorAll('.gcn').length > 26) return cb(); const t = q.firstChild.getBoundingClientRect(), z = 30, e = document.createElement('img'), dx = t.left + t.width / 2 - x, dy = t.top + t.height / 2 - y, sx = (Math.random() - .5) * 90; e.src = 'img/i_coin.png'; e.alt = ''; e.className = 'gfl gcn'; e.style.cssText = `width:${z}px;height:${z}px;left:${x - z / 2}px;top:${y - z / 2}px`; document.body.appendChild(e);
+      e.animate([{ transform: 'translate(0,0) scale(.3)', easing: 'cubic-bezier(.1,.7,.4,1)' }, { transform: `translate(${sx}px,${-20 - Math.random() * 60}px) scale(1.15)`, offset: .35, easing: 'cubic-bezier(.6,0,.8,.6)' }, { transform: `translate(${dx}px,${dy}px) scale(.8)` }], { duration: 720, fill: 'forwards' }).onfinish = () => { e.remove(); cb(); }; } };
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#game.pre #hud,#game.pre #boosters,#game.pre #boardWrap{visibility:hidden}
+#game.ent #hud{animation:enT .42s cubic-bezier(.2,.9,.3,1.15) both}#game.ent #boosters{animation:enB .42s cubic-bezier(.2,.9,.3,1.15) both}#game.ent #boardWrap{animation:enR .46s .24s cubic-bezier(.16,.9,.3,1.04) both}
+@keyframes enT{from{transform:translateY(-190px)}}@keyframes enB{from{transform:translateY(170px)}}@keyframes enR{from{transform:translateX(105vw)}}
+#fest{position:fixed;inset:0;z-index:11;display:none}#fest.on{display:block}#fest .fd{position:absolute;inset:0;background:rgba(12,4,30,.72);opacity:0;transition:opacity .25s}#fest.dm .fd{opacity:1}
+#fest .ft{position:absolute;left:50%;top:36%;width:min(78vw,330px);transform:translate(-50%,-50%) scale(0);transition:transform .22s cubic-bezier(.6,-.3,.8,.4)}#fest.dm .ft{animation:ftI .62s .12s cubic-bezier(.2,1.5,.35,1) both}@keyframes ftI{from{transform:translate(-50%,-50%) scale(0) rotate(-8deg)}to{transform:translate(-50%,-50%) scale(1)}}
+#fest p{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 104px);text-align:center;margin:0;color:#fff;font-weight:800;font-size:18px;text-shadow:0 2px 0 #2a0a40,0 0 6px #2a0a40}
+#fest .fl{position:absolute;top:0;width:58px;height:132px;background:linear-gradient(90deg,#8e1230,#d42a4c 45%,#8e1230);border:4px solid #f0b93a;border-top:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transform:translateY(-140px);transition:transform .3s cubic-bezier(.5,0,.8,.5)}#fest .fl.l{left:7%}#fest .fl.r{right:7%}#fest.dm .fl{transform:none;transition:transform .5s .3s cubic-bezier(.2,1.4,.4,1)}
+#prz{position:absolute;inset:0;border-radius:inherit;background:#fff6dc;display:flex;align-items:center;justify-content:center;gap:4px;z-index:3}#prz img{width:38px;height:38px}#prz b{font-size:26px;color:#5b2a9c;font-weight:900}
+</style>`);
+
   let mt = 0; const mm = window.modal; window.modal = modal = function () { clearTimeout(mt); $('modal').classList.remove('off'); return mm.apply(this, arguments); };
   window.closeModal = () => { const m = $('modal'); if (!m.classList.contains('on')) return; m.classList.remove('on'); m.classList.add('off'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('off'), 180); };
 })();

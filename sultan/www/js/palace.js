@@ -370,7 +370,7 @@ const PAL = (() => {
     if (btn.dataset.go) { st().view = st().a; save(); refresh(); ui(); return; }
     const t = nextTask(); if (!t || anim) return;
     if (SV.stars < t.c) { toast('Yıldız yetmiyor! Bölüm oyna, yıldız kazan ⭐'); return; }
-    await talk(t.a);
+    if (doTask.b) return; doTask.b = 1; try { if (window.spendStars) await window.spendStars(t.c, btn); await talk(t.a); } finally { doTask.b = 0; }
     const a = area();
     SV.stars -= t.c; (st().d[a.id] = st().d[a.id] || {})[t.id] = 1; save();
     const hs = document.getElementById('hStars'); if (hs) hs.textContent = window.fmtN ? fmtN(SV.stars) : SV.stars;
