@@ -1,5 +1,8 @@
 name: Sultan Match iOS
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      testads: { required: false, default: '0' }
 jobs:
   build:
     runs-on: macos-26-intel
@@ -17,6 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install
+      - name: Test reklamlari (yalniz deneme surumu)
+        if: inputs.testads == '1'
+        run: |
+          sed -i '' -e 's#ca-app-pub-9944945984155251/1411322304#ca-app-pub-3940256099942544/1712485313#' -e 's#ca-app-pub-9944945984155251/6440966324#ca-app-pub-3940256099942544/4411468910#' www/js/game.js
+          grep -o "ca-app-pub-3940256099942544/[0-9]*" www/js/game.js
       - run: npx cap add ios
       - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#3A1150' --splashBackgroundColor '#3A1150' --splashBackgroundColorDark '#3A1150'
       - run: npx cap sync ios
