@@ -419,6 +419,7 @@ const PAL = (() => {
     mapCol = document.createElement('canvas'); mapCol.width = IW; mapCol.height = IH;
   }
   function drawMap(now) {
+    if (window.YOL) return;
     makeGrey(); if (!mapGrey) return;
     const t = now / 1000, s0 = Math.max(W / IW, H / IH);
     MC.z += (MC.tz - MC.z) * .08; const s = s0 * MC.z;
@@ -503,9 +504,13 @@ const PAL = (() => {
   mapCv.addEventListener('touchmove', e => { if (e.touches.length !== 2) { pinch = null; return; } const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) { MC.tz = MC.z = Math.max(1, Math.min(2.2, pinch.z * d / pinch.d)); } else pinch = { d, z: MC.z }; MC.drag = null; }, { passive: true });
   mapCv.addEventListener('touchend', () => { pinch = null; });
   const pinBox = root.querySelector('#palPins'), pins = [];
-  function buildPins() {
+  function buildPins(un) {
     pinBox.textContent = ''; pins.length = 0;
     const lim = st().a;
+    if (window.YOL) return YOL.build({ AREAS, lim, un, cnt: AREAS.map(a => a.tasks.filter(x => done(a, x.id)).length), tot: AREAS.map(a => a.tasks.length), close: () => { closeMap(); ui(); }, go: i => {
+      if (i > lim) { toast('Önce ' + AREAS[lim].n + ' bölgesini tamamla!'); return; }
+      st().view = i; save(); closeMap(); refresh(); ui();
+      if (i === lim && !(st().seenA || {})[AREAS[i].id]) { (st().seenA = st().seenA || {})[AREAS[i].id] = 1; save(); setTimeout(() => talk(AREAS[i].intro), 400); } } });
     AREAS.forEach((a, i) => {
       const ok = i < lim || (i === lim && areaDone(a));
       const b = document.createElement('button');
@@ -525,16 +530,16 @@ const PAL = (() => {
   }
   function openMap(unlockIdx) {
     if (!W) fit();
-    mapFit(); buildPins(); root.classList.add('map');
+    mapFit(); buildPins(unlockIdx); root.classList.add('map');
     { const a = AREAS[unlockIdx != null ? unlockIdx : Math.min(st().a, AREAS.length - 1)]; MC.z = 1.05; MC.tz = 1.35; MC.x = IW / 2; MC.y = IH / 2; MC.tx = a.pin[0]; MC.ty = a.pin[1]; }
     if (unlockIdx != null) {
-      unlockAnim = { i: unlockIdx, k: 0 }; const t0 = performance.now(); if (pins[unlockIdx]) pins[unlockIdx].classList.add('new');
+      unlockAnim = { i: unlockIdx, k: 0 }; const t0 = performance.now(); if (pins[unlockIdx]) pins[unlockIdx].classList.add('new'); if (window.YOL) unlockAnim = null; else
       (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 1800)); unlockAnim.k = 1 - Math.pow(1 - k, 3); if (k < 1) requestAnimationFrame(f); else unlockAnim = null; })(t0);
       setTimeout(() => talk([[V, 'Yeni bölge açıldı: ' + AREAS[unlockIdx].n + '! Üstüne dokunun Sultanım.']]), 1900);
       try { SND.unlock(); } catch (e) {}
     }
   }
-  function closeMap() { root.classList.remove('map'); fit(); }
+  function closeMap() { root.classList.remove('map'); const y = document.getElementById('yol'); if (y) y.remove(); fit(); }
   root.querySelector('#palMapBtn').onclick = () => openMap();
   root.querySelector('#palMapX').onclick = () => { closeMap(); ui(); };
 
