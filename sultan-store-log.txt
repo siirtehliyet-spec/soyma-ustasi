@@ -39,6 +39,13 @@ You can disable this by adding `opt_out_usage` at the top of your Fastfile
 | ignore_language_directory_validation | false                             |
 | precheck_include_in_app_purchases    | true                              |
 +--------------------------------------+-----------------------------------+
+Loading 'sultan/store/metadata/en-US/description.txt'...
+Loading 'sultan/store/metadata/en-US/support_url.txt'...
+Loading 'sultan/store/metadata/en-US/marketing_url.txt'...
+Loading 'sultan/store/metadata/en-US/promotional_text.txt'...
+Loading 'sultan/store/metadata/en-US/name.txt'...
+Loading 'sultan/store/metadata/en-US/subtitle.txt'...
+Loading 'sultan/store/metadata/en-US/privacy_url.txt'...
 Loading 'sultan/store/metadata/tr/description.txt'...
 Loading 'sultan/store/metadata/tr/support_url.txt'...
 Loading 'sultan/store/metadata/tr/marketing_url.txt'...
@@ -50,27 +57,40 @@ Loading 'sultan/store/metadata/copyright.txt'...
 Loading 'sultan/store/metadata/primary_category.txt'...
 Loading 'sultan/store/metadata/primary_first_sub_category.txt'...
 Loading 'sultan/store/metadata/primary_second_sub_category.txt'...
+Activating version language en-US...
 Will begin uploading metadata for '1.0' on App Store Connect
 Release type will not be set because neither `automatic_release` nor `auto_release_date` were provided. Please explicitly set one of these options if you need a release type set
 Uploading metadata to App Store Connect for version
 Uploading metadata to App Store Connect for localized version 'tr'
+Uploading metadata to App Store Connect for localized version 'en-US'
+Uploading metadata to App Store Connect for localized info 'en-US'
 Uploading metadata to App Store Connect for localized info 'tr'
 Will begin uploading snapshots for '1.0' on App Store Connect
 Starting with the upload of screenshots...
+Deleted 'tr APP_IPAD_PRO_3GEN_129' -  (2.397921999999994 secs)
+Deleted 'tr APP_IPHONE_67' -  (3.015461000000016 secs)
 Number of screenshots not deleted: 0
 Successfully deleted all screenshots
-Uploaded 'sultan/store/screenshots/tr/ipad_4.png'... (3.0151350000001003 secs)
-Uploaded 'sultan/store/screenshots/tr/ipad_2.png'... (3.0349770000002536 secs)
-Uploaded 'sultan/store/screenshots/tr/iphone_4.png'... (3.0392179999998916 secs)
-Uploaded 'sultan/store/screenshots/tr/ipad_5.png'... (3.0485349999999016 secs)
-Uploaded 'sultan/store/screenshots/tr/iphone_2.png'... (3.0525620000003073 secs)
-Uploaded 'sultan/store/screenshots/tr/iphone_3.png'... (3.0657069999997475 secs)
-Uploaded 'sultan/store/screenshots/tr/ipad_6.png'... (3.1067910000001575 secs)
-Uploaded 'sultan/store/screenshots/tr/ipad_1.png'... (3.1333190000000286 secs)
-Uploaded 'sultan/store/screenshots/tr/ipad_3.png'... (3.1465790000002016 secs)
-Uploaded 'sultan/store/screenshots/tr/iphone_1.png'... (3.2479410000000826 secs)
-Uploaded 'sultan/store/screenshots/tr/iphone_6.png'... (2.949604999999792 secs)
-Uploaded 'sultan/store/screenshots/tr/iphone_5.png'... (2.974101000000246 secs)
+Uploaded 'sultan/store/screenshots/en-US/iphone_5.png'... (6.020512999999994 secs)
+Uploaded 'sultan/store/screenshots/en-US/ipad_3.png'... (6.051032000000021 secs)
+Uploaded 'sultan/store/screenshots/en-US/ipad_5.png'... (6.145926000000031 secs)
+Uploaded 'sultan/store/screenshots/en-US/ipad_4.png'... (6.320448999999996 secs)
+Uploaded 'sultan/store/screenshots/en-US/iphone_1.png'... (6.329295000000002 secs)
+Uploaded 'sultan/store/screenshots/en-US/iphone_4.png'... (6.347490999999991 secs)
+Uploaded 'sultan/store/screenshots/en-US/iphone_2.png'... (6.42539800000003 secs)
+Uploaded 'sultan/store/screenshots/en-US/iphone_3.png'... (6.553887999999972 secs)
+Uploaded 'sultan/store/screenshots/en-US/ipad_2.png'... (7.263352999999995 secs)
+Uploaded 'sultan/store/screenshots/en-US/ipad_1.png'... (7.293824000000029 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_5.png'... (4.173808000000008 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_2.png'... (4.279375000000016 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_3.png'... (4.252828000000022 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_1.png'... (4.819417000000044 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_3.png'... (4.698469999999986 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_1.png'... (4.509466999999972 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_4.png'... (4.538184000000001 secs)
+Uploaded 'sultan/store/screenshots/tr/ipad_2.png'... (5.134326999999985 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_4.png'... (4.556025000000034 secs)
+Uploaded 'sultan/store/screenshots/tr/iphone_5.png'... (5.047044999999969 secs)
 Waiting for all the screenshots to finish being processed...
 Successfully uploaded all screenshots
 Sorting screenshots uploaded...
