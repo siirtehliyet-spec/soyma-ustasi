@@ -1,5 +1,8 @@
 name: Sultan Match Android
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      testads: { required: false, default: '0' }
 permissions: { contents: write }
 jobs:
   build:
@@ -17,6 +20,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm install && npm install @capgo/capacitor-social-login@^7.20.0
+      - name: Kapali test icin deneme reklamlari
+        if: inputs.testads == '1'
+        run: |
+          sed -i 's#ca-app-pub-9944945984155251/2444365627#ca-app-pub-3940256099942544/5224354917#; s#ca-app-pub-9944945984155251/2351857126#ca-app-pub-3940256099942544/1033173712#' www/js/game.js
+          grep -o "ca-app-pub-3940256099942544/[0-9]*" www/js/game.js
       - run: npx cap add android
       - run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#3A1150' --splashBackgroundColor '#3A1150' --splashBackgroundColorDark '#3A1150'
       - run: npx cap sync android
