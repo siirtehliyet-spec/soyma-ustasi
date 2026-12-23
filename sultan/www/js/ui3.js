@@ -41,10 +41,6 @@ body #mbox button.primary,body #mbox button.alt,body #mbox button.gray,body #mbo
 body #mbox button.primary{background:linear-gradient(#ffc24a,#f98a16 52%,#e06c08)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -5px 0 rgba(120,40,0,.32),0 0 0 3px #9a4604,0 6px 0 2px rgba(90,40,0,.5)!important;text-shadow:0 2px 0 rgba(110,40,0,.6)!important}
 body #mbox button.alt:not(.primary){background:linear-gradient(#ff7a6a,#e0332e 52%,#b81f20)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(90,0,0,.32),0 0 0 3px #7c1113,0 6px 0 2px rgba(80,0,0,.5)!important;text-shadow:0 2px 0 rgba(90,0,0,.6)!important}
 body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(30,0,70,.28),0 0 0 3px #46307c,0 6px 0 2px rgba(40,20,80,.5)!important;text-shadow:0 2px 0 rgba(40,10,80,.6)!important}
-#gainB{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:58;display:flex;gap:22px;pointer-events:none;animation:gnI .45s cubic-bezier(.2,1.6,.4,1) both;transition:opacity .3s}
-#gainB.out{opacity:0}#gainB span{display:flex;align-items:center;gap:6px;font:800 36px/1 Barlow,sans-serif;color:#fff;-webkit-text-stroke:7px #3a1470;paint-order:stroke fill;filter:drop-shadow(0 4px 5px rgba(20,0,50,.5))}
-#gainB img{width:62px;height:62px;object-fit:contain}
-@keyframes gnI{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
 .gfl{position:fixed;z-index:59;pointer-events:none;object-fit:contain;will-change:transform;filter:drop-shadow(0 0 8px rgba(255,215,90,.9))}
 .qh{position:relative;width:132px;height:118px;margin:4px auto 8px}
 .qh img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(90,0,20,.35))}
@@ -143,22 +139,24 @@ body #mbox button.gray{background:linear-gradient(#b3a0d8,#8468ba 52%,#6b4ea6)!i
   window.startLevel = startLevel = go; if (window.SM) window.SM.startLevel = go;
   lockUI();
   // saraya donus de kapidan gecer; pencereler kuculerek kapanir
-  const gh = goHome; window.goHome = goHome = function () { if (!$('game').classList.contains('on') || el.classList.contains('sh')) return gh.apply(this, arguments); const a = arguments, g = gains(); saDoor(() => { gh.apply(this, a); if (g) { $('hStars').textContent = fmtN(g.s0); $('hCoins').textContent = fmtN(g.c0); } }).then(() => { if (g) flyGains(g); }); };
-  // kazanilan yildiz ve altin: saraya donunce ortada belirir, tek tek ust bara ucar
+  const gh = goHome; window.goHome = goHome = function () { if (!$('game').classList.contains('on') || el.classList.contains('sh')) return gh.apply(this, arguments); const a = arguments, g = gains(); saDoor(() => { gh.apply(this, a); if (g) { $('hStars').textContent = fmtN(g.s0); } }).then(() => { if (g) flyGains(g); }); };
+  // kazanilan yildiz: saraya donunce ortada parlar, miktar yazmadan ust bara ucar
   let base = null; // son saraydayken gorunen degerler (arka arkaya oynanan bolumler toplanir)
-  const sl2 = startLevel; window.startLevel = startLevel = function (n) { if (!base) base = { s: SV.stars, c: SV.coins }; return sl2.apply(this, arguments); }; if (window.SM) window.SM.startLevel = window.startLevel;
-  function gains() { const b = base; base = null; if (!b) return null; const ds = SV.stars - b.s, dc = SV.coins - b.c; return ds > 0 || dc > 0 ? { ds: Math.max(0, ds), dc: Math.max(0, dc), s0: ds > 0 ? b.s : SV.stars, c0: dc > 0 ? b.c : SV.coins } : null; }
+  const sl2 = startLevel; window.startLevel = startLevel = function (n) { if (!base) base = { s: SV.stars }; return sl2.apply(this, arguments); }; if (window.SM) window.SM.startLevel = window.startLevel;
+  function gains() { const b = base; base = null; const d = b ? SV.stars - b.s : 0; return d > 0 ? { d, s0: b.s } : null; }
   function flyGains(g) {
-    const box = document.createElement('div'); box.id = 'gainB';
-    box.innerHTML = (g.ds ? `<span><img src="img/i_star.png" alt="">+${g.ds}</span>` : '') + (g.dc ? `<span><img src="img/i_coin.png" alt="">+${g.dc}</span>` : ''); document.body.appendChild(box);
-    const end = () => { if ($('home').classList.contains('on')) { $('hStars').textContent = fmtN(SV.stars); $('hCoins').textContent = fmtN(SV.coins); } };
-    const run = (sel, img, txt, from, d, n, size, delay) => { const src = box.querySelectorAll('span')[sel].querySelector('img').getBoundingClientRect(), chip = $(txt).closest('.chip'), ic = chip.querySelector('.ci') || chip, t = ic.getBoundingClientRect(), x0 = src.left + src.width / 2, y0 = src.top + src.height / 2, x1 = t.left + t.width / 2, y1 = t.top + t.height / 2;
-      for (let i = 0; i < n; i++) setTimeout(() => { const e = document.createElement('img'); e.src = img; e.className = 'gfl'; e.style.width = e.style.height = size + 'px'; e.style.left = x0 - size / 2 + 'px'; e.style.top = y0 - size / 2 + 'px'; document.body.appendChild(e);
-        const dx = x1 - x0, dy = y1 - y0, side = (i % 2 ? 1 : -1) * (36 + (i * 23) % 50), k = t.width / size;
-        const an = e.animate([{ transform: 'translate(0,0) scale(.5) rotate(0deg)', offset: 0 }, { transform: `translate(${side}px,34px) scale(1.25) rotate(60deg)`, offset: .28, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: `translate(${dx * .55 + side * .8}px,${dy * .5}px) scale(1.05) rotate(210deg)`, offset: .68, easing: 'cubic-bezier(.2,.5,.6,1)' }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(360deg)`, offset: 1 }], { duration: 820, fill: 'forwards' });
-        an.onfinish = () => { e.remove(); if (!$('home').classList.contains('on')) return; $(txt).textContent = fmtN(Math.round(from + d * (i + 1) / n)); chip.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 240 }); SND.click && SND.click(); }; }, delay + i * 95); };
-    setTimeout(() => { let T = 0; if (g.ds) { const n = Math.min(8, g.ds); run(0, 'img/i_star.png', 'hStars', g.s0, g.ds, n, 62, 0); T = n * 95 + 260; } if (g.dc) run(g.ds ? 1 : 0, 'img/i_coin.png', 'hCoins', g.c0, g.dc, Math.min(10, Math.max(3, Math.round(g.dc / 12))), 40, T);
-      setTimeout(() => box.classList.add('out'), T + 350); setTimeout(() => { box.remove(); end(); }, T + 2300); }, 750);
+    const n = Math.min(6, g.d), size = 104, chip = $('hStars').closest('.chip'), t = (chip.querySelector('.ci') || chip).getBoundingClientRect(), x0 = innerWidth / 2, y0 = innerHeight * .42, dx = t.left + t.width / 2 - x0, dy = t.top + t.height / 2 - y0, k = t.width / size;
+    for (let i = 0; i < n; i++) setTimeout(() => {
+      const e = document.createElement('img'); e.src = 'img/i_star.png'; e.alt = ''; e.className = 'gfl'; e.style.cssText = `width:${size}px;height:${size}px;left:${x0 - size / 2}px;top:${y0 - size / 2}px`; document.body.appendChild(e);
+      const an = e.animate([
+        { transform: 'translate(0,0) scale(0) rotate(-120deg)', offset: 0, easing: 'cubic-bezier(.2,1.5,.4,1)' },
+        { transform: 'translate(0,0) scale(1.15) rotate(0deg)', offset: .28, easing: 'ease-in-out' },
+        { transform: 'translate(0,10px) scale(1) rotate(0deg)', offset: .5, easing: 'cubic-bezier(.5,0,.8,.5)' },
+        { transform: `translate(${dx * .35 + 46}px,${dy * .5}px) scale(.8) rotate(150deg)`, offset: .77, easing: 'cubic-bezier(.2,.5,.5,1)' },
+        { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(360deg)`, offset: 1 }], { duration: 1350, fill: 'forwards' });
+      SND.special && i === 0 && SND.special();
+      an.onfinish = () => { e.remove(); if (!$('home').classList.contains('on')) return; $('hStars').textContent = fmtN(i === n - 1 ? SV.stars : g.s0 + i + 1); chip.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 260 }); SND.click && SND.click(); };
+    }, 350 + i * 260);
   }
   let mt = 0; const mm = window.modal; window.modal = modal = function () { clearTimeout(mt); $('modal').classList.remove('off'); return mm.apply(this, arguments); };
   window.closeModal = () => { const m = $('modal'); if (!m.classList.contains('on')) return; m.classList.remove('on'); m.classList.add('off'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('off'), 180); };
