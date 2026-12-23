@@ -16,7 +16,7 @@
 @media (min-width:700px){html body #festB{top:calc(env(safe-area-inset-top) + 112px)!important;left:12px}#whB{left:12px;top:calc(env(safe-area-inset-top) + 164px);zoom:1.2}}
 /* dar telefonlar (iPhone SE 1, katlanır kapak) */
 @media (max-width:350px){html body #homeTop{padding-left:74px!important;padding-right:50px!important;gap:14px!important}html body #homeTop .chip{padding:0 3px 0 19px!important}html body #homeTop .chip .ci{width:30px!important;height:30px!important;left:-11px!important}html body #homeTop .chip small{display:none!important}html body #navAv{width:54px!important;height:54px!important;left:5px!important}html body #navAv canvas{width:47px!important;height:47px!important}}
-@media (max-width:300px){html body #homeTop{padding-left:66px!important;padding-right:42px!important;gap:12px!important}html body #palCard #palTask{font-size:10.500px!important;line-height:1.05!important}.setI,#mbox .yc button{white-space:normal!important}}
+@media (max-width:300px){html body #homeTop{padding-left:66px!important;padding-right:42px!important;gap:12px!important}html body #palCard #palTask{font-size:10.500px!important;line-height:1.05!important}.setI,#mbox .yc button{white-space:normal!important}.yc button{min-height:34px}.ptabs button,#mbox .ptb button{font-size:11.500px!important;padding-left:2px!important;padding-right:2px!important}}
 #homeTop .chip>span,#homeTop .chip b{white-space:nowrap}html body #home #play{display:flex!important;align-items:center;justify-content:center;white-space:nowrap}html body #home:not(.on) #play{display:none!important}`; document.head.appendChild(css);
 
   // ---------- ödül yardımcıları
@@ -46,6 +46,14 @@
   // ödül ana sayfaya dönünce verilir; uygulama kapanırsa SV.knD ile hatırlanır
   const free = () => $('home').classList.contains('on') && !window.INTRO_ON && !$('intro') && !$('modal').classList.contains('on') && !bsy && !$('pal').classList.contains('map') && !$('pal').classList.contains('bld') && !(window.ADA && ADA.busy) && !($('palTalk') && $('palTalk').classList.contains('on')) && !document.querySelector('#fakeAd') && !($('tipS') && $('tipS').classList.contains('sh')) && !document.body.classList.contains('pgon');
   setInterval(async () => { if (document.hidden || !SV.knD || !free()) return; const k = SV.knD; await wait(700); if (!free() || SV.knD !== k) return; SV.knD = 0; due = null; save(); chest(T('Kandil Serisi!', 'Lamp Streak!'), T(`${k} kandil yandı`, `${k} lamps are lit`), KR[k]); }, 700);
+
+  // canı bitene perde ve ipucu göstermeden hemen can penceresi
+  const sl0 = window.startLevel; window.startLevel = startLevel = function () { if (window.MET && MET.nLives && MET.nLives() <= 0) { closeModal(); MET.lives(); return; } return sl0.apply(this, arguments); };
+  const pc = $('play') && $('play').onclick; if (pc) $('play').onclick = function (e) { if (window.MET && MET.nLives && MET.nLives() <= 0) { SND.click(); MET.lives(); return; } return pc.call(this, e); };
+
+  // ---------- iki günden uzun aradan sonra karşılama hediyesi
+  { const n = Date.now(); if (SV.sonG && n - SV.sonG > 172800e3) SV.cbG = 1; SV.sonG = n; save(); setInterval(() => { if (!document.hidden) SV.sonG = Date.now(); }, 60000); }
+  setInterval(async () => { if (document.hidden || !SV.cbG || SV.knD || !free()) return; await wait(900); if (!SV.cbG || !free()) return; SV.cbG = 0; save(); chest(T('Hoş Geldin!', 'Welcome Back!'), T('Saray seni özledi Sultanım', 'The palace missed you, my Sultan'), [['coin', 150], ...rb(2)]); }, 900);
 
   // ---------- Çarkıfelek: sekiz eşit dilim, her gün bir bedava çevirme + reklamla iki tane daha
   const WH = [['coin', 50], ['hammer', 1], ['coin', 100], ['cannon', 1], ['coin', 150], ['dagger', 1], ['coin', 250], ['shuffle', 1]], WC = ['#b3202e', '#17867f', '#5a2aa0', '#d9861a', '#1f6fb0', '#8e1230', '#2f8f3a', '#7a3cc8'], IM = {}; Object.values(IC).forEach(k => { const i = new Image(); i.src = 'img/' + k + '.png'; IM[k] = i; });

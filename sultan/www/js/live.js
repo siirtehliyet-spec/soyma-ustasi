@@ -135,6 +135,7 @@
   }
   async function teamList(q) {
     let rows = []; try { rows = await api('GET', '/teams?q=' + encodeURIComponent(q || '')); } catch (e) {}
+    if (!Array.isArray(rows)) rows = [];
     modal(`<img class="mTtl" src="img/ttl_lonca.png" alt="${T('Lonca')}"><p>${T('Bir loncaya katıl, arkadaşlarınla birbirinize can gönderin ve haftalık kupada birlikte yarışın!')}</p>
       <div class="tSearch"><input id="tQ" placeholder="${T('Lonca ara')}" value="${esc(q || '')}"><button onclick="LIVE.teamList(document.getElementById('tQ').value)">🔍</button></div>
       <div class="tList">${rows.map(r => `<div class="tRow">${tImg(r.badge)}<div><b>${nmTag('team', r.id, r.name)}</b><span>${r.n}/30 ${T('üye')} · ${r.score} 🏆</span></div><button onclick="LIVE.teamJoin(${r.id | 0})" ${r.n >= 30 ? 'disabled' : ''}>${T('Katıl')}</button></div>`).join('') || `<p class="albP">${T('Henüz lonca yok. İlkini sen kur!')}</p>`}</div>
@@ -142,7 +143,7 @@
       <button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
   }
   function teamView() {
-    const t = TEAM, mine = t.reqs.find(r => r.mine);
+    const t = TEAM; if (!t || !t.members) return teamList(); t.reqs = t.reqs || []; const mine = t.reqs.find(r => r.mine);
     modal(`<div class="tHead">${tImg(t.badge)}<div><h2>${nmTag('team', t.id, t.name)}</h2><span>${t.members.length}/30 ${T('üye')} · ${T('Bu hafta')} ${t.total} 🏆</span></div></div>
       <div class="tAsk">${mine ? `<span>❤️ ${T('Can isteğin')}: ${mine.got}/5</span>` : `<button class="primary" onclick="LIVE.teamAsk()"><img src="img/i_ask.png" style="width:30px;vertical-align:middle"> ${T('Can iste')}</button>`}</div>
       ${t.reqs.filter(r => !r.mine).length ? `<h3>${T('Can isteyenler')}</h3><div class="tList">${t.reqs.filter(r => !r.mine).map(r => `<div class="tRow"><img class="av" src="img/av${r.avatar % 6}.png" alt=""><div><b>${r.u ? nmTag('user', r.u, r.name) : esc(r.name)}</b><span>${r.got}/5 ❤️</span></div>${r.helped ? '<em>✓</em>' : `<button onclick="LIVE.teamHelp(${r.id | 0})">${T('Gönder')} +5🪙</button>`}</div>`).join('')}</div>` : ''}

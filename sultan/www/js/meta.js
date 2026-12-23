@@ -45,7 +45,8 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
   // ---------- can sistemi
   const MAXL = 5, REGEN = 30 * 60e3;
   function lives() {
-    if (SV.lives == null) { SV.lives = MAXL; SV.lifeT = 0; }
+    if (SV.lives == null || !(SV.lives >= 0)) { SV.lives = MAXL; SV.lifeT = 0; }
+    if (SV.lifeT > Date.now() + 5000 || (SV.lives < MAXL && !SV.lifeT)) SV.lifeT = Date.now(); // saat geri alındıysa can dolumu takılmasın
     if (SV.lives < MAXL && SV.lifeT) {
       const n = Math.floor((Date.now() - SV.lifeT) / REGEN);
       if (n > 0) { SV.lives = Math.min(MAXL, SV.lives + n); SV.lifeT = SV.lives >= MAXL ? 0 : SV.lifeT + n * REGEN; save(); }
@@ -92,9 +93,11 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
     }
     return SV.dq;
   }
+  // bildirim oyun sırasında hedefleri örtmesin: saraya dönünce, ekran boşken gösterilir
+  const LQ = []; function laterToast(s) { LQ.push(s); } setInterval(() => { if (!LQ.length || document.hidden || !document.getElementById('home').classList.contains('on') || document.getElementById('modal').classList.contains('on') || document.getElementById('bsS') || document.querySelector('#pal.bld,#pal.map,#palTalk.on,#toast.on')) return; toast(LQ.shift()); }, 900);
   function qBump(k, v) {
     const q = quests(); let ch = false;
-    q.list.forEach(x => { if (x.k === k && x.p < x.g) { x.p = k === 'streak' ? Math.max(x.p, v) : Math.min(x.g, x.p + (v || 1)); ch = true; if (x.p >= x.g) setTimeout(() => toast('Görev tamamlandı: ' + QDEF.find(d => d.k === k).n(x.g) + ' ✓'), 1200); } });
+    q.list.forEach(x => { if (x.k === k && x.p < x.g) { x.p = k === 'streak' ? Math.max(x.p, v) : Math.min(x.g, x.p + (v || 1)); ch = true; if (x.p >= x.g) laterToast('Görev tamamlandı: ' + QDEF.find(d => d.k === k).n(x.g) + ' ✓'); } });
     if (ch) { save(); badge(); }
   }
   function badge() {
@@ -232,9 +235,9 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
     async avSet(i) { SV.av = i; save(); profileModal('p'); try { if (await ensureAuth()) { const u = await api('POST', '/profile', { avatar: i }); AUTH.user = u; putAuth(AUTH); } } catch (e) {} },
     async gift(id, b) { b.disabled = true; try { await api('POST', '/gift', { to: id }); b.className = 'sent'; b.textContent = '✓'; toast('Can gönderildi ❤️'); SND.special(); } catch (e) { b.disabled = false; toast(e.message || 'Gönderilemedi'); } },
     async claimGifts() { try { const r = await api('POST', '/gifts/claim'); if (r.n) { addLife(r.n); toast('+' + r.n + ' can ❤️'); SND.special(); } } catch (e) { toast('Sunucuya ulaşılamadı'); } profileModal('f'); },
-    invite(code) { const t = 'Sultan Match oynuyorum! Beni arkadaş ekle, birbirimize can gönderelim. Arkadaş kodum: ' + code; try { if (navigator.share) { navigator.share({ text: t }); return; } } catch (e) {} try { navigator.clipboard.writeText(t); toast('Davet mesajı kopyalandı'); } catch (e) { toast('Kodun: ' + code); } },
+    invite(code) { const t = (window.LANG === 'en' ? 'I am playing Sultan Match! Add me as a friend and let\'s send each other lives. My friend code: ' : 'Sultan Match oynuyorum! Beni arkadaş ekle, birbirimize can gönderelim. Arkadaş kodum: ') + code; try { if (navigator.share) { Promise.resolve(navigator.share({ text: t })).catch(() => {}); return; } } catch (e) {} try { Promise.resolve(navigator.clipboard.writeText(t)).then(() => toast('Davet mesajı kopyalandı'), () => toast('Kodun: ' + code)); } catch (e) { toast('Kodun: ' + code); } },
     syncNow() { pushSave(); toast('Buluta kaydediliyor'); },
-    profile: profileModal, cup: cupModal, quests: questModal, lives: livesModal
+    profile: profileModal, cup: cupModal, quests: questModal, lives: livesModal, nLives: lives
   };
 
   // ---------- oyun kancaları
