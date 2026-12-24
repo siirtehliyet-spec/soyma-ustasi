@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Park Ustası 3D</title>
+<meta name="claude:search" content="Park Ustası 3D direksiyon sınavı oyununun test sürümü. Parkurlara ek olarak şehir içi Yol etabı vardır: kemer, ayna, sinyal, trafik ışığı, yaya geçidi ve dönüşler sesli yönlendirmeyle yapılır. Araç bilgisi bölümünde kaput içi ve bagaj fotoğraflı sorular bulunur. Yatay ekranda oynanan 3D sürüş simülatörü.">
 <style>
 @font-face{font-family:"Barlow";src:url(fonts/Barlow-Regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Barlow";src:url(fonts/Barlow-Medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}
@@ -38,7 +39,8 @@ body.adb #menu .mwrap{padding-bottom:58px}body.adb #gar .garp{bottom:60px;top:au
    LAYOUT: landscape game HUD: info top, instructor left, steering bottom-left, pedals bottom-right */
 :root{--blue:#0b57c6;--yel:#ffc21a;--red:#e3262e;--grn:#22c55e;--ink:#f4f6f8;--mut:#b7c0cc;--glass:rgba(14,18,24,.72);--line:rgba(255,255,255,.14);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
+*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}img,canvas,svg{-webkit-user-drag:none;user-drag:none}input,textarea{-webkit-user-select:text;user-select:text}
 h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
 button{font:inherit;color:inherit}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -366,6 +368,7 @@ button{font:inherit;color:inherit}
    <button class="sb" id="hzd">Dörtlü</button>
    <button class="sb sg" id="sgR">Sinyal ▶</button>
    <button class="sb" id="mrB">Ayna</button>
+<button class="sb" id="beltB" style="display:none">Kemer</button>
    <button class="sb hb" id="hbB">El freni</button>
    <button class="sb" id="hornB">Korna</button>
   </div>
