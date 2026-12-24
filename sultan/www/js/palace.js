@@ -346,8 +346,11 @@ const PAL = (() => {
   }
 
   // ---------- sohbet
+  let talkRes = null; // yeni konuşma eskisinin yerine geçerse eskisi beklemede kalmasın
   function talk(lines) {
-    return new Promise(res => {
+    if (lines && lines.length && talkRes) talkRes();
+    return new Promise(r0 => {
+      const res = () => { if (talkRes === res) talkRes = null; r0(); }; if (lines && lines.length) talkRes = res;
       if (!lines || !lines.length) return res();
       const box = root.querySelector('#palTalk'); let i = 0;
       const step = () => {
@@ -391,7 +394,16 @@ const PAL = (() => {
     try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
     await talk(t.b); return after(a);
   }
-  async function after(a) {
+  let gec = null; // bölge geçişi sürüyor
+  function after(a) { return gec || (gec = after0(a).catch(e => console.warn('bölge geçişi', e)).then(() => { gec = null; })); }
+  // Bölge bitti ama kutlama yarıda kaldıysa (oyun kapandı, bölüme girildi) yeni bölge ana ekranda kendiliğinden açılır
+  setInterval(() => {
+    const a = cur(); if (gec || anim || doTask.b || st().a + 1 >= AREAS.length || !areaDone(a)) return;
+    if (!root.classList.contains('on') || root.classList.contains('map') || document.getElementById('intro') || document.getElementById('bsS') || (window.ADA && ADA.busy)) return;
+    if (['modal', 'palTalk'].some(i => { const e = document.getElementById(i); return e && e.classList.contains('on'); })) return;
+    after(a);
+  }, 1200);
+  async function after0(a) {
     if (areaDone(a)) {
       if (window.ADA) await ADA.finale();
       try { SND.win(); } catch (e) {}
@@ -399,6 +411,7 @@ const PAL = (() => {
       refresh(); ui();
       if (st().a + 1 < AREAS.length) {
         await new Promise(r => setTimeout(r, 1800));
+        if (cur() !== a) return; // başka yerden geçilmiş
         st().a++; st().view = st().a; save(); preload(st().a);
         openMap(st().a);
       }
