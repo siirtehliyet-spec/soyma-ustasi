@@ -1,0 +1,173 @@
+name: Saat
+options:
+  bundleIdPrefix: com.hozancelepkolu
+  deploymentTarget:
+    watchOS: '10.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    TARGETED_DEVICE_FAMILY: '4'
+targets:
+  SahaRota:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/SahaRota.swift, Ikon/SahaRota.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.saharota
+        PRODUCT_NAME: SahaRota
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/SahaRota.plist
+      properties:
+        CFBundleDisplayName: "Pitch Rota"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  SetArasi:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/SetArasi.swift, Ikon/SetArasi.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.setrest
+        PRODUCT_NAME: SetArasi
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/SetArasi.plist
+      properties:
+        CFBundleDisplayName: "Set Rest"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  SahneSuresi:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/SahneSuresi.swift, Ikon/SahneSuresi.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.stagepace
+        PRODUCT_NAME: SahneSuresi
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/SahneSuresi.plist
+      properties:
+        CFBundleDisplayName: "Stage Pace"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  Nabiz:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/Nabiz.swift, Ikon/Nabiz.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.silenttempo
+        PRODUCT_NAME: Nabiz
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/Nabiz.plist
+      properties:
+        CFBundleDisplayName: "Silent Tempo"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  Ilmek:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/Ilmek.swift, Ikon/Ilmek.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.stitchrow
+        PRODUCT_NAME: Ilmek
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/Ilmek.plist
+      properties:
+        CFBundleDisplayName: "Stitch Row"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  Vardiya:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/Vardiya.swift, Ikon/Vardiya.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.shiftring
+        PRODUCT_NAME: Vardiya
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/Vardiya.plist
+      properties:
+        CFBundleDisplayName: "Shift Ring"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  Pati:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/Pati.swift, Ikon/Pati.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.pawdiary
+        PRODUCT_NAME: Pati
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/Pati.plist
+      properties:
+        CFBundleDisplayName: "Paw Diary"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  Sepet:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/Sepet.swift, Ikon/Sepet.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.aislelist
+        PRODUCT_NAME: Sepet
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/Sepet.plist
+      properties:
+        CFBundleDisplayName: "Aisle List"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  Demle:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/Demle.swift, Ikon/Demle.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.brewsteps
+        PRODUCT_NAME: Demle
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/Demle.plist
+      properties:
+        CFBundleDisplayName: "Brew Steps"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+  ParkYeri:
+    type: application
+    platform: watchOS
+    sources: [Ortak, Apps/ParkYeri.swift, Ikon/ParkYeri.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.parkarrow
+        PRODUCT_NAME: ParkYeri
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Plist/ParkYeri.plist
+      properties:
+        CFBundleDisplayName: "Park Arrow"
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: "Used only to remember where you parked and point an arrow to your car."

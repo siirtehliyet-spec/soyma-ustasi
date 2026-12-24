@@ -1,0 +1,29 @@
+name: Saat uygulamalari
+on: { push: { branches: [saat] } }
+permissions: { contents: write }
+jobs:
+  b:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - run: brew install xcodegen && xcodegen generate
+      - name: derle
+        run: |
+          xcrun simctl list runtimes; mkdir -p cikti
+          for a in SahaRota SetArasi SahneSuresi Nabiz Ilmek Vardiya Pati Sepet Demle ParkYeri; do
+            xcodebuild -project Saat.xcodeproj -scheme $a -sdk watchsimulator -destination 'generic/platform=watchOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > cikti/$a.log 2>&1 && echo "OK $a" || { echo "HATA $a"; grep -E "error:|warning: unre" cikti/$a.log | sort -u | head -12; }
+          done | tee cikti/ozet.txt
+      - name: ekran
+        run: |
+          D=$(xcrun simctl list devices available | grep -E "Apple Watch (Series|Ultra)" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list devices available | grep Watch; echo $D
+          [ -n "$D" ] || { R=$(xcrun simctl list runtimes | grep watchOS | grep -oE "com.apple[^ ]*" | tail -1); T=$(xcrun simctl list devicetypes | grep "Apple Watch Series" | tail -1 | grep -oE "com.apple[^)]*"); D=$(xcrun simctl create W "$T" "$R"); }
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b || true; sleep 15
+          for L in tr en; do for a in SahaRota SetArasi SahneSuresi Nabiz Ilmek Vardiya Pati Sepet Demle ParkYeri; do
+            P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] || continue
+            B=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $P/Info.plist); xcrun simctl install $D $P; xcrun simctl launch $D $B -demo -AppleLanguages "($L)" -AppleLocale $([ $L = tr ] && echo tr_TR || echo en_US) || true; sleep 7; xcrun simctl io $D screenshot cikti/${a}_$L.png; xcrun simctl terminate $D $B || true
+          done; done
+      - if: always()
+        run: |
+          rm -f cikti/*.log; git config user.name ci; git config user.email ci@x; git checkout --orphan saat-cikti; git reset -q; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin saat-cikti

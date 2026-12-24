@@ -1,0 +1,52 @@
+{
+ "SahaRota": [
+  "Saha Rota",
+  "Pitch Rota",
+  "saharota"
+ ],
+ "SetArasi": [
+  "Set Arası",
+  "Set Rest",
+  "setrest"
+ ],
+ "SahneSuresi": [
+  "Sahne Süresi",
+  "Stage Pace",
+  "stagepace"
+ ],
+ "Nabiz": [
+  "Sessiz Tempo",
+  "Silent Tempo",
+  "silenttempo"
+ ],
+ "Ilmek": [
+  "İlmek",
+  "Stitch Row",
+  "stitchrow"
+ ],
+ "Vardiya": [
+  "Vardiyam",
+  "Shift Ring",
+  "shiftring"
+ ],
+ "Pati": [
+  "Pati Günlüğü",
+  "Paw Diary",
+  "pawdiary"
+ ],
+ "Sepet": [
+  "Sepetim",
+  "Aisle List",
+  "aislelist"
+ ],
+ "Demle": [
+  "Demle",
+  "Brew Steps",
+  "brewsteps"
+ ],
+ "ParkYeri": [
+  "Park Okum",
+  "Park Arrow",
+  "parkarrow"
+ ]
+}
