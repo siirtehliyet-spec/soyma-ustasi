@@ -57,7 +57,37 @@ function cleanName(n) {
   if (n.length < 2 || BAD.some(w => low.includes(w))) return null;
   return n;
 }
-function newUser() { const id = crypto.randomUUID(); db.prepare('INSERT INTO users(id,name,created,seen) VALUES(?,?,?,?)').run(id, 'Sultan' + (1000 + crypto.randomInt(9000)), now(), now()); return id; }
+// ---------- tekil oyuncu adı: büyük/küçük harf, boşluk, nokta, i/ı farkı ve benzer Kiril/Yunan harfleri aynı ad sayılır
+const BENZER = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', і: 'i', к: 'k', м: 'm', т: 't', в: 'b', н: 'h', ѕ: 's', ј: 'j', α: 'a', ο: 'o', ν: 'v', ρ: 'p', τ: 't', κ: 'k', ι: 'i', ε: 'e' };
+function nameKey(n) {
+  const low = String(n || '').normalize('NFKC').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFC');
+  const k = [...low].map(c => BENZER[c] || c).join('').replace(/[ _.\-]/g, '');
+  return k || low;
+}
+function nameOwner(n, uid) { return db.prepare('SELECT id FROM users WHERE nkey=? AND id<>?').get(nameKey(n), uid || ''); }
+function freeName(base) { // base + sayı; 16 harfi aşmaz
+  for (let i = 0; i < 60; i++) { const no = String(crypto.randomInt(i < 20 ? 10 : 1000, i < 20 ? 1000 : 1e7)), n = [...base].slice(0, 16 - no.length).join('').trim() + no; if (!nameOwner(n)) return n; }
+  return 'S' + crypto.randomBytes(7).toString('hex');
+}
+function setName(uid, n) {
+  if (nameOwner(n, uid)) throw Object.assign(new Error('Bu isim alınmış'), { code: 409, suggest: freeName(n) });
+  db.prepare('UPDATE users SET name=?,nkey=? WHERE id=?').run(n, nameKey(n), uid);
+}
+{ // eski kayıtlar: adı ilk alan korur, aynı adı sonradan alana boş bir ad verilir (tek sefer)
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name='nkey'").get()) db.exec('ALTER TABLE users ADD COLUMN nkey TEXT');
+  const eksik = db.prepare('SELECT id,name FROM users WHERE nkey IS NULL ORDER BY (apple IS NOT NULL OR google IS NOT NULL) DESC,created,id').all();
+  if (eksik.length) {
+    db.exec('BEGIN'); let deg = 0;
+    try {
+      const sonra = [], yaz = db.prepare('UPDATE users SET name=?,nkey=? WHERE id=?');
+      for (const u of eksik) { if (!u.name || nameOwner(u.name, u.id)) sonra.push(u); else yaz.run(u.name, nameKey(u.name), u.id); }
+      for (const u of sonra) { const n = freeName(u.name || 'Sultan'); yaz.run(n, nameKey(n), u.id); deg++; }
+      db.exec('COMMIT'); console.log('ad düzeni:', eksik.length, 'oyuncu,', deg, 'tekrar eden ad değişti');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_nkey ON users(nkey)');
+}
+function newUser() { const id = crypto.randomUUID(), n = freeName('Sultan'); db.prepare('INSERT INTO users(id,name,nkey,created,seen) VALUES(?,?,?,?,?)').run(id, n, nameKey(n), now(), now()); return id; }
 const pub = u => u && { id: u.id, name: u.name, avatar: u.avatar, apple: !!u.apple, google: !!u.google };
 
 // ---------- Apple / Google kimlik doğrulama
@@ -112,7 +142,7 @@ route('POST', '/v1/auth/google', async (q, b, uid) => social('google', await goo
 
 route('GET', '/v1/me', (q, b, uid) => pub(db.prepare('SELECT * FROM users WHERE id=?').get(uid)));
 route('POST', '/v1/profile', (q, b, uid) => {
-  if (b.name != null) { const n = cleanName(b.name); if (!n) throw Object.assign(new Error('Bu isim kullanılamaz'), { code: 400 }); db.prepare('UPDATE users SET name=? WHERE id=?').run(n, uid); }
+  if (b.name != null) { const n = cleanName(b.name); if (!n) throw Object.assign(new Error('Bu isim kullanılamaz'), { code: 400 }); setName(uid, n); }
   if (b.avatar != null) db.prepare('UPDATE users SET avatar=? WHERE id=?').run(Math.max(0, Math.min(40, b.avatar | 0)), uid);
   return pub(db.prepare('SELECT * FROM users WHERE id=?').get(uid));
 });
@@ -213,7 +243,7 @@ route('GET', '/v1/team', (q, b, uid) => { const t = myTeam(uid); return t ? team
 route('POST', '/v1/team/create', (q, b, uid) => {
   if (myTeam(uid)) throw Object.assign(new Error('Zaten bir loncadasın'), { code: 400 });
   const n = cleanName(b.name); if (!n || n.length < 3) throw Object.assign(new Error('Bu isim kullanılamaz'), { code: 400 });
-  if (db.prepare('SELECT 1 FROM teams WHERE name=?').get(n)) throw Object.assign(new Error('Bu isim alınmış'), { code: 409 });
+  if (db.prepare('SELECT name FROM teams').all().some(t => nameKey(t.name) === nameKey(n))) throw Object.assign(new Error('Bu isim alınmış'), { code: 409 });
   const r = db.prepare('INSERT INTO teams(name,badge,owner,created) VALUES(?,?,?,?)').run(n, Math.max(0, Math.min(11, b.badge | 0)), uid, now());
   db.prepare('INSERT INTO tmem(tid,uid,joined) VALUES(?,?,?)').run(r.lastInsertRowid, uid, now());
   return teamInfo(myTeam(uid), uid);
@@ -395,7 +425,7 @@ route('POST', '/v1/report', (q, b, uid) => {
 admRoute('GET', '/admin/api/reports', () => db.prepare(`SELECT r.kind,r.target,COUNT(*) n,MAX(r.t) t,CASE r.kind WHEN 'team' THEN (SELECT name FROM teams WHERE id=CAST(r.target AS INTEGER)) ELSE (SELECT name FROM users WHERE id=r.target) END name FROM rep r GROUP BY r.kind,r.target ORDER BY n DESC,t DESC LIMIT 100`).all().filter(r => r.name));
 admRoute('POST', '/admin/api/reports', (q, b) => {
   const id = String(b.target || ''), k = b.kind === 'team' ? 'team' : 'user', nn = crypto.randomInt(1000, 1e6);
-  if (b.reset) { if (k === 'team') db.prepare('UPDATE teams SET name=? WHERE id=?').run('Lonca' + nn, +id | 0); else db.prepare('UPDATE users SET name=? WHERE id=?').run('Oyuncu' + nn, id); }
+  if (b.reset) { if (k === 'team') db.prepare('UPDATE teams SET name=? WHERE id=?').run('Lonca' + nn, +id | 0); else if (db.prepare('SELECT 1 FROM users WHERE id=?').get(id)) setName(id, freeName('Oyuncu')); }
   db.prepare('DELETE FROM rep WHERE kind=? AND target=?').run(k, id); return { ok: true };
 });
 
@@ -481,6 +511,7 @@ function pilProxy(req, res) {
   up.on('error', () => { res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Pilatesim açılıyor, birazdan yenile'); });
   req.pipe(up);
 }
+const AD_EN = { 'Bu isim alınmış': 'This name is taken', 'Bu isim kullanılamaz': 'This name is not allowed' };
 const srv = http.createServer(async (req, res) => {
   if (req.url === '/p' || req.url.startsWith('/p/')) return pilProxy(req, res);
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -498,7 +529,7 @@ const srv = http.createServer(async (req, res) => {
   if (uid && !db.prepare('UPDATE users SET seen=? WHERE id=?').run(now(), uid).changes && r.auth) return send(401, { error: 'hesap yok' });
   if (uid) db.prepare('INSERT OR IGNORE INTO act(day,uid) VALUES(?,?)').run(new Date(now() + 3 * 36e5).toISOString().slice(0, 10), uid);
   try { send(200, await r.f(u.searchParams, b, uid, ip, req.headers.authorization)); }
-  catch (e) { send(e.code || 400, { error: e.code ? e.message : 'istek hatalı' }); if (!e.code) console.warn(req.method, u.pathname, e.message); }
+  catch (e) { send(e.code || 400, { error: !e.code ? 'istek hatalı' : /^tr/i.test(req.headers['accept-language'] || 'tr') ? e.message : AD_EN[e.message] || e.message, ...(e.suggest ? { suggest: e.suggest } : {}) }); if (!e.code) console.warn(req.method, u.pathname, e.message); }
 });
 srv.listen(PORT, '127.0.0.1', () => console.log('sultan sunucusu', PORT));
-module.exports = { srv, db, sign, verify, week, cleanName, chatBad, chatPrivate, chatClean };
+module.exports = { srv, db, sign, verify, week, cleanName, nameKey, chatBad, chatPrivate, chatClean };
