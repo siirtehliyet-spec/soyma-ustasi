@@ -116,7 +116,7 @@ function isaret(){var g={};(C.signs||[]).forEach(function(s,i){(g[s.g]=g[s.g]||[
  Object.keys(g).forEach(function(n){h+='<div class="sec">'+esc(n)+'</div><div class="sg">'+g[n].map(function(p){return'<button class="tile" data-act="sign" data-i="'+p[1]+'">'+p[0].svg+'<span style="display:block;margin-top:4px">'+esc(p[0].n)+'</span></button>';}).join("")+'</div>';});
  return h+'</div>'+tabs("isaret");}
 function signSheet(i){var s=C.signs[i];sheet('<div style="text-align:center">'+s.svg.replace('<svg','<svg style="width:120px;height:120px"')+'<h3 style="margin:10px 0 4px">'+esc(s.n)+'</h3><p class="muted" style="font-size:16px">'+esc(s.d)+'</p></div><button class="btn b-g" data-act="close">Tamam</button>');}
-function signQuiz(){var all=C.signs||[];if(all.length<4)return;var list=shuf(all).slice(0,Math.min(15,all.length)).map(function(s){var w=shuf(all.filter(function(x){return x!==s;})).slice(0,3).map(function(x){return x.n;});
+function signQuiz(){var all=C.signs||[];if(all.length<4)return;var list=shuf(all).slice(0,Math.min(15,all.length)).map(function(s){var gor={};gor[s.n]=1;var w=shuf(all).filter(function(x){if(gor[x.n])return false;gor[x.n]=1;return true;}).slice(0,3).map(function(x){return x.n;});
  return{id:"s"+hash(s.n),k:"t",q:"Şekildeki trafik işaretinin anlamı nedir?",sign:s.svg,o:[s.n].concat(w),a:0,e:s.d};}).map(mix);startList(list,"Levha testi","prac","isaret");}
 /* --- yanlislar --- */
 function yanlis(){var list=S.wrong.map(function(id){return BYID[id];}).filter(Boolean);
