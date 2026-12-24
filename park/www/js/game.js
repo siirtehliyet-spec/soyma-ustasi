@@ -535,7 +535,7 @@ function realifyX(g,paint_,nPre,k){const pre=g.children.slice(0,nPre);for(const 
  g.paintM=paint_.clone();g.ind=[[],[]];const wheelMs=[],blink=[];
  root.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.receiveShadow=true;const nm=m.name||'',mn=(m.material&&m.material.name)||'';
   if(XCARS[k].hide&&XCARS[k].hide.test(nm))m.visible=false;
-  else if(mn==='MeshyBody'){g.capM=paint_.clone();g.paintM.map=m.material.map;g.paintM.clearcoat=.6;g.paintM.roughness=.38;g.paintM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+  else if(mn==='MeshyBody'){g.capM=paint_.clone();{const om=m.material;g.paintM.map=om.map;if(om.normalMap){g.paintM.normalMap=om.normalMap;g.paintM.normalScale.copy(om.normalScale)}if(om.roughnessMap){g.paintM.roughnessMap=om.roughnessMap;g.paintM.roughness=1}else g.paintM.roughness=.38;g.paintM.clearcoat=.35;g.paintM.clearcoatRoughness=.12}g.paintM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
  vec4 tc=mapTexelToLinear(texture2D(map,vUv));float tmx=max(tc.r,max(tc.g,tc.b)),tmn=min(tc.r,min(tc.g,tc.b));
  float tw=smoothstep(.22,.42,tmn)*(1.-smoothstep(.07,.18,tmx-tmn));diffuseColor.rgb=mix(tc.rgb,diffuse*mix(.9,1.,tmx),tw);
 #endif`)};m.material=g.paintM;(g.drvHide=g.drvHide||[]).push(m)}
@@ -1567,7 +1567,7 @@ function camUpdate(dt){if(state.mode==='garage'){garT+=dt;const c=carObj.car;c.p
  if(!V)return;const L=state.lvl,f=fwd(V.a),moto=state.veh==='moto';let p,l;
  const m=state.camMode;{const nn=m==='drv'?.08:.25;if(cam.near!==nn){cam.near=nn;cam.updateProjectionMatrix()}}{const c=carObj.car,dv=m==='drv'&&!moto;if(c.roofM){c.roofM.visible=!dv;c.sign.visible=!dv}if(dv&&!c.cockpit){const k=new THREE.Group(),dm=new THREE.MeshBasicMaterial({color:'#121316'}),tr=new THREE.MeshBasicMaterial({color:'#1d2024'});const bx=(w,h,d,x,y,z,m,rx)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||dm);o.position.set(x,y,z);if(rx)o.rotation.x=rx;k.add(o);return o};bx(1.56,.2,.6,0,.86,-.8,null,-.12);bx(1.5,.04,.22,0,.95,-.58,tr);
  for(const sx of [-1,1]){const pl=bx(.07,.62,.09,sx*.7,1.28,-.72,dm,-.62);pl.rotation.z=-sx*.1;bx(.06,.5,.7,sx*.8,.88,-.05,tr);const mh=bx(.06,.13,.22,sx*.95,1.06,-.62,dm);mh.rotation.y=sx*.35;const mg=new THREE.Mesh(new THREE.PlaneGeometry(.18,.1),new THREE.MeshStandardMaterial({color:'#9fb4c8',metalness:.9,roughness:.08}));mg.position.set(sx*.95+sx*.035,1.06,-.6);mg.rotation.y=sx*(PI/2+.35);k.add(mg)}
- const rv=bx(.26,.07,.03,0,1.36,-.62,tr);k.visible=false;c.add(k);c.cockpit=k}if(c.cockpit)c.cockpit.visible=dv;if(c.drvHide){for(const o of c.drvHide)o.visible=!dv;if(dv&&!c.hoodP&&c.capM){const hp=new THREE.Mesh(new THREE.BoxGeometry(1.5,.05,1.15),c.capM);hp.position.set(0,.8,-1.42);hp.rotation.x=-.1;c.add(hp);c.hoodP=hp}if(c.hoodP)c.hoodP.visible=dv}if(c.decals)for(const d of c.decals)d.visible=!dv;if(c.__ds!==dv){c.__ds=dv;c.traverse(o=>{if(!o.isMesh)return;for(const mt of (Array.isArray(o.material)?o.material:[o.material])){if(!mt)continue;if(mt.__side===undefined)mt.__side=mt.side;mt.side=dv?THREE.DoubleSide:mt.__side;mt.needsUpdate=true}})}}
+ const rv=bx(.26,.07,.03,0,1.36,-.62,tr);k.visible=false;c.add(k);c.cockpit=k}if(c.cockpit)c.cockpit.visible=dv;if(c.drvHide){for(const o of c.drvHide)o.visible=!dv;if(dv&&!c.hoodP&&c.capM){const hp=new THREE.Mesh(new THREE.BoxGeometry(1.5,.05,1.15),c.capM);hp.position.set(0,.8,-1.42);hp.rotation.x=-.1;c.add(hp);c.hoodP=hp}if(c.hoodP)c.hoodP.visible=dv;for(const k of ['dash','cluster','swheel'])if(c[k])c[k].visible=dv;if(c.swheel&&!c.__swf){c.__swf=1;c.swheel.scale.setScalar(.82);c.swheel.position.y-=.07;c.swheel.position.z-=.06}}if(c.decals)for(const d of c.decals)d.visible=!dv;if(c.__ds!==dv){c.__ds=dv;c.traverse(o=>{if(!o.isMesh)return;for(const mt of (Array.isArray(o.material)?o.material:[o.material])){if(!mt)continue;if(mt.__side===undefined)mt.__side=mt.side;mt.side=dv?THREE.DoubleSide:mt.__side;mt.needsUpdate=true}})}}
  if(m==='drone'){const fx=lerp(L.focus[0],V.x,.45),fz=lerp(L.focus[1],V.z,.45),h=L.focus[2]*ORB.zoom;p=new THREE.Vector3(fx+Math.sin(ORB.yaw)*h*.5,h,fz+Math.cos(ORB.yaw)*h*.5);l=new THREE.Vector3(fx,0,fz)}
  else if(m==='drv'){const HS=HV[state.veh];if(moto){p=new THREE.Vector3(V.x-f[0]*.15,V.y+1.75,V.z-f[1]*.15);l=new THREE.Vector3(V.x+f[0]*10,V.y+1.1,V.z+f[1]*10)}
   else if(HS){const s=local(V,-.55,-(HS.HZ-1.05));p=new THREE.Vector3(s[0],V.y+2.55,s[1]);const ya=V.a+ORB.yaw,ff=fwd(ya);l=new THREE.Vector3(s[0]+ff[0]*12,V.y+1.6-ORB.pitch*6,s[1]+ff[1]*12)}
@@ -1630,7 +1630,7 @@ const QB=[
  {q:'Yağ basınç ikaz lambası seyir halindeyken yanarsa ne yapılır?',o:['Güvenli yerde durulur, motor durdurulur ve yağ seviyesi kontrol edilir','Hız artırılır','Görmezden gelinip yola devam edilir'],e:'Yağ basıncı düşükken motoru çalıştırmak ağır hasara yol açar.',p:'dash'}
 ];
 let QZ=null;
-function startQuiz(){state.mode='quiz';const bank=QB.slice();for(let i=bank.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[bank[i],bank[j]]=[bank[j],bank[i]]}QZ={list:bank.slice(0,5),i:0,ans:false};
+function startQuiz(){state.mode='quiz';const bank=QB.slice();for(let i=bank.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[bank[i],bank[j]]=[bank[j],bank[i]]}{const mh=bank.filter(q=>q.mark==='hood'),mt=bank.filter(q=>q.mark==='trunk'),ot=bank.filter(q=>!q.mark);const pick=[mh[0],mt[0],(rnd()<.5?mh[1]:mt[1])||mh[1]||mt[1]].filter(Boolean);QZ={list:pick.concat(ot).slice(0,5),i:0,ans:false}}
  show('quiz');$('hud').classList.add('on');$('hud').classList.add('qz');$('hoca').classList.remove('on');$('meter').classList.remove('on');state.qSnap=true;qRender()}
 function qRender(){const q=QZ.list[QZ.i];state.qPart=q.p;state.hoodOpen=q.p==='hood';state.trunkOpen=q.p==='trunk';$('quizIn').style.width=q.mark?'min(780px,94vw)':'';
  if(q.mark){const src=q.mark==='hood'?'img/kaput.jpg':'img/bagaj.jpg';
@@ -1686,7 +1686,7 @@ const AD=(()=>{const C=window.Capacitor,AM=C&&C.Plugins&&C.Plugins.AdMob;const p
  function syncB(){if(!ok||bBusy)return;
   if(bWant&&!bShown){bBusy=true;AM.showBanner({adId:IDS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0}).then(()=>{bShown=true;document.body.classList.add('adb')}).catch(()=>{}).then(()=>{bBusy=false;if(bWant!==bShown)syncB()})}
   else if(!bWant&&bShown){bBusy=true;document.body.classList.remove('adb');AM.removeBanner().catch(()=>{}).then(()=>{bShown=false;bBusy=false;if(bWant!==bShown)syncB()})}}
- function sync(){banner(state.mode==='menu'||state.mode==='garage')}
+ function sync(){banner((state.mode==='menu'||state.mode==='garage')&&($('menu').classList.contains('on')||$('gar').classList.contains('on')))}
  // parkur bitince: her 3 parkurda bir, en az 2 dk arayla, ilk 3 dk hiç
  function levelDone(){done++;const now=Date.now();if(!ok||!ready||done%3||now-t0<180000||now-last<120000)return;last=now;ready=false;setTimeout(()=>AM.showInterstitial().catch(()=>{}).then(()=>setTimeout(prep,1500)),900)}
  return {init,sync,levelDone}})();
