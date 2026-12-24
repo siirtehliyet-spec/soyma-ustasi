@@ -93,10 +93,10 @@ function boardBG(now) {
   const M = Math.round(CS * .35), D = Math.min(2, devicePixelRatio || 1), W = COLS * CS + 2 * M, H = ROWS * CS + 2 * M;
   if (BGC.width !== Math.round(W * D) || BGC.height !== Math.round(H * D)) { BGC.width = Math.round(W * D); BGC.height = Math.round(H * D); BGC.style.width = W + 'px'; BGC.style.height = H + 'px'; }
   BGC.style.left = (bd.offsetLeft + (bd.clientLeft || 0) - M) + 'px'; BGC.style.top = (bd.offsetTop + (bd.clientTop || 0) - M) + 'px';
-  const key = (document.body.classList.contains('hardLv') ? 'h' : '') + CS + '|' + box.map(r => r.map(v => v === HOLE ? 1 : 0).join('')).join('') + '|' + ((typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1);
+  const key = (document.body.classList.contains('hardLv2') ? 'hh' : document.body.classList.contains('hardLv') ? 'h' : '') + CS + '|' + box.map(r => r.map(v => v === HOLE ? 1 : 0).join('')).join('') + '|' + ((typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1);
   BGC._l = lvl; BGC._cs = CS; BGC._t = now;
   if (BGC._k === key) return; BGC._k = key;
-  const n = (typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1, T = BOARD_TINT[Math.floor((n - 1) / 5) % BOARD_TINT.length];
+  const n = (typeof SV !== 'undefined' && (window.CURL || SV.lvl)) || 1, T = document.body.classList.contains('hardLv2') ? [58, 12, 30] : document.body.classList.contains('hardLv') ? [84, 24, 46] : BOARD_TINT[Math.floor((n - 1) / 5) % BOARD_TINT.length];
   const g = BGG; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.translate(M, M);
   const on = (r, c) => r >= 0 && c >= 0 && r < ROWS && c < COLS && box[r][c] !== HOLE;
   const R = CS * .32;

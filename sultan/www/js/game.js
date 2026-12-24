@@ -161,8 +161,9 @@ const MASKS=[null,
  ['x......x','x......x','........','...xx...','...xx...','........','........','x......x','x......x'],
  ['.x.x.x.x','........','........','........','........','........','........','........','x.x.x.x.']];
 // Bölüm zorluğu tablosu (js/zorluk.js): [hamle, renk hedefi]; her bölüm botla defalarca oynatılarak ayarlandı.
-// 150'den sonraki bölümler 51-150 düzenlerinin aynalı ve başka taşlı hâlidir, zorluk aynı kalır.
-function levelDef(n){const T=window.LT;if(!T)return levelDef0(n);if(n<=150)return ltFit(levelDef0(n),T[n]);const m=51+(n-51)%100,k=Math.floor((n-51)/100),D=ltFit(levelDef0(m),T[m]),C=c=>k%2?COLS-1-c:c,K=q=>(q+k*(1+(m%2)))%6;['boxes','ices','chains','vases','cinis','bals','kafes'].forEach(z=>{D[z]=D[z].map(q=>[q[0],C(q[1]),...q.slice(2)])});if(D.mask&&k%2)D.mask=D.mask.map(w=>[...w].reverse().join(''));D.pal=D.pal.map(K);D.goals=D.goals.map(g=>typeof g.k==='number'?{...g,k:K(g.k)}:g);return D}
+// 1-1000: her bölümün kendi düzeni var; hamle ve hedefler simülatörde binlerce el oynatılarak ayarlandı (window.LV2). 1000'den sonra 201-1000 yeniden döner.
+function levelDef(n){const Z=window.LV2;if(Z&&Z.length){const m=n<=Z.length?n:201+(n-201)%(Z.length-200),D=levelDef0(m),q=Z[m-1];return ltFit(D,q)}
+ const T=window.LT;if(!T)return levelDef0(n);if(n<=150)return ltFit(levelDef0(n),T[n]);const m=51+(n-51)%100,k=Math.floor((n-51)/100),D=ltFit(levelDef0(m),T[m]),C=c=>k%2?COLS-1-c:c,K=q=>(q+k*(1+(m%2)))%6;['boxes','ices','chains','vases','cinis','bals','kafes'].forEach(z=>{D[z]=D[z].map(q=>[q[0],C(q[1]),...q.slice(2)])});if(D.mask&&k%2)D.mask=D.mask.map(w=>[...w].reverse().join(''));D.pal=D.pal.map(K);D.goals=D.goals.map(g=>typeof g.k==='number'?{...g,k:K(g.k)}:g);return D}
 function ltFit(D,q){if(q){D.moves=q[0];if(q[2])D.goals.forEach(g=>{if(g.t&&q[2][g.t])g.n=q[2][g.t]});const cg=D.goals.filter(g=>typeof g.k==='number');cg.forEach((g,i)=>{g.n=Math.max(8,q[1]+(cg.length>1?(i%2?-1:1)*Math.min(3,Math.floor(q[1]*.06)):0))})}return D}
 function levelDef0(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Math.floor(x)};
  const mask=n<3||[17,19,21,32,34,90].includes(n)?null:MASKS[(n*7+Math.floor(n/16))%MASKS.length];const hole=(R,C)=>!!(mask&&mask[R][C]==='x');
@@ -223,7 +224,7 @@ function startLevel(n){tutOff();SCORE=0;AD.contUsed=0;AD.buys=0;window.CURL=n;se
  if(lvl.mask)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(lvl.mask[r][c]==='x')box[r][c]=HOLE;
  for(const [r,c,hp] of lvl.boxes)box[r][c]=hp;for(const [r,c] of lvl.vases){box[r][c]=2;vas[r][c]=1}for(const [r,c,hp] of lvl.ices)ice[r][c]=hp;for(const [r,c] of lvl.chains)chn[r][c]=1;for(const [r,c] of (lvl.cinis||[]))cin[r][c]=1;for(const [r,c] of (lvl.bals||[]))bal[r][c]=1;for(const [r,c] of (lvl.kafes||[]))kfs[r][c]=2;
  do{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(box[r][c]){grid[r][c]=null;continue}let k;do{k=randK()}while((c>=2&&grid[r][c-1]&&grid[r][c-2]&&grid[r][c-1].k===k&&grid[r][c-2].k===k)||(r>=2&&grid[r-1][c]&&grid[r-2][c]&&grid[r-1][c].k===k&&grid[r-2][c].k===k)||(r>=1&&c>=1&&grid[r-1][c]&&grid[r][c-1]&&grid[r-1][c-1]&&grid[r-1][c].k===k&&grid[r][c-1].k===k&&grid[r-1][c-1].k===k));const p=P(k);p.x=c;p.y=r-ROWS-1-rnd();grid[r][c]=p}}while(!hasMove());
- window.__used=0;window.__mvL=null;$('lvlTag').textContent='Bölüm '+n+(lvl.hard===2?' · Süper Zor':lvl.hard?' · Zor':'');show('game');layout();lvlBanner(n);setTimeout(()=>tutStart(n),1500);hudGoals();setMoves();$('bHammer').textContent=SV.hammer;boostUI();$('bShuffle').textContent=SV.shuffle}
+ window.__used=0;window.__mvL=null;$('lvlTag').textContent='Bölüm '+n+(lvl.hard===2?' · Süper Zor':lvl.hard?' · Zor':'');document.body.classList.toggle('hardLv',!!lvl.hard);document.body.classList.toggle('hardLv2',lvl.hard===2);show('game');layout();lvlBanner(n);setTimeout(()=>tutStart(n),1500);hudGoals();setMoves();$('bHammer').textContent=SV.hammer;boostUI();$('bShuffle').textContent=SV.shuffle}
 function setMoves(){if(window.__mvL!=null&&moves<window.__mvL)window.__used=1;window.__mvL=moves;$('moves').textContent=moves;if(moves===3&&!over)mood('sultan_sad',1800);$('movesBox').classList.toggle('low',moves<=5)}
 function goalSpr(g){return g.t?(SPRITE[{box:'box1',vase:'vase',ice:'ice1',chain:'chain',cini:'cin1',drop:'drop',bal:'bal',kafes:'kafes1'}[g.t]]||SPRITE.box1):SPRITE['p'+g.k]}
 function hudGoals(){const el=$('goals');el.innerHTML='<img class="lbi" src="img/ttl_hedef.png">'+goals.map((g,i)=>`<div class="goal ${g.left<=0?'ok':''}"><canvas id="gI${i}" width="72" height="72"></canvas><span>${g.left<=0?'✔':g.left}</span></div>`).join('');
@@ -296,12 +297,15 @@ function flyToGoal(c,r,img,gi){const el=$('gI'+gi);if(!el)return;const t=el.getB
 
 // ---------- gravity
 // taslar her zaman kendi sutununda dumduz iner: sandik/buz altindaki bosluklar da engelin arkasindan, ayni sutundan dolar
+// yukarıdan gelen taş her seferinde kendiliğinden patlamasın: 20. bölümden sonra bazen eşleşmeyen renk seçilir
+function selfHit(r,c,k){const v=(a,b)=>inB(a,b)&&grid[a][b]&&!grid[a][b].die&&grid[a][b].k===k;let l=0,d=0;for(let j=1;v(r,c-j);j++)l++;for(let j=1;v(r,c+j);j++)l++;if(l>=2)return true;for(let j=1;v(r-j,c);j++)d++;for(let j=1;v(r+j,c);j++)d++;if(d>=2)return true;for(const a of [-1,1])for(const b of [-1,1])if(v(r+a,c)&&v(r,c+b)&&v(r+a,c+b))return true;return false}
 async function gravity(){let any=0;
  const fresh=top=>{const p=top&&DROPS.left>0&&grid.flat().filter(q=>q&&q.dr).length<2&&rnd()<.6?(DROPS.left--,Object.assign(P(-2),{dr:1})):P(randK());return p};
  for(let c=0;c<COLS;c++){const segs=[];let seg=null,under=false;
   for(let r=0;r<ROWS;r++){if(box[r][c]===HOLE)continue;if(box[r][c]||(locked(r,c)&&grid[r][c])){seg=null;under=true;continue}if(!seg){seg={u:under,cells:[]};segs.push(seg)}seg.cells.push(r)}
   for(const g of segs){const ps=[];for(const r of g.cells)if(grid[r][c])ps.push(grid[r][c]);const need=g.cells.length-ps.length;if(!need)continue;any=1;
-   let y=Math.min(g.cells[0]-1,ps.length?ps[0].y-1:99);for(let i=0;i<need;i++){const p=fresh(!g.u);p.x=c;p.y=y--;p.vy=0;if(g.u)p.cl=g.cells[0];ps.unshift(p)}
+   for(let j=0;j<g.cells.length;j++)grid[g.cells[j]][c]=j<need?null:ps[j-need];
+   let y=Math.min(g.cells[0]-1,ps.length?ps[0].y-1:99);for(let i=0;i<need;i++){const p=fresh(!g.u),gr=g.cells[need-1-i];if(p.k>=0&&(window.CURL|0)>20&&rnd()<.35)for(let t=0;t<4&&selfHit(gr,c,p.k);t++)p.k=randK();grid[gr][c]=p;p.x=c;p.y=y--;p.vy=0;if(g.u)p.cl=g.cells[0];ps.unshift(p)}
    g.cells.forEach((r,i)=>{grid[r][c]=ps[i]});let m=0;for(let i=ps.length-1;i>=0;i--)if(g.cells[i]-ps[i].y>.02&&!ps[i].vy)ps[i].wt=.014*m++}}
  if(!any)return;const t0=performance.now();await sleep(50);
  while(performance.now()-t0<1500){let up=0;for(let r=0;r<ROWS&&!up;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&r-p.y>(p.dr?.03:.3)){up=1;break}}if(!up)break;await sleep(16)}await sleep(25)}

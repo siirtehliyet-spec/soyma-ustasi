@@ -29,7 +29,7 @@
     const r = _start.apply(this, arguments);
     if (!document.getElementById('game').classList.contains('on')) return r; // can yoksa başlamadı
     const g = ((TUNE.m || {})[n] | 0) + (TUNE.all | 0), f = ((SV.fails || {})[n] | 0), own = f >= 5 ? 5 : f >= 3 ? 3 : 0;
-    const add = Math.max(-3, Math.min(6, g + own));
+    const add = Math.max(n <= 20 || own ? 0 : -3, Math.min(6, g + own));
     if (add) setTimeout(() => {
       try { moves = Math.max(8, moves + add); setMoves(); } catch (e) {}
       if (own) toast('Sultan\'dan hediye: +' + own + ' hamle! Bu sefer olacak 💪');

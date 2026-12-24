@@ -70,7 +70,7 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
     const l = lives();
     modal(`<h2>Canlar</h2><div class="hearts">${[0, 1, 2, 3, 4].map(i => `<img src="img/i_heart.png" class="${i < l ? 'on' : ''}">`).join('')}</div>
       <p>${l >= MAXL ? 'Canların dolu! Hadi oyna.' : 'Yeni can: <b id="lifeTm">' + mmss(SV.lifeT + REGEN - Date.now()) + '</b>'}</p>
-      ${l < MAXL ? `<button class="adb" onclick="MET.adLife()">🎬 Reklam izle · +1 can</button><br><button class="alt" onclick="MET.buyLives()">Canları doldur · 900 <img class="ic" src="img/i_coin.png"></button><br>` : ''}
+      ${l < MAXL ? `<button class="adb" onclick="MET.adLife()">🎬 Reklam izle · +1 can</button><br><button class="ask" onclick="MET.askLife(this)"><img class="ic" src="img/i_heart.png"> ${window.LANG === 'en' ? 'Ask friends for a life' : 'Arkadaşından can iste'}</button><br><button class="alt" onclick="MET.buyLives()">Canları doldur · 900 <img class="ic" src="img/i_coin.png"></button><br>` : ''}
       <button class="gray" onclick="closeModal()">Tamam</button>`);
   }
 
@@ -204,6 +204,19 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
     useCloud() { const d = MET._cloud; if (!d) return; SV = Object.assign(SV, d); save(); closeModal(); location.reload(); },
     keepLocal() { closeModal(); api('POST', '/save', { data: SV, force: true }).catch(() => {}); },
     async adLife() { closeModal(); const ok = await showRewarded(); if (ok) { addLife(1); bigTtl && bigTtl('bedava'); SND.special(); toast('+1 can ❤️'); } },
+    // önce gelen can hediyeleri alınır, sonra loncaya istek gider; lonca yoksa ya da istek yeniyse davet mesajı paylaşılır
+    async askLife(b) {
+      const E = window.LANG === 'en'; if (b) b.disabled = true;
+      try {
+        const au = await ensureAuth(); if (!au) { toast(E ? 'You need internet' : 'İnternet gerekiyor'); return; }
+        const g = await api('POST', '/gifts/claim').catch(() => ({}));
+        if (g && g.n) { addLife(g.n); SND.special(); toast('+' + g.n + ' can ❤️'); livesModal(); return; }
+        try { await api('POST', '/team/ask', {}); toast(E ? 'Request sent to your guild ❤️' : 'Can isteğin loncaya gönderildi ❤️'); return; } catch (e) {}
+        const code = String((AUTH.user || {}).id || '').replace(/-/g, '').slice(0, 8).toUpperCase(), t = (E ? 'I ran out of lives in Sultan Match! Send me one? ❤️ My friend code: ' : 'Sultan Match\'te canım bitti! Bana bir can gönderir misin? ❤️ Arkadaş kodum: ') + code;
+        if (navigator.share) { await navigator.share({ text: t }).catch(() => {}); return; }
+        await navigator.clipboard.writeText(t).then(() => toast(E ? 'Message copied, send it to a friend' : 'Mesaj kopyalandı, arkadaşına gönder'), () => toast((E ? 'Your code: ' : 'Kodun: ') + code));
+      } finally { if (b) b.disabled = false; }
+    },
     buyLives() { if (SV.coins < 900) { toast('Altın yetmiyor'); return; } SV.coins -= 900; addLife(MAXL); closeModal(); goHome(); SND.special(); },
     claimQ(i) { const q = quests(), x = q.list[i]; if (!x || x.c || x.p < x.g) return; x.c = 1; SV.coins += x.r; save(); coinRain && coinRain(); SND.special(); questModal(); badge(); },
     openChest() { const q = quests(); if (q.chest || !q.list.every(x => x.c)) return; q.chest = 1; SV.chests = (SV.chests | 0) + 1; SV.coins += 200; const g = giveBoost(2); addLife(1); save(); modal(`<img src="img/i_chest.png" style="width:110px"><h2>Sultan Sandığı</h2>${rwHtml(g, 200)}<p>+1 ❤️</p><button onclick="closeModal();goHome()">Harika!</button>`); SND.win(); badge(); },
