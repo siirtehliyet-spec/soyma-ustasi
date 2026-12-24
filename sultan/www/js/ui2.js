@@ -5,7 +5,7 @@
   const mbox = document.getElementById('mbox');
 
   // ---------- reklam butonları: Gemini görselleri
-  const AD = [[/2 kat|2x gold/i, 'coin2x'], [/\+5 hamle|\+5 moves/i, 'moves'], [/\+1 can|\+1 life/i, 'life'], [/bedava|free/i, 'boost'], [/hediye|gift/i, 'gift']];
+  const AD = [[/2 kat|2x gold/i, 'coin2x'], [/\+20 hamle|\+20 moves/i, 'moves20'], [/\+5 hamle|\+5 moves/i, 'moves'], [/\+1 can|\+1 life/i, 'life'], [/bedava|free/i, 'boost'], [/hediye|gift/i, 'gift']];
   function adButtons(root) {
     root.querySelectorAll('button.adb:not(.adI)').forEach(b => {
       const t = b.textContent; const m = AD.find(([r]) => r.test(t)); if (!m) return;
