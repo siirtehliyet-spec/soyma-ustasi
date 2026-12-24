@@ -67,7 +67,7 @@ const PAL_AREAS = [
     intro: [[V_, 'Harem bahçesi, Sultanım. Havuz kurumuş, güller ölmüş.'], [S_, 'Annem burada güvercinlere yem verirdi. Eski haline getirelim.']],
     tasks: [
       { id: 'havuz', n: 'Uzun havuzu doldur', c: 3, m: [[430, 1060, 310, 210]], a: [[V_, 'Önce havuzu temizleyip suyunu verelim.']], b: [[S_, 'Lotuslar bile açtı!']] },
-      { id: 'gul', n: 'Gül bahçesini ek', c: 2, m: [[610, 1150, 170, 170], [60, 900, 85, 105]], a: [[S_, 'Harem bahçesi gülsüz olmaz.']], b: [[V_, 'Isparta gülleri efendim, kokusu baş döndürüyor.']] },
+      { id: 'gul', n: 'Gül bahçesini ek', c: 3, m: [[610, 1150, 170, 170], [60, 900, 85, 105]], a: [[S_, 'Harem bahçesi gülsüz olmaz.']], b: [[V_, 'Isparta gülleri efendim, kokusu baş döndürüyor.']] },
       { id: 'portakal', n: 'Portakal ağaçlarını dik', c: 2, m: [[300, 640, 65, 95], [440, 640, 65, 95], [40, 690, 65, 115]], a: [[V_, 'Saksılarda sadece kuru dallar kalmış.']], b: [[S_, 'Portakal çiçeği kokusu... Bahar geldi sanki!']] },
       { id: 'sedir', n: 'İpek minderleri yerleştir', c: 2, m: [[500, 690, 130, 70], [100, 720, 100, 70]], a: [[S_, 'Minderler toz içinde kalmış.']], b: [[V_, 'Bursa ipeği, Sultanım. Yumuşacık!']] },
       { id: 'kafes', n: 'Ahşap kafesleri yenile', c: 3, m: [[570, 280, 120, 120], [720, 300, 45, 110], [455, 290, 60, 100]], a: [[V_, 'Cumbanın kafesleri çürümüş efendim.']], b: [[S_, 'Ceviz oymalar ne ince işçilik!']] },
@@ -87,9 +87,9 @@ const PAL_AREAS = [
     tasks: [
       { id: 'altin', n: 'Altın yığınını topla', c: 3, m: [[330, 820, 230, 130], [620, 1140, 150, 150]], a: [[S_, 'Hazine dediğin altınla dolu olur!']], b: [[V_, 'Altın dağları, Sultanım! Gözlerim kamaştı.']] },
       { id: 'sandik', n: 'Sandıkları mücevherle doldur', c: 3, m: [[120, 1130, 140, 140], [620, 960, 115, 115], [220, 690, 95, 95]], a: [[V_, 'Sandıklar bomboş efendim.']], b: [[S_, 'Yakut, zümrüt, inci... Hepsi yerinde!']] },
-      { id: 'kaftan', n: 'Kaftanları sergile', c: 2, m: [[80, 700, 75, 135], [610, 690, 115, 135]], a: [[S_, 'Dedelerimin kaftanları yırtık pırtık olmuş.']], b: [[V_, 'Sırma işlemeler yeniden parıldıyor.']] },
+      { id: 'kaftan', n: 'Kaftanları sergile', c: 3, m: [[80, 700, 75, 135], [610, 690, 115, 135]], a: [[S_, 'Dedelerimin kaftanları yırtık pırtık olmuş.']], b: [[V_, 'Sırma işlemeler yeniden parıldıyor.']] },
       { id: 'tac', n: 'Taç ve hançeri yerine koy', c: 3, m: [[550, 820, 75, 65], [90, 865, 85, 55], [440, 700, 50, 50]], a: [[V_, 'Meşhur zümrüt hançer burada dururdu...']], b: [[S_, 'Hançer de taç da yerinde. Şimdi oldu!']] },
-      { id: 'kandil', n: 'Kandilleri yak', c: 2, m: [[220, 200, 70, 90], [640, 190, 70, 90], [200, 530, 60, 70], [650, 580, 55, 60], [80, 640, 55, 60], [380, 620, 50, 60]], a: [[S_, 'Bu karanlıkta altını nasıl göreceğiz?']], b: [[V_, 'Kandillerin ışığı altınlarda dans ediyor!']] },
+      { id: 'kandil', n: 'Kandilleri yak', c: 3, m: [[220, 200, 70, 90], [640, 190, 70, 90], [200, 530, 60, 70], [650, 580, 55, 60], [80, 640, 55, 60], [380, 620, 50, 60]], a: [[S_, 'Bu karanlıkta altını nasıl göreceğiz?']], b: [[V_, 'Kandillerin ışığı altınlarda dans ediyor!']] },
       { id: 'kemer', n: 'Kemerleri ve çinileri onar', c: 3, m: [[380, 330, 360, 220]], a: [[V_, 'Kubbede çatlaklar var, Sultanım.']], b: [[V_, 'Hazine Odası tamam! Şimdi Dış Bahçe\'ye çıkalım.'], [S_, 'Biraz temiz hava iyi gelir.']] }
     ],
     fx: [
@@ -105,9 +105,9 @@ const PAL_AREAS = [
     tasks: [
       { id: 'kosk', n: 'Seyir köşkünü yenile', c: 3, m: [[230, 250, 175, 185]], a: [[S_, 'Gün batımını bu köşkten seyrederdim.']], b: [[V_, 'Altın kubbe güneşte parıl parıl!']] },
       { id: 'golet', n: 'Göleti doldur, kuğuları getir', c: 3, m: [[520, 770, 210, 115], [70, 620, 90, 50]], a: [[V_, 'Gölet çatlamış, Sultanım.']], b: [[S_, 'Kuğular geri geldi! Ne zarif kuşlar.']] },
-      { id: 'kopru', n: 'Taş köprüyü onar', c: 2, m: [[330, 690, 190, 95]], a: [[S_, 'Köprünün korkulukları yıkılmış.']], b: [[V_, 'Mermer köprü eskisinden sağlam!']] },
+      { id: 'kopru', n: 'Taş köprüyü onar', c: 3, m: [[330, 690, 190, 95]], a: [[S_, 'Köprünün korkulukları yıkılmış.']], b: [[V_, 'Mermer köprü eskisinden sağlam!']] },
       { id: 'cesme', n: 'Üç katlı çeşmeyi çalıştır', c: 3, m: [[470, 1000, 145, 155]], a: [[V_, 'Çeşme taş kesilmiş efendim.']], b: [[S_, 'Su sesi kuş sesine karıştı!']] },
-      { id: 'gul', n: 'Gül tarhlarını ek', c: 2, m: [[490, 1240, 220, 105], [200, 1050, 130, 125], [530, 895, 150, 45], [170, 1300, 160, 60]], a: [[S_, 'Biraz renk lazım bu bahçeye.']], b: [[V_, 'Kelebekler güllere üşüştü!']] },
+      { id: 'gul', n: 'Gül tarhlarını ek', c: 3, m: [[490, 1240, 220, 105], [200, 1050, 130, 125], [530, 895, 150, 45], [170, 1300, 160, 60]], a: [[S_, 'Biraz renk lazım bu bahçeye.']], b: [[V_, 'Kelebekler güllere üşüştü!']] },
       { id: 'agac', n: 'Ağaçları ve geyikleri getir', c: 3, m: [[690, 620, 110, 120], [70, 220, 80, 160], [370, 200, 70, 140], [60, 860, 80, 130]], a: [[V_, 'Bir zamanlar burada geyikler otlardı.']], b: [[S_, 'Bak, yavrusu da var!'], [V_, 'Dış Bahçe tamam! Sırada Hamam var Sultanım.']] }
     ],
     fx: [
@@ -124,9 +124,9 @@ const PAL_AREAS = [
     tasks: [
       { id: 'kubbe', n: 'Fil gözü kubbeyi temizle', c: 3, m: [[380, 250, 340, 235]], a: [[V_, 'Kubbedeki fil gözlerini toz kaplamış.']], b: [[S_, 'Yıldız yıldız ışık süzülüyor!']] },
       { id: 'gobek', n: 'Göbek taşını onar', c: 3, m: [[480, 1000, 240, 135]], a: [[S_, 'Göbek taşı çatlamış, mermeri kararmış.']], b: [[V_, 'Afyon mermeri, Sultanım. Sıcacık!']] },
-      { id: 'kurna', n: 'Kurnalara su ver', c: 2, m: [[100, 830, 90, 90], [650, 830, 90, 90], [70, 780, 30, 40], [670, 780, 30, 40]], a: [[V_, 'Musluklar paslanmış efendim.']], b: [[S_, 'Şırıl şırıl! İşte hamam sesi bu.']] },
+      { id: 'kurna', n: 'Kurnalara su ver', c: 3, m: [[100, 830, 90, 90], [650, 830, 90, 90], [70, 780, 30, 40], [670, 780, 30, 40]], a: [[V_, 'Musluklar paslanmış efendim.']], b: [[S_, 'Şırıl şırıl! İşte hamam sesi bu.']] },
       { id: 'havuz', n: 'Sıcak havuzu doldur', c: 3, m: [[230, 1270, 220, 90]], a: [[S_, 'Havuz bomboş, içine çöp dolmuş.']], b: [[V_, 'Buharı tütüyor Sultanım!']] },
-      { id: 'pestemal', n: 'Peştemal ve tasları yerleştir', c: 2, m: [[690, 1150, 75, 95], [460, 960, 70, 60], [80, 1180, 90, 60], [420, 1180, 60, 40]], a: [[S_, 'Peştemaller lime lime olmuş.']], b: [[V_, 'Bursa peştemalleri ve gümüş taslar hazır.']] },
+      { id: 'pestemal', n: 'Peştemal ve tasları yerleştir', c: 3, m: [[690, 1150, 75, 95], [460, 960, 70, 60], [80, 1180, 90, 60], [420, 1180, 60, 40]], a: [[S_, 'Peştemaller lime lime olmuş.']], b: [[V_, 'Bursa peştemalleri ve gümüş taslar hazır.']] },
       { id: 'cini', n: 'Çinileri ve fenerleri yenile', c: 3, m: [[100, 600, 85, 175], [650, 600, 85, 175], [380, 560, 70, 80]], a: [[V_, 'Çiniler dökülmüş, fenerler sönük.']], b: [[V_, 'Hamam tamam! Sırada Saray Mutfağı var.'], [S_, 'Mutfak mı? Karnım da acıktı zaten!']] }
     ],
     fx: [
@@ -142,9 +142,9 @@ const PAL_AREAS = [
     tasks: [
       { id: 'firin', n: 'Taş fırınları yak', c: 3, m: [[520, 560, 95, 90], [660, 560, 95, 90]], a: [[V_, 'Fırınlar soğuk, Sultanım.']], b: [[S_, 'Taze ekmek kokusu geldi bile!']] },
       { id: 'kazan', n: 'Bakır kazanları kaynat', c: 3, m: [[130, 680, 135, 100], [270, 640, 95, 90]], a: [[S_, 'Bu kazanlarda bir ordu doyardı.']], b: [[V_, 'Pilav da hoşaf da hazır efendim!']] },
-      { id: 'tencere', n: 'Tencereleri kalaylat', c: 2, m: [[300, 330, 340, 90], [560, 330, 200, 90]], a: [[V_, 'Bakırlar kararmış, kalay lazım.']], b: [[S_, 'Ayna gibi parlıyorlar!']] },
+      { id: 'tencere', n: 'Tencereleri kalaylat', c: 3, m: [[300, 330, 340, 90], [560, 330, 200, 90]], a: [[V_, 'Bakırlar kararmış, kalay lazım.']], b: [[S_, 'Ayna gibi parlıyorlar!']] },
       { id: 'tatli', n: 'Baklava ve lokum hazırla', c: 3, m: [[300, 900, 300, 105], [610, 790, 150, 80]], a: [[S_, 'Tatlısız sofra olmaz Hasan Paşa!']], b: [[V_, 'Fıstıklı baklava ve gül lokumu, Sultanım.'], [S_, 'Bir tane alayım... Belki iki.']] },
-      { id: 'meyve', n: 'Meyve ve baharat getir', c: 2, m: [[80, 1230, 115, 115], [290, 1100, 200, 90], [50, 830, 60, 50]], a: [[V_, 'Kiler boşalmış efendim.']], b: [[S_, 'Nar, incir, ayva... Bereket geldi!']] },
+      { id: 'meyve', n: 'Meyve ve baharat getir', c: 3, m: [[80, 1230, 115, 115], [290, 1100, 200, 90], [50, 830, 60, 50]], a: [[V_, 'Kiler boşalmış efendim.']], b: [[S_, 'Nar, incir, ayva... Bereket geldi!']] },
       { id: 'kedi', n: 'Mutfağın kedisini getir', c: 2, m: [[600, 1070, 85, 60], [600, 1150, 90, 90]], a: [[S_, 'Her mutfağın bir kedisi olur.']], b: [[V_, 'Tekir efendi tabureye kuruldu bile!'], [V_, 'Mutfak tamam! Sırada Kütüphane var.']] }
     ],
     fx: [
@@ -162,8 +162,8 @@ const PAL_AREAS = [
       { id: 'vitray', n: 'Vitray kubbeyi onar', c: 3, m: [[200, 60, 280, 115]], a: [[S_, 'Kubbe camları çatlamış.']], b: [[V_, 'Gökkuşağı gibi bir ışık yağıyor!']] },
       { id: 'raf', n: 'Rafları kitaplarla doldur', c: 3, m: [[110, 400, 115, 185], [640, 400, 115, 185], [380, 420, 80, 100], [60, 760, 70, 150], [700, 760, 60, 150]], a: [[V_, 'Raflar bomboş, kitaplar yerlerde.']], b: [[S_, 'Binlerce cilt! Hepsini okumaya ömür yetmez.']] },
       { id: 'kose', n: 'Okuma köşesini kur', c: 3, m: [[370, 870, 260, 125]], a: [[S_, 'Rahle ve minderler parçalanmış.']], b: [[V_, 'Oturup bir kitap açası geliyor insanın.']] },
-      { id: 'masa', n: 'Hattat masasını hazırla', c: 2, m: [[480, 1190, 210, 105]], a: [[V_, 'Hattat masası tozdan görünmüyor.']], b: [[S_, 'Divit, hokka, kamış kalem... Hepsi tamam.']] },
-      { id: 'kure', n: 'Usturlap ve küreyi getir', c: 2, m: [[80, 1060, 85, 105], [410, 1110, 75, 85]], a: [[S_, 'Gökleri ölçen aletlerimiz nerede?']], b: [[V_, 'Usturlap ve dünya küresi yerinde, Sultanım.']] },
+      { id: 'masa', n: 'Hattat masasını hazırla', c: 3, m: [[480, 1190, 210, 105]], a: [[V_, 'Hattat masası tozdan görünmüyor.']], b: [[S_, 'Divit, hokka, kamış kalem... Hepsi tamam.']] },
+      { id: 'kure', n: 'Usturlap ve küreyi getir', c: 3, m: [[80, 1060, 85, 105], [410, 1110, 75, 85]], a: [[S_, 'Gökleri ölçen aletlerimiz nerede?']], b: [[V_, 'Usturlap ve dünya küresi yerinde, Sultanım.']] },
       { id: 'baykus', n: 'Fenerleri yak, baykuşu çağır', c: 2, m: [[660, 450, 55, 65], [300, 350, 40, 50], [460, 350, 40, 50], [160, 650, 45, 55], [580, 640, 45, 55]], a: [[V_, 'Bilgeliğin kuşu baykuş da gitmiş...']], b: [[S_, 'Hoş geldin bilge baykuş!'], [V_, 'Kütüphane tamam! Sırada Divan Salonu var.']] }
     ],
     fx: [
@@ -180,8 +180,8 @@ const PAL_AREAS = [
       { id: 'kubbe', n: 'Altın kubbeyi yaldızla', c: 3, m: [[400, 150, 260, 155]], a: [[V_, 'Kubbe yaldızları dökülmüş.']], b: [[S_, 'Kubbe güneş gibi parlıyor!']] },
       { id: 'pencere', n: 'Altın kafesli pencereyi tak', c: 3, m: [[520, 560, 125, 205]], a: [[S_, 'Bu pencereden Sultan divanı izlerdi.']], b: [[V_, 'Işık süzülüyor efendim, harika!']] },
       { id: 'sedir', n: 'Kadife sedirleri döşe', c: 3, m: [[180, 850, 170, 95], [480, 810, 170, 65]], a: [[V_, 'Sedirler çürümüş, vezirler ayakta kalacak.']], b: [[S_, 'Şimdi rahat rahat müzakere ederiz.']] },
-      { id: 'hali', n: 'Halıları ser', c: 2, m: [[550, 1030, 210, 115], [220, 1230, 230, 105]], a: [[S_, 'Halılar delik deşik.']], b: [[V_, 'Hereke halıları, Sultanım!']] },
-      { id: 'saat', n: 'Kule saatini çalıştır', c: 2, m: [[670, 740, 75, 155]], a: [[V_, 'Saat yıllardır durmuş.']], b: [[S_, 'Tik tak... Zaman yeniden akıyor!']] },
+      { id: 'hali', n: 'Halıları ser', c: 3, m: [[550, 1030, 210, 115], [220, 1230, 230, 105]], a: [[S_, 'Halılar delik deşik.']], b: [[V_, 'Hereke halıları, Sultanım!']] },
+      { id: 'saat', n: 'Kule saatini çalıştır', c: 3, m: [[670, 740, 75, 155]], a: [[V_, 'Saat yıllardır durmuş.']], b: [[S_, 'Tik tak... Zaman yeniden akıyor!']] },
       { id: 'sancak', n: 'Sancakları as, mangalı yak', c: 3, m: [[100, 580, 85, 205], [230, 700, 45, 105], [340, 570, 35, 85], [630, 1040, 75, 55]], a: [[S_, 'Sancaklarımız yırtılmış!']], b: [[V_, 'Sancaklar dalgalanıyor! Divan hazır Sultanım.'], [V_, 'Sırada Has Ahır var.']] }
     ],
     fx: [
@@ -196,8 +196,8 @@ const PAL_AREAS = [
     tasks: [
       { id: 'cati', n: 'Kiremit çatıyı onar', c: 3, m: [[550, 430, 250, 65], [60, 460, 70, 40], [640, 140, 130, 70]], a: [[V_, 'Çatı çökmüş, yağmur içeri yağıyor.']], b: [[S_, 'Kiremitler yepyeni!']] },
       { id: 'kapi', n: 'Ahır kapılarını yenile', c: 3, m: [[530, 640, 265, 125], [60, 680, 70, 110]], a: [[S_, 'Kapılar menteşelerinden düşmüş.']], b: [[V_, 'Oymalı ceviz kapılar, Sultanım.']] },
-      { id: 'cicek', n: 'Begonvilleri ek', c: 2, m: [[110, 200, 145, 185], [330, 370, 140, 95], [690, 380, 85, 85]], a: [[V_, 'Duvarlarda kuru dallar kalmış.']], b: [[S_, 'Mor mor çiçekler! Ne şen bir ahır oldu.']] },
-      { id: 'cesme', n: 'Çeşme ve yalağı doldur', c: 2, m: [[390, 900, 85, 95], [150, 1120, 105, 60]], a: [[S_, 'Atlar neyle su içecek?']], b: [[V_, 'Buz gibi kaynak suyu efendim.']] },
+      { id: 'cicek', n: 'Begonvilleri ek', c: 3, m: [[110, 200, 145, 185], [330, 370, 140, 95], [690, 380, 85, 85]], a: [[V_, 'Duvarlarda kuru dallar kalmış.']], b: [[S_, 'Mor mor çiçekler! Ne şen bir ahır oldu.']] },
+      { id: 'cesme', n: 'Çeşme ve yalağı doldur', c: 3, m: [[390, 900, 85, 95], [150, 1120, 105, 60]], a: [[S_, 'Atlar neyle su içecek?']], b: [[V_, 'Buz gibi kaynak suyu efendim.']] },
       { id: 'at', n: 'Arap atlarını getir', c: 4, m: [[260, 820, 175, 190], [560, 860, 175, 210]], a: [[V_, 'Arabistan\'dan iki asil at geldi Sultanım!']], b: [[S_, 'Beyazın adı Rüzgar, kızılın adı Yıldırım olsun!']] },
       { id: 'tavuk', n: 'Tavukları ve el arabasını getir', c: 2, m: [[400, 1180, 190, 95], [630, 1230, 115, 85], [30, 880, 50, 50]], a: [[S_, 'Biraz da cıvıltı lazım.']], b: [[V_, 'Civcivler de geldi! Has Ahır tamam.'], [V_, 'Son durak: Rasathane, Sultanım!']] }
     ],
@@ -212,11 +212,11 @@ const PAL_AREAS = [
   { id: 'rasathane', n: 'Rasathane', pin: [160, 240],
     intro: [[S_, 'Takiyüddin\'in rasathanesi! Yıldızları buradan izlerdik.'], [V_, 'Bulutlar gökyüzünü kapatmış, aletler kırık Sultanım.']],
     tasks: [
-      { id: 'gok', n: 'Gökyüzünü aç', c: 3, m: [[520, 220, 300, 230]], a: [[V_, 'Önce bu kara bulutları dağıtalım.']], b: [[S_, 'Ay ve yıldızlar! Kayan yıldızlar bile var!']] },
+      { id: 'gok', n: 'Gökyüzünü aç', c: 4, m: [[520, 220, 300, 230]], a: [[V_, 'Önce bu kara bulutları dağıtalım.']], b: [[S_, 'Ay ve yıldızlar! Kayan yıldızlar bile var!']] },
       { id: 'teleskop', n: 'Pirinç teleskobu onar', c: 4, m: [[520, 580, 175, 205]], a: [[S_, 'Teleskobun merceği kırılmış.']], b: [[V_, 'Ay\'ın kraterleri görünüyor Sultanım!']] },
       { id: 'usturlap', n: 'Usturlabı kur', c: 3, m: [[190, 840, 115, 125]], a: [[V_, 'Usturlabın halkaları paslanmış.']], b: [[S_, 'Gökleri ölçen alet yeniden dönüyor.']] },
       { id: 'harita', n: 'Yıldız haritalarını çiz', c: 3, m: [[520, 900, 185, 115]], a: [[S_, 'Haritalar yırtılmış, hesaplar kaybolmuş.']], b: [[V_, 'Bütün takımyıldızlar yerli yerinde.']] },
-      { id: 'fener', n: 'Renkli fenerleri yak', c: 2, m: [[140, 330, 95, 145], [360, 330, 65, 95], [50, 520, 45, 60]], a: [[V_, 'Fenerler kırık efendim.']], b: [[S_, 'Rengarenk ışıklar! Ne güzel.']] },
+      { id: 'fener', n: 'Renkli fenerleri yak', c: 3, m: [[140, 330, 95, 145], [360, 330, 65, 95], [50, 520, 45, 60]], a: [[V_, 'Fenerler kırık efendim.']], b: [[S_, 'Rengarenk ışıklar! Ne güzel.']] },
       { id: 'yasemin', n: 'Yasemin ve ateşböceklerini getir', c: 3, m: [[80, 1090, 115, 135], [700, 800, 65, 95], [690, 1100, 75, 105], [430, 1160, 330, 90]], a: [[S_, 'Yasemin kokusu olmadan gece olmaz.']], b: [[V_, 'Ateşböcekleri dans ediyor Sultanım!'], [S_, 'Bütün saray eski ihtişamına kavuştu Hasan Paşa. Aferin sana!']] }
     ],
     fx: [
