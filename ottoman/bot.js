@@ -1,0 +1,9 @@
+const {genLevel,rngF}=require('./www/js/veri.js'),{Oyun}=require('./www/js/cekirdek.js');
+// oyuncu botu: us = dikkat (0..1)
+function hamle(o,us,rnd){let b=null,bs=-1e9;const want=new Set(o.goals.filter(a=>a.left>0).map(a=>a.t));for(let i=0;i<3;i++){const p=o.p[i];if(!p)continue;for(const at of o.spots(p)){let [h,n]=o.after(o.g,p,at);let s=n*28+(n>1?n*12:0);if(n){const h0=o.g;const g2=h0.map(r=>r.slice());for(const [x,y] of o.cells(p,at))g2[y][x]={c:0};const L=o.lines(g2);const val=c=>c&&c.t&&(want.has(c.t)||((c.t==='lock'||c.t==='crack')&&want.has('lock')))?14:0;for(const y of L.r)for(let x=0;x<8;x++)s+=val(g2[y][x]);for(const x of L.c)for(let y=0;y<8;y++)s+=val(g2[y][x])}
+   let hol=0,per=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const f=h[y][x]?1:0;let nb=0;for(const [u,v] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+u,Y=y+v;if(X<0||Y<0||X>7||Y>7||h[Y][X])nb++}if(!f&&nb===4)hol+=3;if(!f&&nb===3)hol+=1;if(f)per+=4-nb}s-=hol*4+per*.9;
+   for(let k=0;k<8;k++){}s+=(1-us)*rnd()*60;if(s>bs){bs=s;b=[i,at]}}}return b}
+function oyna(opt,us,seed,max=400){const rnd=rngF(seed);const o=new Oyun({...opt,rnd});let k=0;while(k++<max){const m=hamle(o,us,rnd);if(!m)return{w:false,o,k};const e=o.place(...m);if(e.won)return{w:true,o,k};if(e.lost)return{w:false,o,k}}return{w:false,o,k}}
+module.exports={oyna,hamle};
+if(require.main===module){const T=Date.now();for(const us of[.3,.6,.9]){const a=[];for(let q=0;q<40;q++){const r=oyna({classic:true},us,q*77+5,1500);a.push([r.o.score,r.k])}a.sort((x,y)=>x[0]-y[0]);console.log('klasik',us,'ortanca',a[20],'min',a[2],'max',a[38])}
+ const o=[];for(let L=1;L<=100;L+=3){const d=genLevel(L);const c=[.3,.6,.9].map(us=>{let w=0,k=0;for(let q=0;q<20;q++){const r=oyna(d,us,q*131+L);if(r.w){w++;k+=r.k}}return[w*5,w?Math.round(k/w):0]});o.push(L+' '+d.goals.map(g=>g.t+g.n)+' par'+d.par+' '+c.join('|'))}console.log(o.join('\n'),(Date.now()-T)/1e3)}
