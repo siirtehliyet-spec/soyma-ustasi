@@ -103,6 +103,7 @@ button{font:inherit;color:inherit}
 .tag.ed{background:var(--blue)}.tag.sv{background:var(--red)}
 /* ---------- oyun HUD ---------- */
 #hud{pointer-events:none}
+#cock{position:fixed;inset:0;display:none;pointer-events:none;overflow:hidden}#cockIn{position:absolute;left:0;width:100%;will-change:transform}#cockIn:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:200px;background:#9a9892}#cockI{display:block;width:100%;height:auto}#cockW{position:absolute;left:22.584%;top:48.35%;width:26.952%;height:auto;will-change:transform}
 #hud .pe{pointer-events:auto}
 #hud.qz .toast{left:26%;max-width:44vw}
 #hud.qz .bot,#hud.qz .mid,#hud.qz .spd,#hud.qz #camBtn{display:none}
@@ -295,6 +296,7 @@ body.adb #adtray{display:grid}
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div id="cock"><div id="cockIn"><img id="cockI" src="img/cockpit.webp" alt=""><img id="cockW" src="img/cockwheel.webp" alt=""></div></div>
 
 <div class="load" id="load">
  <div class="lroad"><i></i></div>
