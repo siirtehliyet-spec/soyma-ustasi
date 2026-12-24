@@ -1,0 +1,165 @@
+@iskele|bulut|Balon İskelesi|Balloon Dock|Sultanım, işte bulutların üstündeki saray! Ama iskele yıkılmak üzere.|My Sultan, the palace above the clouds! But the dock is falling apart.|Dedelerimin gökyüzü sarayı... Onu yeniden uçuracağız!|My ancestors' palace in the sky... We will make it soar again!
+Ahşap iskeleyi onar|Repair the wooden pier|350,890,350,150|Artık basınca gıcırdamıyor efendim.|It no longer creaks underfoot, sire.
+Uçuş sepetini hazırla|Prepare the flight basket|270,1260,240,170|Yastıkları da kabarttık mı, tamamdır!|Fluff the pillows and we are ready!
+Çiçek saksılarını dik|Plant the flower pots|580,1510,210,220/110,1540,150,200|Bulutların üstünde çiçek açtı!|Flowers blooming above the clouds!
+Teleskobu kur|Set up the telescope|580,1090,160,240|Buradan bütün saltanat görünüyor.|You can see the whole realm from here.
+Mermer kemeri yenile|Restore the marble arch|565,560,230,280|Her misafir bu kemerin altından geçecek.|Every guest will pass under this arch.
+Lale desenli balonu uçur|Launch the tulip balloon|215,340,230,320|Balon hazır! Sırada Asma Bahçe var Sultanım.|The balloon is ready! Next is the Hanging Garden, my Sultan.
+~* petal 380,800,380,800 8 255,190,205
+~* bird 520,260,230,120 3
+@asma|bulut|Asma Lale Bahçesi|Hanging Tulip Garden|Bu bahçe bulutlara asılıymış efendim. Şimdi kupkuru.|This garden once hung from the clouds, sire. Now it is bone dry.|Lalesiz saray olmaz! Suyu geri getirelim.|No palace without tulips! Let us bring the water back.
+Dereyi ve şelaleyi akıt|Let the stream flow|480,1130,330,170/90,960,150,70|Şelalenin sesi bulutlara karışıyor.|The waterfall sings with the clouds.
+Lale tarhlarını ek|Plant the tulip beds|190,810,210,90/530,900,250,120/90,1040,120,90|Kırmızı, sarı, mor... Gözüm bayram etti!|Red, yellow, purple... A feast for the eyes!
+Mermer bankı onar|Repair the marble bench|340,1370,210,190|Yorulan Sultan burada dinlenir.|A weary Sultan may rest here.
+Taş fenerleri yak|Light the stone lanterns|85,1440,110,210/680,1500,110,220|Akşam olunca bahçe masal gibi.|The garden is a fairy tale at dusk.
+Mor salkımlı çardağı kur|Raise the wisteria pergola|545,650,230,190|Salkımların kokusu buraya kadar geliyor!|I can smell the wisteria from here!
+Dantel kubbeyi yaldızla|Gild the lace dome|225,370,210,280|Bahçe tamam Sultanım. Kuşlar da evini bekliyor!|The garden is done, my Sultan. The birds await their home!
+~1 water 500,1130,200,90
+~2 bfly 380,850,340,250 4
+~4 glow 85,1410,70,255,200,110
+~4 glow 680,1470,70,255,200,110
+@kushane2|bulut|Altın Kuşhane|Golden Aviary|Kafesin kapısı açık kalmış, kuşlar uçup gitmiş.|The cage was left open and the birds have flown.|Evleri güzel olursa geri dönerler Hasan Paşa.|Make it a lovely home and they will return, Hasan Pasha.
+Yem masasını onar|Repair the seed table|230,1400,240,170|Çekirdek, darı, buğday... Hepsi hazır.|Seeds, millet, wheat... All ready.
+Meyve ağacını yeşert|Revive the fruit tree|210,900,210,270|Dallar meyveden eğiliyor!|The branches bend with fruit!
+Çiçekleri aç|Bring back the flowers|150,1590,200,150/620,1560,170,180/70,1150,90,120|Kuşlar renkleri çok sever efendim.|Birds love bright colors, sire.
+Mermer kuş banyosunu doldur|Fill the marble bird bath|560,1130,220,260|Şimdiden serinlemeye gelenler var!|Some have already come to cool off!
+Altın kafesi parlat|Polish the golden cage|380,260,420,300|Kafes değil, altından bir köşk sanki.|Not a cage but a pavilion of gold.
+Kuşları geri getir|Bring back the birds|400,610,360,170|Hepsi döndü! Dinleyin Sultanım, sizi övüyorlar.|They are all back! Listen, they sing your praise.
+~4 water 560,1270,190,60
+~4 spark 560,1080,140,120 8 200,240,255
+~6 bird 420,520,260,100 3
+@yildizc|bulut|Yıldız Çeşmesi|Star Fountain Court|Bu avluda gece yıldızlar suya düşermiş.|They say the stars fell into the water here at night.|Çeşme akmazsa yıldız nereye düşsün?|Without the fountain, where would the stars fall?
+Taş bankı yenile|Restore the stone bench|210,1320,220,170|Minderleri de atlastan yaptırdım.|I had the cushions made of satin.
+Nilüfer havuzunu doldur|Fill the lily pool|390,890,400,120|Nilüferler bir gecede açtı!|The lilies opened overnight!
+Yıldız mozaiği döşe|Lay the star mosaic|380,1110,340,130|Tam sekiz köşeli, kusursuz.|Eight points and flawless.
+Revağı ve kandilleri onar|Repair the arcade and lamps|380,300,420,230|Kemerlerin altı artık ışıl ışıl.|The arches glow once more.
+Yıldız çeşmesini akıt|Start the star fountain|385,600,250,190|Su, yıldızın her köşesinden akıyor!|Water flows from every point of the star!
+Beyaz tavus kuşunu çağır|Invite the white peacock|580,1490,200,170/120,1540,180,130|O da Sultanımı selamlıyor. Avlu tamam!|It bows to you, my Sultan. The court is done!
+~2 water 390,890,330,80
+~5 spark 385,560,180,130 12 200,240,255
+~4 glow 200,350,60,255,190,110
+~4 glow 555,350,60,255,190,110
+@musiki|bulut|Musiki Köşkü|Music Pavilion|Sultanım, bu köşkte yıllardır tek nota çalınmamış.|Not a single note has been played here for years, my Sultan.|Musikisiz saray, ruhsuz saraydır!|A palace without music has no soul!
+İpek halıyı ser|Lay the silk carpet|530,1430,260,240|Ayak basmaya kıyamıyor insan.|One hardly dares to step on it.
+Vazoları çiçekle doldur|Fill the vases with flowers|140,1500,180,230|Zambak da var, süsen de.|Lilies and irises alike.
+Sediri kapla|Reupholster the sofa|240,1130,260,170|Dinlemek için en güzel yer burası.|The best seat for listening.
+Kudümleri ger|Stretch the drums|560,920,190,150|Güm güm! Bulutlar bile titredi.|Boom boom! Even the clouds trembled.
+Ud ve neyi akort et|Tune the oud and ney|210,740,210,210|Ah, bu ses... Çocukluğum geldi aklıma.|Ah, that sound... It takes me back to childhood.
+Mor kubbeyi yaldızla|Gild the purple dome|380,230,420,280|Kubbe nota nota parlıyor. Köşk hazır!|The dome shines note by note. The pavilion is ready!
+~6 glow 170,410,55,255,200,120
+~6 glow 380,450,55,255,200,120
+~6 glow 585,415,55,255,200,120
+~* mote 380,800,340,500 18
+@yildizh|bulut|Gök Yıldızhanesi|Sky Observatory|Bulutların üstünde yıldızlar daha yakın efendim.|Above the clouds the stars are closer, sire.|O zaman hepsini tek tek sayalım!|Then let us count them one by one!
+Sarkaçlı saati çalıştır|Start the pendulum clock|605,1440,140,260|Tik tak... Gökyüzüyle aynı anda.|Tick tock... In step with the heavens.
+Tomar dolabını düzenle|Tidy the scroll cabinet|140,1380,210,320|Bu haritalar yüz yıllık!|These charts are a century old!
+Yıldız masasını onar|Repair the star table|530,1100,260,220|Her yıldızın adı üstünde yazılı.|Every star has its name written here.
+Halkalı küreyi parlat|Polish the armillary sphere|205,850,210,210|Çevirince bütün gökler dönüyor.|Turn it and the whole sky spins.
+Büyük teleskobu kur|Mount the great telescope|520,600,260,320|Ay'ın üstünde bir lale gördüm sanki!|I could swear I saw a tulip on the Moon!
+Yıldız kubbesini aç|Open the star dome|380,200,420,260|Yıldızlar içeri doldu Sultanım!|The stars have poured inside, my Sultan!
+~6 star 380,180,330,170 26
+~5 glow 380,330,60,255,210,130
+@fener|bulut|Kandil Kulesi|Lantern Tower|Bu kule kayıp balonlara yol gösterirmiş.|This tower once guided lost balloons home.|Yakın kandili, kimse gökte kaybolmasın!|Light the lantern so no one is lost in the sky!
+Minderleri işle|Embroider the cushions|390,1590,400,180|Altın telle işledik efendim.|Stitched with golden thread, sire.
+Küçük kandilleri diz|Line up the small lamps|640,1210,150,130|Her biri bir dilek için.|One for every wish.
+Pirinç çanı as|Hang the brass bell|380,1170,150,210|Çınladı mı, sesi üç bulut öteden duyulur!|Its ring carries three clouds away!
+Kemerli pencereleri tak|Fit the arched windows|400,850,330,200/100,350,120,230/650,350,110,200|Manzaraya bakın Sultanım!|Behold the view, my Sultan!
+Sarmal merdiveni onar|Repair the spiral stairs|330,760,360,330/110,1250,150,200|Yüz bir basamak. Saydım, dizlerim şahit.|One hundred and one steps. My knees can confirm.
+Büyük kandili yak|Light the great lantern|380,310,170,250|Işığı bütün gökyüzünü sardı!|Its light embraced the whole sky!
+~6 glow 380,310,190,255,200,100
+~2 glow 640,1110,70,255,190,100
+~* mote 380,700,330,500 16
+@inci|bulut|İnci Saray|Pearl Palace|Ve işte gökyüzünün kalbi: İnci Saray!|And here is the heart of the sky: the Pearl Palace!|Bu tahta oturunca bulutlar ayağımın altında olacak.|On this throne the clouds will lie at my feet.
+Çiçek küplerini doldur|Fill the flower urns|105,1470,130,220/655,1470,130,220|Bahçeden en tazelerini seçtim.|I picked the freshest from the garden.
+Lacivert halıyı ser|Lay the royal blue carpet|380,1430,300,310|Gökyüzünün rengi ayaklarımın altında!|The color of the sky beneath my feet!
+İpek perdeleri as|Hang the silk curtains|70,880,110,300/690,880,110,300|Rüzgârda dalga dalga.|Rippling in the breeze.
+Uzun camları değiştir|Replace the tall windows|380,700,260,320|Şafak doğrudan tahta vuruyor efendim.|The dawn falls right upon the throne, sire.
+İnci avizeyi yak|Light the pearl chandelier|380,280,260,250|Bin inci, bin ışık!|A thousand pearls, a thousand lights!
+İncili tahtı onar|Restore the pearl throne|380,970,190,190|Bulut Sarayı tamam! Ufukta karlı dağlar göründü Sultanım.|The Sky Palace is complete! Snowy mountains rise on the horizon, my Sultan.
+~5 glow 380,290,200,255,220,160
+~6 spark 380,900,110,120 10 255,240,200
+~* petal 380,800,380,800 8 255,215,225
+@buzgol|dag|Buz Göleti|Ice Pond|Brrr! Karlı Dağ Sarayı'na hoş geldiniz efendim.|Brrr! Welcome to the Snowy Mountain Palace, sire.|Kürkümü getir Hasan Paşa! Sonra da patenlerimi!|Bring my fur, Hasan Pasha! And then my skates!
+Ateş kazanını yak|Light the fire bowl|195,1390,190,220|Oh, parmaklarım çözüldü!|Ah, my fingers are thawing!
+Buz kuğuyu yont|Carve the ice swan|590,1480,190,200|Sakın yanında mangal yakmayın!|Just keep the grill away from it!
+Kürklü kızağı onar|Repair the fur sleigh|510,1110,230,170|İki kişilik, bir de termosluk yer var.|Room for two and a flask of salep.
+Gölet buzunu parlat|Polish the pond ice|330,900,380,110|Cam gibi oldu. Kaymadan durabilene aşk olsun!|Smooth as glass. Try standing still on it!
+Çamları ışıklandır|Light up the pine trees|130,330,200,340/690,280,110,230|Ağaçlara yıldız yağmış gibi.|As if stars had snowed on the trees.
+Ahşap köşkü yenile|Restore the wooden gazebo|545,570,200,280|Göl hazır! Şimdi kızak evine geçelim.|The pond is ready! On to the sleigh house.
+~1 ember 195,1230,70,30 10
+~1 glow 195,1240,110,255,150,60
+~* mote 380,800,380,800 40
+@kizak|dag|Kızak Evi|Sleigh House|Saltanat kızağı burada yıllardır uyuyor.|The royal sleigh has slept here for years.|Uyandıralım o zaman, yollar kar!|Then wake it, the roads are full of snow!
+Odunları istifle|Stack the firewood|600,1590,190,130|Bu kış üşümek yok.|No one shivers this winter.
+Battaniye sandığını doldur|Fill the blanket chest|250,1380,260,210|Hepsi Siirt battaniyesi, sımsıcak!|All Siirt blankets, toasty warm!
+Saman arabasını onar|Repair the hay cart|590,1180,190,170|Atlar da kahvaltısını bekliyor.|The horses are waiting for breakfast.
+Koşum ve çanları as|Hang the harness and bells|190,560,190,130|Şıngır şıngır, uzaktan duyulsun!|Jingle jingle, let them hear us coming!
+Çatıyı ve fenerleri onar|Repair the roof and lanterns|380,240,420,240|Artık içeri kar yağmıyor efendim.|It no longer snows indoors, sire.
+Kırmızı kızağı cilala|Polish the red sleigh|400,800,320,220|Kızak hazır Sultanım. Kemerleri bağlayın!|The sleigh is ready, my Sultan. Hold on tight!
+~5 glow 420,310,80,255,190,100
+~5 glow 605,410,55,255,190,100
+~* mote 560,500,180,400 14
+@karhamam|dag|Kar Hamamı|Snow Bath|Dışarısı eksi yirmi, burası buram buram olmalı!|It is freezing outside, this place should be steaming!|Göbek taşı ısınmadan ben buradan çıkmam.|I am not leaving until the marble is warm.
+Bakır tasları parlat|Polish the copper bowls|480,1560,280,160|Kendimi görüyorum, sakalım uzamış!|I can see myself. My beard has grown!
+Peştemal dolabını onar|Repair the towel cabinet|165,1400,170,240|Kırk peştemal, hepsi lavanta kokulu.|Forty towels, all scented with lavender.
+Mermer kurnayı akıt|Run the marble basin|580,1440,170,130|Sıcak su geldi, müjde!|Good news, hot water!
+Çini duvarı yenile|Renew the tiled wall|380,560,280,220|Çiniler buharda daha güzel parlıyor.|Tiles shine brighter in the steam.
+Sıcak havuzu doldur|Fill the hot pool|400,1150,360,130|Dışarıda kar, içeride sefa!|Snow outside, bliss inside!
+Göbek taşını ısıt|Heat the marble stone|380,860,320,150/380,180,400,220|Hamam hazır. Sırtınızı kese paklar efendim!|The bath is ready, sire!
+~5 water 400,1140,300,60
+~5 steam 400,1080,260,40 9
+~6 steam 380,760,200,30 6
+@sahin|dag|Şahin Kulesi|Falcon Tower|Ak şahin sadece bu kuleye konarmış.|The white falcon would only land on this tower.|Dağların gözü odur. Yuvasını hazırlayalım.|It is the eye of the mountains. Let us ready its nest.
+Şömineyi yak|Light the fireplace|510,1490,220,190|Kule de ben de ısındık.|The tower is warm and so am I.
+Harita masasını onar|Repair the map table|480,1290,280,140|Bütün dağ yolları burada çizili.|Every mountain pass is drawn here.
+Eldivenleri as|Hang the falconer gloves|180,1130,190,170/560,1080,190,90|Kalın deri, pençe işlemez.|Thick leather, no claw gets through.
+Pencereyi yenile|Restore the window|540,540,200,250|Buradan üç vadi görünüyor.|Three valleys are visible from here.
+Kartal yuvasını onar|Mend the eagle nest|300,190,340,150|Misafir olarak bir kartal da geldi!|An eagle has moved in as a guest!
+Ak şahini çağır|Call the white falcon|215,720,180,300|Kondu! Ne asil bakıyor değil mi Sultanım?|It has landed! Such a noble gaze, my Sultan.
+~1 ember 510,1530,70,30 9
+~1 glow 510,1500,130,255,150,60
+~4 mote 540,560,170,220 16
+@ocak|dag|Ocak Köşkü|Fireside Lodge|Dağın en sıcak odası burasıymış.|This was the warmest room on the mountain.|Bir çay, bir de masal... Daha ne isterim!|Some tea and a tale... What more could I want!
+Kürklü koltuğu onar|Repair the fur armchair|210,1290,240,260|Oturan bir daha kalkmak istemez.|Whoever sits never wants to get up.
+Semaveri kaynat|Boil the samovar|580,1270,190,240|Tavşan kanı çay hazır!|The perfect cup of tea is ready!
+Kitaplığı düzenle|Tidy the bookcase|320,760,160,310|Kış masalları en üst rafta.|Winter tales are on the top shelf.
+Avize fenerlerini as|Hang the lantern chandelier|380,290,260,190|Ahşap tavan altın gibi parladı.|The wooden ceiling glows like gold.
+Büyük ocağı yak|Light the great hearth|590,830,220,310|Çıtır çıtır! En sevdiğim ses.|Crackle, crackle! My favorite sound.
+Kediyi halıya al|Welcome the cat|430,1590,330,130|Mırnav da yerini buldu. Köşk tamam!|Kitty has found its spot. The lodge is done!
+~5 ember 610,960,80,40 12
+~5 glow 610,940,150,255,150,60
+~2 steam 585,1090,14,10 5
+~4 glow 380,300,150,255,200,110
+@kisbahce|dag|Kış Bahçesi|Winter Garden|Dışarıda kar, içeride portakal... Mümkün mü?|Snow outside, oranges inside... Is it possible?|Sultanın sarayında mümkün Hasan Paşa!|In the Sultan's palace it is, Hasan Pasha!
+Demir sobayı yak|Light the iron stove|620,1240,140,230|Çiçekler üşümesin diye.|So the flowers never catch cold.
+Beyaz bankı onar|Repair the white bench|280,1480,250,190|Kar manzaralı en güzel bank.|The finest bench with a snow view.
+Orkide raflarını doldur|Fill the orchid shelves|180,830,170,290|Her rafta başka bir renk.|A different color on every shelf.
+Balıklı göleti doldur|Fill the fish pond|270,1210,270,110|Balıklar da ılık suyu sevdi.|The fish love the warm water.
+Portakal ağaçlarını dik|Plant the orange trees|580,900,210,260|Dalından kopardım, bal gibi!|Picked from the branch, sweet as honey!
+Cam kubbeyi yenile|Renew the glass dome|380,280,420,290|Kar camda, bahar içeride Sultanım!|Snow on the glass, spring inside, my Sultan!
+~4 water 290,1220,190,60
+~1 glow 605,1290,80,255,150,60
+~5 bfly 400,900,320,300 4
+~6 mote 380,250,360,220 20
+@saatk|dag|Dağ Saati|Mountain Clock|Bu saat durunca dağda zaman da durmuş.|When this clock stopped, time stopped on the mountain.|Bir kış uykusu bu kadar uzun sürmez!|No winter sleep should last this long!
+Saatçi masasını topla|Tidy the clockmaker's desk|220,1450,240,180|Kırk vida, bir de benim gözlüğüm.|Forty screws and my missing glasses.
+Ahşap merdiveni onar|Repair the wooden stairs|420,1000,380,240|Rahat rahat çıkabilirsiniz efendim.|You may climb safely now, sire.
+Dişlileri yağla|Oil the gears|130,660,150,270|Dön baba dönelim!|Round and round they go!
+Tunç çanı as|Hang the bronze bell|425,260,200,190|Vadinin öbür ucundan duyulacak.|It will be heard across the valley.
+Saat camını yenile|Replace the clock face|500,710,250,260|Dağlar bile saate bakıyor!|Even the mountains check the time!
+Sarkacı salla|Swing the pendulum|600,1280,170,330|Tik tak! Dağ uyandı. Geriye Gümüş Saray kaldı.|Tick tock! The mountain is awake. Only the Silver Palace remains.
+~5 mote 500,700,200,200 16
+~6 spark 600,1440,90,90 6 255,225,150
+@gumus|dag|Gümüş Saray|Silver Palace|Buz avizeler, gümüş taht... Hepsi kar altında kalmış.|Ice chandeliers, a silver throne... All buried in snow.|Kışın da bir sultanı olmalı!|Even winter deserves a sultan!
+Beyaz kürk yolu ser|Lay the white fur carpet|380,1480,260,280|Kar gibi beyaz, yün gibi sıcak.|White as snow, warm as wool.
+Gümüş mangalları yak|Light the silver braziers|80,1440,130,200/690,1440,130,200|Buz gibi salon birden ısındı.|The icy hall is suddenly warm.
+Kadife perdeleri as|Hang the velvet curtains|75,940,130,330/685,940,130,330|Gece mavisi, tam bana göre!|Midnight blue, just my style!
+Dağ manzaralı camları tak|Fit the mountain windows|380,620,360,280|Karlı zirveler salonun içinde sanki.|As if the snowy peaks were inside the hall.
+Buz avizeyi yak|Light the ice chandelier|380,230,230,230|Erimiyor, merak etmeyin efendim. Kristal!|It will not melt, sire. It is crystal!
+Safirli tahtı onar|Restore the sapphire throne|380,980,170,220|Karlı Dağ tamam! Şimdi çöl güneşine gidiyoruz Sultanım.|The Snowy Mountain is complete! Now to the desert sun, my Sultan.
+~2 ember 80,1370,50,20 6
+~2 ember 690,1370,50,20 6
+~2 glow 80,1370,90,255,150,60
+~2 glow 690,1370,90,255,150,60
+~5 glow 380,240,180,190,225,255
+~* mote 380,800,380,800 30

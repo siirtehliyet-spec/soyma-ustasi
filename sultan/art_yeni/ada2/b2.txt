@@ -1,0 +1,253 @@
+@kervan|col|Kervansaray|Caravanserai|Çöl Vahası'na hoş geldiniz efendim. Kervanlar bizi bekliyor!|Welcome to the Desert Oasis, sire. The caravans await!|Yolcuya su, deveye gölge... Hemen başlayalım.|Water for the traveler, shade for the camel... Let us begin.
+Çay sofrasını kur|Set the tea table|560,1510,240,190/290,1600,200,110|Naneli çay, çölün şerbetidir.|Mint tea is the sherbet of the desert.
+Sandıkları ve halıları diz|Stack the chests and rugs|170,1350,200,180|Bunlar ta Halep'ten gelmiş!|These came all the way from Aleppo!
+Taş kuyuyu onar|Repair the stone well|185,1070,190,220|Su buz gibi, içenin yolu açık olsun.|Ice cold. Safe travels to all who drink.
+Palmiyeyi yeşert|Revive the palm tree|620,480,180,480|Gölgesine on deve sığar.|Its shade fits ten camels.
+Kemerli galeriyi yenile|Restore the arched gallery|300,560,380,380|Her kemerin ardında bir yolcu odası.|A traveler's room behind every arch.
+Deveyi dinlendir|Rest the camel|530,1010,260,190|Adı Lokum'muş efendim. Çok naz ediyor!|Her name is Lokum, sire. Quite the diva!
+~5 glow 130,430,45,255,190,100
+~5 glow 128,760,45,255,190,100
+~* mote 380,900,380,600 20
+@baharat|col|Baharat Çarşısı|Spice Market|Hapşu! Affedersiniz efendim, karabiber...|Achoo! Pardon me, sire, the pepper...|Çok yaşa Hasan Paşa! Tezgâhlar yine dolsun.|Bless you, Hasan Pasha! Fill the stalls again.
+Hurma sepetlerini doldur|Fill the date baskets|430,1530,360,180|Bir tane yedim, on tane daha isterim!|I had one and now I want ten more!
+Baharat kâselerini diz|Set out the spice bowls|260,1090,290,230|Safran, sumak, kimyon, zencefil...|Saffron, sumac, cumin, ginger...
+Pirinç teraziyi kur|Set up the brass scale|600,1100,180,190/600,1330,190,120|Hile yok, şeker gibi tartar.|Fair and honest to the last grain.
+Küp raflarını onar|Repair the jar shelves|420,740,170,190/680,680,110,200|Her küpte ayrı bir koku saklı.|A different scent hides in every jar.
+Fenerleri yak|Light the lanterns|200,540,90,130/400,480,90,130/640,440,90,140|Akşam pazarı başlasın!|Let the evening market begin!
+Renkli tenteleri ger|Stretch the colorful awnings|380,170,420,240|Çarşı cıvıl cıvıl oldu Sultanım!|The market is buzzing, my Sultan!
+~5 glow 200,560,65,255,190,100
+~5 glow 400,500,65,255,190,100
+~5 glow 640,440,75,255,190,100
+@degirmen|col|Su Değirmeni|Water Mill|Çark dönmüyor, fırında ekmek yok efendim.|The wheel is still and there is no bread, sire.|Ekmeksiz sofra olur mu? Suyu salın!|What is a table without bread? Release the water!
+Çömlekleri diz|Arrange the clay pots|210,1510,230,200|Yoğurt, pekmez, tahin... Hepsi yerinde.|Yogurt, molasses, tahini... All in place.
+Un çuvallarını istifle|Stack the flour sacks|210,1060,220,180|Bembeyaz oldum, beni hayalet sandılar!|I turned so white they took me for a ghost!
+Taş fırını yak|Light the stone oven|610,1280,190,250|Mis gibi pide kokusu geldi.|I smell fresh pide.
+Değirmen taşını onar|Repair the millstone|500,820,230,220|Tıkır tıkır öğütüyor efendim.|It grinds like clockwork, sire.
+Su kanalını akıt|Run the water channel|330,610,360,150|Turkuaz su, altın kum... Ne manzara!|Turquoise water, golden sand... What a sight!
+Büyük çarkı döndür|Turn the great wheel|310,330,250,260|Dönüyor! Bütün vaha ekmeğe doyacak.|It turns! The whole oasis will have bread.
+~5 water 300,580,280,50
+~5 spark 400,740,60,90 8 200,245,255
+~3 ember 610,1240,45,20 7
+~3 glow 610,1240,80,255,150,60
+@hali|col|Halı Evi|Carpet House|Tezgâhta yarım kalmış bir halı var efendim.|There is a half-finished carpet on the loom, sire.|Yarım iş olmaz. Son ilmeğe kadar dokuyun!|Never leave a job half done. Weave to the last knot!
+Çıkrığı onar|Repair the spinning wheel|490,1520,220,200|Bir döndürdüm, bin metre ip!|One spin, a thousand meters of yarn!
+Yün sepetlerini doldur|Fill the wool baskets|200,1240,230,240|Kediyi uzak tutun yeter.|Just keep the cat away.
+Boya kazanlarını kaynat|Boil the dye pots|540,1230,220,170|Kök kırmızısı, çivit mavisi.|Madder red and indigo blue.
+Kafesli pencereyi tak|Fit the lattice window|170,330,180,260|Işık ilmek ilmek içeri süzülüyor.|Light filters in stitch by stitch.
+Duvar halılarını as|Hang the wall carpets|560,380,200,250/150,720,150,190|Her desen bir hikâye anlatır.|Every pattern tells a story.
+Tezgâhtaki halıyı bitir|Finish the carpet on the loom|480,840,230,270|Son ilmeği size bıraktık Sultanım!|We saved the last knot for you, my Sultan!
+~3 steam 480,1090,20,12 5
+~4 mote 260,500,200,300 18
+@cadir|col|İpek Çadır|Silk Tent|Saltanat çadırı kum içinde kalmış.|The royal tent is full of sand.|Çölde serin bir gölge, dünyaya bedel.|Cool shade in the desert is worth the world.
+İpek sandığını doldur|Fill the silk chest|560,1500,220,190|Yetmiş renk ipek, saydım!|Seventy colors of silk. I counted!
+Buhurdanı yak|Light the incense burner|125,1430,140,260|Amber ve sandal kokusu.|Amber and sandalwood.
+Altın çay takımını diz|Set the golden tea set|370,1160,220,200|Üç şekerli olsun lütfen!|Three sugars, please!
+Yuvarlak sediri kur|Set up the round divan|380,930,400,160|Kırk misafir rahat oturur.|Forty guests can sit with ease.
+Renkli kandilleri as|Hang the colorful lamps|375,390,180,170|Çadırın içi gökkuşağı oldu.|The tent is a rainbow inside.
+İpek örtüleri ger|Stretch the silk drapes|380,240,430,270/380,650,400,170|Çadır hazır. Rüzgâr bile usulca geçiyor.|The tent is ready. Even the wind tiptoes past.
+~2 steam 125,1190,16,12 6
+~5 glow 375,400,170,255,200,120
+~5 glow 290,380,50,120,230,230
+@hurma|col|Hurma Bahçesi|Palm Garden|Vahanın kalbi kurumuş efendim.|The heart of the oasis has dried up, sire.|Su gelirse hayat gelir. Kazın!|Where water flows, life returns. Dig!
+Çiçek tarhlarını ek|Plant the flower beds|200,1390,250,190/560,1230,210,90|Çölün ortasında bahar!|Spring in the middle of the desert!
+Hamağı ger|Hang the hammock|400,1090,290,130|Rica etsem on dakika uyuyabilir miyim?|May I nap for just ten minutes?
+Mermer revağı yenile|Restore the marble arcade|400,580,380,230|Gölgesi serin, işlemesi ince.|Cool shade and fine carving.
+Fıskiyeyi akıt|Start the fountain|390,850,230,190|Şırıl şırıl... En güzel musiki bu.|Splish splash... The sweetest music.
+Hurma ağaçlarını yeşert|Revive the date palms|130,350,220,420/680,300,170,360|Dallar bal gibi hurma dolu.|The branches are heavy with honeyed dates.
+Flamingoyu davet et|Invite the flamingo|570,1430,150,190/600,1650,190,90|Tek ayak üstünde saatlerdir duruyor, hayret!|It has stood on one leg for hours, amazing!
+~4 water 390,960,300,50
+~4 spark 390,790,110,110 10 200,245,255
+~1 bfly 300,1300,260,160 4
+@kumsaati|col|Kum Saati Kulesi|Hourglass Tower|Çölün zamanı kumla ölçülür efendim.|Desert time is measured in sand, sire.|O hâlde tek bir tanesi bile boşa akmasın.|Then let not a single grain go to waste.
+Rüzgâr gülünü döşe|Lay the compass rose|380,1540,310,140|Kervanlar yolunu buradan bulur.|Caravans find their way from here.
+Küçük kum saatlerini diz|Line up the small hourglasses|540,1230,190,190|Yumurta için olanı sağdaki.|The one on the right is for eggs.
+Güneş saatini onar|Repair the sundial|200,1210,180,230|Tam öğle vakti. Acıktım!|Exactly noon. I am hungry!
+Çöl penceresini aç|Open the desert window|185,760,200,320|Kumullar deniz gibi dalgalı.|The dunes roll like a sea.
+Dişlileri çalıştır|Start the gears|390,270,290,220|Kule yeniden nefes alıyor.|The tower breathes again.
+Büyük kum saatini çevir|Turn the great hourglass|570,790,180,290|Zaman yeniden akıyor Sultanım!|Time flows once more, my Sultan!
+~6 spark 570,820,60,170 8 255,225,150
+~4 mote 200,800,160,260 18
+@zumrut|col|Zümrüt Saray|Emerald Palace|Çölün ortasında yemyeşil bir salon!|A hall of green in the heart of the desert!|Kum altında kalan her güzelliği çıkaracağız.|We will uncover every beauty beneath the sand.
+Altın develeri parlat|Polish the golden camels|95,1440,130,230/665,1440,130,230|Lokum kendini tanıdı galiba!|I think Lokum recognized herself!
+Kırmızı halıyı ser|Lay the red carpet|375,1430,280,310|Kum tanesi bile kalmadı.|Not a grain of sand left.
+Yeşil perdeleri as|Hang the green curtains|140,870,170,270/620,870,170,270|İpeği ta Bursa'dan.|Silk all the way from Bursa.
+Oymalı pencereleri onar|Repair the carved windows|380,570,400,190|Güneş nakış nakış içeri düşüyor.|The sun falls in like embroidery.
+Zümrüt avizeyi yak|Light the emerald chandelier|375,290,220,200|Yeşil yeşil yıldızlar!|Green, green stars!
+Zümrüt tahtı onar|Restore the emerald throne|375,980,170,210|Çöl Vahası tamam! Uzaktan deniz kokusu geliyor Sultanım.|The Desert Oasis is complete! I can smell the sea, my Sultan.
+~5 glow 375,290,190,140,255,170
+~6 spark 375,900,100,120 10 190,255,200
+@kayik|sahil|Saltanat Kayıkhanesi|Imperial Boathouse|Deniz! Sahil Sarayı'na vardık efendim.|The sea! We have reached the Seaside Palace, sire.|Saltanat kayığını indirin, açılmak istiyorum!|Launch the royal boat, I wish to sail!
+Balık sepetlerini doldur|Fill the fish baskets|190,1580,220,140|Bu akşam balık var!|Fish for dinner tonight!
+Halat ve çapayı topla|Coil the rope and anchor|350,1120,220,140|Tam yetmiş kulaç halat.|Seventy fathoms of rope.
+Kürekleri as|Hang the oars|250,620,190,140|Bir, iki, çek! Bir, iki, çek!|One, two, pull! One, two, pull!
+İskele fenerlerini yak|Light the dock lanterns|75,1180,90,190/675,1290,110,230|Gece dönenler yolunu bulur.|Those returning at night will find their way.
+Ahşap çatıyı ve duvarı yenile|Restore the wooden roof|400,250,420,280/420,1250,380,200|Martılar bile hayran kaldı.|Even the seagulls are impressed.
+Altın kayığı cilala|Polish the golden boat|390,860,330,170|Buyurun Sultanım, dümen sizin!|After you, my Sultan. The helm is yours!
+~* water 470,1420,250,150
+~4 glow 75,1090,60,255,200,110
+~4 glow 672,1200,70,255,200,110
+~* bird 600,520,140,60 3
+@limonluk|sahil|Gül Limonluğu|Rose Conservatory|Cam kırık, limonlar kurumuş.|Broken glass and withered lemons.|Limonata da mı yok? Bu ciddi bir mesele!|No lemonade either? This is serious!
+Hasır koltukları onar|Repair the wicker chairs|140,1480,170,220/630,1520,160,210|Biri size, biri bana mı acaba?|One for you and one for me, perhaps?
+Bahçıvan masasını topla|Tidy the potting table|530,1280,230,190|Kürek burada, eldiven nerede?|Here is the trowel, where are the gloves?
+Küçük fıskiyeyi akıt|Start the small fountain|500,1000,190,170|Kuşlar pencereden bakıyor.|Birds are peeking through the window.
+Limon ağaçlarını dik|Plant the lemon trees|180,830,200,260/400,790,140,200/710,850,90,200|Sulu sulu, mis gibi!|Juicy and fragrant!
+Gülleri sarmaştır|Train the climbing roses|190,400,210,330|Bütün kemer gül oldu.|The whole arch has turned to roses.
+Cam çatıyı yenile|Renew the glass roof|420,270,400,280|Limonluk hazır. Limonatanız da!|The conservatory is ready. So is your lemonade!
+~3 water 500,1070,130,40
+~3 spark 500,930,90,80 8 200,245,255
+~5 bfly 300,600,280,300 4
+@tavusb|sahil|Tavus Bahçesi|Peacock Garden|Bu bahçenin sahibi bir tavus kuşuymuş.|They say a peacock owned this garden.|Benden süslü biri mi varmış?|Someone fancier than me?
+Deniz korkuluğunu onar|Repair the sea balustrade|480,1510,320,200/100,1500,150,220|Manzaraya yaslanıp keyif yapın.|Lean back and enjoy the view.
+Yem kurnasını doldur|Fill the feeding bowl|170,1180,170,170|En iyi buğdayı seçtim.|I picked the finest wheat.
+İstiridye havuzunu doldur|Fill the shell pond|550,1270,230,130|İçinden inci çıkarsa benimdir!|If there is a pearl, it is mine!
+Gül çalılarını dik|Plant the rose bushes|90,980,120,130/210,710,170,130/680,710,110,130|Denizle gül kokusu bir arada.|The sea and roses in one breath.
+Altın köşkü parlat|Polish the golden pavilion|470,400,310,380|Denizden bakınca güneş gibi!|From the sea it looks like the sun!
+Tavus kuşunu çağır|Call the peacock|460,970,230,190|Kuyruğunu açtı! Galiba sizi kıskandı Sultanım.|It fanned its tail! I think it envies you, my Sultan.
+~3 water 560,1270,170,70
+~5 bird 180,200,150,80 3
+~4 bfly 300,850,300,250 4
+@cini|sahil|Çini Atölyesi|Tile Workshop|Fırın soğumuş, boyalar kurumuş efendim.|The kiln is cold and the paints are dry, sire.|İznik mavisi solarsa deniz de solar!|If Iznik blue fades, so does the sea!
+Yeni çinileri istifle|Stack the new tiles|520,1530,250,160|Bin bir çini, biri bile çatlak değil.|A thousand and one tiles and not one cracked.
+Tabak raflarını diz|Fill the plate shelves|330,1290,360,150|Her tabakta ayrı bir lale.|A different tulip on every plate.
+Boyama masasını kur|Set up the painting desk|390,1090,390,90|Kobalt, firuze, mercan kırmızısı.|Cobalt, turquoise and coral red.
+Çömlekçi çarkını döndür|Spin the potter's wheel|480,890,170,190|Ellerim çamur oldu ama değdi!|My hands are muddy but it was worth it!
+Lale çinilerini döşe|Lay the tulip tiles|490,650,300,260|Duvarda koca bir bahçe açtı.|A whole garden bloomed on the wall.
+Büyük fırını yak|Fire up the great kiln|520,230,210,260|Ateş mavi yanıyor. Atölye hazır!|The fire burns blue. The workshop is ready!
+~6 ember 515,290,55,25 9
+~6 glow 515,300,110,255,150,60
+~* mote 200,500,180,350 14
+@carsi|sahil|Saray Çarşısı|Palace Bazaar|Çarşıda in cin top oynuyor.|The bazaar is completely deserted.|Lokumcu nerede? Önce lokumcuyu bulun!|Where is the lokum seller? Find him first!
+Meyve arabasını doldur|Fill the fruit cart|230,1420,260,200|Narlar yakut gibi!|Pomegranates like rubies!
+Kumaş toplarını diz|Arrange the fabric rolls|600,1330,190,280|Bayramlık kaftan için ölçü alalım mı?|Shall we take measurements for a festive kaftan?
+Bakırları parlat|Polish the copperware|150,1110,190,200|Kalaycı üç gün uyumadı.|The tinsmith has not slept for three days.
+Lokum tezgâhını aç|Open the Turkish delight stall|590,910,200,260|Güllü, fıstıklı, bir de narlı!|Rose, pistachio and pomegranate!
+Renkli lambaları as|Hang the mosaic lamps|170,730,200,250|Çarşının yıldızları bunlar.|These are the stars of the bazaar.
+Kubbe süslerini yenile|Restore the painted vault|380,280,400,290|Çarşı açıldı! Pazarlık serbest Sultanım.|The bazaar is open! Haggling allowed, my Sultan.
+~5 glow 120,640,60,120,220,255
+~5 glow 210,620,55,255,150,120
+~5 glow 150,780,55,255,200,110
+~* mote 370,700,200,400 16
+@golge|sahil|Gölge Oyunu Sahnesi|Shadow Theatre|Perde yırtık, tasvirler sandıkta küskün.|The screen is torn and the puppets sulk in their chest.|Kahkahasız saray mı olur? Yakın kandili!|A palace without laughter? Light the lamp!
+Tasvir sandığını onar|Repair the puppet chest|590,1540,190,180|Biri bana göz mü kırptı?|Did one of them just wink at me?
+Renkli fenerleri ger|String the paper lanterns|380,1390,380,100|Geceleri burası panayır yeri!|It is a carnival here at night!
+Seyirci minderlerini diz|Set out the cushions|380,1200,390,130|Ön sıra Sultanımın elbette.|The front row is yours, of course.
+Def ve zurnayı hazırla|Ready the tambourine and pipe|390,1010,330,110|Oyun havası başlasın!|Let the merry tune begin!
+Mor kubbeleri yenile|Restore the purple domes|380,300,420,250|Kubbeler akşam güneşi gibi.|The domes look like the evening sun.
+Perdeyi aydınlat|Light up the screen|390,770,240,240|Ve perde! Seyirci hazır mı?|And curtain up! Is everyone ready?
+~6 glow 390,760,210,255,215,150
+~2 glow 50,1360,50,110,220,255
+~2 glow 300,1420,50,170,255,120
+~2 glow 630,1360,50,255,200,100
+@saats|sahil|Deniz Saati|Sea Clock|Kaptanlar saatlerini bu kuleye göre ayarlarmış.|Captains used to set their watches by this tower.|Gemiler geç kalmasın, çalıştırın şunu!|No ship shall be late. Start it up!
+Gemi maketini onar|Repair the model ship|540,1430,210,190|Yelkenleri mendilimden yaptım.|I made the sails from my handkerchief.
+Harita masasını topla|Tidy the map table|260,1260,280,170|İşte buradayız: lokumun hemen yanında.|We are here, right next to the lokum.
+Pirinç dürbünü kur|Set up the brass telescope|600,1070,170,250|Ufukta bir gemi var!|A ship on the horizon!
+Çanı parlat|Polish the bell|215,300,190,230|Dan dan! Vapur kalkıyor!|Ding dong! All aboard!
+Dişlileri yağla|Oil the clock gears|540,520,210,220|Tık demeden dönüyor.|Turning without a single click.
+Büyük kadranı aydınlat|Light the great clock face|380,860,280,300|Deniz bile saate uydu Sultanım!|Even the sea keeps time now, my Sultan!
+~6 spark 380,1010,180,60 8 220,245,255
+~* mote 380,700,330,500 14
+@turkuaz|sahil|Turkuaz Saray|Turquoise Palace|İşte denizin sarayı! Balo salonu sizi bekliyor.|Behold the palace of the sea! The ballroom awaits.|Bütün saltanata haber salın, balo var!|Spread the word across the realm, there will be a ball!
+Çiçekli zemini parlat|Polish the flower floor|380,1510,390,190|Kaymadan yürüyebilene madalya!|A medal for anyone who does not slip!
+Turkuaz sediri onar|Repair the turquoise sofa|205,1260,220,150|Dans edip yorulanlar için.|For the tired dancers.
+Deniz perdelerini as|Hang the sea curtains|570,1010,200,250|Rüzgâr esince dalga gibi.|Like waves in the breeze.
+Mermer merdiveni onar|Repair the marble stairs|200,920,230,270/560,680,220,120|Baloya buradan inilecek efendim.|This is where you make your entrance, sire.
+Kristal avizeyi yak|Light the crystal chandelier|380,470,190,190|Bin parça kristal, tek tek silindi.|A thousand crystals, each polished by hand.
+Turkuaz kubbeyi yenile|Restore the turquoise dome|380,170,420,230|Sahil Sarayı tamam! Yer altından bir ışık geliyor...|The Seaside Palace is complete! A light glows from below...
+~5 glow 380,470,170,255,230,180
+~6 mote 380,500,330,350 20
+~1 spark 380,1500,250,120 8 200,255,250
+@elmas|magara|Elmas Ocağı|Diamond Mine|Sultanım, yer altında koca bir saray varmış!|My Sultan, there is a whole palace underground!|Mücevher Mağarası... Masal sanırdım! Fenerleri yakın.|The Jewel Cavern... I thought it was a fairy tale! Light the lamps.
+Kazmaları diz|Rack the pickaxes|560,1540,210,180|Kısa olan benim!|The short one is mine!
+Madenci fenerlerini yak|Light the miner lamps|390,1030,380,120|Karanlıktan korkmuyorum. Yani artık.|I am not afraid of the dark. Not anymore.
+Rayları döşe|Lay the rails|330,1500,290,150/640,1230,150,190|Dümdüz, tıngır mıngır.|Straight and smooth.
+Makarayı onar|Repair the pulley|540,560,200,270|Çek usta çek!|Heave ho!
+Elmas arabasını doldur|Fill the gem cart|320,1270,190,170|Bir araba dolusu ışık!|A whole cart of light!
+Dev kristali parlat|Polish the giant crystal|180,680,210,230|Mağara aydınlandı Sultanım, yol açık!|The cave is lit, my Sultan. The way is open!
+~2 glow 145,1020,65,255,190,100
+~2 glow 380,1010,50,255,190,100
+~6 glow 180,680,170,190,120,255
+~6 spark 180,660,150,150 9 225,190,255
+~5 spark 320,1170,120,40 8 255,255,255
+@kuyum|magara|Kuyumcu Atölyesi|Jeweler's Workshop|Kuyumcubaşı ocağı söndürüp gitmiş.|The master jeweler put out the fire and left.|Tacım da biraz eskimişti, tam zamanı.|My crown was getting old, perfect timing.
+Altın teraziyi kur|Set up the golden scale|330,1430,250,190|Bir tutam ışık kaç dirhem?|How much does a pinch of light weigh?
+Gerdanlığı sergile|Display the necklace|570,1270,180,200|Zümrütler vahadan geldi.|The emeralds came from the oasis.
+Büyüteci onar|Repair the magnifier|240,1160,240,230|Burnum ne kadar büyükmüş!|My nose is enormous!
+Taş dolabını düzenle|Sort the gem cabinet|580,680,190,270|Yakut, safir, zümrüt, ametist...|Ruby, sapphire, emerald, amethyst...
+Eritme ocağını yak|Light the melting furnace|215,470,220,360|Altın erirken güneş gibi parlıyor.|Molten gold shines like the sun.
+Tacı onar|Restore the crown|300,880,280,140|Buyurun tacınız. Tam başınıza göre Sultanım!|Your crown, my Sultan. A perfect fit!
+~5 ember 215,560,50,25 9
+~5 glow 215,550,120,255,150,60
+~6 spark 305,850,100,70 9 255,235,160
+@gol|magara|Işık Gölü|Lake of Light|Bu gölün suyu karanlıkta parlarmış.|This lake is said to glow in the dark.|Karanlık çok durdu, sıra ışıkta.|Darkness has had its turn, now for light.
+Nilüferleri aç|Bloom the water lilies|230,1360,270,210/650,1250,130,90|Yıldızlar suya inmiş sanki.|As if stars had landed on the water.
+Kristalleri parlat|Polish the crystals|600,1000,190,230|Mor ve yeşil, düğün gibi!|Purple and green, like a wedding!
+Taş basamakları onar|Repair the stone steps|320,700,260,130|Fenerleri de yaktım, dikkatli inin.|I lit the lanterns too, watch your step.
+Küçük iskeleyi onar|Repair the little dock|430,960,180,110|Kayık bağlamaya hazır.|Ready to moor a boat.
+Altın kayığı yüzdür|Float the golden boat|270,890,240,140|Yavaş yavaş... Balıklar uyuyor.|Gently now... The fish are asleep.
+Mermer köşkü yenile|Restore the marble pavilion|260,370,240,290|Göl ışıldıyor Sultanım, bakın!|Look, my Sultan, the lake is glowing!
+~1 water 380,1350,330,230
+~1 fly 380,1200,340,400 14
+~2 glow 600,980,150,180,130,255
+~6 glow 265,350,90,255,200,120
+@mantar|magara|Işıklı Mantar Bahçesi|Glowing Mushroom Garden|Mantarlar solmuş, ateşböcekleri küsmüş.|The mushrooms have faded and the fireflies are sulking.|Bir özür dileyelim, bir de su verelim.|Let us apologize and give them some water.
+Yosunlu bankı onar|Repair the mossy bench|510,1490,240,190|Yumuşacık, yosundan minder.|So soft, a cushion of moss.
+Kavanoz fenerleri yak|Light the jar lamps|100,1180,120,220/620,1080,110,200|Ateşböcekleri kendi geldi!|The fireflies came on their own!
+Küçük şelaleyi akıt|Start the little waterfall|320,1100,220,190|Mağara şarkı söylüyor.|The cave is singing.
+Eğreltileri yeşert|Revive the ferns|420,880,340,160|Yemyeşil, güneşsiz bile!|So green, even without the sun!
+Cam kubbeyi onar|Repair the glass dome|230,340,240,270|İçeride minik bir orman var.|There is a tiny forest inside.
+Dev mantarları ışıt|Light the giant mushrooms|600,520,190,260|Bu mantarları yemek yok, süs onlar!|No eating these mushrooms, they are for show!
+~3 water 330,1200,130,40
+~3 spark 320,1100,60,110 8 190,250,255
+~2 glow 118,1270,70,215,255,110
+~2 glow 620,1130,65,215,255,110
+~6 glow 590,370,150,150,120,255
+~* fly 380,900,360,500 22
+@lamba|magara|Sihirli Lamba Köşkü|Magic Lamp Pavilion|Lambayı ovunca ne olurmuş biliyor musunuz?|Do you know what happens when you rub the lamp?|Üç dilek! Birincisi: bir tabak baklava.|Three wishes! First: a plate of baklava.
+Dilek havuzunu doldur|Fill the wishing basin|170,1530,230,170|Bir akçe attım, dileğimi söylemem!|I tossed a coin, but I will not tell my wish!
+Uçan halıyı ser|Lay the flying carpet|420,1430,330,150|Kıpırdadı! Yemin ederim kıpırdadı!|It moved! I swear it moved!
+Buhurdanı yak|Light the incense burner|585,1240,110,190|Mis kokusu lambayı uyandırdı.|The scent woke up the lamp.
+Kandil halkasını yak|Light the ring of lamps|380,460,230,130|On iki kandil, on iki ay için.|Twelve lamps for twelve months.
+Altın kubbeyi parlat|Polish the golden dome|380,200,370,220|Nakış mı, altın mı ayıramıyorum.|Is it lace or gold? I cannot tell.
+Sihirli lambayı uyandır|Awaken the magic lamp|390,890,290,220/380,1120,250,140|Mavi ışıklar saçtı! Dileğiniz nedir Sultanım?|Blue lights everywhere! What is your wish, my Sultan?
+~1 water 160,1500,150,40
+~3 steam 585,1080,14,10 5
+~4 glow 380,460,190,255,200,110
+~6 glow 390,850,180,110,190,255
+~6 spark 390,830,220,150 12 160,220,255
+@hazine2|magara|Mücevher Hazinesi|Jewel Treasury|Altın kapının ardında ne var dersiniz?|What do you suppose lies behind the golden door?|Umarım yine baklavadır.|I hope it is baklava again.
+Altınları say|Count the gold coins|580,1560,220,150/130,1610,190,100|Bin dört yüz üç, bin dört yüz... Yine şaşırdım!|One thousand four hundred and three... I lost count again!
+Yakut sandığını onar|Repair the ruby chest|180,1360,210,190|Kilit yeni, anahtarı sizde.|A new lock and you hold the key.
+Altın tabakları as|Hang the golden plates|380,700,380,130|Duvar güneşle dolu gibi.|The wall is full of suns.
+Kadife minderi yenile|Renew the velvet cushion|580,1170,190,190|Taç yumuşak yerde dinlensin.|Let the crown rest softly.
+Altın kapıyı aç|Open the golden door|380,320,330,260|Kırk yıl sonra ilk defa açıldı!|Open for the first time in forty years!
+Büyük yakutu yerleştir|Set the great ruby|375,960,150,220|Sarayın kalbi yeniden atıyor Sultanım!|The heart of the palace beats again, my Sultan!
+~6 glow 378,860,130,255,90,80
+~6 spark 378,850,110,70 8 255,210,200
+~1 spark 560,1520,180,100 9 255,235,150
+~5 glow 140,340,45,255,190,100
+~5 glow 615,340,45,255,190,100
+@kristalk|magara|Kristal Kule|Crystal Tower|Kulenin tepesinden mağaranın göğü görünür.|From the top you can see the sky of the cavern.|Yıldız yoksa kristal var!|No stars? We have crystals!
+Yıldız zemini döşe|Lay the star floor|380,1500,390,200|Adım attıkça parlıyor!|It glows with every step!
+Gümüş aynayı parlat|Polish the silver mirror|620,1160,140,250|Ayna ayna, söyle bana...|Mirror, mirror...
+Renkli camları tak|Fit the stained glass|650,800,140,220|Her renk ayrı bir masal.|Every color tells its own tale.
+Kristal çıngırakları as|Hang the crystal chimes|240,340,190,210/560,190,120,150|Rüzgâr yok ama çalıyorlar!|There is no wind and yet they chime!
+Kristal merdiveni onar|Repair the crystal stairs|360,560,360,330/130,1080,170,270|Tırabzanı kristalden, tutunun efendim.|A crystal railing, hold on, sire.
+Dev ametisti uyandır|Awaken the giant amethyst|375,960,190,250|Kule ışıl ışıl! Geriye bir tek saray kaldı.|The tower shines! Only one palace remains.
+~6 glow 385,950,190,190,120,255
+~6 spark 385,930,150,180 10 225,190,255
+~4 spark 220,360,130,120 7 200,230,255
+~3 glow 690,830,90,255,220,170
+@ametist|magara|Ametist Saray|Amethyst Palace|Sultanım... Bu, bütün sarayların sonuncusu.|My Sultan... This is the last of all the palaces.|Bin bölüm yol geldik Hasan Paşa. Haydi, son bir gayret!|We have come a thousand levels, Hasan Pasha. One last push!
+Mücevher küplerini doldur|Fill the gem urns|85,1480,130,220/675,1480,130,220|Taşıyor, artık yer kalmadı!|Overflowing, there is no more room!
+Altın yolu ser|Lay the golden carpet|380,1470,260,280|Bu halıyı kırk usta dokudu.|Forty masters wove this carpet.
+Mor perdeleri as|Hang the violet curtains|70,930,120,250/690,930,120,250/230,820,90,120|Tam bir padişah rengi!|Truly a royal color!
+Kristal sütunları parlat|Polish the crystal columns|115,480,120,290/650,480,120,290|İçlerinde şimşek var sanki.|As if lightning lived inside.
+Ametist avizeyi yak|Light the amethyst chandelier|380,300,220,240|Bütün mağara nefesini tuttu.|The whole cavern held its breath.
+Ametist tahtı onar|Restore the amethyst throne|380,940,190,250|Bütün saraylar tamam! Tarih sizi altın harflerle yazacak Sultanım!|Every palace is complete! History will write your name in gold, my Sultan!
+~5 glow 380,310,200,225,180,255
+~4 glow 115,480,110,180,110,255
+~4 glow 650,480,110,180,110,255
+~6 spark 380,880,130,160 12 230,200,255
+~* mote 380,800,360,700 24

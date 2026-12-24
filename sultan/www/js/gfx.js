@@ -65,7 +65,7 @@
   };
 
   // ---------- 3) bölüm arka planı: oynadığın saray bölgesi
-  const AREA_IDS = ['avlu', 'lale', 'taht', 'harem', 'hazine', 'bahce', 'hamam', 'mutfak', 'kutuphane', 'divan', 'ahir', 'rasathane'];
+  const AREA_IDS = ['avlu', 'lale', 'taht', 'harem', 'hazine', 'bahce', 'hamam', 'mutfak', 'kutuphane', 'divan', 'ahir', 'rasathane', 'iskele', 'asma', 'kushane2', 'yildizc', 'musiki', 'yildizh', 'fener', 'inci', 'buzgol', 'kizak', 'karhamam', 'sahin', 'ocak', 'kisbahce', 'saatk', 'gumus', 'kervan', 'baharat', 'degirmen', 'hali', 'cadir', 'hurma', 'kumsaati', 'zumrut', 'kayik', 'limonluk', 'tavusb', 'cini', 'carsi', 'golge', 'saats', 'turkuaz', 'elmas', 'kuyum', 'gol', 'mantar', 'lamba', 'hazine2', 'kristalk', 'ametist'];
   const _sb = window.setBg;
   if (typeof _sb === 'function') window.setBg = setBg = function (n) {
     if (n === 0) return _sb.apply(this, arguments);

@@ -1,8 +1,8 @@
 'use strict';
 // ================= Saray v2: canlı (WebGL) bölge restorasyonu + saray haritası =================
 const PAL = (() => {
-  const IW = 756, IH = 1344, AREAS = PAL_AREAS, V = V_, S = S_;
-  const MW = 189, MH = 336; // maske / efekt haritası çözünürlüğü
+  const IW = 756, MIH = 1344, AREAS = PAL_AREAS, V = V_, S = S_;
+  let IH = 1344; const MW = 189; let MH = 336; // maske / efekt haritası çözünürlüğü (yeni sarayların görselleri daha uzun: 1716)
 
   // ---------- kayıt
   function st() {
@@ -129,13 +129,15 @@ const PAL = (() => {
       g2.drawImage(t, 0, 0, W, H);
     }
   }
-  function refresh() { texDirty = true; draw(); }
+  // bölge değişince görsel boyu da değişir
+  function boy() { const h = area().h || 1344; if (h === IH) return; IH = h; MH = Math.round(MW * IH / IW); mk.height = MH; fm.height = MH; if (W) { sc = Math.max(W / IW, H / IH); ox = (W - IW * sc) / 2; oy = (H - IH * sc) / 2; } }
+  function refresh() { boy(); texDirty = true; draw(); }
 
   function fit() {
     DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     [cv, fx].forEach(c => { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); c.style.width = W + 'px'; c.style.height = H + 'px'; });
     fg.setTransform(DPR, 0, 0, DPR, 0, 0);
-    sc = Math.max(W / IW, H / IH); ox = (W - IW * sc) / 2; oy = (H - IH * sc) / 2;
+    boy(); sc = Math.max(W / IW, H / IH); ox = (W - IW * sc) / 2; oy = (H - IH * sc) / 2;
     refresh();
   }
   const SX = x => ox + x * sc, SY = y => oy + y * sc;
@@ -334,7 +336,7 @@ const PAL = (() => {
     if (!t) {
       hot.style.display = 'none';
       if (st().view !== st().a) { tk.textContent = a.n + ' tamamlandı ✓'; btn.style.display = ''; btn.classList.remove('no'); btn.textContent = 'Güncel bölge ›'; btn.dataset.go = 1; return; }
-      tk.textContent = st().a + 1 < AREAS.length || !areaDone(a) ? 'Bölge tamamlandı!' : 'Bütün saray tamamlandı! Yeni bölgeler yakında.';
+      tk.textContent = st().a + 1 < AREAS.length || !areaDone(a) ? 'Bölge tamamlandı!' : 'Bütün saraylar tamamlandı! Yeni saraylar yakında.';
       btn.style.display = 'none'; return;
     }
     delete btn.dataset.go; btn.style.display = '';
@@ -413,11 +415,12 @@ const PAL = (() => {
         await new Promise(r => setTimeout(r, 1800));
         if (cur() !== a) return; // başka yerden geçilmiş
         st().a++; st().view = st().a; save(); preload(st().a);
+        if (window.KOPRU && await KOPRU.bak()) return; // yeni saraya geçiş: köprü sahnesi
         openMap(st().a);
       }
     }
   }
-  window.PALX = { AREAS, done, areaDone, st, root, ui, refresh };
+  window.PALX = { AREAS, done, areaDone, st, root, ui, refresh, talk, yuz: (w, t) => 'img/' + (w === V ? vezirMood(t) : sultanMood(t)) + '.png', mesgul: () => !!(gec || anim || doTask.b) };
   root.querySelector('#palDo').onclick = doTask;
   root.querySelector('#palHot').onclick = doTask;
 
@@ -430,21 +433,21 @@ const PAL = (() => {
   }
   function makeGrey() {
     if (mapGrey || !MAP.complete || !MAP.naturalWidth) return;
-    const c = document.createElement('canvas'); c.width = IW; c.height = IH; const g = c.getContext('2d'); g.drawImage(MAP, 0, 0, IW, IH);
-    const d = g.getImageData(0, 0, IW, IH), p = d.data;
+    const c = document.createElement('canvas'); c.width = IW; c.height = MIH; const g = c.getContext('2d'); g.drawImage(MAP, 0, 0, IW, MIH);
+    const d = g.getImageData(0, 0, IW, MIH), p = d.data;
     for (let i = 0; i < p.length; i += 4) { const l = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; p[i] = l * .42 + 14; p[i + 1] = l * .4 + 12; p[i + 2] = l * .5 + 34; }
     g.putImageData(d, 0, 0); mapGrey = c;
-    mapCol = document.createElement('canvas'); mapCol.width = IW; mapCol.height = IH;
+    mapCol = document.createElement('canvas'); mapCol.width = IW; mapCol.height = MIH;
   }
   function drawMap(now) {
     if (window.YOL) return;
     makeGrey(); if (!mapGrey) return;
-    const t = now / 1000, s0 = Math.max(W / IW, H / IH);
+    const t = now / 1000, s0 = Math.max(W / IW, H / MIH);
     MC.z += (MC.tz - MC.z) * .08; const s = s0 * MC.z;
     if (!MC.drag) { MC.x += (MC.tx - MC.x) * .06; MC.y += (MC.ty - MC.y) * .06; }
-    const hw = W / 2 / s, hh = H / 2 / s; MC.x = Math.max(hw, Math.min(IW - hw, MC.x)); MC.y = Math.max(hh, Math.min(IH - hh, MC.y));
+    const hw = W / 2 / s, hh = H / 2 / s; MC.x = Math.max(hw, Math.min(IW - hw, MC.x)); MC.y = Math.max(hh, Math.min(MIH - hh, MC.y));
     const mx = W / 2 - MC.x * s, my = H / 2 - MC.y * s;
-    const cg = mapCol.getContext('2d'); cg.globalCompositeOperation = 'source-over'; cg.clearRect(0, 0, IW, IH);
+    const cg = mapCol.getContext('2d'); cg.globalCompositeOperation = 'source-over'; cg.clearRect(0, 0, IW, MIH);
     const lim = st().a;
     AREAS.forEach((a, i) => {
       if (i > lim) return;
@@ -455,10 +458,10 @@ const PAL = (() => {
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.55, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       cg.fillStyle = gr; cg.beginPath(); cg.arc(x, y, r, 0, 7); cg.fill();
     });
-    cg.globalCompositeOperation = 'source-in'; cg.drawImage(MAP, 0, 0, IW, IH);
+    cg.globalCompositeOperation = 'source-in'; cg.drawImage(MAP, 0, 0, IW, MIH);
     mpg.clearRect(0, 0, W, H);
-    mpg.drawImage(mapGrey, mx, my, IW * s, IH * s);
-    mpg.drawImage(mapCol, mx, my, IW * s, IH * s);
+    mpg.drawImage(mapGrey, mx, my, IW * s, MIH * s);
+    mpg.drawImage(mapCol, mx, my, IW * s, MIH * s);
     mpg.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 22; i++) {
       const x = (i * 97 + t * 8) % IW, y = i % 2 ? 1230 + Math.sin(i * 3.1) * 60 : 120 + Math.sin(i * 2.3) * 90, b = Math.max(0, Math.sin(t * 2 + i)) ** 4;
@@ -474,8 +477,8 @@ const PAL = (() => {
     { const hd = root.querySelector('#palMapHead'), hb = hd ? hd.getBoundingClientRect().bottom + 6 : 0; AREAS.forEach((a, i) => { const el = pins[i]; if (el) { const Y = my + a.pin[1] * s; el.style.left = (mx + a.pin[0] * s) + 'px'; el.style.top = Y + 'px'; const hide = Y - 30 < hb; el.style.opacity = hide ? '0' : ''; el.style.pointerEvents = hide ? 'none' : ''; } }); }
   }
   // ---------- canlı harita: kamera, bulutlar, kuşlar, sis, gece-gündüz
-  const MC = { x: IW / 2, y: IH / 2, tx: IW / 2, ty: IH / 2, z: 1.15, tz: 1.3, drag: null };
-  const CLOUDS = Array.from({ length: 6 }, (_, i) => ({ x: rnd(0, IW), y: rnd(80, IH - 200), s: rnd(.7, 1.4), v: rnd(6, 14), sh: i }));
+  const MC = { x: IW / 2, y: MIH / 2, tx: IW / 2, ty: MIH / 2, z: 1.15, tz: 1.3, drag: null };
+  const CLOUDS = Array.from({ length: 6 }, (_, i) => ({ x: rnd(0, IW), y: rnd(80, MIH - 200), s: rnd(.7, 1.4), v: rnd(6, 14), sh: i }));
   const FLOCK = Array.from({ length: 7 }, (_, i) => ({ dx: (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 26, dy: Math.ceil(i / 2) * 20, ph: rnd(0, 6) }));
   let flockT = 0;
   function cloud(g, x, y, s, a, sh) {
@@ -515,7 +518,7 @@ const PAL = (() => {
     }
   }
   mapCv.addEventListener('pointerdown', e => { MC.drag = { x: e.clientX, y: e.clientY, cx: MC.x, cy: MC.y }; });
-  addEventListener('pointermove', e => { if (!MC.drag) return; const s = Math.max(W / IW, H / IH) * MC.z; MC.x = MC.drag.cx - (e.clientX - MC.drag.x) / s; MC.y = MC.drag.cy - (e.clientY - MC.drag.y) / s; MC.tx = MC.x; MC.ty = MC.y; });
+  addEventListener('pointermove', e => { if (!MC.drag) return; const s = Math.max(W / IW, H / MIH) * MC.z; MC.x = MC.drag.cx - (e.clientX - MC.drag.x) / s; MC.y = MC.drag.cy - (e.clientY - MC.drag.y) / s; MC.tx = MC.x; MC.ty = MC.y; });
   addEventListener('pointerup', () => { MC.drag = null; });
   mapCv.addEventListener('wheel', e => { MC.tz = Math.max(1, Math.min(2.2, MC.tz * (e.deltaY < 0 ? 1.1 : .9))); }, { passive: true });
   let pinch = null;
@@ -549,7 +552,7 @@ const PAL = (() => {
   function openMap(unlockIdx) {
     if (!W) fit();
     mapFit(); buildPins(unlockIdx); root.classList.add('map');
-    { const a = AREAS[unlockIdx != null ? unlockIdx : Math.min(st().a, AREAS.length - 1)]; MC.z = 1.05; MC.tz = 1.35; MC.x = IW / 2; MC.y = IH / 2; MC.tx = a.pin[0]; MC.ty = a.pin[1]; }
+    { const a = AREAS[unlockIdx != null ? unlockIdx : Math.min(st().a, AREAS.length - 1)]; MC.z = 1.05; MC.tz = 1.35; MC.x = IW / 2; MC.y = MIH / 2; MC.tx = a.pin[0]; MC.ty = a.pin[1]; }
     if (unlockIdx != null) {
       unlockAnim = { i: unlockIdx, k: 0 }; const t0 = performance.now(); if (pins[unlockIdx]) pins[unlockIdx].classList.add('new'); if (window.YOL) unlockAnim = null; else
       (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 1800)); unlockAnim.k = 1 - Math.pow(1 - k, 3); if (k < 1) requestAnimationFrame(f); else unlockAnim = null; })(t0);
@@ -567,7 +570,7 @@ const PAL = (() => {
     if (on) {
       fit(); ui(); preload(st().view);
       const a = cur();
-      if (!(st().seenA || {})[a.id] && !root.classList.contains('map')) { (st().seenA = st().seenA || {})[a.id] = 1; save(); setTimeout(() => talk(a.intro), 600); }
+      if (!(st().seenA || {})[a.id] && !root.classList.contains('map') && !(window.KOPRU && KOPRU.gerek())) { (st().seenA = st().seenA || {})[a.id] = 1; save(); setTimeout(() => talk(a.intro), 600); }
     }
   }
   initGL(); st();

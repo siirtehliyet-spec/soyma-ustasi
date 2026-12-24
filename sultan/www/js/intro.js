@@ -56,7 +56,7 @@
   const want = ['img/intro_logo.png', 'img/intro_sul_b.png', 'img/p0.png', 'img/p1.png', 'img/p2.png', 'img/p3.png', 'img/p4.png', 'img/p5.png', 'img/intro_sul_a.png', 'img/area/harita.webp'];
   try {
     const sv = JSON.parse(localStorage.getItem('sm_save_v2') || '{}');
-    const ids = ['avlu', 'lale', 'taht', 'harem', 'hazine', 'bahce', 'hamam', 'mutfak', 'kutuphane', 'divan', 'ahir', 'rasathane'];
+    const ids = ['avlu', 'lale', 'taht', 'harem', 'hazine', 'bahce', 'hamam', 'mutfak', 'kutuphane', 'divan', 'ahir', 'rasathane', 'iskele', 'asma', 'kushane2', 'yildizc', 'musiki', 'yildizh', 'fener', 'inci', 'buzgol', 'kizak', 'karhamam', 'sahin', 'ocak', 'kisbahce', 'saatk', 'gumus', 'kervan', 'baharat', 'degirmen', 'hali', 'cadir', 'hurma', 'kumsaati', 'zumrut', 'kayik', 'limonluk', 'tavusb', 'cini', 'carsi', 'golge', 'saats', 'turkuaz', 'elmas', 'kuyum', 'gol', 'mantar', 'lamba', 'hazine2', 'kristalk', 'ametist'];
     const a = ids[Math.min(ids.length - 1, (sv.pal && sv.pal.view) | 0)]; want.push('img/area/' + a + '.webp', 'img/area/' + a + '_r.webp');
   } catch (e) {}
   let got = 0, ready = false;
