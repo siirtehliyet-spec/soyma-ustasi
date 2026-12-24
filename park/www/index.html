@@ -28,7 +28,7 @@
 .igb{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 14px 8px 8px;border-radius:14px;border:0;cursor:pointer;color:#fff;text-align:left;background:linear-gradient(90deg,rgba(214,36,159,.35),rgba(40,90,235,.25));border:1px solid rgba(255,255,255,.15)}
 .igb b{display:block;font:800 15px "Barlow Condensed"}.igb small{display:block;font-size:11.5px;color:#d6dbe2}
 .igl{display:flex;align-items:center;gap:8px;margin-top:10px;width:100%;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.2);background:transparent;color:#d6dbe2;font:500 12.5px Barlow;cursor:pointer;text-align:left}.igl .igi{width:20px;height:20px;border-radius:6px}.igl .igi::before{inset:4.5px;border-width:2px;border-radius:5px}.igl .igi::after{width:3px;height:3px;top:3px;right:3px}
-body.adb #menu .mwrap{padding-bottom:58px}body.adb #gar .garp{bottom:60px;top:auto;transform:none;max-height:calc(100dvh - 72px)}
+body.adb #menu .mwrap{padding-bottom:calc(var(--adh,60px) + env(safe-area-inset-bottom,0px) + 8px)}body.adb #gar .garp{bottom:calc(var(--adh,60px) + env(safe-area-inset-bottom,0px) + 8px);top:auto;transform:none;max-height:calc(100dvh - var(--adh,60px) - env(safe-area-inset-bottom,0px) - 20px)}
 @media (max-height:500px){.igb{margin-top:6px;padding:5px 10px 5px 6px}.igb small{display:none}.igb .igi{width:22px;height:22px}}
 </style>
 <style>
@@ -278,18 +278,19 @@ button{font:inherit;color:inherit}
 .htop{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 .hlogo{display:flex;align-items:center;gap:10px;font:800 clamp(26px,4vw,40px)/1 "Barlow Condensed";text-shadow:0 2px 10px rgba(0,0,0,.7)}.hlogo img{width:clamp(38px,5.4vw,56px);height:auto}.hlogo b{color:var(--yel)}.hlogo small{display:block;font:600 12px Barlow;color:#dfe5ee;letter-spacing:.03em;margin-top:3px}
 .htiles{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px}
-body.adb .htiles{bottom:calc(var(--adh,58px) + 10px)}
-.ht{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;height:clamp(118px,34vh,170px);display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:rgba(18,26,40,.84);color:#fff;cursor:pointer;position:relative;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s}
-.ht:active{transform:scale(.97)}.ht b{font:800 clamp(22px,3.3vw,32px)/1 "Barlow Condensed";margin-top:auto;letter-spacing:.01em}.ht small{font-size:11.5px;opacity:.88;margin-top:3px}
-.ht.y{background:linear-gradient(160deg,#ffd43a,#ffb300);color:#14171c;border:0}.ht.r{background:linear-gradient(160deg,#f0303c,#c8101d);border:0}.ht.g{flex:.74}
-.ht .hic{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center}.ht.y .hic{background:rgba(0,0,0,.12)}.ht .hic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ht .hbd{position:absolute;right:12px;top:12px;font:700 11px Barlow;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.16)}.ht.y .hbd{background:rgba(0,0,0,.14)}
+body.adb .htiles{bottom:calc(var(--adh,60px) + env(safe-area-inset-bottom,0px) + 10px)}
+.hti{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;height:clamp(118px,34vh,170px);display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:rgba(18,26,40,.84);color:#fff;cursor:pointer;position:relative;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s}
+.hti:active{transform:scale(.97)}.hti b{font:800 clamp(22px,3.3vw,32px)/1 "Barlow Condensed";margin-top:auto;letter-spacing:.01em}.hti small{font-size:11.5px;opacity:.88;margin-top:3px}
+.hti.y{background:linear-gradient(160deg,#ffd43a,#ffb300);color:#14171c;border:0}.hti.r{background:linear-gradient(160deg,#f0303c,#c8101d);border:0}.hti.g{flex:.74}
+.hti .hic{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center}.hti.y .hic{background:rgba(0,0,0,.12)}.hti .hic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hti .hbd{position:absolute;right:12px;top:12px;font:700 11px Barlow;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.16)}.hti.y .hbd{background:rgba(0,0,0,.14)}
 .mback{display:flex;align-items:center;gap:6px;border:0;border-radius:99px;min-height:36px;padding:0 14px 0 8px;background:rgba(255,255,255,.14);font:800 17px "Barlow Condensed";letter-spacing:.03em;cursor:pointer;color:#fff}.mback svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #menu #modeSeg,#menu #garBtn{display:none}
 /* reklam yuvası: banner menünün parçası gibi dursun */
-#adtray{position:fixed;left:0;right:0;bottom:0;height:var(--adh,58px);display:none;background:#090d13;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -8px 18px rgba(0,0,0,.35);z-index:3;place-items:center;font:600 10px Barlow;letter-spacing:.14em;color:rgba(255,255,255,.22);text-transform:uppercase}
+#adtray{position:fixed;left:0;right:0;bottom:0;height:calc(var(--adh,60px) + env(safe-area-inset-bottom,0px) + 2px);display:none;background:#090d13;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -8px 18px rgba(0,0,0,.35);z-index:3;place-items:center;font:600 10px Barlow;letter-spacing:.14em;color:rgba(255,255,255,.22);text-transform:uppercase}
 body.adb #adtray{display:grid}
-@media (max-height:500px){.ht{padding:9px 11px;border-radius:15px}.ht .hic{width:32px;height:32px;border-radius:9px}.ht .hic svg{width:19px;height:19px}.ht small{font-size:10.5px}}
+.panel .btn{border-radius:12px}
+@media (max-height:500px){.panel{width:min(700px,84vw);padding:12px 16px;gap:14px;border-radius:16px}.panel h2{font-size:20px;line-height:1.1}.panel h3{font-size:13px;margin:8px 0 3px}.panel p{font-size:12px}.panel .btn{min-height:38px;font-size:14px;padding:0 14px}.panel .brow{gap:7px}.hoca{width:min(250px,30vw)}.hti{padding:9px 11px;border-radius:15px}.hti .hic{width:32px;height:32px;border-radius:9px}.hti .hic svg{width:19px;height:19px}.hti small{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -316,10 +317,10 @@ body.adb #adtray{display:grid}
   <div class="htop"><div class="hlogo"><img src="logo.svg" alt=""><span>Park <b>Ustası</b><small>Direksiyon Sınavı 3D</small></span></div><span style="flex:1"></span>
    <button class="ib pe" data-h="set" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.200-1.300L14 3h-4l-.4 2.500a7 7 0 0 0-2.200 1.300l-2.300-1-2 3.400 2 1.500a7 7 0 0 0 0 2.600l-2 1.500 2 3.400 2.300-1a7 7 0 0 0 2.200 1.300L10 21h4l.4-2.500a7 7 0 0 0 2.200-1.300l2.300 1 2-3.400-2-1.500A7 7 0 0 0 19 12z"/></svg></button></div>
   <div class="htiles">
-   <button class="ht y" data-h="egitim"><span class="hic"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c2 2 10 2 12 0v-4.500"/><path d="M22 9v5"/></svg></span><span class="hbd" id="htE"></span><b>EĞİTİM</b><small>Hoca sesiyle adım adım</small></button>
-   <button class="ht r" data-h="sinav"><span class="hic"><svg viewBox="0 0 24 24"><path d="M9 4h6l1 3H8z"/><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 13l2 2 4-4"/></svg></span><b>SINAV</b><small>Komisyon formuyla puanlanır</small></button>
-   <button class="ht" data-h="bilgi"><span class="hic"><svg viewBox="0 0 24 24"><path d="M14.500 6a4 4 0 0 0-5.300 5.300L3 17.500 6.500 21l6.200-6.200A4 4 0 0 0 18 9.500l-2.500 2.500-3-3z"/></svg></span><b>ARAÇ BİLGİSİ</b><small>Kaput, bagaj, gösterge</small></button>
-   <button class="ht g" data-h="gar"><span class="hic"><svg viewBox="0 0 24 24"><path d="M3 13l2-5a2 2 0 0 1 2-1.300h10a2 2 0 0 1 2 1.300l2 5v5h-3v-2H6v2H3z"/><circle cx="7.500" cy="14.500" r="1"/><circle cx="16.500" cy="14.500" r="1"/></svg></span><b>GARAJ</b><small id="htG">Araç seç</small></button>
+   <button class="hti y" data-h="egitim"><span class="hic"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c2 2 10 2 12 0v-4.500"/><path d="M22 9v5"/></svg></span><span class="hbd" id="htE"></span><b>EĞİTİM</b><small>Hoca sesiyle adım adım</small></button>
+   <button class="hti r" data-h="sinav"><span class="hic"><svg viewBox="0 0 24 24"><path d="M9 4h6l1 3H8z"/><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 13l2 2 4-4"/></svg></span><b>SINAV</b><small>Komisyon formuyla puanlanır</small></button>
+   <button class="hti" data-h="bilgi"><span class="hic"><svg viewBox="0 0 24 24"><path d="M14.500 6a4 4 0 0 0-5.300 5.300L3 17.500 6.500 21l6.200-6.200A4 4 0 0 0 18 9.500l-2.500 2.500-3-3z"/></svg></span><b>ARAÇ BİLGİSİ</b><small>Kaput, bagaj, gösterge</small></button>
+   <button class="hti g" data-h="gar"><span class="hic"><svg viewBox="0 0 24 24"><path d="M3 13l2-5a2 2 0 0 1 2-1.300h10a2 2 0 0 1 2 1.300l2 5v5h-3v-2H6v2H3z"/><circle cx="7.500" cy="14.500" r="1"/><circle cx="16.500" cy="14.500" r="1"/></svg></span><b>GARAJ</b><small id="htG">Araç seç</small></button>
   </div>
  </div>
  <div class="mwrap">
