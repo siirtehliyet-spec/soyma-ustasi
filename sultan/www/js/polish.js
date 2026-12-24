@@ -14,7 +14,10 @@
     if (!Q.length) { busyN = false; return; } busyN = true;
     const s = Q.shift(), plain = s.replace(/<[^>]*>/g, '').trim();
     box.innerHTML = '<span>' + s + '</span>';
-    box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    box.classList.remove('on'); box.style.removeProperty('margin-top');
+    // oyunda hedef ve hamle kutusunu kapatmasın: tahtanın hemen üstünde durur
+    if (document.getElementById('game').classList.contains('on') && !document.getElementById('modal').classList.contains('on')) { const b = document.getElementById('board').getBoundingClientRect(), z = +getComputedStyle(box).zoom || 1; box.style.setProperty('margin-top', Math.max(0, b.top / z + 6 - box.offsetHeight - box.offsetTop) + 'px', 'important'); }
+    void box.offsetWidth; box.classList.add('on');
     clearTimeout(noteT);
     noteT = setTimeout(() => { box.classList.remove('on'); setTimeout(next, 320); }, Math.min(3800, 1500 + plain.length * 40));
   }
