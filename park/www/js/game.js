@@ -9,7 +9,7 @@ const adiff=(a,b)=>{let d=(a-b)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d};
 const rnd=(()=>{let s=1234567;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}})();
 const TOD=(()=>{try{return localStorage.getItem('pu3tod2')||'a'}catch(e){return 'a'}})();
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const SET={body:(b=>['i2','ng','kr','ls','i3','gf','p9'].includes(b)&&LS.get('pu3bodyv3','')?b:(LS.set('pu3bodyv3','1'),LS.set('pu3body','i2'),'i2'))(LS.get('pu3body','i2')),color:(LS.get('pu3colv4','')?LS.get('pu3color','#eceff1'):(LS.set('pu3colv4','1'),LS.set('pu3color','#eceff1'),'#eceff1')),sens:LS.get('pu3sens','n'),voice:LS.get('pu3voice','1'),ctl:LS.get('pu3ctl','wheel'),cam:LS.get('pu3cam','chase'),gfx:LS.get('pu3gfx',/Android/i.test(navigator.userAgent)?'m':'h'),snd:LS.get('pu3snd','1'),guide:LS.get('pu3guide','1')};
+const SET={body:(b=>['ng','kr','ls','p9'].includes(b)&&LS.get('pu3bodyv4','')?b:(LS.set('pu3bodyv4','1'),LS.set('pu3body','ls'),'ls'))(LS.get('pu3body','ls')),color:(LS.get('pu3colv4','')?LS.get('pu3color','#eceff1'):(LS.set('pu3colv4','1'),LS.set('pu3color','#eceff1'),'#eceff1')),sens:LS.get('pu3sens','n'),voice:LS.get('pu3voice','1'),ctl:LS.get('pu3ctl','wheel'),cam:LS.get('pu3cam','chase'),gfx:LS.get('pu3gfx',/Android/i.test(navigator.userAgent)?'m':'h'),snd:LS.get('pu3snd','1'),guide:LS.get('pu3guide','1')};
 const lbar=$('lbar'),lmsg=$('lmsg');
 const prog=(p,m)=>{lbar.style.width=(p*100|0)+'%';if(m)lmsg.textContent=m};
 
@@ -905,7 +905,7 @@ const IN={gas:0,brk:0,l:0,r:0,wheel:0};
 let V=null; // aktif araç durumu
 let E=null; // hatalar
 const carObj={car:null,moto:null,hv:{}};
-const BODIES=[['i2','Şehir hatchback','Başlangıç aracı, sınav aracına en yakın'],['kr','Sportif sedan','Dengeli ve şık'],['ng','Lüks sedan','Ağırbaşlı klasik gövde'],['ls','Klasik hatchback','Sevimli retro tasarım'],['i3','Sportif hatchback','Alçak ve çevik'],['gf','Kompakt hatchback','Detaylı iç mekân'],['p9','Klasik spor','Arkadan motorlu klasik']];
+const BODIES=[['ls','Klasik hatchback','Başlangıç aracı'],['kr','Sportif sedan','Dengeli ve şık'],['ng','Lüks sedan','Ağırbaşlı klasik gövde'],['p9','Klasik spor','Arkadan motorlu klasik']];
 const COLORS=[['#a30c14','Kırmızı'],['#eceff1','Beyaz'],['#15171a','Siyah'],['#8d949b','Gümüş'],['#1f4fa3','Mavi'],['#d9661a','Turuncu']];
 function rebuildCar(){const o=carObj.car,vis=o?o.visible:true;if(o){scene.remove(o)}carObj.car=makeCar(SET.color,true,SET.body);carObj.car.scale.setScalar(CARK);carObj.car.visible=vis;scene.add(carObj.car);if(carObj.car.signZ!=null)seatSign(carObj.car,carObj.car.signZ);if(V)syncVeh(0)}
 const GPOS=[128,0,37];let garT=0;
