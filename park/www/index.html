@@ -270,6 +270,26 @@ button{font:inherit;color:inherit}
 .mirror.hl{border-color:var(--yel);box-shadow:0 0 0 3px #ffc21a66,0 8px 24px #0009;animation:mhl 1.2s ease-in-out infinite}
 @keyframes mhl{50%{box-shadow:0 0 0 7px #ffc21a22,0 8px 24px #0009}}
 #hud.moto #sgL,#hud.moto #sgR,#hud.moto #hzd,#hud.moto #hbB{display:none}
+
+/* ---------- yeni ana ekran (C) ---------- */
+#menu.home{background:linear-gradient(180deg,rgba(8,14,24,.62) 0,rgba(8,14,24,0) 24%,rgba(8,14,24,0) 38%,rgba(8,14,24,.94) 70%)}
+#menu.home .mwrap{display:none}#menu:not(.home) #home{display:none}
+#home{position:absolute;inset:0}
+.htop{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.hlogo{display:flex;align-items:center;gap:10px;font:800 clamp(26px,4vw,40px)/1 "Barlow Condensed";text-shadow:0 2px 10px rgba(0,0,0,.7)}.hlogo img{width:clamp(38px,5.4vw,56px);height:auto}.hlogo b{color:var(--yel)}.hlogo small{display:block;font:600 12px Barlow;color:#dfe5ee;letter-spacing:.03em;margin-top:3px}
+.htiles{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px}
+body.adb .htiles{bottom:calc(var(--adh,58px) + 10px)}
+.ht{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;height:clamp(118px,34vh,170px);display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:rgba(18,26,40,.84);color:#fff;cursor:pointer;position:relative;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s}
+.ht:active{transform:scale(.97)}.ht b{font:800 clamp(22px,3.3vw,32px)/1 "Barlow Condensed";margin-top:auto;letter-spacing:.01em}.ht small{font-size:11.5px;opacity:.88;margin-top:3px}
+.ht.y{background:linear-gradient(160deg,#ffd43a,#ffb300);color:#14171c;border:0}.ht.r{background:linear-gradient(160deg,#f0303c,#c8101d);border:0}.ht.g{flex:.74}
+.ht .hic{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center}.ht.y .hic{background:rgba(0,0,0,.12)}.ht .hic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ht .hbd{position:absolute;right:12px;top:12px;font:700 11px Barlow;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.16)}.ht.y .hbd{background:rgba(0,0,0,.14)}
+.mback{display:flex;align-items:center;gap:6px;border:0;border-radius:99px;min-height:36px;padding:0 14px 0 8px;background:rgba(255,255,255,.14);font:800 17px "Barlow Condensed";letter-spacing:.03em;cursor:pointer;color:#fff}.mback svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#menu #modeSeg,#menu #garBtn{display:none}
+/* reklam yuvası: banner menünün parçası gibi dursun */
+#adtray{position:fixed;left:0;right:0;bottom:0;height:var(--adh,58px);display:none;background:#090d13;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -8px 18px rgba(0,0,0,.35);z-index:3;place-items:center;font:600 10px Barlow;letter-spacing:.14em;color:rgba(255,255,255,.22);text-transform:uppercase}
+body.adb #adtray{display:grid}
+@media (max-height:500px){.ht{padding:9px 11px;border-radius:15px}.ht .hic{width:32px;height:32px;border-radius:9px}.ht .hic svg{width:19px;height:19px}.ht small{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -291,7 +311,17 @@ button{font:inherit;color:inherit}
 <div class="rot" id="rot"><div><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#ffc21a" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 12a9 9 0 0 1 4-7.5M21 12a9 9 0 0 1-4 7.5"/></svg><h2>Telefonu yan çevir</h2><p style="color:#b7c0cc">Park Ustası yatay ekranda oynanır.</p><button class="btn" id="rotok">Yine de devam et</button></div></div>
 
 <!-- MENÜ -->
-<div class="scr on" id="menu">
+<div class="scr on home" id="menu">
+ <div id="home">
+  <div class="htop"><div class="hlogo"><img src="logo.svg" alt=""><span>Park <b>Ustası</b><small>Direksiyon Sınavı 3D</small></span></div><span style="flex:1"></span>
+   <button class="ib pe" data-h="set" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.200-1.300L14 3h-4l-.4 2.500a7 7 0 0 0-2.200 1.300l-2.300-1-2 3.400 2 1.500a7 7 0 0 0 0 2.600l-2 1.500 2 3.400 2.300-1a7 7 0 0 0 2.200 1.300L10 21h4l.4-2.500a7 7 0 0 0 2.200-1.300l2.300 1 2-3.400-2-1.500A7 7 0 0 0 19 12z"/></svg></button></div>
+  <div class="htiles">
+   <button class="ht y" data-h="egitim"><span class="hic"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c2 2 10 2 12 0v-4.500"/><path d="M22 9v5"/></svg></span><span class="hbd" id="htE"></span><b>EĞİTİM</b><small>Hoca sesiyle adım adım</small></button>
+   <button class="ht r" data-h="sinav"><span class="hic"><svg viewBox="0 0 24 24"><path d="M9 4h6l1 3H8z"/><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 13l2 2 4-4"/></svg></span><b>SINAV</b><small>Komisyon formuyla puanlanır</small></button>
+   <button class="ht" data-h="bilgi"><span class="hic"><svg viewBox="0 0 24 24"><path d="M14.500 6a4 4 0 0 0-5.300 5.300L3 17.500 6.500 21l6.200-6.200A4 4 0 0 0 18 9.500l-2.500 2.500-3-3z"/></svg></span><b>ARAÇ BİLGİSİ</b><small>Kaput, bagaj, gösterge</small></button>
+   <button class="ht g" data-h="gar"><span class="hic"><svg viewBox="0 0 24 24"><path d="M3 13l2-5a2 2 0 0 1 2-1.300h10a2 2 0 0 1 2 1.300l2 5v5h-3v-2H6v2H3z"/><circle cx="7.500" cy="14.500" r="1"/><circle cx="16.500" cy="14.500" r="1"/></svg></span><b>GARAJ</b><small id="htG">Araç seç</small></button>
+  </div>
+ </div>
  <div class="mwrap">
   <div class="brand">
    <div class="logo"><img src="logo.svg" alt="Park Ustası logosu"><h1>Park <b>Ustası</b><small>Direksiyon Sınavı 3D</small></h1></div>
@@ -300,17 +330,19 @@ button{font:inherit;color:inherit}
   </div>
   <div class="mright">
    <div class="tabs">
+    <button class="mback pe" id="mBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="mTitle">EĞİTİM</span></button>
     <div class="seg" id="vehSeg"><button data-v="car" class="on">Otomobil (B)</button><button data-v="moto">Motosiklet (A2)</button><button data-v="agir">Ağır vasıta (C·D·CE)</button></div>
     <div class="seg" id="modeSeg"><button data-v="egitim" class="on">Eğitim modu</button><button data-v="sinav">Sınav modu</button></div>
     <button class="btn pe garb" id="garBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Araç seç</button>
     <button class="ib pe" id="setBtn" aria-label="Ayarlar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
    </div>
    <div class="grid" id="cards"></div>
-   <div class="mfoot"><span class="note" id="mnote">Eğitim modunda hoca her adımı söyler, yardım çizgileri açıktır.</span><span class="note">Ön izleme · taslak sürüm</span></div>
+   <div class="mfoot"><span class="note" id="mnote">Eğitim modunda hoca her adımı söyler, yardım çizgileri açıktır.</span></div>
   </div>
  </div>
 </div>
 
+<div id="adtray">Reklam</div>
 <!-- BRİFİNG -->
 <div class="scr" id="brief"><div class="panel glass" id="briefIn"></div></div>
 <!-- SONUÇ -->
