@@ -13,7 +13,7 @@ targets:
   SahaRota:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/SahaRota.swift, Ikon/SahaRota.xcassets]
+    sources: [Ortak, Apps/SahaRota.swift, Ikon/SahaRota.xcassets, Dil/SahaRota]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.saharota
@@ -29,7 +29,7 @@ targets:
   SetArasi:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/SetArasi.swift, Ikon/SetArasi.xcassets]
+    sources: [Ortak, Apps/SetArasi.swift, Ikon/SetArasi.xcassets, Dil/SetArasi]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.setrest
@@ -45,7 +45,7 @@ targets:
   SahneSuresi:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/SahneSuresi.swift, Ikon/SahneSuresi.xcassets]
+    sources: [Ortak, Apps/SahneSuresi.swift, Ikon/SahneSuresi.xcassets, Dil/SahneSuresi]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.stagepace
@@ -61,7 +61,7 @@ targets:
   Nabiz:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/Nabiz.swift, Ikon/Nabiz.xcassets]
+    sources: [Ortak, Apps/Nabiz.swift, Ikon/Nabiz.xcassets, Dil/Nabiz]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.silenttempo
@@ -77,7 +77,7 @@ targets:
   Ilmek:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/Ilmek.swift, Ikon/Ilmek.xcassets]
+    sources: [Ortak, Apps/Ilmek.swift, Ikon/Ilmek.xcassets, Dil/Ilmek]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.stitchrow
@@ -93,7 +93,7 @@ targets:
   Vardiya:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/Vardiya.swift, Ikon/Vardiya.xcassets]
+    sources: [Ortak, Apps/Vardiya.swift, Ikon/Vardiya.xcassets, Dil/Vardiya]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.shiftring
@@ -109,7 +109,7 @@ targets:
   Pati:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/Pati.swift, Ikon/Pati.xcassets]
+    sources: [Ortak, Apps/Pati.swift, Ikon/Pati.xcassets, Dil/Pati]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.pawdiary
@@ -125,7 +125,7 @@ targets:
   Sepet:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/Sepet.swift, Ikon/Sepet.xcassets]
+    sources: [Ortak, Apps/Sepet.swift, Ikon/Sepet.xcassets, Dil/Sepet]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.aislelist
@@ -141,7 +141,7 @@ targets:
   Demle:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/Demle.swift, Ikon/Demle.xcassets]
+    sources: [Ortak, Apps/Demle.swift, Ikon/Demle.xcassets, Dil/Demle]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.brewsteps
@@ -157,7 +157,7 @@ targets:
   ParkYeri:
     type: application
     platform: watchOS
-    sources: [Ortak, Apps/ParkYeri.swift, Ikon/ParkYeri.xcassets]
+    sources: [Ortak, Apps/ParkYeri.swift, Ikon/ParkYeri.xcassets, Dil/ParkYeri]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hozancelepkolu.parkarrow

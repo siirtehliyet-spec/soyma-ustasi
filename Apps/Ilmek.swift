@@ -19,11 +19,11 @@ struct IlmekEkran: View {
         TabView {
             VStack(spacing: 5) {
                 Button { o.sira += 1; tap(o.not[ds] != nil ? .notification : ds == o.tekrar ? .success : .click) } label: {
-                    ZStack { RoundedRectangle(cornerRadius: 24).fill(LinearGradient(colors: [.pink, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)); VStack(spacing: -4) { Text(L("SIRA", "ROW")).font(.system(size: 13, weight: .heavy, design: .rounded)).opacity(0.8); Text("\(o.sira)").font(.system(size: 58, weight: .black, design: .rounded)).minimumScaleFactor(0.5); if let n = o.not[ds] { Text(n).font(.system(size: 14, weight: .bold, design: .rounded)).padding(.horizontal, 10).background(.yellow, in: Capsule()).foregroundStyle(.black) } } }
+                    ZStack { RoundedRectangle(cornerRadius: 24).fill(LinearGradient(colors: [.pink, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)); VStack(spacing: -4) { Text(L("SIRA", "ROW")).font(.system(size: 13, weight: .heavy, design: .rounded)).opacity(0.8); Text("\(o.sira)").font(.system(size: 54, weight: .black, design: .rounded)).minimumScaleFactor(0.5); if let n = o.not[ds] { Text(n).font(.system(size: 14, weight: .bold, design: .rounded)).padding(.horizontal, 10).background(.yellow, in: Capsule()).foregroundStyle(.black) } } }
                 }.buttonStyle(.plain)
                 HStack(spacing: 4) { ForEach(1...max(1, min(16, o.tekrar)), id: \.self) { i in RoundedRectangle(cornerRadius: 3).fill(o.not[i] != nil ? .yellow.opacity(i <= ds ? 1 : 0.4) : .pink.opacity(i <= ds ? 1 : 0.28)).frame(height: 9) } }
-                HStack { Button { if o.sira > 0 { o.sira -= 1; tap(.retry) } } label: { Image(systemName: "arrow.uturn.backward") }.controlSize(.small).frame(width: 52); Text(L("Desen \(ds)/\(o.tekrar)", "Pattern \(ds)/\(o.tekrar)")).font(.system(.footnote, design: .rounded).bold()).frame(maxWidth: .infinity) }
-            }
+                HStack { Button { if o.sira > 0 { o.sira -= 1; tap(.retry) } } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(Kucuk()).frame(width: 52); Text(L("Desen \(ds)/\(o.tekrar)", "Pattern \(ds)/\(o.tekrar)")).font(.system(.footnote, design: .rounded).bold()).frame(maxWidth: .infinity) }
+            }.padding(.horizontal, 8).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom)
             Form { Stepper(L("Desen: \(o.tekrar) sıra", "Pattern: \(o.tekrar) rows"), value: $o.tekrar, in: 1...60); Stepper(L("Hedef: \(o.hedef)", "Target: \(o.hedef)"), value: $o.hedef, in: 10...2000, step: 10); Section(L("Sıra notları", "Row notes")) { ForEach(1...max(1, o.tekrar), id: \.self) { i in TextField(L("\(i). sıra", "Row \(i)"), text: Binding(get: { o.not[i] ?? "" }, set: { o.not[i] = $0.isEmpty ? nil : $0 })) } } }
         }.tabViewStyle(.verticalPage).navigationTitle(o.ad)
     }

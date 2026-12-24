@@ -57,6 +57,13 @@ struct Dolgun: ButtonStyle {
     }
 }
 
+struct Kucuk: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(.footnote, design: .rounded).bold()).frame(maxWidth: .infinity, minHeight: 32)
+            .background(.white.opacity(configuration.isPressed ? 0.32 : 0.17), in: Capsule())
+    }
+}
+
 struct Gizlilik: View {
     var body: some View {
         ScrollView {

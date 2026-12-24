@@ -25,8 +25,8 @@ struct SetEkran: View {
             let kalan = bitis.map { Int(ceil($0.timeIntervalSince(c.date))) } ?? 0
             VStack(spacing: 5) {
                 if kalan > 0 {
-                    ZStack { Halka(oran: Double(kalan) / Double(h.dinlen), renk: .orange, kalin: 11); VStack(spacing: -2) { Text(L("DİNLEN", "REST")).font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.orange); Text(dk(kalan)).font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit()); Text(L("sıradaki set \(bugun(h).count + 1)", "next: set \(bugun(h).count + 1)")).font(.caption2).foregroundStyle(.secondary) } }
-                    HStack { Button("+15") { uzat(15) }; Button(L("Atla", "Skip")) { bitis = nil; Haber.sil("din") } }.controlSize(.small)
+                    ZStack { Halka(oran: Double(kalan) / Double(h.dinlen), renk: .orange, kalin: 11); VStack(spacing: -2) { Text(L("DİNLEN", "REST")).font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.orange); Text(dk(kalan)).font(.system(size: 36, weight: .black, design: .rounded).monospacedDigit()); Text("SET \(bugun(h).count + 1)").font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(.secondary) } }.padding(.top, 2)
+                    HStack { Button("+15") { uzat(15) }; Button(L("Atla", "Skip")) { bitis = nil; Haber.sil("din") } }.buttonStyle(Kucuk())
                 } else {
                     HStack(spacing: 6) {
                         deger(kgs(h.kg), "kg", 0).focusable().focused($odak, equals: 0).digitalCrownRotation($h.kg, from: 0, through: 400, by: 2.5, sensitivity: .low, isHapticFeedbackEnabled: true)
@@ -36,7 +36,7 @@ struct SetEkran: View {
                     Text(L("Hacim \(kgs(bugun(h).reduce(0) { $0 + $1.kg * Double($1.tek) })) kg", "Volume \(kgs(bugun(h).reduce(0) { $0 + $1.kg * Double($1.tek) })) kg")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
-        }.navigationTitle(h.ad)
+        }.navigationTitle(h.ad).padding(.horizontal, 10).padding(.bottom, 8).ignoresSafeArea(.container, edges: .bottom)
     }
     func deger(_ s: String, _ b: String, _ i: Int) -> some View { VStack(spacing: -2) { Text(s).font(.system(size: 34, weight: .black, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1); Text(b).font(.caption2).foregroundStyle(.secondary) }.frame(maxWidth: .infinity, minHeight: 66).background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 16)).overlay(RoundedRectangle(cornerRadius: 16).stroke(odak == i ? .orange : .clear, lineWidth: 2.5)).onTapGesture { odak = i } }
     func bitir() { h.setler.append(SetK(kg: h.kg, tek: h.tek)); bitis = Date().addingTimeInterval(Double(h.dinlen)); tap(.success); Haber.sil("din"); Haber.kur("din", L("Dinlenme bitti", "Rest is over"), h.ad, Double(h.dinlen)) }

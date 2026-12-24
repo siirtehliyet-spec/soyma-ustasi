@@ -22,12 +22,12 @@ struct SahneView: View {
             VStack(spacing: 4) {
                 ZStack {
                     Halka(oran: d.oran, renk: fazla > 0 ? .red : d.kalan < 30 ? .orange : .yellow, kalin: 12)
-                    VStack(spacing: 0) { Text(fazla > 0 ? L("SÜRE DOLDU", "OVER TIME") : d.ad).font(.system(size: 15, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 20); Text(fazla > 0 ? "+" + dk(fazla) : dk(d.kalan)).font(.system(size: 42, weight: .black, design: .rounded).monospacedDigit()); Text(L("toplam \(dk(top * 60 - s))", "total \(dk(top * 60 - s))")).font(.caption2).foregroundStyle(.secondary) }
+                    VStack(spacing: 0) { Text(fazla > 0 ? L("SÜRE DOLDU", "OVER TIME") : d.ad).font(.system(size: 14, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: 88); Text(fazla > 0 ? "+" + dk(fazla) : dk(d.kalan)).font(.system(size: 36, weight: .black, design: .rounded).monospacedDigit()) }
                 }
                 HStack(spacing: 5) { ForEach(Array(k.v.bolum.enumerated()), id: \.element.id) { i, _ in Capsule().fill(i < d.i ? .yellow : i == d.i ? .white : .white.opacity(0.25)).frame(height: 6) } }.padding(.horizontal, 10)
-                Button(L("Bitir", "End")) { k.v.bas = nil; Haber.sil("bol"); tap(.stop) }.controlSize(.small)
+                HStack { Text(L("Toplam ", "Total ") + dk(top * 60 - s)).font(.system(.footnote, design: .rounded).bold()).monospacedDigit().foregroundStyle(.secondary).frame(maxWidth: .infinity); Button(L("Bitir", "End")) { k.v.bas = nil; Haber.sil("bol"); tap(.stop) }.buttonStyle(Kucuk()) }
             }
-        }.navigationBarBackButtonHidden()
+        }.padding(.horizontal, 10).padding(.bottom, 8).ignoresSafeArea(.container, edges: .bottom)
     }
     func durum(_ s: Int) -> (i: Int, ad: String, kalan: Int, oran: Double) { var t = 0; for (i, x) in k.v.bolum.enumerated() { let e = t + x.dk * 60; if s < e { return (i, x.ad, e - s, Double(e - s) / Double(x.dk * 60)) }; t = e }; return (k.v.bolum.count, "", 0, 1) }
     func basla() { k.v.bas = Date(); tap(.start); var t = 0; for (i, x) in k.v.bolum.enumerated() { t += x.dk * 60; let son = i == k.v.bolum.count - 1; if x.dk > 1 { Haber.kur("bol\(i)y", x.ad, L("30 saniye kaldı", "30 seconds left"), Double(t - 30)) }; Haber.kur("bol\(i)", son ? L("Süre doldu", "Time is up") : k.v.bolum[i + 1].ad, son ? L("Toparla", "Wrap up") : L("Sıradaki bölüme geç", "Move to the next section"), Double(t)) } }
