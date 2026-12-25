@@ -19,7 +19,7 @@ jobs:
           npx cap add ios; npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#0c1626' --splashBackgroundColor '#0c1626' --splashBackgroundColorDark '#0c1626'; npx cap sync ios
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           P=ios/App/App/Info.plist; PB=/usr/libexec/PlistBuddy
-          $PB -c "Add :GADApplicationIdentifier string ca-app-pub-9944945984155251~5480190136" $P; $PB -c "Add :UIStatusBarHidden bool true" $P; $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $P; $PB -c "Add :NSUserTrackingUsageDescription string This identifier is used to show you more relevant ads." $P; $PB -c "Add :UIRequiresFullScreen bool true" $P
+          $PB -c "Add :GADApplicationIdentifier string ca-app-pub-9944945984155251~5480190136" $P; $PB -c "Add :UIStatusBarHidden bool true" $P; ($PB -c "Set :UIViewControllerBasedStatusBarAppearance false" $P || $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $P); $PB -c "Add :NSUserTrackingUsageDescription string This identifier is used to show you more relevant ads." $P; $PB -c "Add :UIRequiresFullScreen bool true" $P
           cd ios/App; xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY="1,2" build | tail -3
       - run: |
           mkdir -p cikti; A=$(find ios/App/dd/Build/Products -name App.app | head -1); R=$(xcrun simctl list runtimes | grep iOS | grep -oE "com.apple[^ ]*" | tail -1)
