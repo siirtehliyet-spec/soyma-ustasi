@@ -13,3 +13,4 @@ for k,(tr,en,b) in json.load(open('uygulamalar.json')).items():
     if not t:
         q('POST','/betaTesters',{'data':{'type':'betaTesters','attributes':{'email':'ozan_657@hotmail.com','firstName':'Hozan','lastName':'ÇELEPKOLU'},'relationships':{'betaGroups':{'data':[{'type':'betaGroups','id':gid}]}}}});t=q('GET',f'/betaGroups/{gid}/betaTesters')['data']
     bl=q('GET',f'/builds?filter[app]={i}&limit=3')['data'];print('EKIP',k,i,a[0]['attributes']['name'],'grup',gid,'kisi',[(x['attributes']['email'],x['attributes'].get('state')) for x in t],'derleme',[(x['attributes']['version'],x['attributes']['processingState']) for x in bl])
+for x in q('GET','/apps/6852210828/buildUploads?limit=5').get('data',[]):print('EKIP YUKLEME',json.dumps(x['attributes'],ensure_ascii=False)[:1500])
