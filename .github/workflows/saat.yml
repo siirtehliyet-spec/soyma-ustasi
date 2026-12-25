@@ -1,5 +1,5 @@
 name: Saat uygulamalari
-on: { push: { branches: [saat] } }
+on: { push: { branches: [saat], paths: [DENE] } }
 permissions: { contents: write }
 jobs:
   b:

@@ -1,0 +1,52 @@
+default_platform(:ios)
+require 'json'
+platform :ios do
+  lane :saat do
+    setup_ci
+    kc = File.expand_path("~/Library/Keychains/fastlane_tmp_keychain-db")
+    sh("for c in AppleWWDRCAG3 AppleWWDRCAG4 AppleWWDRCAG6; do curl -fsSL -o /tmp/$c.cer https://www.apple.com/certificateauthority/$c.cer && security import /tmp/$c.cer -k #{kc} -T /usr/bin/codesign || true; done")
+    key = app_store_connect_api_key(key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key_filepath: ENV["ASC_KEY_PATH"], in_house: false)
+    begin
+      limit = Time.parse("2027-12-01T00:00:00Z")
+      Spaceship::ConnectAPI::Certificate.all(filter: { certificateType: "DISTRIBUTION,IOS_DISTRIBUTION" }).each do |c|
+        exp = (Time.parse(c.expiration_date) rescue nil)
+        c.delete! if exp && exp > limit
+      end
+    rescue => e
+      UI.important("Sertifika temizligi: #{e}")
+    end
+    get_certificates(api_key: key, development: false, keychain_path: kc, keychain_password: "")
+    dirs = ["~/Library/Developer/Xcode/UserData/Provisioning Profiles", "~/Library/MobileDevice/Provisioning Profiles"].map { |d| File.expand_path(d) }
+    dirs.each { |d| FileUtils.mkdir_p(d) }
+    ozet = []
+    JSON.parse(File.read("../uygulamalar.json")).each do |k, (_tr, en, b)|
+      begin
+        ana = "com.hozancelepkolu.#{b}"; saat = "#{ana}.watchkitapp"; prof = {}; team = nil
+        [[ana, en], [saat, "#{en} Watch"]].each do |id, ad|
+          Spaceship::ConnectAPI::BundleId.create(name: ad, identifier: id, platform: "IOS") unless Spaceship::ConnectAPI::BundleId.find(id)
+          get_provisioning_profile(api_key: key, app_identifier: id, force: true)
+          p = lane_context[SharedValues::SIGH_PROFILE_PATH]
+          dirs.each { |d| FileUtils.cp(p, File.join(d, "#{lane_context[SharedValues::SIGH_UUID]}.mobileprovision")) }
+          prof[id] = lane_context[SharedValues::SIGH_NAME]
+          team = sh("security cms -D -i '#{p}' > /tmp/pp.plist && /usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /tmp/pp.plist", log: false).strip
+        end
+        [["#{k}Kutu", ana], [k, saat]].each do |t, id|
+          update_code_signing_settings(use_automatic_signing: false, path: "Saat.xcodeproj", targets: [t], team_id: team, code_sign_identity: "Apple Distribution", profile_name: prof[id], bundle_identifier: id)
+        end
+        build_app(project: "Saat.xcodeproj", scheme: "#{k}Kutu", configuration: "Release", export_method: "app-store", destination: "generic/platform=iOS", output_directory: "build", output_name: "#{k}.ipa", silent: true,
+          xcargs: "DEVELOPMENT_TEAM=#{team} CURRENT_PROJECT_VERSION=#{ENV['BN']}", export_options: { provisioningProfiles: prof })
+        sh("unzip -l ../build/#{k}.ipa | grep -E 'Watch/.*app/(Info.plist|#{k})$|xcprivacy' || true")
+        app = Spaceship::ConnectAPI::App.find(ana)
+        if app
+          upload_to_testflight(api_key: key, app_identifier: ana, ipa: "build/#{k}.ipa", skip_waiting_for_build_processing: true)
+          ozet << "YUKLENDI #{k} #{ana}"
+        else
+          ozet << "HAZIR (kayit yok) #{k} #{ana}"
+        end
+      rescue => e
+        ozet << "HATA #{k} #{e.message[0, 300]}"
+      end
+    end
+    puts "=== OZET"; ozet.each { |o| puts "OZET #{o}" }
+  end
+end
