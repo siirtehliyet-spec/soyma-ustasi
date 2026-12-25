@@ -11,7 +11,7 @@ MACERA
 KLASİK
 • Rekorunu kırmak için sonsuz oyun
 • Altın taşlar puanını katlar
-• Her 5. kombo bütün tahtayı temizler
+• Kombo puanını katlar, x10'a kadar; her 5. komboda çifte bonus
 
 HER GÜN
 • Seri ödüllü yeni günün bulmacası

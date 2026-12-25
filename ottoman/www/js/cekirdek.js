@@ -15,7 +15,7 @@ class Oyun{
  // üç parça uygun sırayla sığıyor mu (dar arama)
  solv(P,g,gen){if(!P.length)return true;for(let i=0;i<P.length;i++){const s=this.spots(P[i],g);if(!s.length)continue;const c=s.map(a=>{const [h,n]=this.after(g,P[i],a);let k=n*20;for(const [x,y] of this.cells(P[i],a))for(const [u,v] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+u,Y=y+v;if(X<0||Y<0||X>=N||Y>=N||g[Y][X])k++}return[k,h]}).sort((a,b)=>b[0]-a[0]).slice(0,gen);for(const [,h] of c)if(this.solv(P.filter((_,j)=>j!==i),h,gen))return true}return false}
  helper(){for(let k=0;k<26;k++){const p=this.draw();for(const a of this.spots(p))if(this.after(this.g,p,a)[1])return p}return null}
- deal(){const free=this.g.flat().filter(c=>!c).length,fill=1-free/64,zor=this.classic?Math.min(.5,this.score/60000):0;let P,ok=false;
+ deal(){const free=this.g.flat().filter(c=>!c).length,fill=1-free/64,zor=this.classic?Math.min(.5,this.used/400):0;let P,ok=false;
   for(let k=0;k<30;k++){const mx=free<14?4:free<24?5:9;P=[this.draw(mx),this.draw(mx),this.draw(mx)];if(fill>.12&&this.rnd()<.35+fill*.5-zor*.4){const h=this.helper();if(h)P[this.rnd()*3|0]=h}if(this.solv(P,this.g,4)){ok=true;break}if(k>14&&this.rnd()<zor)break}
   if(!ok&&!P.some(p=>this.canAny(p)))for(const s of[1,2])P[s]=this.mk([[0,0]]);
   this.p=P;return P}
@@ -35,9 +35,10 @@ class Oyun{
   ev.cells.forEach(([x,y],k)=>{this.g[y][x]={c:p.c};if(p.sp[k])this.g[y][x].t=p.sp[k]});this.p[i]=null;this.used++;
   let pts=p.cells.length;const {r,c}=this.lines(),n=r.length+c.length;ev.r=r;ev.cs=c;ev.n=n;
   if(n){this.combo++;this.since=0;const s=new Set();r.forEach(y=>{for(let x=0;x<N;x++)s.add(x+','+y)});c.forEach(x=>{for(let y=0;y<N;y++)s.add(x+','+y)});const k=s.size;this.hit(s,ev);
-   ev.gain=Math.round(Math.max(k,ev.out.length)*10*(LM[Math.min(n,6)]/n)*(1+.5*(this.combo-1))*Math.min(4,1+ev.gold)/5)*5;this.goal('line',n);
+   ev.gain=Math.round(Math.max(k,ev.out.length)*10*(LM[Math.min(n,6)]/n)*(this.classic?Math.min(10,this.combo):1+.5*(this.combo-1))*Math.min(4,1+ev.gold)/5)*5;this.goal('line',n);
    ev.clean=this.g.every(q=>q.every(z=>!z||z.t==='mer'));if(ev.clean)ev.gain+=1000;
-   if(this.combo%5===0){ev.fever=true;const s2=new Set();this.g.forEach((q,y)=>q.forEach((z,x)=>{if(z)s2.add(x+','+y)}));const b=ev.out.length;this.hit(s2,ev);ev.gain+=1000*Math.min(5,this.combo/5);ev.feverFrom=b}
+   if(this.classic){ev.kat=Math.min(10,this.combo);if(this.combo%5===0){ev.mega=true;ev.gain*=2}}
+   else if(this.combo%5===0){ev.fever=true;const s2=new Set();this.g.forEach((q,y)=>q.forEach((z,x)=>{if(z)s2.add(x+','+y)}));const b=ev.out.length;this.hit(s2,ev);ev.gain+=1000*Math.min(5,this.combo/5);ev.feverFrom=b}
    pts+=ev.gain}
   else if(++this.since>=3)this.combo=0;
   if(ev.ivyC)this.ivy=0;else if(++this.ivy>=4){const o=[];this.g.forEach((q,y)=>q.forEach((z,x)=>{if(z&&z.t==='ivy')for(const [u,v] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+u,Y=y+v;if(X>=0&&Y>=0&&X<N&&Y<N&&!this.g[Y][X])o.push([X,Y])}}));if(o.length){const [x,y]=o[this.rnd()*o.length|0];this.g[y][x]={c:3,t:'ivy'};const L=this.lines();if(L.r.length+L.c.length)this.g[y][x]=null;else ev.spread=[x,y]}this.ivy=0}
@@ -48,6 +49,8 @@ class Oyun{
  rotate(i){const p=this.p[i];if(!p)return;p.cells=rot(p.cells)}
  // reklamla devam: en dolu 2 satır açılır, üç küçük parça gelir
  rescue(){const ev={out:[],crack:[],melt:[],gem:0,chest:0,ivyC:0,gold:0,cells:[],n:0};const rows=[...Array(N).keys()].sort((a,b)=>this.g[b].filter(Boolean).length-this.g[a].filter(Boolean).length).slice(0,2),s=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)if(this.g[y][x])s.add(x+','+y)});this.hit(s,ev,true);this.p=[0,1,2].map(()=>this.draw(3));for(let k=0;k<40&&this.stuck();k++)this.p[k%3]=this.mk([[0,0]]);ev.won=this.won();return ev}
+ // klasikte reklamla devam: tahtaya uyan ve satır tamamlayan 3 blok önerisi (tahta silinmez)
+ oneri(){let g=this.g.map(r=>r.slice());const P=[];for(let k=0;k<3;k++){let b=null,bs=-1e9;for(let q=0;q<70;q++){const p=q<69?this.draw(k?5:9):this.mk([[0,0]]);for(const a of this.spots(p,g)){const [h,n]=this.after(g,p,a);let s=n*40+p.cells.length*1.5;for(const [x,y] of this.cells(p,a))for(const [u,v] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+u,Y=y+v;if(X<0||Y<0||X>=N||Y>=N||g[Y][X])s++}if(s>bs){bs=s;b=[p,h]}}}if(!b){P.push(this.mk([[0,0]]));continue}P.push(b[0]);g=b[1]}return P}
  json(){return{grid:this.g,goals:this.goals,classic:this.classic,score:this.score,combo:this.combo,since:this.since,ivy:this.ivy,used:this.used,pieces:this.p}}
 }
 if(typeof module!=='undefined')module.exports={Oyun};

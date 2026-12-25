@@ -11,7 +11,7 @@ ADVENTURE
 CLASSIC
 • Endless play for your best score
 • Golden blocks multiply your score
-• Every 5th combo clears the whole board
+• Combos multiply your score, up to x10, with a double bonus every 5th combo
 
 EVERY DAY
 • A new daily puzzle with a streak bonus
