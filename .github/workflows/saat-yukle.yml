@@ -19,3 +19,5 @@ jobs:
           fastlane ios saat 2>&1 | tee log.txt | grep -E "OZET|error|Watch/|xcprivacy|ITMS|rror" | cut -c1-300
       - if: always()
         run: rm -f "$RUNNER_TEMP"/AuthKey*.p8; grep -h "error:" ~/Library/Logs/gym/*.log 2>/dev/null | sort -u | head -20 || true
+      - if: always()
+        run: pip3 install --break-system-packages -q pyjwt cryptography requests || pip3 install -q pyjwt cryptography requests; python3 tools/ekip.py
