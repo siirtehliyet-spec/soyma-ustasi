@@ -3,7 +3,7 @@ default_platform(:ios)
 platform :ios do
   desc "Imzala, derle ve TestFlight'a yukle"
   lane :release do
-    app_id = "com.hozancelepkolu.blokmaster"
+    app_id = "com.hozancelepkolu.ottomanblock"
     setup_ci
     kc = File.expand_path("~/Library/Keychains/fastlane_tmp_keychain-db")
     # Apple ara sertifikalari (yeni dagitim sertifikalarinin dogrulanmasi icin)
@@ -32,7 +32,7 @@ platform :ios do
     # Uygulama kimligi (Bundle ID) yoksa olustur
     begin
       unless Spaceship::ConnectAPI::BundleId.find(app_id)
-        Spaceship::ConnectAPI::BundleId.create(name: "Blok Master", identifier: app_id, platform: "IOS")
+        Spaceship::ConnectAPI::BundleId.create(name: "Ottoman Block", identifier: app_id, platform: "IOS")
         UI.message("Bundle ID olusturuldu: #{app_id}")
       end
     rescue => e
@@ -71,13 +71,13 @@ platform :ios do
       configuration: "Release",
       export_method: "app-store",
       output_directory: "build",
-      output_name: "BlokMaster.ipa",
+      output_name: "OttomanBlock.ipa",
       xcargs: "DEVELOPMENT_TEAM=#{team} MARKETING_VERSION=#{ENV['APP_VERSION']} CURRENT_PROJECT_VERSION=#{ENV['BUILD_NUMBER']} TARGETED_DEVICE_FAMILY=1,2",
       export_options: { provisioningProfiles: { app_id => profile } }
     )
     upload_to_testflight(
       api_key: key,
-      ipa: "build/BlokMaster.ipa",
+      ipa: "build/OttomanBlock.ipa",
       skip_waiting_for_build_processing: true
     )
   end

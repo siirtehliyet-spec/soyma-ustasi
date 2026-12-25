@@ -11,7 +11,7 @@ jobs:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       # AdMob iOS uygulama kimligi (AdMob > Uygulamalar > Ottoman Block). Bos ise derleme durur.
-      ADMOB_APP_ID: ca-app-pub-9944945984155251~9630944282
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~5480190136
     steps:
       - uses: actions/checkout@v4
       - name: AdMob kimligi kontrolu
@@ -25,8 +25,8 @@ jobs:
       - run: npm install
       - name: Test reklamlari
         run: |
-          if grep -q test DERLE; then sed -i '' -e 's#ca-app-pub-9944945984155251/6395598822#ca-app-pub-3940256099942544/4411468910#' -e 's#ca-app-pub-9944945984155251/7031866956#ca-app-pub-3940256099942544/1712485313#' www/js/arayuz.js; [ $(grep -o 'ca-app-pub-3940256099942544/' www/js/arayuz.js | wc -l) = 2 ]; fi
-          echo "BN=$((100 + ${{ github.run_number }}))" >> $GITHUB_ENV
+          if grep -q test DERLE; then sed -i '' -e 's#ca-app-pub-9944945984155251/2654716246#ca-app-pub-3940256099942544/4411468910#' -e 's#ca-app-pub-9944945984155251/5089307894#ca-app-pub-3940256099942544/1712485313#' www/js/arayuz.js; [ $(grep -o 'ca-app-pub-3940256099942544/' www/js/arayuz.js | wc -l) = 2 ]; fi
+          echo "BN=${{ github.run_number }}" >> $GITHUB_ENV
       - run: npx cap add ios
       - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#0c1626' --splashBackgroundColor '#0c1626' --splashBackgroundColorDark '#0c1626'
       - run: npx cap sync ios
