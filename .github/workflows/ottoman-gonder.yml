@@ -1,0 +1,11 @@
+name: Ottoman Block gonder
+on: { push: { branches: [ottoman-block], paths: [ottoman/GONDER] } }
+permissions: { contents: read }
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}", ASC_KEY_P8: "${{ secrets.ASC_KEY_P8 }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests
+      - run: python3 tools/ottoman_gonder.py "$(cat ottoman/GONDER)"
