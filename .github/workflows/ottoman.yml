@@ -1,0 +1,96 @@
+# Yalnizca ottoman/DERLE degisince calisir. DERLE icinde "test" varsa test reklamlariyla derlenir.
+name: Ottoman Block iOS
+on: { push: { branches: [ottoman-block], paths: [ottoman/DERLE] } }
+jobs:
+  build:
+    runs-on: macos-26-intel
+    defaults: { run: { working-directory: ottoman } }
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # AdMob iOS uygulama kimligi (AdMob > Uygulamalar > Ottoman Block). Bos ise derleme durur.
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~9630944282
+    steps:
+      - uses: actions/checkout@v4
+      - name: AdMob kimligi kontrolu
+        run: |
+          if [ -z "$ADMOB_APP_ID" ]; then echo "::error::ADMOB_APP_ID girilmedi (trafik.yml)"; exit 1; fi
+          if grep -q "IOS_INTER\|IOS_REWARD" www/index.html; then echo "::error::www/index.html icinde reklam birim kimlikleri girilmedi"; exit 1; fi
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - name: Test reklamlari
+        run: |
+          if grep -q test DERLE; then sed -i '' -e 's#ca-app-pub-9944945984155251/6395598822#ca-app-pub-3940256099942544/4411468910#' -e 's#ca-app-pub-9944945984155251/7031866956#ca-app-pub-3940256099942544/1712485313#' www/js/arayuz.js; [ $(grep -o 'ca-app-pub-3940256099942544/' www/js/arayuz.js | wc -l) = 2 ]; fi
+          echo "BN=$((100 + ${{ github.run_number }}))" >> $GITHUB_ENV
+      - run: npx cap add ios
+      - run: npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#0c1626' --splashBackgroundColor '#0c1626' --splashBackgroundColorDark '#0c1626'
+      - run: npx cap sync ios
+      - name: iOS 15 minimum
+        run: |
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          [ -f ios/App/Podfile ] && sed -i '' "s/platform :ios, '1[0-4]\.0'/platform :ios, '15.0'/" ios/App/Podfile || true
+          grep -m2 IPHONEOS_DEPLOYMENT_TARGET ios/App/App.xcodeproj/project.pbxproj
+
+      - name: Info.plist (dikey ekran, 7 dil, AdMob)
+        run: |
+          P=ios/App/App/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" "$P" || $PB -c "Set :ITSAppUsesNonExemptEncryption false" "$P"
+          $PB -c "Set :CFBundleDisplayName Ottoman Block" "$P" || $PB -c "Add :CFBundleDisplayName string Ottoman Block" "$P"
+          $PB -c "Set :CFBundleDevelopmentRegion en" "$P" || true
+          $PB -c "Delete :CFBundleLocalizations" "$P" || true
+          $PB -c "Add :CFBundleLocalizations array" "$P"
+          $PB -c "Add :CFBundleLocalizations:0 string en" "$P"
+          $PB -c "Add :CFBundleLocalizations:1 string tr" "$P"
+          $PB -c "Delete :UISupportedInterfaceOrientations" "$P" || true
+          $PB -c "Add :UISupportedInterfaceOrientations array" "$P"
+          $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$P"
+          $PB -c "Delete :UISupportedInterfaceOrientations~ipad" "$P" || true
+          $PB -c "Add :UIRequiresFullScreen bool true" "$P" || true
+          $PB -c "Add :UIStatusBarHidden bool true" "$P" || true
+          $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$P" || true
+          $PB -c "Add :GADApplicationIdentifier string $ADMOB_APP_ID" "$P" || $PB -c "Set :GADApplicationIdentifier $ADMOB_APP_ID" "$P"
+          $PB -c "Add :NSUserTrackingUsageDescription string This identifier is used to show you more relevant ads." "$P" || true
+          $PB -c "Delete :SKAdNetworkItems" "$P" || true
+          $PB -c "Add :SKAdNetworkItems array" "$P"
+          i=0; for id in cstr6suwn9 4fzdc2evr5 2fnua5tdw4 ydx93a7ass p78axxw29g v72qych5uu ludvb6z3bs cp8zw746q7 3sh42y64q3 c6k4g5qg8m s39g8k73mm 3qy4746246 hs6bdukanm mlmmfzh3r3 v4nxqhlyqp wzmmz9fp6w su67r6k2v3 yclnxrl5pm 7ug5zh24hu gta9lk7p23 vutu7akeur y5ghdn5j9k v9wttpbfk9 n38lu8286q 47vhws6wlr kbd757ywx3 9t245vhmpl a2p9lx4jpn 22mmun2rn5 44jx6755aq k674qkevps 4468km3ulz 2u9pt9hc89 8s468mfl3y ppxm28t8ap uw77j35x4d pwa73g5rt2 578prtvx9j 4dzt52r2t5 tl55sbb4fm e5fvkxwrpn 8c4e2ghe7u 3rd42ekr43 3qcr597p9d; do $PB -c "Add :SKAdNetworkItems:$i dict" "$P"; $PB -c "Add :SKAdNetworkItems:$i:SKAdNetworkIdentifier string $id.skadnetwork" "$P"; i=$((i+1)); done
+          plutil -lint "$P"
+
+      - name: Imzasiz simulator derlemesi (Apple anahtarlari eklenmemisse)
+        if: env.ASC_KEY_ID == '' || env.APPLE_TEAM_ID == ''
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY="1,2" build | tail -20
+
+      - name: Imzali derle ve TestFlight'a yukle (fastlane)
+        if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          FASTLANE_DISABLE_COLORS: "1"
+          BUILD_NUMBER: ${{ env.BN }}
+        run: |
+          set -eo pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          openssl pkey -in "$KEY" -noout
+          export ASC_KEY_PATH="$KEY"
+          export APP_VERSION=$(node -p "require('./package.json').version")
+          fastlane ios release 2>&1 | grep -v -E '^\s*\* |Improvements' | tail -200
+          echo "Yuklendi: Ottoman Block $APP_VERSION ($BUILD_NUMBER)"
+
+      - name: Derleme hatalari (varsa)
+        if: failure()
+        run: |
+          grep -h -E "error:|❌|Code Signing Error|requires a provisioning profile|No profiles for" ~/Library/Logs/gym/*.log 2>/dev/null | sort -u | head -40 || true
+
+      - name: Anahtar dosyasini temizle
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
