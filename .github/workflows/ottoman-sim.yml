@@ -1,0 +1,34 @@
+name: Ottoman Block simulator denemesi
+on: { push: { branches: [ottoman-block], paths: [ottoman/SIM] } }
+permissions: { contents: write }
+jobs:
+  b:
+    runs-on: macos-26-intel
+    timeout-minutes: 50
+    defaults: { run: { working-directory: ottoman } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install
+          sed -i '' -e 's#ca-app-pub-9944945984155251/2654716246#ca-app-pub-3940256099942544/4411468910#' -e 's#ca-app-pub-9944945984155251/5089307894#ca-app-pub-3940256099942544/1712485313#' www/js/arayuz.js
+          cp sim_dene.js www/js/; sed -i '' 's#</body>#<script src="js/sim_dene.js"></script></body>#' www/index.html; grep -c sim_dene www/index.html
+          npx cap add ios; npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#0c1626' --splashBackgroundColor '#0c1626' --splashBackgroundColorDark '#0c1626'; npx cap sync ios
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          P=ios/App/App/Info.plist; PB=/usr/libexec/PlistBuddy
+          $PB -c "Add :GADApplicationIdentifier string ca-app-pub-9944945984155251~5480190136" $P; $PB -c "Add :UIStatusBarHidden bool true" $P; $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $P; $PB -c "Add :NSUserTrackingUsageDescription string This identifier is used to show you more relevant ads." $P; $PB -c "Add :UIRequiresFullScreen bool true" $P
+          cd ios/App; xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY="1,2" build | tail -3
+      - run: |
+          mkdir -p cikti; A=$(find ios/App/dd/Build/Products -name App.app | head -1); R=$(xcrun simctl list runtimes | grep iOS | grep -oE "com.apple[^ ]*" | tail -1)
+          for T in "iPhone SE" "iPhone 17 Pro" "iPad Pro 13"; do
+            DT=$(xcrun simctl list devicetypes | grep "$T" | tail -1 | grep -oE "com.apple[^)]*"); K=$(echo $T | tr -d ' '); D=$(xcrun simctl create "$K" "$DT" "$R") || { echo yok $T; continue; }
+            xcrun simctl boot $D; xcrun simctl bootstatus $D -b || true; sleep 8; xcrun simctl install $D "$A"; xcrun simctl launch $D com.hozancelepkolu.ottomanblock; sleep 12
+            for i in 1 2 3 4 5 6 7 8 9 10 11; do sleep 8; xcrun simctl io $D screenshot --type=jpeg cikti/${K}_$i.jpg; done
+            xcrun simctl shutdown $D
+          done; ls cikti
+      - if: always()
+        run: |
+          git config user.name ci; git config user.email ci@x; git checkout --orphan ottoman-cikti; git reset -q; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin ottoman-cikti
