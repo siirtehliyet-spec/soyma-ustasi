@@ -27,7 +27,7 @@ struct VardiyaView: View {
             }.containerBackground(for: .tabView) { Zemin(renk: tur(Date()).renk) }.tag(2)
         }.tabViewStyle(.verticalPage)
     }
-    func kisa(_ d: Date, _ n: Date) -> String { let m = max(0, Int(d.timeIntervalSince(n) / 60)); return m >= 1440 ? L("\(m / 1440) gün", "\(m / 1440) d") : m >= 60 ? L("\(m / 60) sa \(m % 60) dk", "\(m / 60)h \(m % 60)m") : L("\(m) dk", "\(m) min") }
+    func kisa(_ d: Date, _ n: Date) -> String { let m = max(0, Int(d.timeIntervalSince(n) / 60)); return m >= 1440 ? L("\(m / 1440) gün", "\(m / 1440) d") : m >= 60 ? m >= 180 ? L("\(m / 60) saat", "\(m / 60) h") : L("\(m / 60) sa \(m % 60) dk", "\(m / 60)h \(m % 60)m") : L("\(m) dk", "\(m) min") }
     func bugun(_ n: Date) -> some View {
         let b = tur(n), s = Double(cal.component(.hour, from: n)) + Double(cal.component(.minute, from: n)) / 60
         return VStack(spacing: 6) {

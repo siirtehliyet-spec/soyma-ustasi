@@ -26,9 +26,9 @@ struct Halter: View {
     var kg: Double
     var body: some View {
         let l = plakalar(kg)
-        HStack(spacing: 2.5) { Capsule().fill(.white.opacity(0.35)).frame(width: 14, height: 5); yan(l.reversed()); Capsule().fill(.white.opacity(0.35)).frame(height: 5); yan(l); Capsule().fill(.white.opacity(0.35)).frame(width: 14, height: 5) }.frame(height: 46 * olcek)
+        HStack(spacing: 2.5) { Capsule().fill(.white.opacity(0.35)).frame(width: 14, height: 5); yan(l.reversed()); Capsule().fill(.white.opacity(0.35)).frame(height: 5); yan(l); Capsule().fill(.white.opacity(0.35)).frame(width: 14, height: 5) }.frame(height: 36 * olcek)
     }
-    func yan(_ l: [Double]) -> some View { ForEach(Array(l.enumerated()), id: \.offset) { _, p in Capsule().fill(plakaRenk(p).gradient).frame(width: p >= 5 ? 9 : 6, height: 46 * olcek * plakaBoy(p)) } }
+    func yan(_ l: [Double]) -> some View { ForEach(Array(l.enumerated()), id: \.offset) { _, p in Capsule().fill(plakaRenk(p).gradient).frame(width: p >= 5 ? 9 : 6, height: 36 * olcek * plakaBoy(p)) } }
 }
 struct SetEkran: View {
     @Binding var h: Hareket; @State var bitis: Date? = isDemo && demoSayfa == 0 ? Date().addingTimeInterval(52) : nil; @FocusState var odak: Int?
@@ -66,7 +66,7 @@ struct SetEkran: View {
                 deger("\(h.tek)", L("tekrar", "reps"), 1).focusable().focused($odak, equals: 1).digitalCrownRotation(Binding(get: { Double(h.tek) }, set: { h.tek = Int($0.rounded()) }), from: 1, through: 50, by: 1, sensitivity: .low, isHapticFeedbackEnabled: true)
             }
             Button(L("Set \(bugun(h).count + 1) bitti", "Finish set \(bugun(h).count + 1)")) { bitir() }.buttonStyle(Dolgun(renk: tur))
-        }.padding(.top, 4).padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { odak = 0 }
+        }.padding(.top, 8).padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { odak = 0 }
     }
     func kgs2(_ x: Double) -> String { x == x.rounded() ? "\(Int(x))" : x.formatted(.number.precision(.fractionLength(0...2))) }
     func deger(_ s: String, _ b: String, _ i: Int) -> some View {
