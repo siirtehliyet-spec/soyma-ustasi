@@ -22,10 +22,10 @@ struct SepetView: View {
                         ProgressView(value: Double(k.v.u.count - kalan), total: Double(max(1, k.v.u.count))).tint(.green)
                     }.padding(.horizontal, 6)
                 }
-                ForEach(dolu, id: \.self) { r in bolum(r) }
+                ForEach(dolu, id: \.self) { r in bolum(r).id("r\(r)") }
                 alt.id("alt")
             }.padding(.horizontal, 4)
-        }.onAppear { if isDemo, demoSayfa == 1 { sc.scrollTo("alt", anchor: .bottom) }; film([(2.5, { degis(k.v.u[0]) }), (4.2, { ekle(isTR ? "elma" : "apples") }), (6.2, { degis(k.v.u[6]) }), (7.6, { degis(k.v.u[2]) }), (8.8, { degis(k.v.u[3]) }), (10, { sc.scrollTo("alt", anchor: .bottom) }), (11.2, { degis(k.v.u[4]) }), (12.4, { degis(k.v.u[5]) }), (14, { sc.scrollTo("ust", anchor: .top) })]) }
+        }.onAppear { if isDemo, demoSayfa == 1 { sc.scrollTo("alt", anchor: .bottom) }; film([(2.5, { degis(k.v.u[0]) }), (4.2, { ekle(isTR ? "elma" : "apples") }), (4.3, { withAnimation(.smooth) { sc.scrollTo("r\(k.v.u[0].r)", anchor: .top) } }), (6.2, { degis(k.v.u[6]) }), (7.2, { withAnimation(.smooth) { sc.scrollTo("ust", anchor: .top) } }), (7.6, { degis(k.v.u[2]) }), (8.8, { degis(k.v.u[3]) }), (10, { withAnimation(.smooth) { sc.scrollTo("alt", anchor: .bottom) } }), (11.2, { degis(k.v.u[4]) }), (12.4, { degis(k.v.u[5]) }), (14, { withAnimation(.smooth) { sc.scrollTo("ust", anchor: .top) } })]) }
         }.containerBackground(for: .navigation) { Zemin(renk: .green) }
             .toolbar { ToolbarItem(placement: .topBarLeading) { TextFieldLink(prompt: Text(L("süt, ekmek, elma", "milk, bread, apples"))) { Image(systemName: "plus") } onSubmit: { ekle($0) }.accessibilityLabel(L("Ürün ekle", "Add items")) } }
     }
