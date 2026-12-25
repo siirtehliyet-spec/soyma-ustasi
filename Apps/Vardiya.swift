@@ -25,7 +25,7 @@ struct VardiyaView: View {
                 Ayar(L("Süre \(k.v.uzun) saat", "\(k.v.uzun) h shifts"), value: $k.v.uzun, in: 4...24); Ayar(L("Gündüz \(k.v.bas1):00", "Day \(k.v.bas1):00"), value: $k.v.bas1, in: 0...23); Ayar(L("Akşam \(k.v.bas2):00", "Evening \(k.v.bas2):00"), value: $k.v.bas2, in: 0...23); Ayar(L("Gece \(k.v.bas3):00", "Night \(k.v.bas3):00"), value: $k.v.bas3, in: 0...23)
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
             }.containerBackground(for: .tabView) { Zemin(renk: tur(Date()).renk) }.tag(2)
-        }.tabViewStyle(.verticalPage)
+        }.tabViewStyle(.verticalPage).onAppear { film([(6, { sy = 1 }), (11, { sy = 2 })]) }
     }
     func kisa(_ d: Date, _ n: Date) -> String { let m = max(0, Int(d.timeIntervalSince(n) / 60)); return m >= 1440 ? L("\(m / 1440) gün", "\(m / 1440) d") : m >= 60 ? m >= 180 ? L("\(m / 60) saat", "\(m / 60) h") : L("\(m / 60) sa \(m % 60) dk", "\(m / 60)h \(m % 60)m") : L("\(m) dk", "\(m) min") }
     func bugun(_ n: Date) -> some View {

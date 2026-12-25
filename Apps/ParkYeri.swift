@@ -16,7 +16,7 @@ final class Konum: NSObject, ObservableObject, CLLocationManagerDelegate {
 }
 func aci(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> Double { let r = Double.pi / 180, d = (b.longitude - a.longitude) * r, y = sin(d) * cos(b.latitude * r), x = cos(a.latitude * r) * sin(b.latitude * r) - sin(a.latitude * r) * cos(b.latitude * r) * cos(d); return atan2(y, x) / r }
 struct ParkView: View {
-    @StateObject var k = Kasa("park", Kayitli(), demo: Kayitli(p: demoSayfa == 2 ? nil : Park(la: 37.93, lo: 41.94, t: Date().addingTimeInterval(-3900), kat: -2, yer: "C14", bitis: Date().addingTimeInterval(2500)))); @StateObject var g = Konum(); @State var ariyor = false; @State var sy = demoSayfa
+    @StateObject var k = Kasa("park", Kayitli(), demo: Kayitli(p: demoSayfa == 2 ? nil : Park(la: 37.93, lo: 41.94, t: Date().addingTimeInterval(-3900), kat: -2, yer: "C14", bitis: Date().addingTimeInterval(2500)))); @StateObject var g = Konum(); @State var ariyor = false; @State var sy = demoSayfa; @State var fm = 184; @State var fa = 38.0
     var body: some View {
         Group { if let p = k.v.p { bul(p) } else {
             VStack(spacing: 6) {
@@ -29,10 +29,10 @@ struct ParkView: View {
                 if g.red { Text(L("Ayarlar'dan konum iznini aç", "Allow location in Settings")).font(.caption2).foregroundStyle(.orange) }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }.font(.caption2).buttonStyle(.plain).foregroundStyle(.white.opacity(0.7))
             }.containerBackground(for: .navigation) { Zemin(renk: .blue) }
-        } }.onAppear { g.ac(); Haber.izin() }.onDisappear { g.kapat() }
+        } }.onAppear { g.ac(); Haber.izin(); sy = demoSayfa == 2 ? 0 : demoSayfa; film([(2.5, { k.v.p = Park(la: 37.93, lo: 41.94, kat: -2, yer: "C14", bitis: Date().addingTimeInterval(2500)) })] + (1...19).map { j in (4.5 + Double(j) * 0.5, { fm = 184 - j * 9; fa = 38 - Double(j) * 7.5 + 60 * sin(Double(j) * 0.42) }) }) }.onDisappear { g.kapat() }
     }
     func bul(_ p: Park) -> some View {
-        let h = CLLocation(latitude: p.la, longitude: p.lo), m = isDemo ? 184 : g.y.map { Int($0.distance(from: h)) }, a = isDemo ? 38 : g.y.map { aci($0.coordinate, h.coordinate) - g.yon } ?? 0
+        let h = CLLocation(latitude: p.la, longitude: p.lo), m = isDemo ? fm : g.y.map { Int($0.distance(from: h)) }, a = isDemo ? fa : g.y.map { aci($0.coordinate, h.coordinate) - g.yon } ?? 0
         return TabView(selection: $sy) {
             let yakin = (m ?? 999) < 20, renk: Color = yakin ? .green : .blue
             VStack(alignment: .leading, spacing: 0) {

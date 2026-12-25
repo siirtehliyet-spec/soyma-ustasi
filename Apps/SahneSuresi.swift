@@ -13,7 +13,7 @@ struct SahneView: View {
                 ForEach($k.v.bolum) { $x in Stepper(value: $x.dk, in: 1...60) { VStack(spacing: 0) { Text(x.ad).font(yz(14)).lineLimit(1).minimumScaleFactor(0.6); Text(L("\(x.dk) dk", "\(x.dk) min")).font(yz(16)).foregroundStyle(.yellow) } } }.onDelete { k.v.bolum.remove(atOffsets: $0) }
                 Button(L("Bölüm ekle", "Add section")) { k.v.bolum.append(Bolum(ad: L("Bölüm \(k.v.bolum.count + 1)", "Section \(k.v.bolum.count + 1)"), dk: 3)); tap() }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
-            }.baslik(L("Sahne Süresi", "Stage Pace"), .yellow).containerBackground(for: .navigation) { Zemin(renk: .yellow) }.onAppear { Haber.izin() }
+            }.baslik(L("Sahne Süresi", "Stage Pace"), .yellow).containerBackground(for: .navigation) { Zemin(renk: .yellow) }.onAppear { Haber.izin(); film([(2, { k.v.bolum[2].dk = 5 }), (4.5, { k.v.bas = Date().addingTimeInterval(-470) })]) }
         }
     }
     func calisan(_ b: Date) -> some View {

@@ -32,7 +32,7 @@ struct DemleEkran: View {
                 Text("\(Int(gr)) g").font(yz(54, .semibold)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1).contentTransition(.numericText()).focusable().focused($f).digitalCrownRotation($gr, from: 5, through: 80, by: 1, sensitivity: .low, isHapticFeedbackEnabled: true)
                 HStack(spacing: 12) { HStack(spacing: 4) { Image(systemName: "drop.fill").foregroundStyle(.cyan); Text("\(Int(su.rounded())) g") }; HStack(spacing: 3) { Image(systemName: "thermometer.medium").foregroundStyle(.orange); Text("\(t.isi)°C") } }.font(yz(16, .medium))
                 Spacer(minLength: 0); Button(L("Başla", "Start")) { basla() }.buttonStyle(Dolgun(renk: t.renk, yazi: .white))
-            }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { f = true }
+            }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { f = true; film([(2, { gr = 16 }), (2.6, { gr = 17 }), (3.2, { gr = 18 }), (5, { bas = Date().addingTimeInterval(-39) })]) }
         } }.baslik(t.ad, krem).containerBackground(for: .navigation) { Zemin(renk: t.renk) }.onDisappear { Haber.sil("dem") }
     }
     /// Dış halka süre, iç halka dökülen su

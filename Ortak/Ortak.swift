@@ -106,3 +106,11 @@ struct Gizlilik: View {
         }.navigationTitle(L("Gizlilik", "Privacy"))
     }
 }
+
+/// Tanıtım çekimi: yalnız geliştirme derlemesinde, -film ile adımlar kendiliğinden oynar
+func film(_ a: [(Double, () -> Void)]) {
+    #if DEBUG
+    guard isDemo, ProcessInfo.processInfo.arguments.contains("-film") else { return }
+    for (t, f) in a { DispatchQueue.main.asyncAfter(deadline: .now() + t) { withAnimation(.snappy(duration: 0.35)) { f() } } }
+    #endif
+}

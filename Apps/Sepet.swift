@@ -14,6 +14,7 @@ struct SepetView: View {
         ScrollViewReader { sc in
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
+                Color.clear.frame(height: 0).id("ust")
                 if k.v.u.isEmpty { VStack(spacing: 6) { Image(systemName: "basket.fill").font(yz(38)).foregroundStyle(.green); Text(L("Liste boş", "List is empty")).font(yz(18)); Text(L("Yukarıdaki artıya dokun, söyle ya da yaz", "Tap plus above, then speak or type")).font(yz(14, .medium)).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center) }.frame(maxWidth: .infinity).padding(.vertical, 8) }
                 else {
                     VStack(alignment: .leading, spacing: 5) {
@@ -24,7 +25,7 @@ struct SepetView: View {
                 ForEach(dolu, id: \.self) { r in bolum(r) }
                 alt.id("alt")
             }.padding(.horizontal, 4)
-        }.onAppear { if isDemo, demoSayfa == 1 { sc.scrollTo("alt", anchor: .bottom) } }
+        }.onAppear { if isDemo, demoSayfa == 1 { sc.scrollTo("alt", anchor: .bottom) }; film([(2.5, { degis(k.v.u[0]) }), (4.2, { ekle(isTR ? "elma" : "apples") }), (6.2, { degis(k.v.u[6]) }), (7.6, { degis(k.v.u[2]) }), (8.8, { degis(k.v.u[3]) }), (10, { sc.scrollTo("alt", anchor: .bottom) }), (11.2, { degis(k.v.u[4]) }), (12.4, { degis(k.v.u[5]) }), (14, { sc.scrollTo("ust", anchor: .top) })]) }
         }.containerBackground(for: .navigation) { Zemin(renk: .green) }
             .toolbar { ToolbarItem(placement: .topBarLeading) { TextFieldLink(prompt: Text(L("süt, ekmek, elma", "milk, bread, apples"))) { Image(systemName: "plus") } onSubmit: { ekle($0) }.accessibilityLabel(L("Ürün ekle", "Add items")) } }
     }

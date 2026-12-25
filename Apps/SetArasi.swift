@@ -66,7 +66,7 @@ struct SetEkran: View {
                 deger("\(h.tek)", L("tekrar", "reps"), 1).focusable().focused($odak, equals: 1).digitalCrownRotation(Binding(get: { Double(h.tek) }, set: { h.tek = Int($0.rounded()) }), from: 1, through: 50, by: 1, sensitivity: .low, isHapticFeedbackEnabled: true)
             }
             Button(L("Set \(bugun(h).count + 1) bitti", "Finish set \(bugun(h).count + 1)")) { bitir() }.buttonStyle(Dolgun(renk: tur))
-        }.padding(.top, 8).padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { odak = 0 }
+        }.padding(.top, 8).padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { odak = 0; if bugun(h).count < 4 { film([(2, { h.kg += 2.5 }), (2.7, { h.kg += 2.5 }), (3.4, { h.kg += 2.5 }), (5.5, { bitir() }), (9.5, { uzat(15) }), (12.5, { bitis = Date().addingTimeInterval(4.9) })]) } }
     }
     func kgs2(_ x: Double) -> String { x == x.rounded() ? "\(Int(x))" : x.formatted(.number.precision(.fractionLength(0...2))) }
     func deger(_ s: String, _ b: String, _ i: Int) -> some View {

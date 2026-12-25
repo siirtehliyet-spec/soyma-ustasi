@@ -21,7 +21,7 @@ struct PatiView: View {
                 if let s = k.v.last, k.v.count > 1 { Button(L("\(s.ad) sil", "Remove \(s.ad)"), role: .destructive) { k.v.removeLast() } }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
             }.containerBackground(for: .tabView) { Zemin(renk: .teal) }.tag("liste")
-        }.tabViewStyle(.verticalPage).onAppear { if sy.isEmpty, let i = k.v.first?.id { sy = i.uuidString } }
+        }.tabViewStyle(.verticalPage).onAppear { if sy.isEmpty, let i = k.v.first?.id { sy = i.uuidString }; film([(2.5, { bas(.mama, &k.v[0]) }), (4.5, { bas(.su, &k.v[0]) }), (6.5, { bas(.gezi, &k.v[0]) }), (10.5, { bas(.gezi, &k.v[0]) }), (12, { bas(.bakim, &k.v[0]) }), (14.5, { sy = "liste" })]) }
     }
     func bas(_ i: Is, _ d: inout Dost) {
         if i == .gezi {
