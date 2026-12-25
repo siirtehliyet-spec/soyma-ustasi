@@ -11,6 +11,12 @@ func tap(_ t: WKHapticType = .click) { WKInterfaceDevice.current().play(t) }
 /// Ekran görüntüsü alınırken örnek veri açılır (-demo)
 let isDemo = ProcessInfo.processInfo.arguments.contains("-demo")
 
+/// Ekran görüntüsü için açılacak sayfa (-sayfa 1)
+let demoSayfa: Int = { let a = ProcessInfo.processInfo.arguments; if let i = a.firstIndex(of: "-sayfa"), i + 1 < a.count { return Int(a[i + 1]) ?? 0 }; return 0 }()
+
+func yz(_ b: CGFloat, _ k: Font.Weight = .bold, _ d: Font.Design = .rounded, _ g: Font.Width = .standard) -> Font { Font.system(size: b, weight: k, design: d).width(g) }
+func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
+
 /// Yalnızca saatte saklanan veri; hiçbir yere gönderilmez
 final class Kasa<T: Codable>: ObservableObject {
     private let key: String
@@ -48,6 +54,17 @@ struct Halka: View {
         }
     }
 }
+
+/// Köşede duran yuvarlak düğme
+struct Yuvarlak: ButtonStyle {
+    var renk: Color = .white.opacity(0.2); var yazi: Color = .white; var cap: CGFloat = 44
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(size: cap * 0.42, weight: .bold, design: .rounded)).foregroundStyle(yazi)
+            .frame(width: cap, height: cap).background(renk, in: Circle()).scaleEffect(configuration.isPressed ? 0.9 : 1)
+    }
+}
+
+struct Bas: ButtonStyle { func makeBody(configuration: Configuration) -> some View { configuration.label.contentShape(Rectangle()).scaleEffect(configuration.isPressed ? 0.95 : 1).animation(.spring(duration: 0.2), value: configuration.isPressed) } }
 
 struct Dolgun: ButtonStyle {
     var renk: Color; var yazi: Color = .black

@@ -23,10 +23,16 @@ jobs:
           D=$(xcrun simctl list devices available | grep -E "Apple Watch (Series|Ultra)" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list devices available | grep Watch; echo $D
           [ -n "$D" ] || { R=$(xcrun simctl list runtimes | grep watchOS | grep -oE "com.apple[^ ]*" | tail -1); T=$(xcrun simctl list devicetypes | grep "Apple Watch Series" | tail -1 | grep -oE "com.apple[^)]*"); D=$(xcrun simctl create W "$T" "$R"); }
           xcrun simctl boot $D; xcrun simctl bootstatus $D -b || true; sleep 15
-          for L in tr en; do for a in SahaRota SetArasi SahneSuresi Nabiz Ilmek Vardiya Pati Sepet Demle ParkYeri; do
-            P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] || continue
-            B=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $P/Info.plist); xcrun simctl install $D $P; xcrun simctl launch $D $B -demo -AppleLanguages "($L)" -AppleLocale $([ $L = tr ] && echo tr_TR || echo en_US) || true; sleep 7; xcrun simctl io $D screenshot cikti/${a}_$L.png; xcrun simctl terminate $D $B || true
-          done; done
+          cek() { a=$1; L=$2; S=$3; O=$4; P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] || return 0
+            B=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $P/Info.plist); xcrun simctl launch $D $B -demo -sayfa $S -AppleLanguages "($L)" -AppleLocale $([ $L = tr ] && echo tr_TR || echo en_US) || true; sleep 5; xcrun simctl io $D screenshot cikti/$O.png; xcrun simctl terminate $D $B || true; }
+          H="SahaRota SetArasi SahneSuresi Nabiz Ilmek Vardiya Pati Sepet Demle ParkYeri"
+          for a in $H; do P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] && xcrun simctl install $D $P; done
+          for a in $H; do cek $a tr 0 ${a}_tr; cek $a en 0 ${a}_en; cek $a tr 1 ${a}_tr1; done
+          cek SetArasi tr 2 SetArasi_tr2; cek Demle tr 2 Demle_tr2; cek ParkYeri tr 2 ParkYeri_tr2
+          xcrun simctl shutdown $D; R=$(xcrun simctl list runtimes | grep watchOS | grep -oE "com.apple[^ ]*" | tail -1); T=$(xcrun simctl list devicetypes | grep "40mm" | tail -1 | grep -oE "com.apple[^)]*"); D=$(xcrun simctl create Kucuk "$T" "$R"); echo kucuk $T $D
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b || true; sleep 10
+          for a in $H; do P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] && xcrun simctl install $D $P; done
+          for a in $H; do cek $a tr 0 ${a}_k; done; cek SetArasi tr 1 SetArasi_k1; cek Demle tr 1 Demle_k1
       - if: always()
         run: |
           rm -f cikti/*.log; git config user.name ci; git config user.email ci@x; git checkout --orphan saat-cikti; git reset -q; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin saat-cikti
