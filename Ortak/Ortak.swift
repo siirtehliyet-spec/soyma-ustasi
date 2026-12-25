@@ -72,7 +72,8 @@ struct ParcaHalka: View {
     func yay(_ x: Double, _ y: Double) -> some View { Circle().trim(from: x, to: y).stroke(style: StrokeStyle(lineWidth: kalin, lineCap: .round)).rotationEffect(.degrees(-90)) }
 }
 /// watchOS zemini: yukarıdan süzülen tek renk
-struct Zemin: View { var renk: Color; var body: some View { LinearGradient(stops: [.init(color: renk.opacity(0.62), location: 0), .init(color: renk.opacity(0.2), location: 0.5), .init(color: renk.opacity(0.06), location: 1)], startPoint: .top, endPoint: .bottom).background(.black) } }
+struct Zemin: View { var renk: Color; var body: some View { LinearGradient(stops: [.init(color: renk.opacity(0.4), location: 0), .init(color: renk.opacity(0.13), location: 0.42), .init(color: renk.opacity(0.03), location: 1)], startPoint: .top, endPoint: .bottom).background(.black) } }
+extension View { func baslik(_ s: String, _ r: Color) -> some View { navigationTitle { Text(s).foregroundStyle(r) } } }
 /// Liquid Glass; eski sürümlerde yarı saydam yüzey
 extension View {
     @ViewBuilder func cam<S: Shape>(_ s: S, _ renk: Color? = nil) -> some View {

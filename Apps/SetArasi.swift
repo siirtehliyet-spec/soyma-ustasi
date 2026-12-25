@@ -12,7 +12,7 @@ struct SetListe: View {
                 ForEach(k.v) { h in NavigationLink(value: h.id) { VStack(alignment: .leading) { Text(h.ad).font(.system(.headline, design: .rounded)); Text(L("Bugün \(bugun(h).count) set · \(kgs(h.kg)) kg", "Today \(bugun(h).count) sets · \(kgs(h.kg)) kg")).font(.caption2).foregroundStyle(.orange) } } }.onDelete { k.v.remove(atOffsets: $0) }
                 TextField(L("Hareket ekle", "Add exercise"), text: $yeni).onSubmit { if !yeni.isEmpty { k.v.append(Hareket(ad: yeni)); yeni = "" } }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
-            }.navigationTitle(L("Set Arası", "Set Rest")).navigationDestination(for: UUID.self) { id in if let i = k.v.firstIndex(where: { $0.id == id }) { SetEkran(h: $k.v[i]) } }
+            }.baslik(L("Set Arası", "Set Rest"), .orange).containerBackground(for: .navigation) { Zemin(renk: .orange) }.navigationDestination(for: UUID.self) { id in if let i = k.v.firstIndex(where: { $0.id == id }) { SetEkran(h: $k.v[i]) } }
         }.onAppear { Haber.izin(); if isDemo, yol.isEmpty, demoSayfa < 3 { yol = [k.v[demoSayfa == 2 ? 1 : 0].id] } }
     }
 }
@@ -37,7 +37,7 @@ struct SetEkran: View {
         TimelineView(.periodic(from: .now, by: 1)) { c in
             let kalan = bitis.map { Int(ceil($0.timeIntervalSince(c.date))) } ?? 0
             if kalan > 0 { dinlenme(kalan) } else { giris }
-        }.navigationTitle(h.ad).padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom)
+        }.baslik(h.ad, tur)
             .containerBackground(for: .navigation) { Zemin(renk: tur) }
     }
     func dinlenme(_ kalan: Int) -> some View {
@@ -51,7 +51,7 @@ struct SetEkran: View {
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
             HStack { Button("+15") { uzat(15) }.buttonStyle(Yuvarlak()); Spacer(); Button { bitis = nil; Haber.sil("din") } label: { Image(systemName: "forward.end.fill") }.buttonStyle(Yuvarlak(renk: tur)).accessibilityLabel(L("Atla", "Skip")) }
-        }
+        }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom)
     }
     var giris: some View {
         VStack(spacing: 6) {
@@ -66,7 +66,7 @@ struct SetEkran: View {
                 deger("\(h.tek)", L("tekrar", "reps"), 1).focusable().focused($odak, equals: 1).digitalCrownRotation(Binding(get: { Double(h.tek) }, set: { h.tek = Int($0.rounded()) }), from: 1, through: 50, by: 1, sensitivity: .low, isHapticFeedbackEnabled: true)
             }
             Button(L("Set \(bugun(h).count + 1) bitti", "Finish set \(bugun(h).count + 1)")) { bitir() }.buttonStyle(Dolgun(renk: tur))
-        }.onAppear { odak = 0 }
+        }.padding(.top, 4).padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { odak = 0 }
     }
     func kgs2(_ x: Double) -> String { x == x.rounded() ? "\(Int(x))" : x.formatted(.number.precision(.fractionLength(0...2))) }
     func deger(_ s: String, _ b: String, _ i: Int) -> some View {

@@ -12,7 +12,7 @@ let tarifler = [
 @main struct DemleApp: App { var body: some Scene { WindowGroup { DemleListe() } } }
 struct DemleListe: View {
     @State var yol: [Tarif] = isDemo && demoSayfa < 2 ? [tarifler[0]] : []
-    var body: some View { NavigationStack(path: $yol) { List { ForEach(tarifler) { t in NavigationLink(value: t) { HStack { Image(systemName: t.simge).font(yz(16)).foregroundStyle(.white).frame(width: 34 * olcek, height: 34 * olcek).background(t.renk.gradient, in: Circle()); VStack(alignment: .leading) { Text(t.ad).font(yz(17)).lineLimit(1).minimumScaleFactor(0.7); Text("1:\(Int(t.oran)) · \(t.isi)°C · \(dk(t.adim.reduce(0) { $0 + $1.sn }))").font(.caption2).foregroundStyle(.secondary) } } } }; NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() } }.navigationTitle(L("Demle", "Brew Steps")).containerBackground(for: .navigation) { Zemin(renk: kahve) }.navigationDestination(for: Tarif.self) { DemleEkran(t: $0, gr: $0.gr) } }.onAppear { Haber.izin() } }
+    var body: some View { NavigationStack(path: $yol) { List { ForEach(tarifler) { t in NavigationLink(value: t) { HStack { Image(systemName: t.simge).font(yz(16)).foregroundStyle(.white).frame(width: 34 * olcek, height: 34 * olcek).background(t.renk.gradient, in: Circle()); VStack(alignment: .leading) { Text(t.ad).font(yz(17)).lineLimit(1).minimumScaleFactor(0.7); Text("1:\(Int(t.oran)) · \(t.isi)°C · \(dk(t.adim.reduce(0) { $0 + $1.sn }))").font(.caption2).foregroundStyle(.secondary) } } } }; NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() } }.baslik(L("Demle", "Brew Steps"), krem).containerBackground(for: .navigation) { Zemin(renk: kahve) }.navigationDestination(for: Tarif.self) { DemleEkran(t: $0, gr: $0.gr) } }.onAppear { Haber.izin() } }
 }
 struct DemleEkran: View {
     let t: Tarif; @State var gr: Double; @State var bas: Date? = isDemo && demoSayfa == 0 ? Date().addingTimeInterval(-62) : nil; @FocusState var f: Bool
@@ -33,7 +33,7 @@ struct DemleEkran: View {
                 HStack(spacing: 12) { HStack(spacing: 4) { Image(systemName: "drop.fill").foregroundStyle(.cyan); Text("\(Int(su.rounded())) g") }; HStack(spacing: 3) { Image(systemName: "thermometer.medium").foregroundStyle(.orange); Text("\(t.isi)°C") } }.font(yz(16, .medium))
                 Spacer(minLength: 0); Button(L("Başla", "Start")) { basla() }.buttonStyle(Dolgun(renk: t.renk, yazi: .white))
             }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { f = true }
-        } }.navigationTitle(t.ad).containerBackground(for: .navigation) { Zemin(renk: t.renk) }.onDisappear { Haber.sil("dem") }
+        } }.baslik(t.ad, krem).containerBackground(for: .navigation) { Zemin(renk: t.renk) }.onDisappear { Haber.sil("dem") }
     }
     /// Dış halka süre, iç halka dökülen su
     @ViewBuilder func adimlar(_ h: (Int, Int)?, _ p: Double) -> some View {

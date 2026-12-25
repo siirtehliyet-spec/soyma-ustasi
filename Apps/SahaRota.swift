@@ -39,7 +39,7 @@ struct SahaView: View {
                 Button { degis() } label: { kaleci(kalan, toplam) }.buttonStyle(Bas())
             }
         }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Text(dk(s)).font(yz(19, .semibold)).monospacedDigit().foregroundStyle(k.v.bas == nil ? .white : .green).fixedSize() } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Text(dk(s)).font(yz(19, .semibold)).monospacedDigit().foregroundStyle(.white.opacity(k.v.bas == nil ? 0.6 : 1)).fixedSize() } }
     }
     func skor(_ ad: String, _ n: Int, _ f: @escaping () -> Void) -> some View {
         Button(action: f) {

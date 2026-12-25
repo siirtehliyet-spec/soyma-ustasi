@@ -18,13 +18,13 @@ struct VardiyaView: View {
         TabView(selection: $sy) {
             TimelineView(.periodic(from: .now, by: 30)) { c in bugun(c.date) }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom)
                 .containerBackground(for: .tabView) { Zemin(renk: tur(Date()).renk) }.tag(0)
-            List { ForEach(0..<42, id: \.self) { i in let d = cal.date(byAdding: .day, value: i, to: Date())!, t = tur(d); HStack { Text(d.formatted(.dateTime.day().month(.abbreviated).weekday(.abbreviated))).font(.footnote); Spacer(); Text(t.ad).font(.footnote.bold()).foregroundStyle(t.renk) }.listRowBackground(RoundedRectangle(cornerRadius: 12).fill(t.renk.opacity(0.2))) } }.tag(1)
+            List { ForEach(0..<42, id: \.self) { i in let d = cal.date(byAdding: .day, value: i, to: Date())!, t = tur(d); HStack { Text(d.formatted(.dateTime.day().month(.abbreviated).weekday(.abbreviated))).font(.footnote); Spacer(); Text(t.ad).font(.footnote.bold()).foregroundStyle(t.renk) }.listRowBackground(RoundedRectangle(cornerRadius: 12).fill(t.renk.opacity(0.2))) } }.containerBackground(for: .tabView) { Zemin(renk: tur(Date()).renk) }.tag(1)
             List {
                 Section(L("Döngü (dokun, değiştir)", "Pattern (tap to change)")) { ForEach(Array(k.v.kalip.enumerated()), id: \.offset) { i, t in Button { let a = Tur.allCases; k.v.kalip[i] = a[(a.firstIndex(of: t)! + 1) % a.count]; tap() } label: { HStack { Text(L("\(i + 1). gün", "Day \(i + 1)")); Spacer(); Label(t.ad, systemImage: t.simge).foregroundStyle(t.renk) } } }.onDelete { k.v.kalip.remove(atOffsets: $0) }; Button(L("Gün ekle", "Add day")) { k.v.kalip.append(.izin) } }
                 Button(L("Döngü bugün başlıyor", "Pattern starts today")) { k.v.bas = cal.startOfDay(for: Date()); tap(.success) }
                 Ayar(L("Süre \(k.v.uzun) saat", "\(k.v.uzun) h shifts"), value: $k.v.uzun, in: 4...24); Ayar(L("Gündüz \(k.v.bas1):00", "Day \(k.v.bas1):00"), value: $k.v.bas1, in: 0...23); Ayar(L("Akşam \(k.v.bas2):00", "Evening \(k.v.bas2):00"), value: $k.v.bas2, in: 0...23); Ayar(L("Gece \(k.v.bas3):00", "Night \(k.v.bas3):00"), value: $k.v.bas3, in: 0...23)
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
-            }.tag(2)
+            }.containerBackground(for: .tabView) { Zemin(renk: tur(Date()).renk) }.tag(2)
         }.tabViewStyle(.verticalPage)
     }
     func kisa(_ d: Date, _ n: Date) -> String { let m = max(0, Int(d.timeIntervalSince(n) / 60)); return m >= 1440 ? L("\(m / 1440) gün", "\(m / 1440) d") : m >= 60 ? L("\(m / 60) sa \(m % 60) dk", "\(m / 60)h \(m % 60)m") : L("\(m) dk", "\(m) min") }
@@ -41,12 +41,12 @@ struct VardiyaView: View {
                 ZStack { Kadran(bas: b == .izin ? nil : Double(basS(b)), uzun: Double(k.v.uzun), simdi: s, renk: b.renk); Image(systemName: b.simge).font(yz(20)).foregroundStyle(b.renk) }.frame(width: 68 * olcek, height: 68 * olcek)
             }.frame(maxHeight: .infinity)
             HStack(spacing: 0) { ForEach(0..<7, id: \.self) { i in let d = cal.date(byAdding: .day, value: i, to: n)!, t = tur(d)
-                VStack(spacing: 3) { Text(d.formatted(.dateTime.weekday(.narrow))).font(yz(12)).foregroundStyle(i == 0 ? .white : .white.opacity(0.6)); Image(systemName: t.simge).font(yz(11)).foregroundStyle(t == .gece ? .white : .black).frame(width: 24 * olcek, height: 24 * olcek).background(t.renk.gradient, in: Circle()).overlay { if i == 0 { Circle().stroke(.white, lineWidth: 2).padding(-2.5) } } }.frame(maxWidth: .infinity)
+                VStack(spacing: 3) { Text(d.formatted(.dateTime.weekday(.narrow))).font(yz(12)).foregroundStyle(i == 0 ? .white : .white.opacity(0.6)); Image(systemName: t.simge).font(yz(11)).foregroundStyle(t == .gece ? .white : .black).frame(width: 23 * olcek, height: 23 * olcek).background(t.renk.gradient, in: Circle()).overlay { if i == 0 { Circle().stroke(.white, lineWidth: 1.5).padding(-2) } } }.frame(maxWidth: .infinity)
             } }
             HStack(spacing: 6) {
                 Image(systemName: "calendar").foregroundStyle(.green)
                 Text(izin == 0 ? L("Bugün izinlisin", "You are off today") : L("İzne \(izin) gün", izin == 1 ? "1 day to day off" : "\(izin) days to day off")); Spacer(minLength: 0)
-                if let x = sonraki { Text(kisa(x.0, n)).monospacedDigit().foregroundStyle(.white.opacity(0.7)) }
+                if let x = sonraki { (Text(Image(systemName: "clock")) + Text(" " + kisa(x.0, n))).monospacedDigit().foregroundStyle(.white.opacity(0.7)) }
             }.font(yz(14, .medium)).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 12).frame(height: 36 * olcek).cam(Capsule())
         }
     }

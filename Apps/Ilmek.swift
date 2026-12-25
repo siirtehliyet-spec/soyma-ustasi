@@ -9,7 +9,7 @@ struct IlmekListe: View {
         NavigationStack(path: $yol) {
             List { ForEach(k.v) { o in NavigationLink(value: o.id) { VStack(alignment: .leading, spacing: 4) { Text(o.ad).font(yz(17)); ProgressView(value: min(1, Double(o.sira) / Double(max(1, o.hedef)))).tint(iplik[o.renk % iplik.count]); Text(L("\(o.sira) / \(o.hedef) sıra", "\(o.sira) / \(o.hedef) rows")).font(.caption2).foregroundStyle(.secondary) } } }.onDelete { k.v.remove(atOffsets: $0) }
                 TextField(L("Yeni örgü", "New project"), text: $yeni).onSubmit { if !yeni.isEmpty { k.v.append(Orgu(ad: yeni, renk: k.v.count % iplik.count)); yeni = "" } }; NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
-            }.navigationTitle(L("İlmek", "Stitch Row")).navigationDestination(for: UUID.self) { id in if let i = k.v.firstIndex(where: { $0.id == id }) { IlmekEkran(o: $k.v[i]) } }
+            }.baslik(L("İlmek", "Stitch Row"), iplik[0]).containerBackground(for: .navigation) { Zemin(renk: iplik[0]) }.navigationDestination(for: UUID.self) { id in if let i = k.v.firstIndex(where: { $0.id == id }) { IlmekEkran(o: $k.v[i]) } }
         }.onAppear { if isDemo, yol.isEmpty, demoSayfa == 0 { yol = [k.v[0].id] } }
     }
 }
@@ -39,7 +39,7 @@ struct IlmekEkran: View {
                 Ayar(L("Desen: \(o.tekrar) sıra", "Pattern: \(o.tekrar) rows"), value: $o.tekrar, in: 1...60); Ayar(L("Hedef: \(o.hedef)", "Target: \(o.hedef)"), value: $o.hedef, in: 10...2000, step: 10)
                 Section(L("Sıra notları", "Row notes")) { ForEach(1...max(1, o.tekrar), id: \.self) { i in TextField(L("\(i). sıra", "Row \(i)"), text: Binding(get: { o.not[i] ?? "" }, set: { o.not[i] = $0.isEmpty ? nil : $0 })) } }
             }.containerBackground(for: .tabView) { Zemin(renk: ip) }
-        }.tabViewStyle(.verticalPage).navigationTitle(o.ad)
+        }.tabViewStyle(.verticalPage).baslik(o.ad, ip)
     }
     func artir() { withAnimation(.snappy) { o.sira += 1 }; tap(o.not[ds] != nil ? .notification : ds == o.tekrar ? .success : .click) }
 }
