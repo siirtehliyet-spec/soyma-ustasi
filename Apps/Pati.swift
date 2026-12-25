@@ -34,7 +34,7 @@ struct PatiView: View {
 /// Dört parmak dört iş; parmaklar gün içinde doldukça renklenir
 struct PatiSekli: View {
     var d: Dost; var gezi: Date?; var f: (Is) -> Void
-    let yer: [(CGFloat, CGFloat, Double)] = [(0.125, 0.33, -16), (0.375, 0.165, -5), (0.625, 0.165, 5), (0.875, 0.33, 16)]
+    let yer: [(CGFloat, CGFloat, Double)] = [(0.125, 0.34, -18), (0.365, 0.165, -6), (0.635, 0.165, 6), (0.875, 0.34, 18)]
     func n(_ i: Is) -> [Kayit] { d.kayit.filter { $0.i == i && Calendar.current.isDateInToday($0.t) } }
     var body: some View {
         GeometryReader { g in
@@ -52,7 +52,7 @@ struct PatiSekli: View {
         }
     }
     func parmak(_ i: Is, _ w: CGFloat) -> some View {
-        let a = n(i).count, h = max(1, d.hedef[i.rawValue] ?? 1), oran = min(1, CGFloat(a) / CGFloat(h)), en = w * 0.235, boy = w * 0.32
+        let a = n(i).count, h = max(1, d.hedef[i.rawValue] ?? 1), oran = min(1, CGFloat(a) / CGFloat(h)), en = w * 0.22, boy = w * 0.31
         return Button { f(i) } label: {
             ZStack(alignment: .bottom) {
                 Ellipse().fill(rgb(0.03, 0.2, 0.22)); Rectangle().fill(i.renk.gradient).frame(height: boy * oran)

@@ -35,19 +35,19 @@ struct ParkView: View {
         let h = CLLocation(latitude: p.la, longitude: p.lo), m = isDemo ? 184 : g.y.map { Int($0.distance(from: h)) }, a = isDemo ? 38 : g.y.map { aci($0.coordinate, h.coordinate) - g.yon } ?? 0
         return TabView(selection: $sy) {
             GeometryReader { b in
-                let w = b.size.width, r = min(w * 0.66, b.size.height * 0.6), yakin = (m ?? 999) < 20
+                let w = b.size.width, r = min(w * 0.6, b.size.height * 0.52), yakin = (m ?? 999) < 20
                 VStack(spacing: 2) {
                     ZStack {
                         ForEach(0..<36, id: \.self) { i in Capsule().fill(.white.opacity(i % 9 == 0 ? 0.95 : 0.3)).frame(width: i % 9 == 0 ? 3 : 2, height: i % 9 == 0 ? 10 : 6).offset(y: -r / 2 + 5).rotationEffect(.degrees(Double(i) * 10)) }
                         Ok().fill(LinearGradient(colors: yakin ? [.white, .green] : [.white, rgb(0.45, 0.75, 1)], startPoint: .top, endPoint: .bottom)).frame(width: r * 0.5, height: r * 0.6).shadow(color: .black.opacity(0.4), radius: 5, y: 3).rotationEffect(.degrees(a)).animation(.easeOut(duration: 0.25), value: a)
                     }.frame(width: r, height: r)
-                    Text(m.map { $0 < 1000 ? "\($0) m" : (Double($0) / 1000).formatted(.number.precision(.fractionLength(1))) + " km" } ?? "…").font(yz(w * 0.2, .black, .default, .condensed)).lineLimit(1)
+                    Text(m.map { $0 < 1000 ? "\($0) m" : (Double($0) / 1000).formatted(.number.precision(.fractionLength(1))) + " km" } ?? "…").font(yz(w * 0.18, .black, .default, .condensed)).lineLimit(1).frame(height: w * 0.19)
                     Spacer(minLength: 0)
                     HStack(spacing: 8) { if p.kat != 0 || !p.yer.isEmpty { kolon(p, w) }; if let x = p.bitis, x > Date() { HStack(spacing: 3) { Image(systemName: "timer"); Text(x, style: .timer).monospacedDigit() }.font(yz(w * 0.08, .bold)).foregroundStyle(rgb(1, 0.72, 0.35)).lineLimit(1).fixedSize() } }.frame(height: w * 0.16)
                 }.frame(maxWidth: .infinity)
-            }.padding(.bottom, 8).ignoresSafeArea(.container, edges: .bottom).containerBackground(for: .tabView) { LinearGradient(colors: (m ?? 999) < 20 ? [rgb(0.05, 0.5, 0.25), rgb(0.01, 0.12, 0.06)] : [rgb(0.04, 0.33, 0.86), rgb(0.01, 0.07, 0.24)], startPoint: .top, endPoint: .bottom) }.tag(0)
+            }.padding(.bottom, 12).ignoresSafeArea(.container, edges: .bottom).containerBackground(for: .tabView) { LinearGradient(colors: (m ?? 999) < 20 ? [rgb(0.05, 0.5, 0.25), rgb(0.01, 0.12, 0.06)] : [rgb(0.04, 0.33, 0.86), rgb(0.01, 0.07, 0.24)], startPoint: .top, endPoint: .bottom) }.tag(0)
             Form {
-                Stepper(L("Kat \(p.kat)", "Level \(p.kat)"), value: Binding(get: { k.v.p?.kat ?? 0 }, set: { k.v.p?.kat = $0 }), in: -9...20)
+                Ayar(L("Kat \(p.kat)", "Level \(p.kat)"), value: Binding(get: { k.v.p?.kat ?? 0 }, set: { k.v.p?.kat = $0 }), in: -9...20)
                 TextField(L("Sütun, örn. C14", "Spot, e.g. C14"), text: Binding(get: { k.v.p?.yer ?? "" }, set: { k.v.p?.yer = $0 }))
                 Section(L("Park süresi", "Meter")) { ForEach([30, 60, 120], id: \.self) { d in Button(L("\(d) dk", "\(d) min")) { k.v.p?.bitis = Date().addingTimeInterval(Double(d) * 60); Haber.sil("prk"); Haber.kur("prk", L("Park süren bitiyor", "Parking time is ending"), L("10 dakika kaldı", "10 minutes left"), Double(d - 10) * 60); tap(.success) } } }
                 Button(L("Arabayı buldum", "Found my car"), role: .destructive) { k.v.p = nil; Haber.sil("prk"); tap(.success) }

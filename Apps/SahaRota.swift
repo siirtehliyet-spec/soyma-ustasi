@@ -18,8 +18,8 @@ struct SahaView: View {
                 if !k.v.goller.isEmpty { Button(L("Son golü geri al", "Undo last goal")) { if let g = k.v.goller.popLast() { if g.biz { k.v.a -= 1 } else { k.v.b -= 1 }; tap(.retry) } } }
             }.containerBackground(rgb(0.02, 0.24, 0.13).gradient, for: .tabView).tag(1)
             Form {
-                Stepper(L("\(k.v.oyuncu) oyuncu", "\(k.v.oyuncu) players"), value: $k.v.oyuncu, in: 4...14)
-                Stepper(L("Kaleci: \(k.v.sure) dk", "Keeper: \(k.v.sure) min"), value: $k.v.sure, in: 2...20)
+                Ayar(L("\(k.v.oyuncu) oyuncu", "\(k.v.oyuncu) players"), value: $k.v.oyuncu, in: 4...14)
+                Ayar(L("Kaleci: \(k.v.sure) dk", "Keeper: \(k.v.sure) min"), value: $k.v.sure, in: 2...20)
                 Button(L("Yeni maç", "New match"), role: .destructive) { let o = k.v; k.v = Mac(oyuncu: o.oyuncu, sure: o.sure); Haber.sil("kal"); tap(.stop) }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
             }.containerBackground(rgb(0.02, 0.24, 0.13).gradient, for: .tabView).tag(2)
@@ -40,19 +40,19 @@ struct SahaView: View {
                     Button { oynat() } label: {
                         VStack(spacing: 1) {
                             Image(systemName: k.v.bas == nil ? "play.fill" : "pause.fill").font(yz(orta * 0.2)).foregroundStyle(rgb(0.75, 1, 0.45))
-                            Text(dk(s)).font(yz(orta * 0.31, .heavy, .default, .compressed)).monospacedDigit().foregroundStyle(.white)
+                            Text(dk(s)).font(yz(orta * 0.27, .heavy, .default, .compressed)).monospacedDigit().foregroundStyle(.white)
                         }.frame(width: orta, height: orta).background(rgb(0.01, 0.12, 0.07), in: Circle()).overlay(Circle().stroke(.white.opacity(0.75), lineWidth: 2))
                     }.buttonStyle(Bas())
                 }.frame(maxHeight: .infinity)
                 Button { degis() } label: { kaleci(kalan, toplam) }.buttonStyle(Bas())
             }
-        }.padding(.horizontal, 6).padding(.bottom, 4)
+        }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom)
     }
     func skor(_ ad: String, _ n: Int, _ w: CGFloat, _ f: @escaping () -> Void) -> some View {
         Button(action: f) {
             VStack(spacing: -w * 0.03) {
                 Text(ad).font(yz(w * 0.07, .heavy, .default, .condensed)).foregroundStyle(.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
-                Text("\(n)").font(yz(w * 0.45, .black, .default, .compressed)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.5).contentTransition(.numericText())
+                Text("\(n)").font(yz(w * 0.42, .black, .default, .compressed)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.5).contentTransition(.numericText())
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }.buttonStyle(Bas())
     }

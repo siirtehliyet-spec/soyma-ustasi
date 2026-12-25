@@ -64,6 +64,13 @@ struct Yuvarlak: ButtonStyle {
     }
 }
 
+/// Okunaklı boyda artı-eksi ayarı
+struct Ayar: View {
+    var t: String; @Binding var v: Int; var a: ClosedRange<Int>; var s: Int
+    init(_ t: String, value: Binding<Int>, in a: ClosedRange<Int>, step: Int = 1) { self.t = t; _v = value; self.a = a; s = step }
+    var body: some View { Stepper(value: $v, in: a, step: s) { Text(t).font(yz(16, .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7) } }
+}
+
 struct Bas: ButtonStyle { func makeBody(configuration: Configuration) -> some View { configuration.label.contentShape(Rectangle()).scaleEffect(configuration.isPressed ? 0.95 : 1).animation(.spring(duration: 0.2), value: configuration.isPressed) } }
 
 struct Dolgun: ButtonStyle {

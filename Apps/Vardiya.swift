@@ -22,7 +22,7 @@ struct VardiyaView: View {
             List {
                 Section(L("Döngü (dokun, değiştir)", "Pattern (tap to change)")) { ForEach(Array(k.v.kalip.enumerated()), id: \.offset) { i, t in Button { let a = Tur.allCases; k.v.kalip[i] = a[(a.firstIndex(of: t)! + 1) % a.count]; tap() } label: { HStack { Text(L("\(i + 1). gün", "Day \(i + 1)")); Spacer(); Label(t.ad, systemImage: t.simge).foregroundStyle(t.renk) } } }.onDelete { k.v.kalip.remove(atOffsets: $0) }; Button(L("Gün ekle", "Add day")) { k.v.kalip.append(.izin) } }
                 Button(L("Döngü bugün başlıyor", "Pattern starts today")) { k.v.bas = cal.startOfDay(for: Date()); tap(.success) }
-                Stepper(L("Süre \(k.v.uzun) saat", "\(k.v.uzun) h shifts"), value: $k.v.uzun, in: 4...24); Stepper(L("Gündüz \(k.v.bas1):00", "Day \(k.v.bas1):00"), value: $k.v.bas1, in: 0...23); Stepper(L("Akşam \(k.v.bas2):00", "Evening \(k.v.bas2):00"), value: $k.v.bas2, in: 0...23); Stepper(L("Gece \(k.v.bas3):00", "Night \(k.v.bas3):00"), value: $k.v.bas3, in: 0...23)
+                Ayar(L("Süre \(k.v.uzun) saat", "\(k.v.uzun) h shifts"), value: $k.v.uzun, in: 4...24); Ayar(L("Gündüz \(k.v.bas1):00", "Day \(k.v.bas1):00"), value: $k.v.bas1, in: 0...23); Ayar(L("Akşam \(k.v.bas2):00", "Evening \(k.v.bas2):00"), value: $k.v.bas2, in: 0...23); Ayar(L("Gece \(k.v.bas3):00", "Night \(k.v.bas3):00"), value: $k.v.bas3, in: 0...23)
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
             }.tag(2)
         }.tabViewStyle(.verticalPage)

@@ -29,8 +29,9 @@ jobs:
           for a in $H; do P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] && xcrun simctl install $D $P; done
           for a in $H; do cek $a tr 0 ${a}_tr; cek $a en 0 ${a}_en; cek $a tr 1 ${a}_tr1; done
           cek SetArasi tr 2 SetArasi_tr2; cek Demle tr 2 Demle_tr2; cek ParkYeri tr 2 ParkYeri_tr2
-          xcrun simctl shutdown $D; R=$(xcrun simctl list runtimes | grep watchOS | grep -oE "com.apple[^ ]*" | tail -1); T=$(xcrun simctl list devicetypes | grep "40mm" | tail -1 | grep -oE "com.apple[^)]*"); D=$(xcrun simctl create Kucuk "$T" "$R"); echo kucuk $T $D
-          xcrun simctl boot $D; xcrun simctl bootstatus $D -b || true; sleep 10
+          xcrun simctl shutdown $D; R=$(xcrun simctl list runtimes | grep watchOS | grep -oE "com.apple[^ ]*" | tail -1); D=""
+          for T in $(xcrun simctl list devicetypes | grep -E "SE|Series" | grep -E "40mm|41mm|42mm" | grep -oE "com.apple[^)]*" | tail -r); do X=$(xcrun simctl create "K$RANDOM" "$T" "$R" 2>/dev/null) || continue; xcrun simctl boot $X 2>/dev/null && { D=$X; echo "kucuk $T"; case $T in *40mm*) break;; esac; xcrun simctl shutdown $X; }; done
+          xcrun simctl boot $D 2>/dev/null || true; xcrun simctl bootstatus $D -b || true; sleep 10
           for a in $H; do P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] && xcrun simctl install $D $P; done
           for a in $H; do cek $a tr 0 ${a}_k; done; cek SetArasi tr 1 SetArasi_k1; cek Demle tr 1 Demle_k1
       - if: always()

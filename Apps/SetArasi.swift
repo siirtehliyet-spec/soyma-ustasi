@@ -68,7 +68,7 @@ struct SetEkran: View {
                     Circle().inset(by: r * 0.05).trim(from: 0, to: Double(kalan) / Double(max(kalan, h.dinlen))).stroke(LinearGradient(colors: [rgb(1, 0.75, 0.2), rgb(1, 0.36, 0.1)], startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: r * 0.09, lineCap: .round)).rotationEffect(.degrees(-90))
                     VStack(spacing: 0) {
                         Text(L("DİNLEN", "REST")).font(yz(r * 0.08, .heavy, .default, .condensed)).foregroundStyle(tur)
-                        Text(dk(kalan)).font(yz(r * 0.33, .black, .default, .compressed)).monospacedDigit()
+                        Text(dk(kalan)).font(yz(r * 0.29, .black, .default, .compressed)).monospacedDigit()
                         HStack(spacing: 4) { ForEach(0..<max(4, min(8, n + 1)), id: \.self) { i in Capsule().fill(i < n ? tur : .white.opacity(0.25)).frame(width: 9, height: 5) } }
                     }
                 }.frame(width: r, height: r).frame(maxWidth: .infinity, maxHeight: .infinity)

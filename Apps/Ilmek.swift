@@ -38,7 +38,7 @@ struct IlmekEkran: View {
                 .containerBackground(for: .tabView) { Kumas(renk: ip, ds: ds, tekrar: o.tekrar, notlar: Set(o.not.keys)) }
             Form {
                 Button { o.renk = (o.renk + 1) % iplik.count; tap() } label: { HStack { Text(L("İplik rengi", "Yarn color")); Spacer(); Circle().fill(ip).frame(width: 22) } }
-                Stepper(L("Desen: \(o.tekrar) sıra", "Pattern: \(o.tekrar) rows"), value: $o.tekrar, in: 1...60); Stepper(L("Hedef: \(o.hedef)", "Target: \(o.hedef)"), value: $o.hedef, in: 10...2000, step: 10)
+                Ayar(L("Desen: \(o.tekrar) sıra", "Pattern: \(o.tekrar) rows"), value: $o.tekrar, in: 1...60); Ayar(L("Hedef: \(o.hedef)", "Target: \(o.hedef)"), value: $o.hedef, in: 10...2000, step: 10)
                 Section(L("Sıra notları", "Row notes")) { ForEach(1...max(1, o.tekrar), id: \.self) { i in TextField(L("\(i). sıra", "Row \(i)"), text: Binding(get: { o.not[i] ?? "" }, set: { o.not[i] = $0.isEmpty ? nil : $0 })) } }
             }.containerBackground(ip.opacity(0.35).gradient, for: .tabView)
         }.tabViewStyle(.verticalPage).navigationTitle(o.ad)
