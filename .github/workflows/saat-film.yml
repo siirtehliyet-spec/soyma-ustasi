@@ -16,9 +16,10 @@ jobs:
             xcodebuild -project Saat.xcodeproj -scheme $a -sdk watchsimulator -destination 'generic/platform=watchOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > $a.log 2>&1 && echo "OK $a" || { echo "HATA $a"; grep -E "error:" $a.log | sort -u | head -8; }
           done
       - run: |
+          set +e
           D=$(xcrun simctl list devices available | grep -E "Apple Watch (Series|Ultra)" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list devices available | grep Watch | tail -3
           xcrun simctl boot $D; xcrun simctl bootstatus $D -b || true; sleep 20; perl -e 'alarm 90; exec @ARGV' xcrun simctl io $D screenshot isin.png || true
-          for L in tr en; do for x in SahaRota:0 SetArasi:1 SahneSuresi:1 Nabiz:0 Ilmek:0 Vardiya:0 Pati:0 Sepet:0 Demle:1 ParkYeri:2; do a=${x%:*}; S=${x#*:}; P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -d $P ] || continue
+          for L in tr; do for x in SahaRota:0 Nabiz:0 Ilmek:0 Vardiya:0 Pati:0 Sepet:0 Demle:1 ParkYeri:2; do a=${x%:*}; S=${x#*:}; P=dd/Build/Products/Debug-watchsimulator/$a.app; [ -f $P/$a ] || { echo YOK $a; continue; }
             [ $L = tr ] && { xcrun simctl install $D $P; B=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $P/Info.plist); xcrun simctl launch $D $B -demo || true; sleep 5; xcrun simctl terminate $D $B || true; }
             B=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $P/Info.plist)
             xcrun simctl io $D recordVideo --codec h264 --force cikti/${a}_$L.mp4 > rec.log 2>&1 & R=$!; sleep 3

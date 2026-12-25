@@ -31,7 +31,7 @@ struct TempoView: View {
                     HStack(spacing: 5) { ForEach(0..<k.v.vurus, id: \.self) { j in let a = (m.acik ? m.i : isDemo ? 1 : -1) == j; Capsule().fill(a ? .white : .white.opacity(0.3)).frame(width: a ? 13 : 6, height: 6) } }.animation(.snappy(duration: 0.12), value: m.i); Spacer(minLength: 2)
                     Button { m.acik ? m.kapat() : m.ac({ k.v.bpm }, { k.v.vurus }) } label: { Image(systemName: m.acik ? "stop.fill" : "play.fill") }.buttonStyle(Yuvarlak(renk: .red, cap: 46))
                 }
-            }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { f = true; film([(2, { m.ac({ k.v.bpm }, { k.v.vurus }) })] + (0..<16).map { j in (7 + Double(j) * 0.18, { k.v.bpm += 1 }) } + [(13, { sy = 1 })]) }
+            }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { f = true; film([(2, { m.ac({ k.v.bpm }, { k.v.vurus }) }), (13, { sy = 1 })]); for j in 0..<16 { film([(7 + Double(j) * 0.18, { k.v.bpm += 1 })]) } }
                 .containerBackground(for: .tabView) { Zemin(renk: .red) }.tag(0)
             List {
                 Picker(L("Vuruş", "Beats"), selection: $k.v.vurus) { ForEach(1...8, id: \.self) { Text("\($0)") } }

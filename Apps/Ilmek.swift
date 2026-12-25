@@ -10,7 +10,7 @@ struct IlmekListe: View {
             List { ForEach(k.v) { o in NavigationLink(value: o.id) { VStack(alignment: .leading, spacing: 4) { Text(o.ad).font(yz(17)); ProgressView(value: min(1, Double(o.sira) / Double(max(1, o.hedef)))).tint(iplik[o.renk % iplik.count]); Text(L("\(o.sira) / \(o.hedef) sıra", "\(o.sira) / \(o.hedef) rows")).font(.caption2).foregroundStyle(.secondary) } } }.onDelete { k.v.remove(atOffsets: $0) }
                 TextField(L("Yeni örgü", "New project"), text: $yeni).onSubmit { if !yeni.isEmpty { k.v.append(Orgu(ad: yeni, renk: k.v.count % iplik.count)); yeni = "" } }; NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
             }.baslik(L("İlmek", "Stitch Row"), iplik[0]).containerBackground(for: .navigation) { Zemin(renk: iplik[0]) }.navigationDestination(for: UUID.self) { id in if let i = k.v.firstIndex(where: { $0.id == id }) { IlmekEkran(o: $k.v[i]) } }
-        }.onAppear { if isDemo, yol.isEmpty, demoSayfa == 0 { yol = [k.v[0].id]; film([2, 3.4, 4.8, 6.2, 7.6].map { t in (t, { k.v[0].sira += 1 }) } + [(10.5, { yol = [] }), (14, { yol = [k.v[1].id] })]) } }
+        }.onAppear { if isDemo, yol.isEmpty, demoSayfa == 0 { yol = [k.v[0].id]; film([(10.5, { yol = [] }), (14, { yol = [k.v[1].id] })]); for j in 0..<5 { film([(2 + Double(j) * 1.4, { k.v[0].sira += 1 })]) } } }
     }
 }
 let iplik: [Color] = [rgb(0.90, 0.30, 0.42), rgb(0.30, 0.55, 0.95), rgb(0.95, 0.70, 0.30), rgb(0.30, 0.68, 0.50), rgb(0.66, 0.48, 0.90)]

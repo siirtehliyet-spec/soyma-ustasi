@@ -29,7 +29,7 @@ struct ParkView: View {
                 if g.red { Text(L("Ayarlar'dan konum iznini aç", "Allow location in Settings")).font(.caption2).foregroundStyle(.orange) }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }.font(.caption2).buttonStyle(.plain).foregroundStyle(.white.opacity(0.7))
             }.containerBackground(for: .navigation) { Zemin(renk: .blue) }
-        } }.onAppear { g.ac(); Haber.izin(); sy = demoSayfa == 2 ? 0 : demoSayfa; film([(2.5, { k.v.p = Park(la: 37.93, lo: 41.94, kat: -2, yer: "C14", bitis: Date().addingTimeInterval(2500)) })] + (1...19).map { j in (4.5 + Double(j) * 0.5, { fm = 184 - j * 9; fa = 38 - Double(j) * 7.5 + 60 * sin(Double(j) * 0.42) }) }) }.onDisappear { g.kapat() }
+        } }.onAppear { g.ac(); Haber.izin(); sy = demoSayfa == 2 ? 0 : demoSayfa; film([(2.5, { k.v.p = Park(la: 37.93, lo: 41.94, kat: -2, yer: "C14", bitis: Date().addingTimeInterval(2500)) })]); for j in 1...19 { film([(4.5 + Double(j) * 0.5, { fm = 184 - j * 9; fa = 38 - Double(j) * 7.5 + 60 * sin(Double(j) * 0.42) })]) } }.onDisappear { g.kapat() }
     }
     func bul(_ p: Park) -> some View {
         let h = CLLocation(latitude: p.la, longitude: p.lo), m = isDemo ? fm : g.y.map { Int($0.distance(from: h)) }, a = isDemo ? fa : g.y.map { aci($0.coordinate, h.coordinate) - g.yon } ?? 0

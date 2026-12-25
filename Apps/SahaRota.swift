@@ -23,7 +23,7 @@ struct SahaView: View {
                 Button(L("Yeni maç", "New match"), role: .destructive) { let o = k.v; k.v = Mac(oyuncu: o.oyuncu, sure: o.sure); Haber.sil("kal"); tap(.stop) }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
             }.containerBackground(for: .tabView) { Zemin(renk: .green) }.tag(2)
-        }.tabViewStyle(.verticalPage).onAppear { Haber.izin(); film([(2.5, { gol(true) }), (5, { gol(false) }), (7.5, { degis() }), (10, { gol(true) }), (12.5, { sy = 1 }), (16, { sy = 2 })]) }
+        }.tabViewStyle(.verticalPage).onAppear { Haber.izin(); film([(2.5, { gol(true) }), (5, { gol(false) }), (7.5, { degis() }), (10, { gol(true) }), (12, { k.v.goller = [3, -9, 12, 17, -19, 21, -22, 23, -24, 25].map { Gol(biz: $0 > 0, dk: abs($0)) } }), (12.5, { sy = 1 }), (16, { sy = 2 })]) }
     }
     func oynat() { if k.v.bas == nil { k.v.bas = Date(); tap(.start) } else { k.v.gecen = sn(Date()); k.v.bas = nil; tap(.stop) }; kur() }
     func degis() { k.v.kaleci = (k.v.kaleci + 1) % k.v.oyuncu; k.v.sonDeg = sn(Date()); tap(.directionUp); kur() }
