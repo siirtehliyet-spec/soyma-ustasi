@@ -88,7 +88,7 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
       const seed = [...d].reduce((a, c) => a + c.charCodeAt(0), 0);
       const pick = [0, 1, 2, 3, 4].sort((a, b) => ((a * 7 + seed) % 5) - ((b * 7 + seed) % 5)).slice(0, 3);
       const tier = Math.min(2, Math.floor((SV.lvl || 1) / 40));
-      SV.dq = { day: d, chest: 0, list: pick.map((i, j) => ({ k: QDEF[i].k, g: QDEF[i].g[tier], p: 0, c: 0, r: [60, 90, 120][j] })) };
+      SV.dq = { day: d, chest: 0, list: pick.map((i, j) => ({ k: QDEF[i].k, g: QDEF[i].g[tier], p: 0, c: 0, r: [40, 60, 80][j] })) };
       save();
     }
     return SV.dq;
@@ -219,7 +219,7 @@ window.GOOGLE_WEB_ID = window.GOOGLE_WEB_ID || '195867408307-puikrj6gr809p528ooh
     },
     buyLives() { if (SV.coins < 900) { toast('Altın yetmiyor'); return; } SV.coins -= 900; addLife(MAXL); closeModal(); goHome(); SND.special(); },
     claimQ(i) { const q = quests(), x = q.list[i]; if (!x || x.c || x.p < x.g) return; x.c = 1; SV.coins += x.r; save(); coinRain && coinRain(); SND.special(); questModal(); badge(); },
-    openChest() { const q = quests(); if (q.chest || !q.list.every(x => x.c)) return; q.chest = 1; SV.chests = (SV.chests | 0) + 1; SV.coins += 200; const g = giveBoost(2); addLife(1); save(); modal(`<img src="img/i_chest.png" style="width:110px"><h2>Sultan Sandığı</h2>${rwHtml(g, 200)}<p>+1 ❤️</p><button onclick="closeModal();goHome()">Harika!</button>`); SND.win(); badge(); },
+    openChest() { const q = quests(); if (q.chest || !q.list.every(x => x.c)) return; q.chest = 1; SV.chests = (SV.chests | 0) + 1; SV.coins += 100; const g = giveBoost(1); addLife(1); save(); modal(`<img src="img/i_chest.png" style="width:110px"><h2>Sultan Sandığı</h2>${rwHtml(g, 100)}<p>+1 ❤️</p><button onclick="closeModal();goHome()">Harika!</button>`); SND.win(); badge(); },
     async saveName() { const n = document.getElementById('pName').value; try { const u = await api('POST', '/profile', { name: n }); AUTH.user = u; putAuth(AUTH); toast('İsim kaydedildi'); } catch (e) { toast(e.message || 'Olmadı'); } },
     async addFriend() { const c = document.getElementById('pFr').value; try { await api('POST', '/friends', { code: c }); toast('Arkadaş eklendi'); profileModal('f'); } catch (e) { toast(e.message || 'Bulunamadı'); } },
     async googleLogin(btn) {

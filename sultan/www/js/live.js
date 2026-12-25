@@ -23,7 +23,7 @@
   }
   const cardImg = k => { const [s, c] = k.split(':'); return `img/card_${SETS[s].id}${c}.png`; };
   const cardName = k => { const [s, c] = k.split(':'); return T(SETS[s].c[c]); };
-  const PACK_ST = 8; // kac yildizda bir kart paketi (bolum basina 1-3 yildiz)
+  const PACK_ST = 12; // kac yildizda bir kart paketi (bolum basina 1-3 yildiz)
   function addPacks(n) { alb().packs += n; sv(); badges(); }
   function openPack() {
     const A = alb(); if (A.packs < 1) return;
@@ -45,19 +45,19 @@
     albumModal();
   }
   function setDone(si) {
-    const g = giveBoost(3); SV.coins += 500; (window.addLife && window.addLife(2)); sv();
+    const g = giveBoost(2); SV.coins += 300; (window.addLife && window.addLife(2)); sv();
     const all = SETS.every(s => alb().done[s.id]);
-    if (all) { SV.coins += 2000; SV.bdgAlb = 1; sv(); }
+    if (all) { SV.coins += 1000; SV.bdgAlb = 1; sv(); }
     try { SND.win(); coinRain && coinRain(); } catch (e) {}
-    modal(`<img class="mTtl" src="img/ttl_settamam.png" alt="${T('Set Tamam')}"><h3>${esc(T(SETS[si].n))}</h3>${rwHtml(g, 500)}<p>+2 ❤️</p>${all ? `<p><b>${T('Bütün albümü tamamladın!')}</b> +2000 🪙</p>` : ''}<button class="primary" onclick="LIVE.album()">${T('Harika!')}</button>`);
+    modal(`<img class="mTtl" src="img/ttl_settamam.png" alt="${T('Set Tamam')}"><h3>${esc(T(SETS[si].n))}</h3>${rwHtml(g, 300)}<p>+2 ❤️</p>${all ? `<p><b>${T('Bütün albümü tamamladın!')}</b> +1000 🪙</p>` : ''}<button class="primary" onclick="LIVE.album()">${T('Harika!')}</button>`);
   }
   function albumModal(tab) {
     const A = alb(); tab = tab | 0;
     const s = SETS[tab], have = s.c.filter((_, ci) => A.h[tab + ':' + ci]).length;
     const total = SETS.reduce((a, ss, si) => a + ss.c.filter((_, ci) => A.h[si + ':' + ci]).length, 0);
-    modal(`<img class="mTtl" src="img/ttl_album.png" alt="${T('Albüm')}"><p class="albP">${T('Toplam')} ${total}/27 · ${T('Her 8 yıldızda 1 kart paketi')} · ${A.pt | 0}/${PACK_ST} ⭐</p>
+    modal(`<img class="mTtl" src="img/ttl_album.png" alt="${T('Albüm')}"><p class="albP">${T('Toplam')} ${total}/27 · ${T('Her 12 yıldızda 1 kart paketi')} · ${A.pt | 0}/${PACK_ST} ⭐</p>
       <div class="albTabs">${SETS.map((x, i) => `<button class="${i === tab ? 'on' : ''}" onclick="LIVE.album(${i})">${esc(T(x.n))}${A.done[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
-      <div class="albBar"><i style="width:${have / 9 * 100}%"></i><span>${have}/9 · ${T('Set ödülü')}: 500 🪙 + 3 🔨</span></div>
+      <div class="albBar"><i style="width:${have / 9 * 100}%"></i><span>${have}/9 · ${T('Set ödülü')}: 300 🪙 + 2 🔨</span></div>
       <div class="albG">${s.c.map((n, ci) => { const k = tab + ':' + ci, h = A.h[k] | 0; return `<div class="albC r${RAR(ci)} ${h ? '' : 'no'}"><img src="${h ? cardImg(k) : 'img/card_back.png'}" alt=""><b>${h ? esc(T(n)) : '?'}</b>${h > 1 ? `<i>x${h}</i>` : ''}</div>`; }).join('')}</div>
       ${A.packs ? `<button class="primary" onclick="LIVE.openPack()"><img src="img/i_pack.png" style="width:30px;vertical-align:middle"> ${T('Paket aç')} (${A.packs})</button>` : ''}<button class="ghost" onclick="closeModal()">${T('Kapat')}</button>`);
   }
