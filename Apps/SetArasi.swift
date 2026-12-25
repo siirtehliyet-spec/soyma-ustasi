@@ -25,27 +25,10 @@ func plakaBoy(_ p: Double) -> CGFloat { switch p { case 20...: 1; case 15: 0.88;
 struct Halter: View {
     var kg: Double
     var body: some View {
-        GeometryReader { g in
-            let h = g.size.height, l = plakalar(kg)
-            ZStack {
-                Capsule().fill(LinearGradient(colors: [rgb(0.86, 0.87, 0.9), rgb(0.42, 0.44, 0.48)], startPoint: .top, endPoint: .bottom)).frame(height: h * 0.1)
-                HStack(spacing: 0) { yan(l.reversed(), h); Spacer(minLength: 0); yan(l, h) }.padding(.horizontal, h * 0.2)
-            }.frame(width: g.size.width, height: h)
-        }
+        let l = plakalar(kg)
+        HStack(spacing: 2.5) { Capsule().fill(.white.opacity(0.35)).frame(width: 14, height: 5); yan(l.reversed()); Capsule().fill(.white.opacity(0.35)).frame(height: 5); yan(l); Capsule().fill(.white.opacity(0.35)).frame(width: 14, height: 5) }.frame(height: 46 * olcek)
     }
-    func yan(_ l: [Double], _ h: CGFloat) -> some View {
-        HStack(spacing: 1.5) { ForEach(Array(l.enumerated()), id: \.offset) { _, p in
-            RoundedRectangle(cornerRadius: 3).fill(plakaRenk(p)).overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 3).fill(.white.opacity(0.35)).frame(width: 2) }.frame(width: p >= 5 ? h * 0.2 : h * 0.13, height: h * plakaBoy(p))
-        } }
-    }
-}
-/// Makine ağırlık bloğu: seçilen kısım turuncu
-struct Blok: View {
-    var kg: Double
-    var body: some View {
-        let n = 12, d = max(1, min(n, Int((kg / 10).rounded(.up))))
-        VStack(spacing: 2) { ForEach(0..<n, id: \.self) { i in Capsule().fill(i < d ? Color.orange : .white.opacity(0.16)).overlay { if i == d - 1 { Circle().fill(.white).frame(width: 4) } } } }.frame(width: 84)
-    }
+    func yan(_ l: [Double]) -> some View { ForEach(Array(l.enumerated()), id: \.offset) { _, p in Capsule().fill(plakaRenk(p).gradient).frame(width: p >= 5 ? 9 : 6, height: 46 * olcek * plakaBoy(p)) } }
 }
 struct SetEkran: View {
     @Binding var h: Hareket; @State var bitis: Date? = isDemo && demoSayfa == 0 ? Date().addingTimeInterval(52) : nil; @FocusState var odak: Int?
@@ -54,47 +37,41 @@ struct SetEkran: View {
         TimelineView(.periodic(from: .now, by: 1)) { c in
             let kalan = bitis.map { Int(ceil($0.timeIntervalSince(c.date))) } ?? 0
             if kalan > 0 { dinlenme(kalan) } else { giris }
-        }.navigationTitle(h.ad).padding(.horizontal, 10).padding(.bottom, 8).ignoresSafeArea(.container, edges: .bottom)
-            .containerBackground(for: .navigation) { RadialGradient(colors: [rgb(0.36, 0.17, 0.03), .black], center: .bottom, startRadius: 0, endRadius: 230) }
+        }.navigationTitle(h.ad).padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom)
+            .containerBackground(for: .navigation) { Zemin(renk: tur) }
     }
     func dinlenme(_ kalan: Int) -> some View {
         let n = bugun(h).count
         return ZStack(alignment: .bottom) {
-            GeometryReader { g in
-                let r = min(g.size.width, g.size.height)
-                ZStack {
-                    Circle().fill(LinearGradient(colors: [rgb(0.24, 0.24, 0.26), rgb(0.09, 0.09, 0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    Circle().stroke(.black.opacity(0.5), lineWidth: 2).padding(r * 0.15)
-                    Circle().inset(by: r * 0.05).trim(from: 0, to: Double(kalan) / Double(max(kalan, h.dinlen))).stroke(LinearGradient(colors: [rgb(1, 0.75, 0.2), rgb(1, 0.36, 0.1)], startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: r * 0.09, lineCap: .round)).rotationEffect(.degrees(-90))
-                    VStack(spacing: 0) {
-                        Text(L("DİNLEN", "REST")).font(yz(r * 0.08, .heavy, .default, .condensed)).foregroundStyle(tur)
-                        Text(dk(kalan)).font(yz(r * 0.29, .black, .default, .compressed)).monospacedDigit()
-                        HStack(spacing: 4) { ForEach(0..<max(4, min(8, n + 1)), id: \.self) { i in Capsule().fill(i < n ? tur : .white.opacity(0.25)).frame(width: 9, height: 5) } }
-                    }
-                }.frame(width: r, height: r).frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            HStack { Button("+15") { uzat(15) }.buttonStyle(Yuvarlak(renk: rgb(0.3, 0.3, 0.32), cap: 42 * olcek)); Spacer(); Button { bitis = nil; Haber.sil("din") } label: { Image(systemName: "forward.fill") }.buttonStyle(Yuvarlak(renk: tur, yazi: .black, cap: 42 * olcek)).accessibilityLabel(L("Atla", "Skip")) }
+            ZStack {
+                Halka(oran: Double(kalan) / Double(max(kalan, h.dinlen)), renk: tur, kalin: 11 * olcek)
+                VStack(spacing: 0) {
+                    Text(dk(kalan)).font(yz(50, .medium)).monospacedDigit().contentTransition(.numericText(countsDown: true))
+                    Text(L("\(n) set bitti", "\(n) sets done")).font(yz(14, .medium)).foregroundStyle(.white.opacity(0.7))
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack { Button("+15") { uzat(15) }.buttonStyle(Yuvarlak()); Spacer(); Button { bitis = nil; Haber.sil("din") } label: { Image(systemName: "forward.end.fill") }.buttonStyle(Yuvarlak(renk: tur)).accessibilityLabel(L("Atla", "Skip")) }
         }
     }
     var giris: some View {
         VStack(spacing: 6) {
             Button { h.bar.toggle(); tap() } label: {
-                VStack(spacing: 3) {
-                    if h.bar { Halter(kg: h.kg) } else { Blok(kg: h.kg) }
-                    Text(h.bar ? (plakalar(h.kg).isEmpty ? L("Boş bar 20 kg", "Empty bar 20 kg") : L("Her yana ", "Each side ") + plakalar(h.kg).map { kgs2($0) }.joined(separator: " + ")) : L("Makine", "Machine")).font(yz(12, .semibold, .default, .condensed)).foregroundStyle(.white.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.7)
+                VStack(spacing: 4) {
+                    if h.bar { Halter(kg: h.kg); Text(plakalar(h.kg).isEmpty ? L("Boş bar, 20 kg", "Empty bar, 20 kg") : L("Her yana ", "Each side ") + plakalar(h.kg).map { kgs2($0) }.joined(separator: " + ")).font(yz(13, .medium)).foregroundStyle(.white.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.7) }
+                    else { Image(systemName: "dumbbell.fill").font(yz(30)).foregroundStyle(tur); Text(L("Bugün \(bugun(h).count) set", "\(bugun(h).count) sets today")).font(yz(13, .medium)).foregroundStyle(.white.opacity(0.7)) }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             }.buttonStyle(Bas())
             HStack(spacing: 6) {
                 deger(kgs(h.kg), "kg", 0).focusable().focused($odak, equals: 0).digitalCrownRotation($h.kg, from: 0, through: 400, by: 2.5, sensitivity: .low, isHapticFeedbackEnabled: true)
                 deger("\(h.tek)", L("tekrar", "reps"), 1).focusable().focused($odak, equals: 1).digitalCrownRotation(Binding(get: { Double(h.tek) }, set: { h.tek = Int($0.rounded()) }), from: 1, through: 50, by: 1, sensitivity: .low, isHapticFeedbackEnabled: true)
             }
-            Button(L("Set \(bugun(h).count + 1) bitti", "Set \(bugun(h).count + 1) done")) { bitir() }.buttonStyle(Dolgun(renk: tur))
+            Button(L("Set \(bugun(h).count + 1) bitti", "Finish set \(bugun(h).count + 1)")) { bitir() }.buttonStyle(Dolgun(renk: tur))
         }.onAppear { odak = 0 }
     }
     func kgs2(_ x: Double) -> String { x == x.rounded() ? "\(Int(x))" : x.formatted(.number.precision(.fractionLength(0...2))) }
     func deger(_ s: String, _ b: String, _ i: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 3) { Text(s).font(yz(34, .black, .default, .compressed)).foregroundStyle(odak == i ? tur : .white).minimumScaleFactor(0.5).lineLimit(1); Text(b).font(yz(12, .medium, .default, .condensed)).foregroundStyle(.white.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.7) }
-            .frame(maxWidth: .infinity, minHeight: 44).background(.white.opacity(odak == i ? 0.16 : 0.08), in: RoundedRectangle(cornerRadius: 14)).onTapGesture { odak = i }
+        HStack(alignment: .firstTextBaseline, spacing: 3) { Text(s).font(yz(27, .semibold)).foregroundStyle(odak == i ? tur : .white).minimumScaleFactor(0.5).lineLimit(1); Text(b).font(yz(13, .medium)).foregroundStyle(.white.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.7) }
+            .padding(.horizontal, 6).frame(maxWidth: .infinity).frame(height: 44 * olcek).background(.white.opacity(odak == i ? 0.2 : 0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous)).onTapGesture { odak = i }
     }
     func bitir() { h.setler.append(SetK(kg: h.kg, tek: h.tek)); bitis = Date().addingTimeInterval(Double(h.dinlen)); tap(.success); Haber.sil("din"); Haber.kur("din", L("Dinlenme bitti", "Rest is over"), h.ad, Double(h.dinlen)) }
     func uzat(_ s: Double) { guard let b = bitis else { return }; let y = b.addingTimeInterval(s); bitis = y; h.dinlen += 0; Haber.sil("din"); Haber.kur("din", L("Dinlenme bitti", "Rest is over"), h.ad, y.timeIntervalSinceNow); tap() }

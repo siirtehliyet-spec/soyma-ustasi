@@ -10,49 +10,45 @@ struct SepetView: View {
     func ekle(_ s: String) { for p in s.replacingOccurrences(of: isTR ? " ve " : " and ", with: ",").split(separator: ",") { let a = p.trimmingCharacters(in: .whitespaces); if a.isEmpty { continue }; if let i = k.v.u.firstIndex(where: { $0.ad.lowercased() == a.lowercased() }) { k.v.u[i].ok = false; k.v.u[i].adet += 1 } else { k.v.u.append(Urun(ad: a.prefix(1).uppercased() + a.dropFirst(), r: reyonBul(a))) }; k.v.sik[a.lowercased(), default: 0] += 1 }; tap(.success) }
     func degis(_ x: Urun) { guard let i = k.v.u.firstIndex(where: { $0.id == x.id }) else { return }; withAnimation(.snappy) { k.v.u[i].ok.toggle() }; tap(k.v.u[i].ok ? .success : .click); if !k.v.u.contains(where: { !$0.ok }) { tap(.notification) } }
     var body: some View {
-        let kalan = k.v.u.filter { !$0.ok }.count, dolu = reyon.indices.filter { r in k.v.u.contains { $0.r == r } }, simdi = dolu.first { r in k.v.u.contains { $0.r == r && !$0.ok } }
+        let kalan = k.v.u.filter { !$0.ok }.count, dolu = reyon.indices.filter { r in k.v.u.contains { $0.r == r } }
         ScrollViewReader { sc in
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: -2) {
-                        Text(k.v.u.isEmpty ? L("Liste boş", "List is empty") : kalan == 0 ? L("Hepsi tamam", "All done") : "\(kalan)").font(yz(kalan == 0 ? 21 : 44, .black, .default, .condensed)).contentTransition(.numericText())
-                        if kalan > 0 { Text(L("ürün kaldı", kalan == 1 ? "item left" : "items left")).font(yz(14, .semibold)).foregroundStyle(.white.opacity(0.75)) }
-                    }; Spacer()
-                    TextFieldLink(prompt: Text(L("süt, ekmek, elma", "milk, bread, apples"))) { Image(systemName: "plus").font(.system(size: 22, weight: .heavy)).foregroundStyle(.black).frame(width: 50, height: 50).background(rgb(1, 0.82, 0.2), in: Circle()) } onSubmit: { ekle($0) }.buttonStyle(.plain).accessibilityLabel(L("Ürün ekle", "Add items"))
-                }.padding(.horizontal, 8).padding(.bottom, 8)
-                ForEach(dolu, id: \.self) { r in
-                    durak(r, simdi == r, ilk: r == dolu.first)
-                    ForEach(k.v.u.filter { $0.r == r }) { x in urun(x, r) }
+            VStack(alignment: .leading, spacing: 8) {
+                if k.v.u.isEmpty { VStack(spacing: 6) { Image(systemName: "basket.fill").font(yz(38)).foregroundStyle(.green); Text(L("Liste boş", "List is empty")).font(yz(18)); Text(L("Yukarıdaki artıya dokun, söyle ya da yaz", "Tap plus above, then speak or type")).font(yz(14, .medium)).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center) }.frame(maxWidth: .infinity).padding(.vertical, 8) }
+                else {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(kalan == 0 ? L("Hepsi alındı", "All done") : L("\(kalan) ürün kaldı", kalan == 1 ? "1 item left" : "\(kalan) items left")).font(yz(20)).contentTransition(.numericText())
+                        ProgressView(value: Double(k.v.u.count - kalan), total: Double(max(1, k.v.u.count))).tint(.green)
+                    }.padding(.horizontal, 6)
                 }
-                alt.padding(.top, 12).id("alt")
+                ForEach(dolu, id: \.self) { r in bolum(r) }
+                alt.id("alt")
             }.padding(.horizontal, 4)
         }.onAppear { if isDemo, demoSayfa == 1 { sc.scrollTo("alt", anchor: .bottom) } }
-        }.containerBackground(for: .navigation) { LinearGradient(colors: [rgb(0.10, 0.33, 0.20), rgb(0.02, 0.09, 0.06)], startPoint: .top, endPoint: .center) }
+        }.containerBackground(for: .navigation) { Zemin(renk: .green) }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { TextFieldLink(prompt: Text(L("süt, ekmek, elma", "milk, bread, apples"))) { Image(systemName: "plus") } onSubmit: { ekle($0) }.accessibilityLabel(L("Ürün ekle", "Add items")) } }
     }
-    /// Reyonlar bir hattın durakları gibi sıralanır
-    func durak(_ r: Int, _ acik: Bool, ilk: Bool) -> some View {
-        HStack(spacing: 8) {
-            ZStack {
-                VStack(spacing: 0) { Rectangle().fill(ilk ? .clear : .white.opacity(0.28)); Rectangle().fill(.white.opacity(0.28)) }.frame(width: 4)
-                Image(systemName: reyon[r].1).font(.system(size: 14, weight: .bold)).foregroundStyle(acik ? .black : .white).frame(width: 32, height: 32).background(acik ? reyon[r].2 : rgb(0.2, 0.24, 0.22), in: Circle()).overlay(Circle().stroke(reyon[r].2, lineWidth: 2.5))
-            }.frame(width: 34, height: 42)
-            Text(reyon[r].0).font(yz(17, .heavy, .default, .condensed)).foregroundStyle(reyon[r].2).lineLimit(1).minimumScaleFactor(0.7); Spacer(minLength: 0)
+    /// Her reyon tek bir kart
+    func bolum(_ r: Int) -> some View {
+        let u = k.v.u.filter { $0.r == r }
+        return VStack(alignment: .leading, spacing: 4) {
+            Label(reyon[r].0, systemImage: reyon[r].1).font(yz(14)).foregroundStyle(reyon[r].2).padding(.leading, 6)
+            VStack(spacing: 0) { ForEach(Array(u.enumerated()), id: \.element.id) { j, x in
+                Button { degis(x) } label: {
+                    HStack(spacing: 9) {
+                        Image(systemName: x.ok ? "checkmark.circle.fill" : "circle").font(yz(21, .medium)).foregroundStyle(x.ok ? .green : .white.opacity(0.45)).contentTransition(.symbolEffect(.replace))
+                        Text(x.ad).font(yz(17, .medium)).foregroundStyle(x.ok ? .white.opacity(0.5) : .white).lineLimit(1).minimumScaleFactor(0.7); Spacer(minLength: 2)
+                        if x.adet > 1 { Text("\(x.adet)").font(yz(14)).monospacedDigit().padding(.horizontal, 8).padding(.vertical, 2).background(.white.opacity(0.16), in: Capsule()) }
+                    }.padding(.horizontal, 10).frame(height: 44 * olcek)
+                }.buttonStyle(Bas())
+                if j < u.count - 1 { Divider().padding(.leading, 40) }
+            } }.background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-    }
-    func urun(_ x: Urun, _ r: Int) -> some View {
-        Button { degis(x) } label: {
-            HStack(spacing: 8) {
-                ZStack { Rectangle().fill(.white.opacity(0.28)).frame(width: 4); Circle().fill(x.ok ? reyon[r].2 : .black).frame(width: 18).overlay(Circle().stroke(reyon[r].2, lineWidth: 2.5)); if x.ok { Image(systemName: "checkmark").font(.system(size: 9, weight: .black)).foregroundStyle(.black) } }.frame(width: 34)
-                HStack { Text(x.ad).font(yz(18, .semibold)).strikethrough(x.ok).lineLimit(1).minimumScaleFactor(0.7); Spacer(minLength: 2); if x.adet > 1 { Text("×\(x.adet)").font(yz(16, .heavy)).foregroundStyle(rgb(1, 0.82, 0.2)) } }
-                    .padding(.horizontal, 12).frame(height: 40).background(.white.opacity(x.ok ? 0.05 : 0.14), in: RoundedRectangle(cornerRadius: 13)).opacity(x.ok ? 0.55 : 1)
-            }.frame(height: 46)
-        }.buttonStyle(Bas())
     }
     @ViewBuilder var alt: some View {
         let s = Array(k.v.sik.sorted { $0.value > $1.value }.map(\.key).filter { a in !k.v.u.contains { $0.ad.lowercased() == a } }.prefix(4))
         VStack(spacing: 6) {
-            if !s.isEmpty { Text(L("Sık alınanlar", "Often bought")).font(yz(14, .semibold)).foregroundStyle(.white.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading); ForEach(s, id: \.self) { a in Button("+ " + a.capitalized) { ekle(a) }.buttonStyle(Kucuk()) } }
+            if !s.isEmpty { Text(L("Sık alınanlar", "Often bought")).font(yz(14)).foregroundStyle(.white.opacity(0.7)).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6); ForEach(s, id: \.self) { a in Button(a.capitalized) { ekle(a) }.buttonStyle(Kucuk()) } }
             if k.v.u.contains(where: \.ok) { Button(L("Alınanları temizle", "Clear bought")) { withAnimation { k.v.u.removeAll(where: \.ok) }; tap() }.buttonStyle(Kucuk()) }
             NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }.buttonStyle(Kucuk())
         }

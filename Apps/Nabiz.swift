@@ -17,43 +17,42 @@ struct TempoView: View {
     var tempoAd: String { switch k.v.bpm { case ..<60: "Largo"; case ..<76: "Adagio"; case ..<108: "Andante"; case ..<120: "Moderato"; case ..<156: "Allegro"; default: "Presto" } }
     var body: some View {
         TabView(selection: $sy) {
-            GeometryReader { g in
-                let w = g.size.width
-                ZStack {
-                    TimelineView(.animation(minimumInterval: 1 / 30, paused: !m.acik || kisik)) { c in
-                        let gec = m.acik ? min(1, c.date.timeIntervalSince(m.son) / (60 / k.v.bpm)) : 0.27
-                        Sarkac(faz: cos(.pi * (Double(m.acik ? m.sayi : 1) + gec)), n: k.v.vurus, i: m.acik ? m.i : isDemo ? 1 : -1)
-                    }
-                    VStack(spacing: -w * 0.02) {
-                        Text("\(Int(k.v.bpm))").font(yz(w * 0.42, .heavy, .default, .compressed)).monospacedDigit().focusable().focused($f).digitalCrownRotation($k.v.bpm, from: 30, through: 240, by: 1, sensitivity: .medium, isHapticFeedbackEnabled: !m.acik)
-                        Text(tempoAd).font(yz(w * 0.095, .medium, .serif)).italic().foregroundStyle(rgb(1, 0.72, 0.66))
-                    }.offset(y: w * 0.03)
-                    VStack { Spacer(); HStack { Button { dokun() } label: { Image(systemName: "hand.tap.fill") }.buttonStyle(Yuvarlak(cap: w * 0.23)).accessibilityLabel(L("Dokun", "Tap")); Spacer(); Button { m.acik ? m.kapat() : m.ac({ k.v.bpm }, { k.v.vurus }) } label: { Image(systemName: m.acik ? "stop.fill" : "play.fill") }.buttonStyle(Yuvarlak(renk: .white, yazi: rgb(0.7, 0.05, 0.08), cap: w * 0.23)) } }
+            ZStack(alignment: .bottom) {
+                TimelineView(.animation(minimumInterval: 1 / 30, paused: !m.acik || kisik)) { c in
+                    let gec = m.acik ? min(1, c.date.timeIntervalSince(m.son) / (60 / k.v.bpm)) : 0.27
+                    Yay(faz: cos(.pi * (Double(m.acik ? m.sayi : 1) + gec)))
+                }.frame(maxHeight: .infinity)
+                VStack(spacing: -4) {
+                    Text("\(Int(k.v.bpm))").font(yz(70, .semibold)).monospacedDigit().focusable().focused($f).digitalCrownRotation($k.v.bpm, from: 30, through: 240, by: 1, sensitivity: .medium, isHapticFeedbackEnabled: !m.acik)
+                    Text(tempoAd).font(yz(17, .medium)).foregroundStyle(.white.opacity(0.75))
+                }.frame(maxHeight: .infinity)
+                HStack(spacing: 0) {
+                    Button { dokun() } label: { Image(systemName: "hand.tap.fill") }.buttonStyle(Yuvarlak(cap: 46)).accessibilityLabel(L("Dokun", "Tap")); Spacer(minLength: 2)
+                    HStack(spacing: 5) { ForEach(0..<k.v.vurus, id: \.self) { j in let a = (m.acik ? m.i : isDemo ? 1 : -1) == j; Capsule().fill(a ? .white : .white.opacity(0.3)).frame(width: a ? 13 : 6, height: 6) } }.animation(.snappy(duration: 0.12), value: m.i); Spacer(minLength: 2)
+                    Button { m.acik ? m.kapat() : m.ac({ k.v.bpm }, { k.v.vurus }) } label: { Image(systemName: m.acik ? "stop.fill" : "play.fill") }.buttonStyle(Yuvarlak(renk: .red, cap: 46))
                 }
-            }.padding(.horizontal, 8).padding(.bottom, 8).ignoresSafeArea(.container, edges: .bottom).onAppear { f = true }
-                .containerBackground(for: .tabView) { LinearGradient(colors: [rgb(0.72, 0.07, 0.12), rgb(0.22, 0.01, 0.05)], startPoint: .top, endPoint: .bottom) }.tag(0)
+            }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).onAppear { f = true }
+                .containerBackground(for: .tabView) { Zemin(renk: .red) }.tag(0)
             List {
                 Picker(L("Vuruş", "Beats"), selection: $k.v.vurus) { ForEach(1...8, id: \.self) { Text("\($0)") } }
                 Section(L("Parçalar", "Songs")) { ForEach(k.v.liste) { p in Button { k.v.bpm = p.bpm; k.v.vurus = p.vurus; tap(.success) } label: { HStack { Text(p.ad); Spacer(); Text("\(Int(p.bpm))").bold().foregroundStyle(.red) } } }.onDelete { k.v.liste.remove(atOffsets: $0) }; TextField(L("Bu tempoyu kaydet", "Save this tempo"), text: $ad).onSubmit { if !ad.isEmpty { k.v.liste.append(Parca(ad: ad, bpm: k.v.bpm, vurus: k.v.vurus)); ad = "" } } }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }
-            }.containerBackground(rgb(0.3, 0.02, 0.06).gradient, for: .tabView).tag(1)
+            }.containerBackground(for: .tabView) { Zemin(renk: .red) }.tag(1)
         }.tabViewStyle(.verticalPage)
     }
     func dokun() { let n = Date(); dok = dok.filter { n.timeIntervalSince($0) < 3 } + [n]; tap(); if dok.count > 2 { k.v.bpm = min(240, max(30, (60 * Double(dok.count - 1) / n.timeIntervalSince(dok[0])).rounded())) } }
 }
-/// Metronom kolu: yay üzerinde sağa sola gider, vuruşlar yayın üstünde dizilir
-struct Sarkac: View {
-    var faz: Double; var n: Int; var i: Int
+/// Vuruşla birlikte yay üzerinde sağa sola giden nokta
+struct Yay: View {
+    var faz: Double
     var body: some View {
         Canvas { c, b in
-            let w = b.width, r = w * 0.62, mrk = CGPoint(x: w / 2, y: r + w * 0.07), ac = 42.0
-            func nokta(_ a: Double, _ q: CGFloat) -> CGPoint { let x = a * .pi / 180; return CGPoint(x: mrk.x + sin(x) * q, y: mrk.y - cos(x) * q) }
-            for j in 0...28 { let a = -ac + Double(j) * ac / 14; var p = Path(); p.move(to: nokta(a, r)); p.addLine(to: nokta(a, r - (j % 7 == 0 ? w * 0.05 : w * 0.028))); c.stroke(p, with: .color(.white.opacity(j % 7 == 0 ? 0.7 : 0.3)), lineWidth: 1.6) }
-            let a = faz * (ac - 6), uc = nokta(a, r - w * 0.1), dip = nokta(a, r * 0.45)
-            var kol = Path(); kol.move(to: dip); kol.addLine(to: nokta(a, r)); c.stroke(kol, with: .linearGradient(Gradient(colors: [.white.opacity(0), .white]), startPoint: dip, endPoint: uc), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
-            c.fill(Path(ellipseIn: CGRect(x: uc.x - w * 0.05, y: uc.y - w * 0.05, width: w * 0.1, height: w * 0.1)), with: .color(.white))
-            let ara = w * 0.075, bas = w / 2 - ara * CGFloat(n - 1) / 2, y = b.height - w * 0.1
-            for j in 0..<n { let q = j == i ? w * 0.026 : w * 0.017; c.fill(Path(ellipseIn: CGRect(x: bas + CGFloat(j) * ara * 0.8 + ara * CGFloat(n - 1) * 0.1 - q, y: y - q, width: q * 2, height: q * 2)), with: .color(j == i ? .white : .white.opacity(0.35))) }
+            let w = b.width, r = w * 0.62, m = CGPoint(x: w / 2, y: r + 10), ac = 46.0
+            func n(_ a: Double) -> CGPoint { let x = a * .pi / 180; return CGPoint(x: m.x + sin(x) * r, y: m.y - cos(x) * r) }
+            func yay(_ x: Double, _ y: Double) -> Path { var p = Path(); p.addArc(center: m, radius: r, startAngle: .degrees(x - 90), endAngle: .degrees(y - 90), clockwise: false); return p }
+            c.stroke(yay(-ac, ac), with: .color(.white.opacity(0.18)), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+            let a = faz * ac, q = n(a); c.stroke(yay(min(0, a), max(0, a)), with: .color(.red), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+            c.fill(Path(ellipseIn: CGRect(x: q.x - 9, y: q.y - 9, width: 18, height: 18)), with: .color(.white))
         }
     }
 }

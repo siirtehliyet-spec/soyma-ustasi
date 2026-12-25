@@ -21,52 +21,42 @@ struct ParkView: View {
         Group { if let p = k.v.p { bul(p) } else {
             VStack(spacing: 6) {
                 Button { kaydet() } label: {
-                    VStack(spacing: 6) {
-                        if ariyor { ProgressView().frame(height: 80) } else { Text("P").font(yz(74, .heavy, .default)).foregroundStyle(.white).frame(width: 92, height: 92).background(rgb(0.05, 0.36, 0.95), in: RoundedRectangle(cornerRadius: 20)).overlay(RoundedRectangle(cornerRadius: 15).stroke(.white, lineWidth: 3).padding(5)) }
-                        Text(ariyor ? L("Konum alınıyor", "Getting location") : L("Buraya park ettim", "I parked here")).font(yz(18, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    VStack(spacing: 8) {
+                        ZStack { Circle().fill(Color.blue.gradient); if ariyor { ProgressView() } else { Image(systemName: "parkingsign").font(yz(44, .bold)).foregroundStyle(.white) } }.frame(width: 100 * olcek, height: 100 * olcek)
+                        Text(ariyor ? L("Konum alınıyor", "Getting location") : L("Buraya park ettim", "I parked here")).font(yz(17)).lineLimit(1).minimumScaleFactor(0.7)
                     }.frame(maxWidth: .infinity, maxHeight: .infinity)
                 }.buttonStyle(Bas())
                 if g.red { Text(L("Ayarlar'dan konum iznini aç", "Allow location in Settings")).font(.caption2).foregroundStyle(.orange) }
                 NavigationLink(L("Gizlilik", "Privacy")) { Gizlilik() }.font(.caption2).buttonStyle(.plain).foregroundStyle(.white.opacity(0.7))
-            }.containerBackground(for: .navigation) { Asfalt() }
+            }.containerBackground(for: .navigation) { Zemin(renk: .blue) }
         } }.onAppear { g.ac(); Haber.izin() }.onDisappear { g.kapat() }
     }
     func bul(_ p: Park) -> some View {
         let h = CLLocation(latitude: p.la, longitude: p.lo), m = isDemo ? 184 : g.y.map { Int($0.distance(from: h)) }, a = isDemo ? 38 : g.y.map { aci($0.coordinate, h.coordinate) - g.yon } ?? 0
         return TabView(selection: $sy) {
-            GeometryReader { b in
-                let w = b.size.width, r = min(w * 0.6, b.size.height * 0.52), yakin = (m ?? 999) < 20
-                VStack(spacing: 2) {
-                    ZStack {
-                        ForEach(0..<36, id: \.self) { i in Capsule().fill(.white.opacity(i % 9 == 0 ? 0.95 : 0.3)).frame(width: i % 9 == 0 ? 3 : 2, height: i % 9 == 0 ? 10 : 6).offset(y: -r / 2 + 5).rotationEffect(.degrees(Double(i) * 10)) }
-                        Ok().fill(LinearGradient(colors: yakin ? [.white, .green] : [.white, rgb(0.45, 0.75, 1)], startPoint: .top, endPoint: .bottom)).frame(width: r * 0.5, height: r * 0.6).shadow(color: .black.opacity(0.4), radius: 5, y: 3).rotationEffect(.degrees(a)).animation(.easeOut(duration: 0.25), value: a)
-                    }.frame(width: r, height: r)
-                    Text(m.map { $0 < 1000 ? "\($0) m" : (Double($0) / 1000).formatted(.number.precision(.fractionLength(1))) + " km" } ?? "…").font(yz(w * 0.18, .black, .default, .condensed)).lineLimit(1).frame(height: w * 0.19)
-                    Spacer(minLength: 0)
-                    HStack(spacing: 8) { if p.kat != 0 || !p.yer.isEmpty { kolon(p, w) }; if let x = p.bitis, x > Date() { HStack(spacing: 3) { Image(systemName: "timer"); Text(x, style: .timer).monospacedDigit() }.font(yz(w * 0.08, .bold)).foregroundStyle(rgb(1, 0.72, 0.35)).lineLimit(1).fixedSize() } }.frame(height: w * 0.16)
-                }.frame(maxWidth: .infinity)
-            }.padding(.bottom, 12).ignoresSafeArea(.container, edges: .bottom).containerBackground(for: .tabView) { LinearGradient(colors: (m ?? 999) < 20 ? [rgb(0.05, 0.5, 0.25), rgb(0.01, 0.12, 0.06)] : [rgb(0.04, 0.33, 0.86), rgb(0.01, 0.07, 0.24)], startPoint: .top, endPoint: .bottom) }.tag(0)
+            let yakin = (m ?? 999) < 20, renk: Color = yakin ? .green : .blue
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack {
+                    Circle().stroke(.white.opacity(0.16), lineWidth: 5)
+                    Circle().trim(from: 0, to: 0.12).stroke(.white, style: StrokeStyle(lineWidth: 5, lineCap: .round)).rotationEffect(.degrees(-90 - 21.6 + a))
+                    Image(systemName: "arrow.up").font(yz(58, .bold)).foregroundStyle(.white).rotationEffect(.degrees(a))
+                }.padding(4).frame(maxWidth: .infinity, maxHeight: .infinity).animation(.easeOut(duration: 0.25), value: a)
+                HStack(alignment: .bottom) {
+                    VStack(alignment: .leading, spacing: -3) {
+                        Text(m.map { $0 < 1000 ? "\($0) m" : (Double($0) / 1000).formatted(.number.precision(.fractionLength(1))) + " km" } ?? "…").font(yz(34)).monospacedDigit().contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
+                        if p.kat != 0 || !p.yer.isEmpty { Text(L("Kat \(p.kat)", "Level \(p.kat)") + (p.yer.isEmpty ? "" : " · \(p.yer)")).font(yz(15, .medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(1) }
+                    }
+                    Spacer(minLength: 4)
+                    if let x = p.bitis, x > Date() { HStack(spacing: 4) { Image(systemName: "timer"); Text(x, style: .timer).monospacedDigit() }.font(yz(14)).foregroundStyle(.orange).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(height: 32 * olcek).cam(Capsule()) }
+                }
+            }.padding(.horizontal, 10).padding(.bottom, 10).ignoresSafeArea(.container, edges: .bottom).containerBackground(for: .tabView) { Zemin(renk: renk) }.tag(0)
             Form {
                 Ayar(L("Kat \(p.kat)", "Level \(p.kat)"), value: Binding(get: { k.v.p?.kat ?? 0 }, set: { k.v.p?.kat = $0 }), in: -9...20)
                 TextField(L("Sütun, örn. C14", "Spot, e.g. C14"), text: Binding(get: { k.v.p?.yer ?? "" }, set: { k.v.p?.yer = $0 }))
                 Section(L("Park süresi", "Meter")) { ForEach([30, 60, 120], id: \.self) { d in Button(L("\(d) dk", "\(d) min")) { k.v.p?.bitis = Date().addingTimeInterval(Double(d) * 60); Haber.sil("prk"); Haber.kur("prk", L("Park süren bitiyor", "Parking time is ending"), L("10 dakika kaldı", "10 minutes left"), Double(d - 10) * 60); tap(.success) } } }
                 Button(L("Arabayı buldum", "Found my car"), role: .destructive) { k.v.p = nil; Haber.sil("prk"); tap(.success) }
-            }.containerBackground(rgb(0.02, 0.15, 0.42).gradient, for: .tabView).tag(1)
+            }.containerBackground(for: .tabView) { Zemin(renk: .blue) }.tag(1)
         }.tabViewStyle(.verticalPage)
     }
-    /// Otopark kolonundaki sarı levha
-    func kolon(_ p: Park, _ w: CGFloat) -> some View {
-        HStack(spacing: 0) {
-            Text(L("KAT ", "LVL ") + "\(p.kat)").foregroundStyle(rgb(1, 0.82, 0.1)).padding(.horizontal, 7).frame(maxHeight: .infinity).background(.black)
-            if !p.yer.isEmpty { Text(p.yer).foregroundStyle(.black).padding(.horizontal, 8).frame(maxHeight: .infinity).background(rgb(1, 0.82, 0.1)) }
-        }.font(yz(w * 0.08, .heavy, .default, .condensed)).lineLimit(1).clipShape(RoundedRectangle(cornerRadius: 6)).overlay(RoundedRectangle(cornerRadius: 6).stroke(rgb(1, 0.82, 0.1), lineWidth: 2)).fixedSize(horizontal: true, vertical: false)
-    }
     func kaydet() { ariyor = true; g.bekle = { s in k.v.p = Park(la: s.coordinate.latitude, lo: s.coordinate.longitude); ariyor = false; tap(.success) }; g.ac(); if let y = g.y, y.horizontalAccuracy < 50, y.timestamp.timeIntervalSinceNow > -15 { g.bekle?(y); g.bekle = nil } }
-}
-struct Ok: Shape { func path(in r: CGRect) -> Path { var p = Path(); p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: r.midX, y: r.maxY - r.height * 0.22)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath(); return p } }
-/// Boş park yeri çizgileri
-struct Asfalt: View {
-    var body: some View { GeometryReader { g in let w = g.size.width, h = g.size.height
-        ZStack { LinearGradient(colors: [rgb(0.17, 0.18, 0.21), rgb(0.07, 0.08, 0.1)], startPoint: .top, endPoint: .bottom)
-            Path { p in p.move(to: CGPoint(x: w * 0.1, y: h)); p.addLine(to: CGPoint(x: w * 0.18, y: h * 0.16)); p.addLine(to: CGPoint(x: w * 0.82, y: h * 0.16)); p.addLine(to: CGPoint(x: w * 0.9, y: h)) }.stroke(.white.opacity(0.32), style: StrokeStyle(lineWidth: 5, lineJoin: .round)) } } }
 }
