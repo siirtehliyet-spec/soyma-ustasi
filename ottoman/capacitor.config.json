@@ -1,3 +1,19 @@
-{"appId":"com.hozancelepkolu.ottomanblock","appName":"Ottoman Block","webDir":"www",
- "ios":{"contentInset":"never","scrollEnabled":false},
- "plugins":{"SplashScreen":{"launchShowDuration":900,"backgroundColor":"#0c1626","showSpinner":false}}}
+{
+ "appId": "com.hozancelepkolu.ottomanblock",
+ "appName": "Ottoman Block",
+ "webDir": "www",
+ "ios": {
+  "contentInset": "never",
+  "scrollEnabled": false,
+  "backgroundColor": "#0c1626"
+ },
+ "plugins": {
+  "SplashScreen": {
+   "launchShowDuration": 1500,
+   "backgroundColor": "#0c1626",
+   "showSpinner": false,
+   "launchFadeOutDuration": 250
+  }
+ },
+ "backgroundColor": "#0c1626"
+}
