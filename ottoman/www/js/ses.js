@@ -17,3 +17,5 @@ function sesBak(){if(document.hidden||window.__rek||!AC)return;const n=performan
 setInterval(sesBak,900);addEventListener('pointerdown',()=>{window.__rek=0;if(kotu)bekle=0;try{ac();sLoad()}catch(e){}},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{try{if(AC)document.hidden?AC.suspend():AC.resume()}catch(e){}});
 const HAP=()=>window.Capacitor?.Plugins?.Haptics,buzz=b=>{if(!AY.t)return;try{const H=HAP();if(H){b>25?H.notification({type:'SUCCESS'}):H.impact({style:b>12?'MEDIUM':'LIGHT'});return}navigator.vibrate&&navigator.vibrate(b)}catch(e){}};
+// taş kareden kareye geçerken ince tık; satır patlatacaksa biraz daha belirgin
+let tikT=0;const tikBas=()=>{if(AY.t)try{HAP()?.selectionStart()?.catch?.(()=>{})}catch(e){}},tikSon=()=>{if(AY.t)try{HAP()?.selectionEnd()?.catch?.(()=>{})}catch(e){}},tik=g=>{if(!AY.t)return;const n=performance.now();if(n-tikT<(g?0:32))return;tikT=n;try{const H=HAP();if(H){(g?H.impact({style:'LIGHT'}):H.selectionChanged())?.catch?.(()=>{});return}navigator.vibrate&&navigator.vibrate(g?14:7)}catch(e){}};
