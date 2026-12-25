@@ -73,7 +73,7 @@ struct SetEkran: View {
                     }
                 }.frame(width: r, height: r).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            HStack { Button("+15") { uzat(15) }.buttonStyle(Yuvarlak(renk: rgb(0.3, 0.3, 0.32), cap: 42)); Spacer(); Button { bitis = nil; Haber.sil("din") } label: { Image(systemName: "forward.fill") }.buttonStyle(Yuvarlak(renk: tur, yazi: .black, cap: 42)).accessibilityLabel(L("Atla", "Skip")) }
+            HStack { Button("+15") { uzat(15) }.buttonStyle(Yuvarlak(renk: rgb(0.3, 0.3, 0.32), cap: 42 * olcek)); Spacer(); Button { bitis = nil; Haber.sil("din") } label: { Image(systemName: "forward.fill") }.buttonStyle(Yuvarlak(renk: tur, yazi: .black, cap: 42 * olcek)).accessibilityLabel(L("Atla", "Skip")) }
         }
     }
     var giris: some View {

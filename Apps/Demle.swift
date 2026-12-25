@@ -39,12 +39,12 @@ struct DemleEkran: View {
     @ViewBuilder func adimlar(_ h: (Int, Int)?, _ p: Double) -> some View {
         if let (i, kalan) = h { let a = t.adim[i], once = i > 0 ? t.adim[i - 1].su : 0
             VStack(spacing: 0) {
-                Text(a.ad).font(yz(19, .semibold, .serif)).lineLimit(1).minimumScaleFactor(0.6)
-                Text(dk(kalan)).font(yz(66, .bold, .default, .compressed)).monospacedDigit().foregroundStyle(krem).frame(height: 60)
-                if a.su > once { Label("\(Int((su * p).rounded())) / \(Int((su * a.su).rounded())) g", systemImage: "drop.fill").font(yz(17, .bold)).monospacedDigit() }
+                Text(a.ad).font(yz(19 * olcek, .semibold, .serif)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(dk(kalan)).font(yz(66 * olcek, .bold, .default, .compressed)).monospacedDigit().foregroundStyle(krem).frame(height: 60 * olcek)
+                if a.su > once { Label("\(Int((su * p).rounded())) / \(Int((su * a.su).rounded())) g", systemImage: "drop.fill").font(yz(17 * olcek, .bold)).monospacedDigit() }
                 Spacer(minLength: 0)
-                Text(i + 1 < t.adim.count ? L("Sırada: \(t.adim[i + 1].ad)", "Next: \(t.adim[i + 1].ad)") : L("Son adım", "Last step")).font(yz(14, .medium)).foregroundStyle(.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
-            }.shadow(color: .black.opacity(0.45), radius: 3)
+                Text(i + 1 < t.adim.count ? L("Sırada: \(t.adim[i + 1].ad)", "Next: \(t.adim[i + 1].ad)") : L("Son adım", "Last step")).font(yz(14 * olcek, .medium)).foregroundStyle(.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
+            }.padding(.leading, 22 * olcek).shadow(color: .black.opacity(0.45), radius: 3)
         } else { VStack(spacing: 8) { Image(systemName: "cup.and.saucer.fill").font(.system(size: 46)).foregroundStyle(krem); Text(L("Afiyet olsun", "Enjoy")).font(yz(23, .semibold, .serif)); Button(L("Tekrar", "Again")) { bas = nil }.buttonStyle(Kucuk()).frame(width: 110) } }
     }
     func basla() { bas = Date(); tap(.start); var x = 0; for (i, a) in t.adim.enumerated() { x += a.sn; let sn = i == t.adim.count - 1; Haber.kur("dem\(i)", sn ? L("Hazır", "Ready") : t.adim[i + 1].ad, sn ? L("Afiyet olsun", "Enjoy") : "\(Int((gr * t.oran * t.adim[i + 1].su).rounded())) g", Double(x)) } }
@@ -65,7 +65,7 @@ struct Surahi: View {
             c.fill(dalga(-5, 1.8), with: .color(krem.opacity(0.55)))
             c.fill(dalga(0, 0), with: .linearGradient(Gradient(colors: [renk, renk.opacity(0.75)]), startPoint: CGPoint(x: 0, y: y(pay)), endPoint: CGPoint(x: 0, y: h)))
             if !cizgi.isEmpty { for j in 1...10 { var p = Path(); let q = y(Double(j) / 10); p.move(to: CGPoint(x: 0, y: q)); p.addLine(to: CGPoint(x: 7, y: q)); c.stroke(p, with: .color(.white.opacity(0.3)), lineWidth: 1.5) } }
-            for (s, ad) in cizgi { var p = Path(); let q = y(s); p.move(to: CGPoint(x: 0, y: q)); p.addLine(to: CGPoint(x: 15, y: q)); c.stroke(p, with: .color(krem), lineWidth: 2.5); c.draw(Text(ad).font(yz(11, .bold)).foregroundColor(krem), at: CGPoint(x: 18, y: q), anchor: .leading) }
+            for (s, ad) in cizgi { var p = Path(); let q = y(s); p.move(to: CGPoint(x: 0, y: q)); p.addLine(to: CGPoint(x: 15, y: q)); c.stroke(p, with: .color(krem), lineWidth: 2.5); c.draw(Text(ad).font(yz(11 * olcek, .bold)).foregroundColor(krem), at: CGPoint(x: 18, y: q), anchor: .leading) }
         }
     }
 }

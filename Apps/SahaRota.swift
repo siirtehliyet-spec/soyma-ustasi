@@ -61,7 +61,7 @@ struct SahaView: View {
         return HStack(spacing: 6) {
             Image(systemName: "hand.raised.fill"); Text(L("Kaleci \(k.v.kaleci + 1)", "Keeper \(k.v.kaleci + 1)")).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 2); Text(gec ? L("DEĞİŞ", "SWAP") : dk(kalan)).monospacedDigit().foregroundStyle(gec ? .white : sari)
-        }.font(yz(15, .bold, .default, .condensed)).foregroundStyle(.white).padding(.horizontal, 14).frame(height: 38)
+        }.font(yz(15.5 * olcek, .bold, .default, .condensed)).foregroundStyle(.white).padding(.horizontal, 14 * olcek).frame(height: 38 * olcek)
             .background { GeometryReader { g in ZStack(alignment: .leading) { Color.black.opacity(0.55); (gec ? Color.red : sari.opacity(0.35)).frame(width: g.size.width * oran) } } }.clipShape(Capsule())
     }
 }

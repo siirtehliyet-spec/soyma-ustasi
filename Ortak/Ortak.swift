@@ -15,6 +15,8 @@ let isDemo = ProcessInfo.processInfo.arguments.contains("-demo")
 let demoSayfa: Int = { let a = ProcessInfo.processInfo.arguments; if let i = a.firstIndex(of: "-sayfa"), i + 1 < a.count { return Int(a[i + 1]) ?? 0 }; return 0 }()
 
 func yz(_ b: CGFloat, _ k: Font.Weight = .bold, _ d: Font.Design = .rounded, _ g: Font.Width = .standard) -> Font { Font.system(size: b, weight: k, design: d).width(g) }
+/// Küçük saatlerde yazıları orantılı küçültür (205 pt genişlik = 1)
+let olcek: CGFloat = min(1.05, WKInterfaceDevice.current().screenBounds.width / 205)
 func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
 
 /// Yalnızca saatte saklanan veri; hiçbir yere gönderilmez
