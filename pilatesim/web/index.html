@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pilatesim</title>
-<meta name="description" content="Pilates stüdyonu bul, dersini ayırt, ders hakkını takip et.">
+<meta name="description" content="Pilates stüdyona katıl, dersini ayırt, ders hakkını takip et.">
 <style>
 /* Pilatesim — ikonun renkleri: menekşe mavisi + şeftali. Dersler türüne göre pastel renk alır. */
 :root{--bg:#F6F5FB;--card:#fff;--ink:#251F3D;--mut:#726C8A;--line:#EBE8F4;--g:#6C5FDC;--gd:#4B3FB5;--gl:#ECE9FD;
@@ -108,7 +108,7 @@ body.api{background:var(--bg)}body.api .wrap{padding:0}body.api .phone{width:100
 <div class="toast" id="toast"></div>
 <script>
 /* ================== VERİ (demo: tarayıcıda saklanır) ================== */
-const KEY='pilatesim_v2';
+const KEY='pilatesim_v3';
 const DAYN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const tl=n=>Number(n||0).toLocaleString('tr-TR')+' ₺';
@@ -118,9 +118,9 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 function seed(){
   const s1='st_denge',s2='st_nefes',s3='st_core';
   const studios=[
-    {id:s1,name:'Denge Pilates',city:'Siirt',dist:'Merkez',phone:'0484 000 00 00',plan:'free',status:'approved',owner:'Ayşe Hoca',created:'2026-11-02',cancelH:12,addr:'Bahçelievler Mah.'},
-    {id:s2,name:'Nefes Reformer Studio',city:'Batman',dist:'Merkez',phone:'0488 000 00 00',plan:'pro',status:'approved',owner:'Selin Hoca',created:'2026-10-15',cancelH:6,addr:'Cumhuriyet Cad.'},
-    {id:s3,name:'Core Pilates Yoga',city:'Diyarbakır',dist:'Kayapınar',phone:'0412 000 00 00',plan:'free',status:'pending',owner:'Burak Bey',created:'2026-12-19',cancelH:12,addr:'Diclekent Bulvarı'}
+    {id:s1,code:'DENGE7',name:'Denge Pilates',city:'Siirt',dist:'Merkez',phone:'0484 000 00 00',plan:'free',status:'approved',owner:'Ayşe Hoca',created:'2026-11-02',cancelH:12,addr:'Bahçelievler Mah.'},
+    {id:s2,code:'NEFES4',name:'Nefes Reformer Studio',city:'Batman',dist:'Merkez',phone:'0488 000 00 00',plan:'pro',status:'approved',owner:'Selin Hoca',created:'2026-10-15',cancelH:6,addr:'Cumhuriyet Cad.'},
+    {id:s3,code:'CORE28',name:'Core Pilates Yoga',city:'Diyarbakır',dist:'Kayapınar',phone:'0412 000 00 00',plan:'free',status:'pending',owner:'Burak Bey',created:'2026-12-19',cancelH:12,addr:'Diclekent Bulvarı'}
   ];
   const tpl=[ // haftalık program: gün(0=Paz), saat, ad, hoca, kapasite
     [1,'08:00','Reformer Başlangıç','Ayşe',6],[1,'19:30','Reformer Orta','Burak',6],[0,'11:00','Esneme ve Nefes','Deniz',8],[0,'17:00','Reformer Başlangıç','Ayşe',6],[6,'16:00','Esneme ve Nefes','Deniz',8],[6,'18:30','Reformer Başlangıç','Ayşe',6],[6,'20:00','Özel Ders (birebir)','Ayşe',1],[2,'10:00','Mat Pilates','Deniz',12],[2,'18:30','Reformer Başlangıç','Ayşe',6],
@@ -196,7 +196,8 @@ function apiClick(g){
   if(v=g('data-book'))return act('book',{cls:v}),1;
   if(v=g('data-wait'))return act('wait',{cls:v}),1;
   if(v=g('data-cancel'))return act('cancel',{book:v}),1;
-  if(v=g('data-join'))return act('join',{studio:v}),1;
+  if(g('data-join'))return act('join',{code:val('jK')},()=>{D.ui.jk='';D.ui.cTab='home';save()}),1;
+  if(g('data-newcode'))return act('newcode',{studio:D.ui.sStudio}),1;
   if(v=g('data-delcls'))return act('delcls',{cls:v}),1;
   if(v=g('data-rejreq'))return act('rejreq',{req:v}),1;
   if(v=g('data-att')){const [b,x]=v.split(':'),k=D.books.find(y=>y.id===b);k.att=+x;rosterModal(k.cls);api('/api/act',{type:'att',data:{book:b,v:+x}}).catch(e=>toast(e.message));return 1}
@@ -328,21 +329,20 @@ function custHome(){
   ${myStudios.length>1?`<select id="cStudioSel" aria-label="Stüdyo seç">${myStudios.map(id=>`<option value="${id}" ${id===D.ui.cStudio?'selected':''}>${esc(st(id).name)}</option>`).join('')}</select>`:''}
   ${m?`<div class="hero stack" style='gap:16px'><div class="row" style="gap:16px"><div class="ring"><svg viewBox="0 0 92 92" fill="none" stroke-width="9" stroke-linecap="round"><circle cx="46" cy="46" r="40" stroke="#ffffff33"/><circle cx="46" cy="46" r="40" stroke="#FFB396" stroke-dasharray="${C*m.left/m.total} ${C}"/></svg><b>${m.left}</b></div><div class="f1"><div class="mut">${esc(s.name)}</div><div style="font-size:20px;font-weight:700;line-height:1.2">${m.left} ders hakkın var</div><div class="mut" style="margin-top:3px">${esc(pk(m.pack).name)} · son gün ${fmtD(m.end)}</div></div></div><button class="btn w" data-ct="classes">Ders ayırt</button></div>`
    :pr?`<div class="card stack"><span class="chip c-o" style="align-self:flex-start">Onay bekliyor</span><b class="h3">Üyelik isteğin stüdyoda</b><span class="mut">${esc((st(pr.studio)||{}).name||'Stüdyo')} paketini tanımlayınca bildirim gelir, sonra ders ayırtabilirsin.</span></div>`
-   :`<div class="hero stack" style='gap:12px'><div style="font-size:22px;font-weight:700;line-height:1.2;max-width:250px">Stüdyonu bul, ders ayırtmaya başla</div><span class="mut">Üyelik iste, stüdyo paketini tanımlasın.</span><button class="btn w" data-ct="find">Stüdyo bul</button></div>`}
+   :`<div class="hero stack" style='gap:12px'><div style="font-size:22px;font-weight:700;line-height:1.2;max-width:250px">Stüdyona katıl, ders ayırtmaya başla</div><span class="mut">Stüdyonun verdiği kodla üyelik iste.</span><button class="btn w" data-ct="find">Kodu gir</button></div>`}
   ${db>0?`<div class="row" style="background:var(--ol);color:var(--od);border-radius:18px;padding:14px 16px">${ic.pay}<span class="f1">Kalan ödemen <b>${tl(db)}</b></span><span class="sm2">Stüdyoda öde</span></div>`:''}
   ${next?`<div class="stack" style="gap:10px"><div class="h3">Sıradaki dersin</div>${clsRow(next.c,dayTxt(next.c.date).split(' ')[0])}</div>`:''}
   ${adBox(s,0)}
   ${m&&open.length?`<div class="stack" style="gap:10px"><div class="row sb"><span class="h3">Yer olan dersler</span><button class="lnk" data-ct="classes">Tümü</button></div><div class="hs">${open.map(c=>`<button class="sq ${kls(c)}" data-cls="${c.id}"><span class="t">${c.time}</span><span class="mut sm2">${dayTxt(c.date)}</span><b>${esc(c.name)}</b><span class="mut sm2">${esc(c.coach)} · ${c.cap-booked(c).length} yer</span></button>`).join('')}</div></div>`:''}
-  ${m?'<button class="lnk" data-ct="find">Başka stüdyo keşfet</button>':''}
+  ${m?'<button class="lnk" data-ct="find">Kodla başka stüdyoya katıl</button>':''}
   </div>`;
 }
 function custFind(){
-  const q=(D.ui.q||'').toLocaleLowerCase('tr-TR');
-  const list=D.studios.filter(s=>s.status==='approved'&&(!q||(s.name+' '+s.city+' '+s.dist).toLocaleLowerCase('tr-TR').includes(q)));
-  return `<div class="stack" style="gap:14px"><h1 class="hd">Stüdyo bul</h1>
-  <input id="q" placeholder="Şehir veya stüdyo adı" aria-label="Şehir veya stüdyo adı" value="${esc(D.ui.q||'')}">
-  ${list.map(s=>{const isM=D.mem.some(m=>m.user===ME&&m.studio===s.id),req=(D.reqs||[]).some(r=>r.user===ME&&r.studio===s.id);return `<div class="card stack"><div class="row" style="gap:13px"><span class="av ${avk(s.name)}" style="width:54px;height:54px;border-radius:17px;font-size:18px">${esc(ini(s.name))}</span><div class="f1"><b style="font-size:17px">${esc(s.name)}</b><div class="mut">${esc([s.city,s.dist,s.addr].filter(Boolean).join(' · '))}</div></div></div>
-   <div class="row">${isM?'<span class="chip c-g">Üyesin</span>':req?'<span class="chip c-o">İsteğin stüdyoda</span>':`<button class="btn sm" data-join="${s.id}">Üyelik iste</button>`}${s.phone?`<a class="btn sec sm" href="tel:${esc(s.phone.replace(/[^\d+]/g,''))}">Ara</a>`:''}</div></div>`}).join('')||'<div class="empty">Bu isimde stüdyo yok. Şehir adıyla dene.</div>'}
+  const w=(D.reqs||[]).filter(r=>r.user===ME);
+  return `<div class="stack" style="gap:14px"><h1 class="hd">Stüdyona katıl</h1><div class="mut">Stüdyonun sana verdiği 6 haneli kodu yaz. Kodu bilmiyorsan stüdyona sor.</div>
+  <input id="jK" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ÖRN. K7MR2P" aria-label="Stüdyo kodu" value="${esc(D.ui.jk||'')}" style="text-align:center;font-size:24px;letter-spacing:5px;font-weight:700;height:64px;text-transform:uppercase">
+  <button class="btn" data-join="1">Üyelik iste</button>
+  ${w.map(r=>`<div class="card row"><b class="f1">${esc((st(r.studio)||{}).name||'Stüdyo')}</b><span class="chip c-o">Onay bekliyor</span></div>`).join('')}
   <button class="lnk" onclick="applyModal()">Stüdyo sahibi misin? Stüdyonu ekle</button></div>`;
 }
 function weekDays(){return Array.from({length:7},(_,i)=>addD(today(),i))}
@@ -401,7 +401,7 @@ function loginScr(){
     <button class="btn" data-lg="done">Devam</button></div>`;
   const apple=API&&!NATIVE()&&!CONF.appleServicesId?'':`<button class="sso apple" data-lg="apple">${aIcon} Apple ile giriş yap</button>`;
   const google=API&&!NATIVE()&&!CONF.googleWebClientId?'':`<button class="sso google" data-lg="google">${gIcon()} Google ile giriş yap</button>`;
-  return `<div class="lg"><img class="logo" src="icon-512.png" alt=""><h1 class="hd" style="text-align:center">Pilatesim</h1><div class="mut" style="text-align:center;margin-bottom:22px;font-size:16px">Stüdyonu bul, dersini ayırt,<br>ders hakkını takip et.</div>
+  return `<div class="lg"><img class="logo" src="icon-512.png" alt=""><h1 class="hd" style="text-align:center">Pilatesim</h1><div class="mut" style="text-align:center;margin-bottom:22px;font-size:16px">Stüdyona katıl, dersini ayırt,<br>ders hakkını takip et.</div>
    ${pf==='and'?google+apple:apple+google}${apple||google?'<div class="or">veya</div>':''}<button class="sso mail" data-lg="mail">${ic.mail} E-posta ile devam et</button>
    <div class="mut sm2" style="text-align:center;margin-top:auto">Devam ederek <a class="a" href="kosullar.html" target="_blank">Kullanım Koşulları</a>'nı kabul edersin. <a class="a" href="kvkk.html" target="_blank">KVKK metnini oku</a></div></div>`;
 }
@@ -451,7 +451,7 @@ function stProg(s){
 }
 function stMembers(s){
   const q=(D.ui.mq||'').toLocaleLowerCase('tr-TR'),ids=smem(s).filter(u=>!q||(us(u).name+us(u).phone).toLocaleLowerCase('tr-TR').includes(q)).sort((a,b)=>us(a).name.localeCompare(us(b).name,'tr'));
-  return hdr('Üyeler',smem(s).length+' üye',`<button class="btn sm" data-newmem="1">Üye ekle</button>`)+`<input id="mq" placeholder="Ad veya telefon ara" aria-label="Üye ara" value="${esc(D.ui.mq||'')}">
+  return hdr('Üyeler',smem(s).length+' üye',`<button class="btn sm" data-newmem="1">Üye ekle</button>`)+`${D.ui.mq?'':kodKart(s)}<input id="mq" placeholder="Ad veya telefon ara" aria-label="Üye ara" value="${esc(D.ui.mq||'')}">
   <div class="card" style="padding:4px 16px">${ids.map(u=>{const m=memOf(u,s.id)||D.mem.filter(x=>x.user===u&&x.studio===s.id).slice(-1)[0],d=debt(u,s.id);return `<div class="li" style="flex-wrap:wrap"><span class="av ${avk(us(u).name)}">${esc(ini(us(u).name))}</span><button class="f1" data-memb="${u}" style="border:0;background:none;text-align:left;padding:0;min-width:150px"><b>${esc(us(u).name)}</b><br><span class="mut sm2">${esc(pk(m.pack).name)} · ${fmtD(m.end)}</span></button><span class="cp"><span class="chip ${m.left<1?'c-r':m.left<=1?'c-o':'c-l'}">${m.left}/${m.total} ders</span>${d?`<span class="chip c-o">${tl(d)} borç</span>`:'<span class="chip c-g">Ödendi</span>'}</span></div>`}).join('')||'<div class="mut" style="padding:16px 0;text-align:center">Üye bulunamadı.</div>'}</div>`;
 }
 // SMS yerine WhatsApp: hazır mesaj açılır, stüdyo kendi hattından gönderir
@@ -461,6 +461,8 @@ const waL=(x,s,m)=>'https://wa.me/'+waNo(x.phone)+(m?'?text='+encodeURIComponent
 function remModal(){const s=st(D.ui.sStudio),L=smem(s).map(u=>({x:us(u),d:debt(u,s.id)})).filter(y=>y.d>0),app=L.filter(y=>y.x.app!==false).length;
  modal(`<h2 class="hd">Ödeme hatırlat</h2>${app?`<div class="card stack"><b>Uygulama bildirimi</b><div class="mut">Uygulamayı kullanan ${app} üyeye tek seferde gider.</div><button class="btn" data-remind="1">${app} üyeye bildirim gönder</button></div>`:''}<div class="card"><b>WhatsApp mesajı</b><div class="mut">Mesaj hazır açılır, sen gönder tuşuna basarsın. Ücretsizdir.</div>${L.map(y=>`<div class="li"><span class="av ${avk(y.x.name)}">${esc(ini(y.x.name))}</span><span class="f1"><b>${esc(y.x.name)}</b><br><span class="mut sm2">${tl(y.d)}${y.x.app===false?' · uygulaması yok':''}</span></span>${waNo(y.x.phone)?`<a class="btn sec sm" target="_blank" rel="noopener" href="${waL(y.x,s,borcMsg(y.d))}">Yaz</a>`:'<span class="mut sm2">Numara yok</span>'}</div>`).join('')||'<div class="mut" style="padding:10px 0">Borcu olan üye yok.</div>'}</div><button class="btn sec" onclick="close_()">Kapat</button>`)}
 function proModal(i){const s=st(i);modal(`<h2 class="hd">${esc(s.name)}</h2><div class="mut">${s.plan==='pro'?`Pro${s.proUntil?', bitiş '+fmtD(s.proUntil):''}. Süre eklersen bitişin üstüne eklenir.`:'Ödemeyi aldıktan sonra süreyi seç. Süre bitince kendiliğinden ücretsize döner.'}</div><div class="row">${[1,6,12].map(m=>`<button class="btn sec f1" data-setplan="${i}:pro:${m}">${m===12?'1 yıl':m+' ay'}</button>`).join('')}</div>${s.plan==='pro'?`<button class="btn red" data-setplan="${i}:free">Ücretsize al</button>`:''}<button class="btn sec" onclick="close_()">Vazgeç</button>`)}
+const davet=s=>{const u=API&&!NATIVE()?location.origin+(window.PILATESIM_BASE||''):'';return `${s.name} üyelik kodun: ${s.code}. Pilatesim uygulamasında bu kodla katılıp ders ayırtabilirsin.${u?' '+u+'/?k='+s.code:''}`};
+const kodKart=s=>`<div class="card row sb" style="flex-wrap:wrap;gap:12px;background:var(--gl)"><div class="f1" style="min-width:190px"><div class="mut sm2">Üyelik kodun</div><div class="hd" style="font-size:26px;letter-spacing:4px">${esc(s.code||'')}</div><div class="mut sm2">Üyelerin bu kodla katılır, başka stüdyoyu görmez.</div></div><div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(davet(s)).replace(/'/g,'%27')}">WhatsApp ile paylaş</a><button class="btn w sm" data-codeq="1">Yenile</button></div></div>`;
 function membModal(u){const s=st(D.ui.sStudio),x=us(u),d=debt(u,s.id),bs=D.books.filter(b=>b.user===u&&b.status==='ok').map(b=>({b,c:D.classes.find(c=>c.id===b.cls)})).filter(y=>y.c),g=bs.filter(y=>y.b.att===1).length,n=bs.filter(y=>y.b.att===2).length;
  modal(`<div class="row" style="gap:14px"><span class="av ${avk(x.name)}" style="width:56px;height:56px;font-size:19px">${esc(ini(x.name))}</span><div class="f1"><h2 class="hd">${esc(x.name)}</h2><div class="mut">${esc(x.phone||'Telefon yok')}${x.app===false?' · uygulamaya bağlı değil':''}</div></div></div>
  <div class="row">${x.phone?`<a class="btn sec sm f1" href="tel:${esc(x.phone)}">Ara</a>`:''}${waNo(x.phone)?`<a class="btn sec sm f1" target="_blank" rel="noopener" href="${waL(x,s,d?borcMsg(d):'')}">${d?'WhatsApp ile hatırlat':'WhatsApp'}</a>`:''}</div>
@@ -542,6 +544,7 @@ function adModal(){modal(`<h2 class="hd">Reklam ekle</h2><label class="l" for="r
 
 /* ================== GENEL ================== */
 function render(){
+  if(API){const k=(location.search.match(/[?&]k=([A-Za-z0-9]{6})/)||[])[1];if(k){D.ui.jk=k.toUpperCase();D.ui.cTab='find'}}
   if(API){const p=location.pathname.slice((window.PILATESIM_BASE||'').length)||'/';D.ui.role=p.startsWith('/panel')?(D.ui.roleOv||'studio'):p.startsWith('/admin')?'admin':(D.ui.roleOv==='studio'?'studio':'cust');$('topbar').style.display='none';if(window.Capacitor&&window.Capacitor.isNativePlatform())D.ui.pf=window.Capacitor.getPlatform()==='android'?'and':'ios';else D.ui.pf=/Android/i.test(navigator.userAgent)?'and':'ios';}
   if(!D.ui.pf)D.ui.pf=/Android/i.test(navigator.userAgent)?'and':'ios';
   document.body.className=(D.ui.pf==='and'?'and':'')+(API?' api':'');
@@ -563,6 +566,7 @@ document.addEventListener('click',e=>{
   if(v=g('data-memb'))return membModal(v);
   if(g('data-csv'))return csv();
   if(g('data-remq'))return remModal();
+  if(g('data-codeq'))return sor('Kodu yenile?','Eski kod çalışmaz olur. Mevcut üyelerin etkilenmez.','<button class="btn" data-newcode="1">Evet, yenile</button>');
   if(v=g('data-proq'))return proModal(v);
   if(g('data-newad'))return adModal();
   if(v=g('data-delq'))return sor('Dersi iptal et?','Kayıtlı üyelerin hakkı geri verilir ve bildirim gider.',`<button class="btn red" data-delcls="${v}">Evet, iptal et</button>`);
@@ -594,7 +598,8 @@ document.addEventListener('click',e=>{
     if(b.status==='ok'){const m=memOf(b.user,c.studio)||D.mem.find(x=>x.user===b.user&&x.studio===c.studio);if(hrs>=s.cancelH&&m){m.left++;toast('İptal edildi · hakkın iade edildi')}else toast('Geç iptal · hak iade edilmedi');
       const w=waiting(c)[0];if(w){const wm=memOf(w.user,c.studio);if(wm&&wm.left>0){wm.left--;w.status='ok'}}}else toast('Sıradan çıktın');
     b.status='cancel';close_();return save()}
-  if(v=g('data-join')){D.reqs=D.reqs||[];D.reqs.push({id:uid(),user:ME,studio:v,date:ds(today())});toast('Üyelik isteğin stüdyoya gitti');return save()}
+  if(g('data-newcode')){st(D.ui.sStudio).code=uid().toUpperCase().replace(/[^A-Z2-9]/g,'').padEnd(6,'K').slice(0,6);close_();toast('Yeni kod hazır');return save()}
+  if(g('data-join')){const z=D.studios.find(x=>x.code===$('jK').value.trim().toUpperCase()&&x.status==='approved');if(!z)return toast('Bu kodla stüdyo bulunamadı. Demo kodu: NEFES4');v=z.id;if(D.mem.some(m=>m.user===ME&&m.studio===v))return toast('Bu stüdyonun zaten üyesisin');D.reqs=D.reqs||[];if(D.reqs.some(x=>x.user===ME&&x.studio===v))return toast('İsteğin zaten stüdyoda');D.reqs.push({id:uid(),user:ME,studio:v,date:ds(today())});toast('Üyelik isteğin stüdyoya gitti');return save()}
   if(v=g('data-st')){D.ui.sTab=v;return save()}
   if(v=g('data-at')){D.ui.aTab=v;return save()}
   if(v=g('data-roster'))return rosterModal(v);

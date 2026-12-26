@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY, firm TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', btn TEXT NOT NULL DEFAULT 'İncele', url TEXT NOT NULL, tone TEXT NOT NULL DEFAULT 'lila', city TEXT NOT NULL DEFAULT '',
   until TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, views INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);`);
 // sonradan eklenen sütunlar (eski veritabanında yoksa ekler)
-for (const [t, c, d] of [['books', 'att', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'pro_until', 'TEXT'], ['studios', 'pro_req', 'INTEGER NOT NULL DEFAULT 0']]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
+for (const [t, c, d] of [['books', 'att', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'pro_until', 'TEXT'], ['studios', 'pro_req', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'code', 'TEXT']]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
 const q = (sql) => db.prepare(sql);
 const all = (sql, ...a) => q(sql).all(...a);
 const one = (sql, ...a) => q(sql).get(...a);
@@ -297,13 +297,16 @@ async function deleteAccount(u) {
 
 /* ---------------- ekran verisi (rol bazlı) ---------------- */
 const studioPub = s => ({ id: s.id, name: s.name, city: s.city, dist: s.dist, phone: s.phone, addr: s.addr, plan: s.plan, status: s.status, cancelH: s.cancelH });
-const studioOwn = s => ({ ...studioPub(s), proUntil: s.pro_until || '', proReq: s.pro_req });
+// Üyelik kodu: üyeler stüdyo listesini görmez, stüdyosuna yalnız bu kodla katılır
+function newCode(id) { const A = 'ABCDEFGHJKMNPRSTUVYZ23456789'; let c; do c = Array.from({ length: 6 }, () => A[crypto.randomInt(A.length)]).join(''); while (one('SELECT 1 FROM studios WHERE code=?', c)); run('UPDATE studios SET code=? WHERE id=?', c, id); return c; }
+const studioOwn = s => ({ ...studioPub(s), code: s.code || newCode(s.id), proUntil: s.pro_until || '', proReq: s.pro_req });
 const memOut = m => ({ id: m.id, user: m.user, studio: m.studio, pack: m.pack, packName: m.packName, left: m.left, total: m.total, price: m.price, end: m.end, status: m.status });
 function stateCust(u, want) {
   const t = trToday();
-  const studios = all(`SELECT * FROM studios WHERE status='approved' ORDER BY name`).map(studioPub);
+  // Üye yalnız kendi stüdyosunu görür; istek gönderdiği stüdyonun sadece adı gider
   const mine = all('SELECT DISTINCT studio FROM mem WHERE user=?', u.id).map(x => x.studio);
-  const ids = [...new Set([...mine, ...(studios.some(s => s.id === want) ? [want] : [])])];
+  const studios = all(`SELECT * FROM studios WHERE status='approved' AND id IN (SELECT studio FROM mem WHERE user=? UNION SELECT studio FROM reqs WHERE user=?) ORDER BY name`, u.id, u.id).map(s => mine.includes(s.id) ? studioPub(s) : { id: s.id, name: s.name, status: s.status, plan: s.plan, city: s.city });
+  const ids = mine;
   const ph = ids.map(() => '?').join(',') || "''";
   const classes = all(`SELECT * FROM classes WHERE studio IN (${ph}) AND date BETWEEN ? AND ? ORDER BY date,time`, ...ids, addDays(t, -1), addDays(t, 14));
   const cids = classes.map(c => c.id), cph = cids.map(() => '?').join(',') || "''";
@@ -397,13 +400,15 @@ const ACT = {
     return byStudio ? 'Kayıt iptal edildi, üyeye bildirim gitti' : msg;
   },
   join(u, d) {
-    const s = getStudio(d.studio); need(s.status === 'approved', 'Stüdyo aktif değil');
-    need(u.name, 'Önce adını yaz');
+    need(u.name, 'Önce adını yaz'); need(limit('join:' + u.id, 10, 3600e3), 'Çok fazla deneme. Bir saat sonra tekrar dene.', 429);
+    const s = one(`SELECT * FROM studios WHERE code=? AND status='approved'`, str(d.code, 12).toLocaleUpperCase('en-US').replace(/[^A-Z0-9]/g, '') || '-'); need(s, 'Bu kodla stüdyo bulunamadı. Kodu stüdyondan kontrol et.', 404);
+    need(!one(`SELECT 1 FROM mem WHERE user=? AND studio=? AND status='active'`, u.id, s.id), 'Bu stüdyonun zaten üyesisin');
     need(!one('SELECT 1 FROM reqs WHERE user=? AND studio=?', u.id, s.id), 'İsteğin zaten stüdyoda');
     run('INSERT INTO reqs(id,user,studio,date) VALUES(?,?,?,?)', uid(), u.id, s.id, trToday());
     for (const st of all('SELECT user FROM staff WHERE studio=?', s.id)) notify(st.user, 'Yeni üyelik isteği', `${u.name} stüdyona katılmak istiyor.`);
-    return 'Üyelik isteğin stüdyoya gitti';
+    return `Üyelik isteğin gitti: ${s.name}`;
   },
+  newcode(u, d) { const sid = str(d.studio, 30); mustStaff(u, sid); newCode(getStudio(sid).id); return 'Yeni kod hazır, eski kod artık çalışmaz'; },
   /* stüdyo */
   savecls(u, d) {
     const sid = str(d.studio, 30); mustStaff(u, sid);
