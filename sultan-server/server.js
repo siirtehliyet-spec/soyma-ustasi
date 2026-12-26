@@ -512,24 +512,26 @@ function pilProxy(req, res) {
   req.pipe(up);
 }
 const AD_EN = { 'Bu isim alınmış': 'This name is taken', 'Bu isim kullanılamaz': 'This name is not allowed' };
+process.on('unhandledRejection', e => console.warn('beklenmeyen', e && e.stack));
 const srv = http.createServer(async (req, res) => {
   if (req.url === '/p' || req.url.startsWith('/p/')) return pilProxy(req, res);
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (req.method === 'OPTIONS') return send(204, {});
   if (limited(ip)) return send(429, { error: 'Çok fazla istek' });
-  const u = new URL(req.url, 'http://x');
+  let u; try { u = new URL(req.url, 'http://x'); } catch { return send(400, { error: 'adres' }); }
   if (req.method === 'GET' && (u.pathname === '/admin' || u.pathname === '/admin/')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:" }); return res.end(fs.readFileSync(path.join(__dirname, 'admin.html'))); }
   const r = R[req.method + ' ' + u.pathname]; if (!r) return send(404, { error: 'yok' });
   let body = '';
-  for await (const ch of req) { body += ch; if (body.length > 70000) return send(413, { error: 'büyük' }); }
+  try { for await (const ch of req) { body += ch; if (body.length > 70000) return send(413, { error: 'büyük' }); } } catch { return res.destroy(); }
   let b = {}; try { b = body ? JSON.parse(body) : {}; } catch { return send(400, { error: 'json' }); }
   const uid = verify((req.headers.authorization || '').replace(/^Bearer /, ''));
   if (r.auth && !uid) return send(401, { error: 'giriş gerekli' });
   if (uid && !db.prepare('UPDATE users SET seen=? WHERE id=?').run(now(), uid).changes && r.auth) return send(401, { error: 'hesap yok' });
   if (uid) db.prepare('INSERT OR IGNORE INTO act(day,uid) VALUES(?,?)').run(new Date(now() + 3 * 36e5).toISOString().slice(0, 10), uid);
   try { send(200, await r.f(u.searchParams, b, uid, ip, req.headers.authorization)); }
-  catch (e) { send(e.code || 400, { error: !e.code ? 'istek hatalı' : /^tr/i.test(req.headers['accept-language'] || 'tr') ? e.message : AD_EN[e.message] || e.message, ...(e.suggest ? { suggest: e.suggest } : {}) }); if (!e.code) console.warn(req.method, u.pathname, e.message); }
+  catch (e) { if (!Number.isInteger(e.code)) { if (e.code) console.warn('ic hata', e.code, e.message); e = Object.assign(new Error('istek hatalı'), { stack: e.stack }); }
+    send(e.code || 400, { error: !e.code ? 'istek hatalı' : /^tr/i.test(req.headers['accept-language'] || 'tr') ? e.message : AD_EN[e.message] || e.message, ...(e.suggest ? { suggest: e.suggest } : {}) }); if (!e.code) console.warn(req.method, u.pathname, e.message); }
 });
 srv.listen(PORT, '127.0.0.1', () => console.log('sultan sunucusu', PORT));
 module.exports = { srv, db, sign, verify, week, cleanName, nameKey, chatBad, chatPrivate, chatClean };
