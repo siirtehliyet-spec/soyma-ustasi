@@ -17,11 +17,12 @@ def ver():
 v = ver(); print('Sürüm', v['attributes']['versionString'], v['attributes']['appStoreState'])
 cur = req('GET', f"/appStoreVersions/{v['id']}/build").get('data')
 if cur: print('Mevcut derleme', req('GET', f"/builds/{cur['id']}")['data']['attributes']['version'])
-# en yeni geçerli derleme
+# en yeni geçerli derleme (son çalıştırmanın derlemesi henüz listelenmediyse BEKLE ile numarası verilir)
+BEKLE = next((x for x in sys.argv[2:] if x.isdigit()), '')
 for _ in range(40):
     b = req('GET', f'/builds?filter[app]={APP}&sort=-uploadedDate&limit=1')['data'][0]
     st = b['attributes']['processingState']; print('En yeni derleme', b['attributes']['version'], st)
-    if st == 'VALID': break
+    if st == 'VALID' and (not BEKLE or b['attributes']['version'] == BEKLE): break
     time.sleep(30)
 else: print('Derleme işlenmedi'); sys.exit(1)
 FORCE = len(sys.argv) > 2 and sys.argv[2] == 'force'  # aynı derlemeyle yeniden gönder

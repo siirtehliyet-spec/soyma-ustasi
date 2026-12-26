@@ -1,0 +1,13 @@
+name: Ottoman Block yeniden gonder
+on: { push: { branches: [ottoman-ek], paths: [YENIDEN] } }
+permissions: { contents: read }
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}", ASC_KEY_P8: "${{ secrets.ASC_KEY_P8 }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests
+      - run: python3 tools/asc_notes.py 6852026097 tools/notes/ottoman.txt
+      - run: python3 tools/asc_attach.py 6852026097 ek/ottoman_iphone_recording.mp4 --replace
+      - run: python3 tools/asc_resubmit.py 6852026097 6

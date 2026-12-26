@@ -1,0 +1,15 @@
+Reply to Guideline 2.1 - Information Needed.
+
+1) SCREEN RECORDING: attached, captured on a physical iPhone. It starts with launching the app and shows the home screen, settings (music, sound, voice, vibration, language switch), Classic mode until the board is full, the "No space" screen with the optional rewarded offer, the Daily Puzzle and the Mosaics collection. It was recorded with TestFlight build 4; the build submitted now (6) only contains two small ad-related clean-ups (see 5) and a text display fix, the gameplay is the same.
+
+2) PURPOSE AND AUDIENCE: Ottoman Block is a casual block puzzle game with Ottoman tile art, for a general audience. The player drags blocks onto an 8x8 board; full rows and columns clear. It is meant for short, relaxed play sessions.
+
+3) HOW TO USE: no setup, account, login or demo credentials are needed. Home screen: "Adventure" = 500 stages with goals, "Classic" = endless play for a high score, calendar icon = Daily Puzzle, gift icon = free daily chest, "Mosaics" = collection filled while playing, "Weekly" = weekly goals. Tools (hammer, cannon, rotate, refresh) are earned by playing. All modes are available from the first launch.
+
+4) EXTERNAL SERVICES: Google AdMob only (ads). No server of our own, no database, no sign-in service, no AI service, no payment service. Progress is stored on the device.
+
+5) ADS: optional rewarded videos (three fitting blocks after the board is full, double reward, extra tool) and an occasional interstitial between games, at most one every three games and never during play. This applies from the first game: an earlier build waited until stage 8, that condition was removed. An inactive promotion box for another game of ours was also removed. There are no hidden or dormant features. App Tracking Transparency permission is requested before ads are initialized; if declined, the game works the same.
+
+6) REGIONS: the app works the same in all regions. Languages: English and Turkish.
+
+7) REGULATED INDUSTRY / THIRD-PARTY MATERIAL: the app is a game and not in a regulated industry. No in-app purchases, no paid content, no user-generated content, no chat. All artwork was made for this game.
