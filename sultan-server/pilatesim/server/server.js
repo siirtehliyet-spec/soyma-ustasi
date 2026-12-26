@@ -67,6 +67,9 @@ CREATE TABLE IF NOT EXISTS reqs(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENC
 CREATE TABLE IF NOT EXISTS push_tokens(token TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, platform TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS notifs(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS notifs_user ON notifs(user,created);
+CREATE TABLE IF NOT EXISTS kasa(id TEXT PRIMARY KEY, studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, dir TEXT NOT NULL, cat TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', amt INTEGER NOT NULL, type TEXT NOT NULL,
+  date TEXT NOT NULL, paid INTEGER NOT NULL DEFAULT 1, rep INTEGER NOT NULL DEFAULT 0, by TEXT, created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS kasa_s ON kasa(studio,date);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY, firm TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', btn TEXT NOT NULL DEFAULT 'İncele', url TEXT NOT NULL, tone TEXT NOT NULL DEFAULT 'lila', city TEXT NOT NULL DEFAULT '',
   until TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, views INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);`);
@@ -336,9 +339,10 @@ function stateStudio(u, sid) {
   const mem = all('SELECT * FROM mem WHERE studio=?', s.id).map(memOut);
   const pays = all('SELECT id,user,studio,amt,type,date FROM pays WHERE studio=? ORDER BY date DESC', s.id);
   const reqs = all('SELECT id,user,studio,date FROM reqs WHERE studio=?', s.id);
+  const kasa = all('SELECT id,studio,dir,cat,note,amt,type,date,paid,rep FROM kasa WHERE studio=? ORDER BY date DESC, created DESC', s.id);
   const uids = [...new Set([...mem, ...pays, ...reqs, ...books].map(x => x.user))];
   const users = uids.length ? all(`SELECT id,name,phone,email,login FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: x.phone, app: !!x.login, email: x.email && !/privaterelay/i.test(x.email) ? x.email : '' })) : [];
-  return { studios: studios.map(x => ({ ...studioOwn(x), owner: x.owner, created: x.created })), classes, books, packs: all('SELECT id,studio,name,lessons,days,price FROM packs WHERE studio=? AND active=1', s.id), mem, pays, reqs, users };
+  return { studios: studios.map(x => ({ ...studioOwn(x), owner: x.owner, created: x.created })), classes, books, kasa, packs: all('SELECT id,studio,name,lessons,days,price FROM packs WHERE studio=? AND active=1', s.id), mem, pays, reqs, users };
 }
 function stateAdmin(u) {
   need(isAdmin(u), 'Yetkin yok', 403);
@@ -362,6 +366,12 @@ function promoteWaiting(c) {
     run(`UPDATE books SET status='ok', mem=? WHERE id=?`, m.id, w.id);
     notify(w.user, 'Yer açıldı 🎉', `${c.name} (${c.date.split('-').reverse().slice(0, 2).join('.')} ${c.time}) dersine kaydın yapıldı. 1 ders hakkın düştü.`);
   }
+}
+const KTYPE = ['Nakit', 'Kart', 'Havale'], KCAT = { out: ['Kira', 'Maaş', 'Faturalar', 'Vergi ve SGK', 'Malzeme', 'Temizlik', 'Bakım onarım', 'Reklam', 'Diğer gider'], in: ['Günlük ders', 'Ürün satışı', 'Kasa devri', 'Diğer gelir'] };
+// Her ay tekrarlayan gider ödenince bir sonraki ayınki bekleyenlere düşer (ayın son günü taşmaz)
+function kasaNext(k, by) {
+  const [y, m] = k.date.split('-').map(Number), last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), n = new Date(Date.UTC(y, m, Math.min(k.rep, last))).toISOString().slice(0, 10);
+  run('INSERT INTO kasa(id,studio,dir,cat,note,amt,type,date,paid,rep,by,created) VALUES(?,?,?,?,?,?,?,?,0,?,?,?)', uid(), k.studio, 'out', k.cat, k.note, k.amt, k.type, n, k.rep, by, nowIso());
 }
 const debtOf = (user, studio) => Math.max(0, one('SELECT COALESCE(SUM(price),0) n FROM mem WHERE user=? AND studio=?', user, studio).n - one('SELECT COALESCE(SUM(amt),0) n FROM pays WHERE user=? AND studio=?', user, studio).n);
 
@@ -452,7 +462,7 @@ const ACT = {
     run(`INSERT INTO mem(id,user,studio,pack,packName,left,total,price,end,status,created) VALUES(?,?,?,?,?,?,?,?,?,'active',?)`,
       uid(), userId, sid, p.id, p.name, p.lessons, p.lessons, p.price, addDays(trToday(), p.days), nowIso());
     const paid = int(d.paid || 0, 0, 10000000, 'Ödeme tutarını kontrol et');
-    if (paid > 0) run('INSERT INTO pays(id,user,studio,amt,type,date,by) VALUES(?,?,?,?,?,?,?)', uid(), userId, sid, paid, 'Nakit', trToday(), u.id);
+    if (paid > 0) run('INSERT INTO pays(id,user,studio,amt,type,date,by) VALUES(?,?,?,?,?,?,?)', uid(), userId, sid, paid, KTYPE.includes(d.payType) ? d.payType : 'Nakit', trToday(), u.id);
     const s = getStudio(sid);
     notify(userId, 'Paketin tanımlandı', `${s.name}: ${p.name} (${p.lessons} ders, ${p.days} gün). Artık uygulamadan ders ayırabilirsin.`);
     return 'Üye eklendi';
@@ -487,14 +497,32 @@ const ACT = {
   adview(u, d) { for (const id of (Array.isArray(d.ids) ? d.ids : []).slice(0, 3)) run('UPDATE ads SET views=views+1 WHERE id=?', str(id, 30)); return ''; },
   adclick(u, d) { run('UPDATE ads SET clicks=clicks+1 WHERE id=?', str(d.id, 30)); return ''; },
   rejreq(u, d) { const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio); run('DELETE FROM reqs WHERE id=?', r.id); return 'İstek reddedildi'; },
+  /* Kasa: üye ödemesi dışındaki gelirler ve bütün giderler */
+  savekasa(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); const dir = d.dir === 'in' ? 'in' : 'out';
+    const cat = KCAT[dir].includes(d.cat) ? d.cat : KCAT[dir][KCAT[dir].length - 1], amt = int(d.amt, 1, 100000000, 'Tutar gir'), type = KTYPE.includes(d.type) ? d.type : 'Nakit';
+    need(isDate(d.date) && d.date >= '2020-01-01' && d.date <= addDays(trToday(), 400), 'Tarihi kontrol et');
+    const paid = dir === 'in' || d.paid ? 1 : 0; need(!paid || d.date <= trToday(), dir === 'in' ? 'Gelir tarihi ileri olamaz' : 'İleri tarihli gider için "Ödendi" işaretini kaldır');
+    const rep = dir === 'out' && d.rep ? +d.date.slice(8) : 0, note = str(d.note, 80);
+    run('INSERT INTO kasa(id,studio,dir,cat,note,amt,type,date,paid,rep,by,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', uid(), sid, dir, cat, note, amt, type, d.date, paid, rep, u.id, nowIso()); if (paid && rep) kasaNext({ studio: sid, cat, note, amt, type, date: d.date, rep }, u.id);
+    return dir === 'in' ? 'Gelir kasaya yazıldı' : paid ? 'Gider kasaya yazıldı' : 'Ödenecekler listesine eklendi';
+  },
+  okkasa(u, d) {
+    const k = one('SELECT * FROM kasa WHERE id=?', str(d.id, 30)); need(k, 'Kayıt bulunamadı', 404); mustStaff(u, k.studio); need(!k.paid, 'Bu gider zaten ödendi');
+    const amt = int(d.amt, 1, 100000000, 'Tutar gir'), type = KTYPE.includes(d.type) ? d.type : k.type;
+    run('UPDATE kasa SET paid=1,amt=?,type=?,date=?,by=? WHERE id=?', amt, type, trToday(), u.id, k.id); if (k.rep) kasaNext({ ...k, amt, type }, u.id);
+    return 'Ödendi olarak işaretlendi';
+  },
+  delkasa(u, d) { const k = one('SELECT * FROM kasa WHERE id=?', str(d.id, 30)); need(k, 'Kayıt bulunamadı', 404); mustStaff(u, k.studio); run('DELETE FROM kasa WHERE id=?', k.id); return 'Kayıt silindi'; },
   savepay(u, d) {
     const sid = str(d.studio, 30); mustStaff(u, sid); const user = str(d.user, 30);
     need(one('SELECT 1 FROM mem WHERE user=? AND studio=?', user, sid), 'Üye bu stüdyoda değil', 403);
-    const amt = int(d.amt, 1, 10000000, 'Tutar gir'), type = ['Nakit', 'Havale', 'Kart'].includes(d.type) ? d.type : 'Nakit';
-    run('INSERT INTO pays(id,user,studio,amt,type,date,by) VALUES(?,?,?,?,?,?,?)', uid(), user, sid, amt, type, trToday(), u.id);
+    const amt = int(d.amt, 1, 10000000, 'Tutar gir'), type = KTYPE.includes(d.type) ? d.type : 'Nakit', date = d.date ? str(d.date, 10) : trToday();
+    need(isDate(date) && date >= '2020-01-01' && date <= trToday(), 'Ödeme tarihi ileri olamaz');
+    run('INSERT INTO pays(id,user,studio,amt,type,date,by) VALUES(?,?,?,?,?,?,?)', uid(), user, sid, amt, type, date, u.id);
     const left = debtOf(user, sid);
     notify(user, 'Ödemen kaydedildi', `${getStudio(sid).name}: ${tl(amt)} (${type}). ${left ? 'Kalan: ' + tl(left) : 'Borcun kalmadı 🎉'}`);
-    return 'Ödeme kaydedildi · üyenin uygulamasında güncellendi';
+    return 'Ödeme kasaya yazıldı';
   },
   remind(u, d) {
     const sid = str(d.studio, 30); mustStaff(u, sid); const s = getStudio(sid);
@@ -569,6 +597,8 @@ function cron() {
       // Haftalık otomatik borç hatırlatma (Pazartesi)
       if (trNow().getUTCDay() === 1) for (const s of all(`SELECT * FROM studios WHERE status='approved'`))
         for (const m of all('SELECT DISTINCT user FROM mem WHERE studio=?', s.id)) { const d = debtOf(m.user, s.id); if (d > 0) notify(m.user, 'Ödeme hatırlatması', `${s.name}: kalan ödemen ${tl(d)}.`); }
+      for (const k of all(`SELECT k.*,s.name sname FROM kasa k JOIN studios s ON s.id=k.studio WHERE k.paid=0 AND k.date IN (?,?)`, t, addDays(t, 1)))
+        for (const x of all('SELECT user FROM staff WHERE studio=?', k.studio)) notify(x.user, 'Ödeme günü', `${k.sname}: ${k.note || k.cat}, ${tl(k.amt)} ${k.date === t ? 'bugün' : 'yarın'} ödenecek.`);
       run(`DELETE FROM notifs WHERE created<?`, new Date(now - 90 * 864e5).toISOString());
       run(`DELETE FROM email_codes WHERE expires<?`, now);
     }
@@ -642,7 +672,7 @@ const server = http.createServer(async (req, res) => {
     send(res, 200, out, cors);
   } catch (e) {
     if (!(e instanceof Bad)) log('HATA', req.method, url, e.stack);
-    send(res, e.code || 500, { error: e instanceof Bad ? e.message : 'Sunucuda bir sorun oluştu' }, cors);
+    send(res, e instanceof Bad ? e.code : 500, { error: e instanceof Bad ? e.message : 'Sunucuda bir sorun oluştu' }, cors);
   }
 });
 if (require.main === module) server.listen(CFG.port, CFG.host, () => log(`Pilatesim çalışıyor: http://${CFG.host}:${CFG.port}  (e-posta: ${CFG.mail.mode}${CFG.demoCodes ? ', DEMO KOD AÇIK' : ''})`));
