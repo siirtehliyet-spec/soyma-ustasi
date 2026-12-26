@@ -129,5 +129,6 @@ r("return {studios,classes,packs,users,mem,pays,books,ui:{role:'cust',cTab:'home
 r("[2,'10:00','Mat Pilates','Deniz',12]","[0,'11:00','Esneme ve Nefes','Deniz',8],[0,'17:00','Reformer Başlangıç','Ayşe',6],[6,'16:00','Esneme ve Nefes','Deniz',8],[6,'18:30','Reformer Başlangıç','Ayşe',6],[6,'20:00','Özel Ders (birebir)','Ayşe',1],[2,'10:00','Mat Pilates','Deniz',12]")
 r("name:'Core Pilates & Yoga'","name:'Core Pilates Yoga'")
 r("['u2','u3','u4'].slice(0,1+i%3)","['u2','u3','u4'].slice(0,Math.min(c.cap,1+(i*2+1)%4))")
+s=s.replace("D=seed();save();toast('Baştan başlatndı')","D=seed();kapali=[];try{localStorage.removeItem('pil_kapali')}catch(e){}save();toast('Demo baştan başladı')");assert 'Demo baştan' in s
 open('web/index.html','w').write(s)
 d=re.sub(r'<script>window.PILATESIM_BASE.*?</script>\n','',s);import base64,subprocess;subprocess.run(['convert','web/icon-512.png','-resize','256x256','-quality','88','/tmp/IKON.webp'],check=True);k='data:image/webp;base64,'+base64.b64encode(open('/tmp/IKON.webp','rb').read()).decode();d=re.sub(r'<link rel="manifest".*?<meta name="apple-mobile[^>]*>\n','',d).replace('src="icon-512.png"','src="'+k+'"');open('demo.html','w').write(d);print(len(s))
