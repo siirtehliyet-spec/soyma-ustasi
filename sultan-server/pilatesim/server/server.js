@@ -33,6 +33,8 @@ const CFG = {
   baseUrl: (E.BASE_URL || '').replace(/\/$/, ''),
   admins: list(E.ADMIN_EMAILS).map(x => x.toLowerCase()),
   demoCodes: E.DEMO_CODES === '1',
+  demoMails: list(E.DEMO_EMAILS).map(x => x.toLowerCase()), // yalnız bu örnek hesapların kodu ekranda çıkar
+  adminKey: E.ADMIN_KEY || '',
   mail: { mode: E.MAIL_MODE || 'log', key: E.MAIL_API_KEY || '', from: E.MAIL_FROM || '', fromName: E.MAIL_FROM_NAME || 'Pilatesim' },
   apple: { aud: list(E.APPLE_AUDIENCES), teamId: E.APPLE_TEAM_ID || '', keyId: E.APPLE_KEY_ID || '', keyPath: E.APPLE_KEY_PATH || '', servicesId: E.APPLE_SERVICES_ID || '' },
   google: { aud: list(E.GOOGLE_CLIENT_IDS), web: E.GOOGLE_WEB_CLIENT_ID || '' },
@@ -155,9 +157,43 @@ async function verifyJwt(token, { jwksUrl, iss, aud }) {
 function readKey(p) { try { return p ? fs.readFileSync(p, 'utf8') : ''; } catch (e) { log('anahtar okunamadı', p, e.message); return ''; } }
 
 /* ---------------- e-posta ---------------- */
+db.exec('CREATE TABLE IF NOT EXISTS cfg(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+const cfgGet = k => (one('SELECT v FROM cfg WHERE k=?', k) || {}).v || '';
+const gmail = () => { try { return JSON.parse(cfgGet('gmail') || 'null'); } catch { return null; } };
+const mailOn = () => !!gmail() || (CFG.mail.mode !== 'log' && !!CFG.mail.key);
+const demoFor = email => CFG.demoCodes || CFG.demoMails.includes(email);
+/* Gmail ile gönderim (587, STARTTLS). Uygulama şifresini yönetici panelden kendisi girer. */
+const SMTP = { host: E.SMTP_HOST || 'smtp.gmail.com', port: +E.SMTP_PORT || 587, tls: E.SMTP_TLS_OPTS ? JSON.parse(E.SMTP_TLS_OPTS) : {} };
+async function smtpSend({ user, pass }, to, subject, text) {
+  const net = require('node:net'), tls = require('node:tls'); need(!/[\r\n<>]/.test(to + user), 'Geçersiz e-posta');
+  let sock = net.connect(SMTP.port, SMTP.host), buf = '', wait = null, dead = null;
+  const fail = e => { dead = e; if (wait) { wait[1](e); wait = null; } };
+  const listen = k => { k.setEncoding('utf8'); k.setTimeout(20000, () => { fail(new Error('zaman aşımı')); k.destroy(); }); k.on('error', fail); k.on('close', () => fail(new Error('bağlantı kapandı')));
+    k.on('data', d => { buf += d; const m = buf.match(/^(\d{3}) .*\r\n/m); if (m && buf.endsWith('\r\n') && wait) { const w = wait, t = buf; wait = null; buf = ''; w[0]({ c: +m[1], t }); } }); };
+  const cmd = (line, ok) => new Promise((a, b) => { if (dead) return b(dead); wait = [x => x.c === ok ? a(x) : b(Object.assign(new Error('SMTP ' + x.t.trim().slice(0, 200)), { smtp: x.c })), b]; if (line !== null) sock.write(line + '\r\n'); });
+  try {
+    listen(sock); await cmd(null, 220); await cmd('EHLO pilatesim', 250); await cmd('STARTTLS', 220);
+    const raw = sock; raw.removeAllListeners('data'); raw.removeAllListeners('close');
+    sock = tls.connect({ socket: raw, servername: SMTP.host, ...SMTP.tls }); await new Promise((a, b) => { sock.once('secureConnect', a); sock.once('error', b); }); listen(sock);
+    await cmd('EHLO pilatesim', 250); await cmd('AUTH PLAIN ' + Buffer.from('\0' + user + '\0' + pass).toString('base64'), 235);
+    await cmd(`MAIL FROM:<${user}>`, 250); await cmd(`RCPT TO:<${to}>`, 250); await cmd('DATA', 354);
+    const b64 = x => Buffer.from(x).toString('base64'), body = b64(text).replace(/.{76}/g, '$&\r\n');
+    await cmd([`From: Pilatesim <${user}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${crypto.randomUUID()}@${user.split('@')[1]}>`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', body, '.'].join('\r\n'), 250);
+    try { sock.write('QUIT\r\n'); } catch { }
+  } finally { sock.removeAllListeners('close'); sock.on('error', () => { }); setTimeout(() => sock.destroy(), 300); }
+}
+async function mailSet(u, b) {
+  need(isAdmin(u), 'Yetkin yok', 403); if (b.off) { run("DELETE FROM cfg WHERE k='gmail'"); return { ok: true, msg: 'E-posta bağlantısı kaldırıldı' }; }
+  const user = str(b.user, 120).toLowerCase(), pass = str(b.pass, 60).replace(/\s+/g, ''); need(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(user), 'Geçerli bir Gmail adresi yaz'); need(pass.length === 16, 'Uygulama şifresi 16 harf olmalı. Normal Gmail şifreni yazma.');
+  need(limit('mailset', 10, 3600e3), 'Çok fazla deneme, biraz sonra dene', 429);
+  try { await smtpSend({ user, pass }, user, 'Pilatesim e-posta bağlantısı çalışıyor', 'Giriş kodları artık bu adresten gönderilecek.'); }
+  catch (e) { log('smtp deneme', e.message); throw new Bad(e.smtp === 535 || e.smtp === 534 ? 'Gmail şifreyi kabul etmedi. Uygulama şifresini yeniden oluşturup dene.' : 'Gmail sunucusuna bağlanılamadı, biraz sonra dene', 502); }
+  run("INSERT OR REPLACE INTO cfg(k,v) VALUES('gmail',?)", JSON.stringify({ user, pass })); return { ok: true, msg: 'Bağlandı. Gmail kutuna deneme e-postası gönderdim.' };
+}
 async function sendMail(to, subject, text) {
+  const g = gmail(); if (g) { try { return await smtpSend(g, to, subject, text); } catch (e) { log('smtp', e.message); throw new Bad('E-posta şu an gönderilemedi, biraz sonra dene', 502); } }
   const { mode, key, from, fromName } = CFG.mail;
-  if (mode === 'log' || !key) { log(`[e-posta:log] ${to} | ${subject} | ${text.replace(/\n/g, ' ')}`); return; }
+  if (mode === 'log' || !key) { if (CFG.demoCodes) log(`[e-posta:log] ${to} | ${subject} | ${text.replace(/\n/g, ' ')}`); return; }
   let r;
   if (mode === 'resend') r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ from: `${fromName} <${from}>`, to: [to], subject, text }) });
   else if (mode === 'brevo') r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ sender: { name: fromName, email: from }, to: [{ email: to }], subject, textContent: text }) });
@@ -255,15 +291,16 @@ function findOrCreate(field, sub, email, name) {
 /* ---------------- giriş uçları ---------------- */
 async function emailStart(b, ip) {
   const email = str(b.email, 120).toLowerCase(); need(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), 'Geçerli bir e-posta yaz');
+  const demo = demoFor(email); need(demo || mailOn(), 'E-posta ile giriş henüz açılmadı, biraz sonra tekrar dene', 503);
   need(limit('ip:' + ip, 10, 3600e3), 'Çok fazla deneme, biraz sonra tekrar dene', 429);
   const ex = one('SELECT sent FROM email_codes WHERE email=?', email);
   need(!ex || Date.now() - ex.sent > 60e3, 'Yeni kod için 1 dakika bekle', 429);
   need(limit('mail:' + email, 5, 3600e3), 'Bu adrese çok fazla kod istendi, 1 saat sonra dene', 429);
   const code = String(crypto.randomInt(100000, 1000000));
   run('INSERT OR REPLACE INTO email_codes(email,hash,expires,tries,sent) VALUES(?,?,?,0,?)', email, sha(email + ':' + code), Date.now() + 10 * 60e3, Date.now());
-  try { await sendMail(email, `Pilatesim giriş kodun: ${code}`, `Pilatesim giriş kodun: ${code}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu e-postayı yok say. Kodu kimseyle paylaşma, biz de istemeyiz.`); }
+  if (!CFG.demoMails.includes(email)) try { await sendMail(email, `Pilatesim giriş kodun: ${code}`, `Pilatesim giriş kodun: ${code}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu e-postayı yok say. Kodu kimseyle paylaşma, biz de istemeyiz.`); }
   catch (e) { run('DELETE FROM email_codes WHERE email=?', email); throw e; }
-  return CFG.demoCodes ? { ok: true, demoCode: code } : { ok: true };
+  return demo ? { ok: true, demoCode: code } : { ok: true };
 }
 function emailVerify(b) {
   const email = str(b.email, 120).toLowerCase(), code = str(b.code, 6);
@@ -275,6 +312,14 @@ function emailVerify(b) {
   let u = one('SELECT * FROM users WHERE email=? AND login=1 AND deleted=0', email);
   if (!u) { const id = uid(); run('INSERT INTO users(id,email,created) VALUES(?,?,?)', id, email, nowIso()); u = one('SELECT * FROM users WHERE id=?', id); }
   return { token: newSession(u.id), me: meOut(u) };
+}
+/* Yönetici girişi: anahtarı yalnız aynı makinedeki ana sunucu bilir, kendi şifreli panelinden açar */
+function adminLogin(req) {
+  const k = Buffer.from(String(req.headers['x-yonetim'] || '')), w = Buffer.from(CFG.adminKey), email = CFG.admins[0];
+  need(email && w.length >= 32 && k.length === w.length && crypto.timingSafeEqual(k, w), 'Bulunamadı', 404);
+  let u = one('SELECT * FROM users WHERE email=? AND login=1 AND deleted=0', email);
+  if (!u) { run('INSERT INTO users(id,name,phone,email,created) VALUES(?,?,?,?,?)', uid(), 'Pilatesim Yönetim', '', email, nowIso()); u = one('SELECT * FROM users WHERE email=? AND login=1', email); }
+  return { token: newSession(u.id) };
 }
 async function appleLogin(b) {
   need(CFG.apple.aud.length, 'Apple ile giriş henüz ayarlanmadı', 503);
@@ -845,14 +890,17 @@ const server = http.createServer(async (req, res) => {
     const b = (req.method === 'POST' ? await body(req) : {}) || {}; need(typeof b === 'object' && !Array.isArray(b), 'Geçersiz istek');
     let out;
     if (p === '/api/health') out = { ok: true, time: nowIso() };
-    else if (p === '/api/config') out = { googleWebClientId: CFG.google.web, appleServicesId: CFG.apple.servicesId, appleNative: CFG.apple.aud.length > 0, appleRedirect: CFG.baseUrl ? CFG.baseUrl + '/' : '', demoCodes: CFG.demoCodes };
+    else if (p === '/api/config') out = { googleWebClientId: CFG.google.web, appleServicesId: CFG.apple.servicesId, appleNative: CFG.apple.aud.length > 0, appleRedirect: CFG.baseUrl ? CFG.baseUrl + '/' : '', demoCodes: CFG.demoCodes, mail: mailOn() || CFG.demoCodes };
     else if (p === '/api/auth/email/start' && req.method === 'POST') out = await emailStart(b, ip);
     else if (p === '/api/auth/email/verify' && req.method === 'POST') { need(limit('verify:' + ip, 30, 3600e3), 'Çok fazla deneme', 429); out = emailVerify(b); }
+    else if (p === '/api/auth/yonetim' && req.method === 'POST') out = adminLogin(req);
     else if (p === '/api/auth/apple' && req.method === 'POST') out = await appleLogin(b);
     else if (p === '/api/auth/google' && req.method === 'POST') out = await googleLogin(b);
     else {
       need(u, 'Giriş yapman gerekiyor', 401);
-      if (p === '/api/me') out = { me: meOut(u) };
+      if (p === '/api/mail' && req.method === 'POST') out = await mailSet(u, b);
+      else if (p === '/api/mail') { need(isAdmin(u), 'Yetkin yok', 403); out = { user: (gmail() || {}).user || '' }; }
+      else if (p === '/api/me') out = { me: meOut(u) };
       else if (p === '/api/me/profile' && req.method === 'POST') out = saveProfile(u, b);
       else if (p === '/api/me/delete' && req.method === 'POST') out = await deleteAccount(u);
       else if (p === '/api/auth/logout' && req.method === 'POST') { run(b.all ? 'DELETE FROM sessions WHERE user=?' : 'DELETE FROM sessions WHERE hash=?', b.all ? u.id : u.sessionHash); if (b.all) run('DELETE FROM push_tokens WHERE user=?', u.id); out = { ok: true }; }

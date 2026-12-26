@@ -494,15 +494,21 @@ admRoute('POST', '/admin/api/chat', (q, b) => {
 });
 
 // ---------- http
-// ---------- Pilatesim test sunucusu (/p altında, test modu: giriş kodu ekranda görünür)
-const PIL_PORT = 8790, PIL_ADMIN = process.env.PIL_ADMIN || 'admin-1e6728a9@pilatesim.test';
+// ---------- Pilatesim sunucusu (/p altında). Kod yalnız örnek stüdyo hesabında ekranda çıkar; yönetim bu panelden açılır.
+const PIL_PORT = 8790, PIL_ADMIN = 'yonetim@pilatesim.local', PIL_KEY = crypto.randomBytes(32).toString('hex');
+admRoute('POST', '/admin/api/pilatesim', async () => {
+  const r = await fetch(`http://127.0.0.1:${PIL_PORT}/api/auth/yonetim`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-yonetim': PIL_KEY }, body: '{}' }).catch(() => null);
+  if (!r || !r.ok) throw Object.assign(new Error('Pilatesim açılıyor, birazdan dene'), { code: 502 });
+  return { token: (await r.json()).token };
+});
 function startPil() {
   const dir = path.join(__dirname, 'pilatesim'); if (!fs.existsSync(path.join(dir, 'server', 'server.js'))) return;
   const dbPath = path.join(DATA, 'pilatesim.db'), fresh = !fs.existsSync(dbPath);
+  const yedek = path.join(DATA, 'pilatesim-onceki.db'); if (!fresh && !fs.existsSync(yedek)) try { new (require('node:sqlite').DatabaseSync)(dbPath).exec(`VACUUM INTO '${yedek}'`); } catch (e) { console.log('pilatesim yedek', e.message); }
   const ch = require('node:child_process').spawn(process.execPath, [path.join(dir, 'server', 'server.js')], {
-    env: { ...process.env, PORT: String(PIL_PORT), HOST: '127.0.0.1', DB_PATH: dbPath, PUBLIC_DIR: path.join(dir, 'web'), DEMO_CODES: '1', MAIL_MODE: 'log', ADMIN_EMAILS: PIL_ADMIN, APPLE_AUDIENCES: 'com.hozancelepkolu.pilatesim', BASE_URL: '', ENV_FILE: '/nonexistent' }, stdio: 'inherit' });
+    env: { ...process.env, PORT: String(PIL_PORT), HOST: '127.0.0.1', DB_PATH: dbPath, PUBLIC_DIR: path.join(dir, 'web'), DEMO_CODES: '0', DEMO_EMAILS: 'ornek-studyo@pilatesim.test', ADMIN_KEY: PIL_KEY, MAIL_MODE: 'log', ADMIN_EMAILS: PIL_ADMIN, APPLE_AUDIENCES: 'com.hozancelepkolu.pilatesim', BASE_URL: '', ENV_FILE: '/nonexistent' }, stdio: 'inherit' });
   ch.on('exit', c => { console.log('pilatesim kapandı', c); setTimeout(startPil, 5000); });
-  if (fresh) setTimeout(() => { process.env.PIL_PORT = PIL_PORT; process.env.PIL_ADMIN = PIL_ADMIN; require('./pilatesim/seed.js')().catch(e => console.log('seed hata', e.message)); }, 2500);
+  if (fresh) setTimeout(() => { process.env.PIL_PORT = PIL_PORT; process.env.PIL_KEY = PIL_KEY; require('./pilatesim/seed.js')().catch(e => console.log('seed hata', e.message)); }, 2500);
 }
 startPil();
 function pilProxy(req, res) {

@@ -54,7 +54,7 @@ label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
-<header><h1>Sultan Match yönetim</h1><nav id="nav" hidden></nav><button class="alt" id="out" hidden>Çıkış</button></header>
+<header><h1>Sultan Match yönetim</h1><nav id="nav" hidden></nav><button class="alt" id="pil" hidden>Pilatesim yönetimi</button><button class="alt" id="out" hidden>Çıkış</button></header>
 <form id="login" hidden>
 <h2 id="lt">Giriş</h2>
 <p class="tip" id="ln" hidden></p>
@@ -151,8 +151,9 @@ let REPN=0;
 function nav(){$('nav').innerHTML=PAGES.map(([k,t])=>`<button class="${k===page?'on':''}" data-k="${k}">${t}${k==='oyuncu'&&REPN?` <span class="nb">${REPN}</span>`:''}</button>`).join('');document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!==page)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;page=b.dataset.k;try{sessionStorage.setItem('smpage',page)}catch(x){}nav();load()});
 let setup=false;
-async function show(){if(tok){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('nav').hidden=false;nav();load();return}
- $('app').hidden=true;$('out').hidden=true;$('nav').hidden=true;$('login').hidden=false;
+$('pil').onclick=async()=>{const b=$('pil');b.disabled=true;try{const j=await api('POST','/admin/api/pilatesim',{});localStorage.setItem('pilatesim_token',j.token);location.href='/p/admin'}catch(e){alert(e.message)}b.disabled=false};
+async function show(){if(tok){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('pil').hidden=false;$('nav').hidden=false;nav();load();return}
+ $('app').hidden=true;$('out').hidden=true;$('pil').hidden=true;$('nav').hidden=true;$('login').hidden=false;
  try{setup=(await api('GET','/admin/state')).setup}catch(e){}
  $('code').hidden=!setup;$('pass2').hidden=!setup;$('ln').hidden=!setup;$('lt').textContent=setup?'İlk kurulum':'Giriş';$('lb').textContent=setup?'Şifreyi belirle':'Giriş yap';
  $('ln').textContent='Sana verilen kurulum kodunu gir ve kendi şifreni belirle. Bu şifreyi sadece sen bileceksin.'}

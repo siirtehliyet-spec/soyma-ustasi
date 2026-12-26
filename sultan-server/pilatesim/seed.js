@@ -1,7 +1,6 @@
 'use strict';
 // Pilatesim test sunucusu için örnek veri: veritabanı boşsa bir kez çalışır
 const B = 'http://127.0.0.1:' + (process.env.PIL_PORT || 8790);
-const ADMIN = process.env.PIL_ADMIN;
 async function rq(p, body, tok) {
   const r = await fetch(B + p, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...(tok ? { authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
   return r.json();
@@ -14,7 +13,7 @@ async function login(email, name, phone) {
 const act = (t, type, data) => rq('/api/act', { type, data }, t);
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 module.exports = async function seed() {
-  const adm = await login(ADMIN, 'Pilatesim Yönetim');
+  const adm = (await (await fetch(B + '/api/auth/yonetim', { method: 'POST', headers: { 'content-type': 'application/json', 'x-yonetim': process.env.PIL_KEY }, body: '{}' })).json()).token;
   const own = await login('ornek-studyo@pilatesim.test', 'Elif Balık', '05321234567');
   const sid = (await act(own, 'saveapp', { name: 'Balık Pilates Stüdyo (örnek)', city: 'Siirt', phone: '0484 223 45 67', addr: 'Bahçelievler Mah.', owner: 'Elif Balık', agree: true })).studio;
   await act(adm, 'app', { studio: sid });
