@@ -1,7 +1,10 @@
 {
-  "appId": "com.hozancelepkolu.pilatesim",
-  "appName": "Pilatesim",
-  "webDir": "web",
-  "ios": { "contentInset": "never" },
-  "plugins": { "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#F7F5FB" } }
+ "appId": "com.hozancelepkolu.pilatesim",
+ "appName": "Pilatesim",
+ "webDir": "www",
+ "ios": { "contentInset": "never", "backgroundColor": "#F6F5FB" },
+ "plugins": {
+  "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#F6F5FB", "showSpinner": false },
+  "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+ }
 }

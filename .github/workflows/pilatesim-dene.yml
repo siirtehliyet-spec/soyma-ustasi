@@ -1,0 +1,33 @@
+name: Pilatesim deneme (yalniz simulator, yukleme yok)
+on: { push: { branches: [pilatesim-yeni], paths: [pilatesim/DENE] } }
+permissions: { contents: write }
+jobs:
+  b:
+    timeout-minutes: 55
+    runs-on: macos-26-intel
+    defaults: { run: { working-directory: pilatesim } }
+    env: { ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511, YEREL: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: proje
+        run: |
+          mkdir -p cikti; npm install --no-audit --no-fund 2>&1 | tail -2; sh tools/www.sh http://localhost:8791
+          npx cap add ios 2>&1 | tail -3
+          npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#6C5FDC' --splashBackgroundColor '#F6F5FB' --splashBackgroundColorDark '#F6F5FB' 2>&1 | tail -2
+          gem list xcodeproj | grep xcodeproj || sudo gem install xcodeproj --no-document
+          ruby tools/ios_hazirla.rb; npx cap sync ios 2>&1 | tail -4; plutil -lint ios/App/App/Info.plist ios/App/PilatesimSaat/Info.plist
+      - name: derle
+        run: |
+          cd ios/App; if xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > ../../cikti/derle.log 2>&1; then echo DERLENDI | tee ../../cikti/ozet.txt; else echo HATA | tee ../../cikti/ozet.txt; grep -E "error:" ../../cikti/derle.log | sort -u | head -20 | tee -a ../../cikti/ozet.txt; exit 1; fi
+          grep -E "warning:.*(AppDelegate|Saat.swift)|(AppDelegate|Saat).swift.*warning" ../../cikti/derle.log | sort -u | head | tee -a ../../cikti/ozet.txt; ls dd/Build/Products/*/App.app/Watch | tee -a ../../cikti/ozet.txt
+      - name: ekran
+        run: |
+          node tools/deneme-sunucu.js > cikti/sunucu.log 2>&1 &
+          sleep 8; ls -la /tmp/uye.txt /tmp/studyo.txt; bash tools/ekran.sh 2>&1 | tee cikti/ekran.log
+      - if: always()
+        run: |
+          tail -c 200000 cikti/derle.log > cikti/derle_son.log 2>/dev/null; rm -f cikti/derle.log; git config user.name ci; git config user.email ci@x; git checkout -q --orphan pil-cikti; git reset -q; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin pil-cikti

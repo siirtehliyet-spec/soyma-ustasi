@@ -845,7 +845,7 @@ const server = http.createServer(async (req, res) => {
     const b = (req.method === 'POST' ? await body(req) : {}) || {}; need(typeof b === 'object' && !Array.isArray(b), 'Geçersiz istek');
     let out;
     if (p === '/api/health') out = { ok: true, time: nowIso() };
-    else if (p === '/api/config') out = { googleWebClientId: CFG.google.web, appleServicesId: CFG.apple.servicesId, appleRedirect: CFG.baseUrl ? CFG.baseUrl + '/' : '', demoCodes: CFG.demoCodes };
+    else if (p === '/api/config') out = { googleWebClientId: CFG.google.web, appleServicesId: CFG.apple.servicesId, appleNative: CFG.apple.aud.length > 0, appleRedirect: CFG.baseUrl ? CFG.baseUrl + '/' : '', demoCodes: CFG.demoCodes };
     else if (p === '/api/auth/email/start' && req.method === 'POST') out = await emailStart(b, ip);
     else if (p === '/api/auth/email/verify' && req.method === 'POST') { need(limit('verify:' + ip, 30, 3600e3), 'Çok fazla deneme', 429); out = emailVerify(b); }
     else if (p === '/api/auth/apple' && req.method === 'POST') out = await appleLogin(b);

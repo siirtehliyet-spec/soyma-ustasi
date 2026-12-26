@@ -500,7 +500,7 @@ function startPil() {
   const dir = path.join(__dirname, 'pilatesim'); if (!fs.existsSync(path.join(dir, 'server', 'server.js'))) return;
   const dbPath = path.join(DATA, 'pilatesim.db'), fresh = !fs.existsSync(dbPath);
   const ch = require('node:child_process').spawn(process.execPath, [path.join(dir, 'server', 'server.js')], {
-    env: { ...process.env, PORT: String(PIL_PORT), HOST: '127.0.0.1', DB_PATH: dbPath, PUBLIC_DIR: path.join(dir, 'web'), DEMO_CODES: '1', MAIL_MODE: 'log', ADMIN_EMAILS: PIL_ADMIN, BASE_URL: '', ENV_FILE: '/nonexistent' }, stdio: 'inherit' });
+    env: { ...process.env, PORT: String(PIL_PORT), HOST: '127.0.0.1', DB_PATH: dbPath, PUBLIC_DIR: path.join(dir, 'web'), DEMO_CODES: '1', MAIL_MODE: 'log', ADMIN_EMAILS: PIL_ADMIN, APPLE_AUDIENCES: 'com.hozancelepkolu.pilatesim', BASE_URL: '', ENV_FILE: '/nonexistent' }, stdio: 'inherit' });
   ch.on('exit', c => { console.log('pilatesim kapandı', c); setTimeout(startPil, 5000); });
   if (fresh) setTimeout(() => { process.env.PIL_PORT = PIL_PORT; process.env.PIL_ADMIN = PIL_ADMIN; require('./pilatesim/seed.js')().catch(e => console.log('seed hata', e.message)); }, 2500);
 }
