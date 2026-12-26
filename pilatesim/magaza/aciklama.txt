@@ -20,7 +20,7 @@ APPLE WATCH
 • Eğitmen, günün derslerini ve derse gelecekleri görür
 
 GÜVENLİ VE SADE
-• Şifre yok, Apple ile ya da e-postana gelen kodla girersin
+• Şifre yok, Apple ile tek dokunuşla girersin
 • Üyeler yalnız kendi stüdyosunu görür, başka üyenin bilgisini göremez
 • Hesabını uygulamadan silebilirsin
 

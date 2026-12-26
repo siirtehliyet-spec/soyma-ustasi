@@ -782,6 +782,18 @@ const ACT = {
   },
   /* platform yönetimi */
   stop(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); need(s.status === 'approved', 'Stüdyo zaten aktif değil'); run(`UPDATE studios SET status='stopped' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Stüdyon durduruldu', `${s.name} şu an kapalı. Bilgi için bize yaz.`); return s.name + ' durduruldu'; },
+  /* Stüdyoyu bütün kayıtlarıyla kalıcı siler. Sadece kapalı stüdyo silinir, adı yazılarak onaylanır */
+  delstudio(u, d) {
+    need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio), sade = x => str(x, 200).toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+    need(!(s.owner_user && CFG.demoMails.includes(String((one('SELECT email FROM users WHERE id=?', s.owner_user) || {}).email || '').toLowerCase())), 'Bu örnek stüdyo. Mağaza incelemesi için gerekli, silinemez.');
+    need(s.status !== 'approved', 'Önce stüdyoyu durdur, sonra sil'); need(sade(d.name) === sade(s.name), 'Stüdyonun adını aynen yaz');
+    const uye = all('SELECT DISTINCT user FROM mem WHERE studio=? UNION SELECT user FROM reqs WHERE studio=?', s.id, s.id).map(x => x.user);
+    run('DELETE FROM anns WHERE studio=?', s.id); run('DELETE FROM nudge WHERE studio=?', s.id); run('DELETE FROM studios WHERE id=?', s.id);
+    // stüdyonun elle eklediği, uygulamaya hiç girmemiş kişiler başka yerde kayıtlı değilse onlar da silinir
+    for (const id of uye) if (one('SELECT 1 x FROM users WHERE id=? AND login=0 AND NOT EXISTS(SELECT 1 FROM mem WHERE user=users.id) AND NOT EXISTS(SELECT 1 FROM pays WHERE user=users.id) AND NOT EXISTS(SELECT 1 FROM books WHERE user=users.id)', id)) run('DELETE FROM users WHERE id=?', id);
+    if (s.owner_user) notify(s.owner_user, 'Stüdyon silindi', `${s.name} Pilatesim'den kaldırıldı.`);
+    return s.name + ' silindi';
+  },
   annall(u, d) {
     need(isAdmin(u), 'Yetkin yok', 403); const title = str(d.title, 60), body = str(d.body, 300); need(title.length >= 3 && body.length >= 3, 'Başlık ve mesaj yaz'); run(`INSERT INTO anns(id,studio,title,body,date,until,created) VALUES(?,'*',?,?,?,?,?)`, uid(), title, body, trToday(), addDays(trToday(), int(d.days || 7, 1, 30, 'Gün sayısını kontrol et') - 1), nowIso());
     const L = all(`SELECT DISTINCT st.user FROM staff st JOIN studios s ON s.id=st.studio WHERE st.role='owner' AND s.status='approved'`); for (const x of L) notify(x.user, title, 'Pilatesim: ' + body); return `Duyuru ${L.length} stüdyo sahibine gitti`;
