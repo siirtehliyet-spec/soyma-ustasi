@@ -19,6 +19,13 @@ const ad=u=>{const x=us(u)||{},k=D.users.length+'|'+D.users.map(z=>z.name).join(
 // Okuyup kapatılan duyurular bu telefonda bir daha çıkmaz (zildeki listede durur)
 let kapali=(()=>{try{const x=JSON.parse(localStorage.getItem('pil_kapali')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
 function annKapat(id){kapali=[...kapali.filter(x=>x!==id),id].slice(-60);try{localStorage.setItem('pil_kapali',JSON.stringify(kapali))}catch(e){}render()}
+// Telefonda çift dokunma ve yazı alanı sayfayı yakınlaştırmaz
+function telKur(){
+if(NATIVE())document.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+// Sunucu adresi ileride değişirse uygulama güncellemesi gerekmeden yeni adrese geçilir
+if(NATIVE()&&window.PILATESIM_API&&!/localhost/.test(window.PILATESIM_API))fetch('https://siirtehliyet-spec.github.io/soyma-ustasi-site/pilatesim/sunucu.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(typeof j.api==='string'&&/^https:\/\/[a-z0-9.-]+(\/p)?$/.test(j.api)&&j.api!==window.PILATESIM_API){localStorage.setItem('pil_api',j.api);location.reload()}}).catch(()=>{});
+}
+setTimeout(telKur);
 // Telefon uygulamasında metinler sunucudan açılır
 const sayfa=n=>NATIVE()?window.PILATESIM_API+'/'+n+'.html':n+'.html';
 const isPro=s=>!!(s&&s.plan==='pro');
@@ -47,8 +54,12 @@ const barOn=()=>D.ui.role==='cust'&&D.ui.auth&&!adFree(st(D.ui.cStudio))&&(!API|
 let bnr='';
 async function nativeBar(){
   if(!NATIVE())return;const P=window.Capacitor.Plugins.AdMob;if(!P)return;const want=barOn()?'on':'';if(want===bnr)return;bnr=want;
-  try{if(!want)return await P.hideBanner();
+  try{if(!want)return nativeBar.s?await P.hideBanner():0;
     if(!nativeBar.k){nativeBar.k=1;const t=await P.trackingAuthorizationStatus().catch(()=>null);if(t&&t.status==='notDetermined')await P.requestTrackingAuthorization().catch(()=>{});const c=await P.requestConsentInfo().catch(()=>null);if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm().catch(()=>{});await P.initialize({maxAdContentRating:'General'});
+      /* Şerit yalnız reklam gerçekten gelince yer kaplar; gelmezse boş beyaz alan kalmaz, bir dakika sonra yeniden denenir */
+      const rek=v=>document.body.classList.toggle('rek',v);await P.addListener('bannerAdLoaded',()=>rek(true));await P.addListener('bannerAdSizeChanged',x=>{if(x&&!x.height)rek(false)});
+      await P.addListener('bannerAdFailedToLoad',()=>{rek(false);P.removeBanner().catch(()=>{});nativeBar.s=0;clearTimeout(nativeBar.t);nativeBar.t=setTimeout(()=>{bnr='';nativeBar()},60000)})}
+    if(!nativeBar.s){nativeBar.s=1;
       const and=window.Capacitor.getPlatform()==='android',id=AD_UNITS[and?'and':'ios'],tb=document.querySelector('.tabs');
       return await P.showBanner({adId:id||(and?'ca-app-pub-3940256099942544/9214589741':'ca-app-pub-3940256099942544/2435281174'),isTesting:!id,adSize:'BANNER',position:'BOTTOM_CENTER',margin:tb?Math.round(tb.offsetHeight):76})}
     await P.resumeBanner();
@@ -57,7 +68,7 @@ async function nativeBar(){
 
 /* ================== MÜŞTERİ UYGULAMASI ================== */
 let ME='u_me';
-function custTabs(){const t=D.ui.cTab==='find'?'home':D.ui.cTab;return `${barOn()?`<div class="adbar">${NATIVE()?'':'<b>Reklam</b> AdMob şeridi burada görünür'}</div>`:''}<nav class="tabs">${[['home','Ana sayfa','home'],['classes','Dersler','cal'],['mine','Randevular','clock'],['acc','Hesabım','user']].map(x=>`<button data-ct="${x[0]}" class="${t===x[0]?'on':''}" ${t===x[0]?'aria-current="page"':''}><span>${ic[x[2]]}</span>${x[1]}</button>`).join('')}</nav>`}
+function custTabs(){const t=D.ui.cTab==='find'?'home':D.ui.cTab;return `${barOn()?`<div class="adbar${NATIVE()?' nat':''}">${NATIVE()?'':'<b>Reklam</b> AdMob şeridi burada görünür'}</div>`:''}<nav class="tabs">${[['home','Ana sayfa','home'],['classes','Dersler','cal'],['mine','Randevular','clock'],['acc','Hesabım','user']].map(x=>`<button data-ct="${x[0]}" class="${t===x[0]?'on':''}" ${t===x[0]?'aria-current="page"':''}><span>${ic[x[2]]}</span>${x[1]}</button>`).join('')}</nav>`}
 const fillBar=(n,cap)=>cap>12?`<div class="pb" style="margin-top:7px"><i style="width:${n/cap*100}%"></i></div>`:`<div class="fill">${Array.from({length:cap},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
 function clsRow(c,extra){const n=booked(c).length,mine=D.books.find(b=>b.cls===c.id&&b.user===ME&&b.status!=='cancel'),bos=c.cap-n;
   const chip=mine?(mine.status==='ok'?'<span class="chip c-g">Kayıtlısın</span>':'<span class="chip c-o">Sıradasın</span>'):bos<1?'<span class="chip c-n">Dolu</span>':`<span class="chip ${bos<=2?'c-o':'c-l'}">${bos<=2?'Son ':''}${bos} yer</span>`;
@@ -90,18 +101,18 @@ function custFind(){
   return `<div class="stack" style="gap:14px"><h1 class="hd">Stüdyona katıl</h1><div class="mut">Stüdyonun sana verdiği 6 haneli kodu yaz. Kodu bilmiyorsan stüdyona sor.</div>
   <input id="jK" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ÖRN. K7MR2P" aria-label="Stüdyo kodu" value="${esc(D.ui.jk||'')}" style="text-align:center;font-size:24px;letter-spacing:5px;font-weight:700;height:64px;text-transform:uppercase">
   <button class="btn" data-join="1">Üyelik iste</button>
-  ${w.map(r=>`<div class="card row"><b class="f1">${esc((st(r.studio)||{}).name||'Stüdyo')}</b><span class="chip c-o">Onay bekliyor</span></div>`).join('')}
-  <button class="lnk" onclick="applyModal()">Stüdyo sahibi misin? Stüdyonu ekle</button></div>`;
+  ${w.map(r=>`<div class="card row"><b class="f1">${esc((st(r.studio)||{}).name||'Stüdyo')}</b><span class="chip c-o">Onay bekliyor</span></div>`).join('')}</div>`;
 }
 function weekDays(){return Array.from({length:14},(_,i)=>addD(today(),i))}
 function custClasses(){
   const s=st(D.ui.cStudio);if(!s)return custFind();
   const has=d=>D.classes.some(c=>c.studio===s.id&&c.date===ds(d));
-  if(D.ui.day==null){const f=weekDays().findIndex(has);D.ui.day=f>=0?f:0}
+  if(D.ui.day==null||D.ui.dayT!==ds(today())){const f=weekDays().findIndex(d=>D.classes.some(c=>c.studio===s.id&&c.date===ds(d)&&!isPast(c)));D.ui.day=f>=0?f:0;D.ui.dayT=ds(today())}
+  const sonra=(()=>{const g=ds(weekDays()[D.ui.day||0]),W=weekDays().map(ds),n=D.classes.filter(c=>c.studio===s.id&&c.date!==g&&W.includes(c.date)&&!isPast(c)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const x=n.find(c=>c.date>g)||n[0];return x?{i:W.indexOf(x.date),t:dayTxt(x.date)+' '+x.time}:null})();
   const day=weekDays()[D.ui.day||0],list=D.classes.filter(c=>c.studio===s.id&&c.date===ds(day)&&!isPast(c)).sort((a,b)=>a.time.localeCompare(b.time));
   return `<div class="stack" style="gap:14px"><div><h1 class="hd">Dersler</h1><div class="mut">${esc(s.name)}</div></div>
   <div class="days">${weekDays().map((d,i)=>`<button data-day="${i}" class="${(D.ui.day||0)===i?'on':''}" aria-label="${dayTxt(ds(d))}"><span>${DAYN[d.getDay()]}</span><b>${d.getDate()}</b><i class="${D.books.some(b=>b.user===ME&&b.status==='ok'&&(D.classes.find(c=>c.id===b.cls)||{}).date===ds(d))?'':'no'}"></i></button>`).join('')}</div>
-  ${list.map((c,i)=>clsRow(c)+(i===1?adBox(s,1):'')).join('')||'<div class="empty">Bu gün için ders kalmadı. Başka bir güne bak.</div>'}${list.length<2?adBox(s,1):''}</div>`;
+  ${list.map((c,i)=>clsRow(c)+(i===1?adBox(s,1):'')).join('')||'<div class="empty">Bu gün ders yok.'+(sonra?`<button class="lnk" data-day="${sonra.i}">En yakın ders: ${sonra.t}</button>`:' Stüdyon yeni ders açınca burada görünür.')+'</div>'}${list.length<2?adBox(s,1):''}</div>`;
 }
 function clsModal(id){
   const c=D.classes.find(x=>x.id===id),s=st(c.studio),n=booked(c).length,m=memFor(ME,c),hv=D.mem.find(x=>x.user===ME&&x.studio===s.id&&x.status==='active'&&x.left>0&&x.end>=c.date),ck=clash(ME,c);
@@ -125,10 +136,10 @@ function custMine(){
 function custAcc(){
   const ms=D.mem.filter(m=>m.user===ME&&st(m.studio)),me=us(ME)||{},sids=[...new Set(ms.map(m=>m.studio))];
   return `<div class="stack" style="gap:14px"><h1 class="hd">Hesabım</h1><div class="card row" style="gap:14px"><span class="av" style="width:54px;height:54px;font-size:19px">${esc(ini(me.name))}</span><div class="f1"><b style="font-size:17px">${esc(me.name)}</b><div class="mut">${esc(me.phone||'Telefon eklenmedi')}</div></div><button class="btn sec sm" onclick="profModal()">Düzenle</button></div>
-  ${sids.map(id=>{const s=st(id),db=debt(ME,id),pp=D.pays.filter(p=>p.user===ME&&p.studio===id);return `<div class="card stack"><div><div class="h3">${esc(s.name)}</div>${s.addr?`<div class="mut">${esc([s.addr,s.city].filter(Boolean).join(', '))}</div>`:''}</div><div class="row" style="flex-wrap:wrap"><a class="btn sec sm f1" target="_blank" rel="noopener" href="${mapU(s)}">Yol tarifi</a>${s.phone?`<a class="btn sec sm f1" href="tel:${esc(s.phone.replace(/[^\d+]/g,''))}">Ara</a>`:''}${/^905/.test(waNo(s.phone))?`<a class="btn sec sm f1" target="_blank" rel="noopener" href="https://wa.me/${waNo(s.phone)}">WhatsApp</a>`:''}</div>${ms.filter(m=>m.studio===id).map(m=>`<div><div class="row sb"><b>${esc(pk(m.pack).name)}</b><span>${m.left}/${m.total} ders</span></div><div class="pb" style="margin:7px 0 5px"><i style="width:${m.left/m.total*100}%"></i></div><div class="mut sm2">${fmtD(m.end)} tarihine kadar geçerli · ${tl(m.price)}</div></div>`).join('')}<button class="btn sec" onclick="renewModal('${id}')">Paketimi yenile</button>
+  ${sids.map(id=>{const s=st(id),db=debt(ME,id),pp=D.pays.filter(p=>p.user===ME&&p.studio===id);return `<div class="card stack"><div><div class="h3">${esc(s.name)}</div>${s.addr?`<div class="mut">${esc([s.addr,s.city].filter(Boolean).join(', '))}</div>`:''}</div><div class="row" style="flex-wrap:wrap"><a class="btn sec sm f1" target="_blank" rel="noopener" href="${mapU(s)}">Yol tarifi</a>${s.phone?`<a class="btn sec sm f1" href="tel:${esc(s.phone.replace(/[^\d+]/g,''))}">Ara</a>`:''}${/^905/.test(waNo(s.phone))?`<a class="btn sec sm f1" target="_blank" rel="noopener" href="https://wa.me/${waNo(s.phone)}">WhatsApp</a>`:''}</div>${ms.filter(m=>m.studio===id).map(m=>`<div><div class="row sb"><b>${esc(pk(m.pack).name)}</b><span>${m.left}/${m.total} ders</span></div><div class="pb" style="margin:7px 0 5px"><i style="width:${m.left/m.total*100}%"></i></div><div class="mut sm2">${fmtD(m.end)} tarihine kadar geçerli${m.price?` · ${tl(m.price)}`:""}</div></div>`).join('')}<button class="btn sec" onclick="renewModal('${id}')">Paketimi yenile</button>
    <div class="row sb" style="background:${db?'var(--ol)':'var(--mint)'};color:${db?'var(--od)':'var(--mintd)'};border-radius:14px;padding:11px 14px"><span>${db?'Kalan ödeme':'Borcun yok'}</span><b>${db?tl(db):''}</b></div>
    ${pp.length?`<div>${pp.map(p=>`<div class="li sb"><span>${fmtD(p.date)}<span class="mut"> · ${esc(p.type)}</span></span><b>${tl(p.amt)}</b></div>`).join('')}</div>`:''}</div>`}).join('')}
-  ${(D.meInfo&&(D.meInfo.staff||[]).length)?'<button class="btn" data-panel="1">Stüdyo paneline geç</button>':ms.length?'':'<button class="btn sec" onclick="applyModal()">Stüdyo sahibiyim, stüdyomu ekle</button>'}
+  ${(D.meInfo&&(D.meInfo.staff||[]).length)?'<button class="btn" data-panel="1">Stüdyo paneline geç</button>':''}
   ${ms.length?`<div class="card"><div class="h3">Bildirimlerim</div>${[['ders','Ders hatırlatma','Bir gün önce ve derse az kala'],['hak','Hak ve paket','Hakkın yanmadan ve paketin bitmeden'],['duyuru','Stüdyo duyuruları','Kapalı günler, yeni dersler']].map(x=>`<label class="li"><span class="f1"><b>${x[1]}</b><br><span class="mut sm2">${x[2]}</span></span><input type="checkbox" class="sw" ${noffL().includes(x[0])?'':'checked'} onchange="noffGo('${x[0]}',this.checked)"></label>`).join('')}<div class="mut sm2" style="padding-top:8px">Ders iptali, saat değişikliği ve ödeme bildirimleri her zaman gelir.</div></div>`:''}
   <div class="card stack"><div class="row sb"><span class="mut">Giriş yöntemi</span><b>${{apple:'Apple',google:'Google',mail:'E-posta'}[D.ui.auth]||'-'}</b></div>${D.meInfo&&D.meInfo.email?`<div class="row sb"><span class="mut">Hesap</span><span style="overflow-wrap:anywhere;text-align:right">${esc(D.meInfo.email)}</span></div>`:''}<div class="mut sm2">Şifren yok. Telefonun değişirse aynı yöntemle giriş yapman yeterli.</div><a class="a" href="${sayfa('kvkk')}" target="_blank">KVKK ve gizlilik</a><a class="a" href="${sayfa('kosullar')}" target="_blank">Kullanım koşulları</a><button class="btn sec" data-logout="1">Çıkış yap</button>${API?'<button class="lnk" data-logoutall="1">Bütün cihazlardan çık</button>':''}<button class="lnk" style="color:var(--red)" data-delacc="1">Hesabımı sil</button></div></div>`;
 }

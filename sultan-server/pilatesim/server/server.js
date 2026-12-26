@@ -304,10 +304,10 @@ function findOrCreate(field, sub, email, name) {
 async function emailStart(b, ip) {
   const email = str(b.email, 120).toLowerCase(); need(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), 'Geçerli bir e-posta yaz');
   const demo = demoFor(email); need(demo || mailOn(), 'E-posta ile giriş henüz açılmadı, biraz sonra tekrar dene', 503);
-  need(limit('ip:' + ip, 10, 3600e3), 'Çok fazla deneme, biraz sonra tekrar dene', 429);
+  need(limit((CFG.demoMails.includes(email) ? 'ipd:' : 'ip:') + ip, CFG.demoMails.includes(email) ? 60 : 10, 3600e3), 'Çok fazla deneme, biraz sonra tekrar dene', 429);
   const ex = one('SELECT sent FROM email_codes WHERE email=?', email);
-  need(!ex || Date.now() - ex.sent > 60e3, 'Yeni kod için 1 dakika bekle', 429);
-  need(limit('mail:' + email, 5, 3600e3), 'Bu adrese çok fazla kod istendi, 1 saat sonra dene', 429);
+  need(CFG.demoMails.includes(email) || !ex || Date.now() - ex.sent > 60e3, 'Yeni kod için 1 dakika bekle', 429);
+  need(CFG.demoMails.includes(email) || limit('mail:' + email, 5, 3600e3), 'Bu adrese çok fazla kod istendi, 1 saat sonra dene', 429);
   const code = String(crypto.randomInt(100000, 1000000));
   run('INSERT OR REPLACE INTO email_codes(email,hash,expires,tries,sent) VALUES(?,?,?,0,?)', email, sha(email + ':' + code), Date.now() + 10 * 60e3, Date.now());
   if (!CFG.demoMails.includes(email)) try { await sendMail(email, `Pilatesim giriş kodun: ${code}`, `Pilatesim giriş kodun: ${code}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu e-postayı yok say. Kodu kimseyle paylaşma, biz de istemeyiz.`); }
@@ -372,6 +372,7 @@ function saveProfile(u, b) {
   return { me: meOut(one('SELECT * FROM users WHERE id=?', u.id)) };
 }
 async function deleteAccount(u) {
+  need(!CFG.demoMails.includes(String(u.email || '').toLowerCase()), 'Bu ortak örnek hesap, silinemez. Hesap silmeyi kendi hesabınla dene.');
   const own = all('SELECT id,name FROM studios WHERE owner_user=?', u.id);
   await appleRevoke(u);
   tx(() => {

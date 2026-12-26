@@ -53,7 +53,7 @@ r("  catch(e){toast(e.message)}\n}\nconst val=","  catch(e){if(type==='savemem'&
 r("const N=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SocialLogin;\n      let r;","const N=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SignInWithApple;\n      let r;")
 r("const x=await N.login({provider:'apple',options:{scopes:['email','name']}});r={identityToken:x.result.idToken,authorizationCode:x.result.authorizationCode,givenName:x.result.profile&&x.result.profile.givenName,familyName:x.result.profile&&x.result.profile.familyName}","const x=(await N.authorize({clientId:'com.hozancelepkolu.pilatesim',redirectURI:window.PILATESIM_API+'/',scopes:'email name'})).response;r={identityToken:x.identityToken,authorizationCode:x.authorizationCode,givenName:x.givenName,familyName:x.familyName}")
 r("api('/api/config').then(c=>{CONF=c})","api('/api/config').then(c=>{CONF=c;if(!D.ui.auth&&!(D.ui.lg&&D.ui.lg.step!=='start'))render()})");r("/popup_closed|cancel/i","/popup_closed|cancel|1001|1000/i")
-r("  $('app').innerHTML=D.ui.role==='cust'?","  if(API&&TOKEN&&!YUK){$('app').className='wrap';$('app').innerHTML=bekleEkran();return}\n  $('app').innerHTML=D.ui.role==='cust'?")
+r("  $('app').innerHTML=D.ui.role==='cust'?","  if(API&&TOKEN&&!YUK&&!(D.ui.lg&&D.ui.lg.step==='profile')){$('app').className='wrap';$('app').innerHTML=bekleEkran();return}\n  $('app').innerHTML=D.ui.role==='cust'?")
 r("}catch(e){toast(e.message)}\n  LOADING=false;save();","YUK=1;YHATA=''}catch(e){YHATA=e.message;if(YUK)toast(e.message)}\n  LOADING=false;save();")
 r("return act('book',{cls:v}),1;","return act('book',{cls:v},()=>pushKur(1)),1;")
 r("if(g('data-notifs')){api(","if(g('data-notifs')){pushKur(1);api(")
@@ -62,6 +62,19 @@ r("if(v=g('data-st')){D.ui.sTab=v;save();loadState();return 1}","if(v=g('data-st
 r("""<div class="mut">${esc(L.mail)} adresine gönderdik. Kod 10 dakika geçerli.</div>""","""<div class="mut">${L.code&&API?'Bu bir örnek hesap, kod aşağıda.':esc(L.mail)+' adresine gönderdik. Kod 10 dakika geçerli.'}</div>""")
 r("Test modu, e-posta gitmiyor. Kod: <b>","${API?'Örnek hesap kodu':'Demo, e-posta gitmiyor. Kod'}: <b>")
 r("L.step='code';toast('Kod gönderildi, e-postanı kontrol et')","L.step='code';if(!L.code)toast('Kod gönderildi, e-postanı kontrol et')")
+# giris ekrani: uye / studyo ayri
+r("Stüdyona katıl, dersini ayırt,<br>ders hakkını takip et.</div>","${sg?'Stüdyo sahipleri ve çalışanlar için.<br>Stüdyon kayıtlı değilse girişten sonra ekle.':'Stüdyona katıl, dersini ayırt,<br>ders hakkını takip et.'}</div>")
+r('text-align:center">Pilatesim</h1>','text-align:center">${sg?"Stüdyo paneli":"Pilatesim"}</h1>')
+r("const L=D.ui.lg||{step:'start'},pf=D.ui.pf;","const L=D.ui.lg||{step:'start'},pf=D.ui.pf,sg=API&&D.ui.role==='studio';")
+r("""<div class="mut sm2" style="text-align:center;margin-top:auto">Şifre gerekmez.<br>""","""${API?`<button class="btn sec" style="margin-top:auto" data-lg="${sg?'uyeye':'studyoya'}">${sg?'Üye girişine dön':'Stüdyo paneli girişi'}</button>`:''}<div class="mut sm2" style="text-align:center${API?'':';margin-top:auto'}">Şifre gerekmez.<br>""")
+r("""${ic.mail} E-posta ile devam et</button>""","""${ic.mail} E-posta ile devam et</button>${API?'<button class="lnk" data-lg="ornek">Örnek hesapla gez</button>':''}""")
+r("""${apple||google?'<div class="or">veya</div>':''}<button class="sso mail" data-lg="mail">""","""${apple||google?'<div class="or">veya</div>':''}<button class="sso mail" data-lg="mail"${API&&CONF.mail===false&&apple?' hidden':''}>""")
+r("  if(L.step==='mail')return `<div class=\"lg\">","""  if(L.step==='ornek')return `<div class="lg"><h1 class="hd">Örnek hesap</h1><div class="mut">Uygulamayı kayıt olmadan gez. Buradaki stüdyo ve bilgiler örnektir.</div><button class="btn" data-lg="ornek-uye">Üye olarak gez</button><button class="btn" data-lg="ornek-studyo">Stüdyo olarak gez</button><button class="btn sec" data-lg="back">Geri</button></div>`;
+  if(L.step==='mail')return `<div class="lg">""")
+r("    if(v==='mail'){L.step='mail';return render()}\n    if(v==='back'){L.step=L.step==='code'","""    if(v==='mail'||v==='ornek'){L.step=v;return render()}
+    if(v==='studyoya'||v==='uyeye'){D.ui.role=D.ui.roleOv=v==='studyoya'?'studio':'cust';L.step='start';return save()}
+    if(/^ornek-(uye|studyo)$/.test(v)){const m=v+'@pilatesim.test',s=await api('/api/auth/email/start',{email:m}),j=await api('/api/auth/email/verify',{email:m,code:s.demoCode||''});D.ui.role=D.ui.roleOv=v==='ornek-studyo'?'studio':'cust';return done(j)}
+    if(v==='back'){L.step=L.step==='code'""")
 # ortak tiklamalar
 r("  if(v=g('data-lg'))return lgAct(v);","""  if(v=g('data-lg'))return lgAct(v);
   if(v=g('data-mt')){D.ui.mT=v;return save()}
