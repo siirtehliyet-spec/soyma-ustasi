@@ -160,10 +160,14 @@ const noffL=()=>API?(D.meInfo&&D.meInfo.noff)||[]:D.noff||[];
 function noffGo(k,on){const L=noffL().filter(x=>x!==k);if(!on)L.push(k);if(!API){D.noff=L;return save()}if(D.meInfo)D.meInfo.noff=L;api('/api/act',{type:'setnoff',data:{off:L}}).then(()=>toast(on?'Bildirim açıldı':'Bildirim kapatıldı')).catch(e=>{toast(e.message);loadState()})}
 /* Telefon bildirimi: giriş yapınca izin istenir, telefon sunucuya kaydedilir, bildirime dokununca bildirimler açılır */
 let pushK='';
-async function pushKur(){
-  if(!NATIVE()||!API||!D.ui.auth||pushK===TOKEN)return;const P=window.Capacitor.Plugins.PushNotifications;if(!P)return;pushK=TOKEN;
+let YUK=0,YHATA='';
+/* İlk açılış: yükleniyor / bağlantı yok ekranı */
+const bekleEkran=()=>`<div class="bekle"><img src="icon-512.png" alt="">${YHATA?`<h1 class="hd">Bağlantı kurulamadı</h1><span class="mut">İnternetini kontrol edip tekrar dene.</span><button class="btn" onclick="YHATA='';render();loadState()">Tekrar dene</button>`:'<i class="don" role="status" aria-label="Yükleniyor"></i>'}</div>`;
+/* Bildirim izni: açılışta değil, ders ayırtınca, zile basınca ya da stüdyo Bildirimler sayfasında sorulur */
+async function pushKur(sor){
+  if(!NATIVE()||!API||!D.ui.auth||(pushK===TOKEN&&!sor))return;const P=window.Capacitor.Plugins.PushNotifications;if(!P)return;pushK=TOKEN;
   try{if(!pushKur.l){pushKur.l=1;await P.addListener('registration',t=>api('/api/push/register',{token:t.value,platform:window.Capacitor.getPlatform()}).catch(()=>{}));await P.addListener('registrationError',()=>{pushK=''});await P.addListener('pushNotificationReceived',()=>loadState());await P.addListener('pushNotificationActionPerformed',()=>setTimeout(()=>{const b=document.querySelector('[data-notifs]');if(b)b.click()},600))}
-    let p=await P.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await P.requestPermissions();if(p.receive==='granted')await P.register();
+    let p=await P.checkPermissions();if(sor&&(p.receive==='prompt'||p.receive==='prompt-with-rationale'))p=await P.requestPermissions();if(p.receive==='granted')await P.register();
   }catch(e){pushK=''}
 }
 /* Apple Watch: sıradaki dersler, kalan hak; stüdyoda bugünün ve yarının dersleri. Sağlık verisi yok. */

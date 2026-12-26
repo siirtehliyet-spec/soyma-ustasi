@@ -102,6 +102,8 @@ label.l{font-size:14px;font-weight:650;display:block;margin:6px 0 -4px}
 body.api{background:var(--bg)}body.api .wrap{padding:0}body.api .phone{width:100%;max-width:520px;height:100vh;height:100dvh;border-radius:0;box-shadow:none}body.api .sbar{display:none}body.api .scr{padding-top:calc(env(safe-area-inset-top) + 16px)}body.api .tabs{padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
 @media (min-width:821px){body.api .desk{max-width:none;min-height:100vh;border-radius:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.bekle{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}.bekle img{width:88px;height:88px;border-radius:22px}.bekle .btn{min-width:200px}.don{width:26px;height:26px;border-radius:50%;border:3px solid #DDD8F7;border-top-color:#6C5FDC;animation:don .8s linear infinite}@keyframes don{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -180,7 +182,7 @@ const TOK_KEY='pilatesim_token';
 let TOKEN=(()=>{try{return localStorage.getItem(TOK_KEY)||''}catch(e){return ''}})();
 let CONF={},LOADING=false;
 async function api(path,body){
-  const r=await fetch(window.PILATESIM_API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(TOKEN?{authorization:'Bearer '+TOKEN}:{})},body:body?JSON.stringify(body):undefined});
+  const r=await fetch(window.PILATESIM_API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(TOKEN?{authorization:'Bearer '+TOKEN}:{})},body:body?JSON.stringify(body):undefined}).catch(()=>{throw new Error('İnternet bağlantısı yok, tekrar dene')});
   let j={};try{j=await r.json()}catch(e){}
   if(r.status===401&&!path.startsWith('/api/auth')&&TOKEN)cikis();
   if(!r.ok)throw new Error(j.error||'Bağlantı sorunu, tekrar dene');
@@ -203,7 +205,7 @@ async function loadState(){
     if(j.me.needsProfile)D.ui.lg={step:'profile',via:j.me.via,name:j.me.name};
     if(v==='cust'){const mine=[...new Set(D.mem.filter(m=>m.user===ME).map(m=>m.studio))];if(!st(D.ui.cStudio))D.ui.cStudio=mine[0]||'';}
     if(v==='studio'&&!st(D.ui.sStudio)&&D.studios[0]){D.ui.sStudio=D.studios[0].id;LOADING=false;return loadState()}
-  }catch(e){toast(e.message)}
+  YUK=1;YHATA=''}catch(e){YHATA=e.message;if(YUK)toast(e.message)}
   LOADING=false;save();
 }
 async function act(type,data,after){
@@ -213,7 +215,7 @@ async function act(type,data,after){
 const val=id=>($(id)||{}).value;
 function apiClick(g){
   let v;
-  if(v=g('data-book'))return act('book',{cls:v}),1;
+  if(v=g('data-book'))return act('book',{cls:v},()=>pushKur(1)),1;
   if(v=g('data-wait'))return act('wait',{cls:v}),1;
   if(v=g('data-cancel'))return act('cancel',{book:v}),1;
   if(g('data-join'))return act('join',{code:val('jK')},()=>{D.ui.jk='';D.ui.cTab='home';save()}),1;
@@ -253,9 +255,9 @@ function apiClick(g){
   if(g('data-logout')){api('/api/auth/logout',{}).catch(()=>{});cikis();return 1}
   if(g('data-delacc')){modal(`<h2 class="hd">Hesabı sil</h2><div class="mut">Hesabın ve kişisel bilgilerin silinir, gelecek rezervasyonların iptal edilir. Bu işlem geri alınamaz.${(D.meInfo&&(D.meInfo.staff||[]).length)?' <b>Stüdyo panelin de sahipsiz kalır.</b>':''} Stüdyonun muhasebe kaydı (paket ve ödeme tutarları) isimsiz olarak kalır.</div><button class="btn red" data-delacc2="1">Evet, hesabımı sil</button><button class="btn sec" onclick="close_()">Vazgeç</button>`);return 1}
   if(g('data-delacc2')){api('/api/me/delete',{}).then(()=>{close_();cikis();toast('Hesabın silindi')}).catch(e=>toast(e.message));return 1}
-  if(g('data-notifs')){api('/api/notifs?seen=1').then(j=>{D.unread=0;modal(`<h2 class="hd">Bildirimler</h2>${j.notifs.map(n=>`<div class="card stack" style="gap:4px"><b>${esc(n.title)}</b><span class="mut">${esc(n.body)}</span><span class="mut" style="font-size:11px">${new Date(n.created).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||'<div class="empty">Bildirim yok</div>'}<button class="btn sec" onclick="close_()">Kapat</button>`);render()}).catch(e=>toast(e.message));return 1}
+  if(g('data-notifs')){pushKur(1);api('/api/notifs?seen=1').then(j=>{D.unread=0;modal(`<h2 class="hd">Bildirimler</h2>${j.notifs.map(n=>`<div class="card stack" style="gap:4px"><b>${esc(n.title)}</b><span class="mut">${esc(n.body)}</span><span class="mut" style="font-size:11px">${new Date(n.created).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||'<div class="empty">Bildirim yok</div>'}<button class="btn sec" onclick="close_()">Kapat</button>`);render()}).catch(e=>toast(e.message));return 1}
   if(v=g('data-ct')){D.ui.cTab=v;save();if(v!=='acc')loadState();return 1}
-  if(v=g('data-st')){D.ui.sTab=v;save();loadState();return 1}
+  if(v=g('data-st')){D.ui.sTab=v;save();loadState();if(v==='bil')pushKur(1);return 1}
   return 0;
 }
 /* gerçek giriş */
@@ -475,10 +477,14 @@ const noffL=()=>API?(D.meInfo&&D.meInfo.noff)||[]:D.noff||[];
 function noffGo(k,on){const L=noffL().filter(x=>x!==k);if(!on)L.push(k);if(!API){D.noff=L;return save()}if(D.meInfo)D.meInfo.noff=L;api('/api/act',{type:'setnoff',data:{off:L}}).then(()=>toast(on?'Bildirim açıldı':'Bildirim kapatıldı')).catch(e=>{toast(e.message);loadState()})}
 /* Telefon bildirimi: giriş yapınca izin istenir, telefon sunucuya kaydedilir, bildirime dokununca bildirimler açılır */
 let pushK='';
-async function pushKur(){
-  if(!NATIVE()||!API||!D.ui.auth||pushK===TOKEN)return;const P=window.Capacitor.Plugins.PushNotifications;if(!P)return;pushK=TOKEN;
+let YUK=0,YHATA='';
+/* İlk açılış: yükleniyor / bağlantı yok ekranı */
+const bekleEkran=()=>`<div class="bekle"><img src="icon-512.png" alt="">${YHATA?`<h1 class="hd">Bağlantı kurulamadı</h1><span class="mut">İnternetini kontrol edip tekrar dene.</span><button class="btn" onclick="YHATA='';render();loadState()">Tekrar dene</button>`:'<i class="don" role="status" aria-label="Yükleniyor"></i>'}</div>`;
+/* Bildirim izni: açılışta değil, ders ayırtınca, zile basınca ya da stüdyo Bildirimler sayfasında sorulur */
+async function pushKur(sor){
+  if(!NATIVE()||!API||!D.ui.auth||(pushK===TOKEN&&!sor))return;const P=window.Capacitor.Plugins.PushNotifications;if(!P)return;pushK=TOKEN;
   try{if(!pushKur.l){pushKur.l=1;await P.addListener('registration',t=>api('/api/push/register',{token:t.value,platform:window.Capacitor.getPlatform()}).catch(()=>{}));await P.addListener('registrationError',()=>{pushK=''});await P.addListener('pushNotificationReceived',()=>loadState());await P.addListener('pushNotificationActionPerformed',()=>setTimeout(()=>{const b=document.querySelector('[data-notifs]');if(b)b.click()},600))}
-    let p=await P.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await P.requestPermissions();if(p.receive==='granted')await P.register();
+    let p=await P.checkPermissions();if(sor&&(p.receive==='prompt'||p.receive==='prompt-with-rationale'))p=await P.requestPermissions();if(p.receive==='granted')await P.register();
   }catch(e){pushK=''}
 }
 /* Apple Watch: sıradaki dersler, kalan hak; stüdyoda bugünün ve yarının dersleri. Sağlık verisi yok. */
@@ -785,6 +791,7 @@ function render(){
   document.body.className=(D.ui.pf==='and'?'and':'')+(API?' api':'');
   document.querySelectorAll('.pf').forEach(b=>b.classList.toggle('on',b.dataset.pf===D.ui.pf));
   document.querySelectorAll('.rb').forEach(b=>b.classList.toggle('on',b.dataset.role===D.ui.role));
+  if(API&&TOKEN&&!YUK){$('app').className='wrap';$('app').innerHTML=bekleEkran();return}
   const os=document.querySelector('.scr'),oy=os?os.scrollTop:0,key=D.ui.role+D.ui.cTab+D.ui.sTab,ow=document.querySelector('.side .nvs'),ox=ow?ow.scrollLeft:0,od=document.querySelector('.days'),dx=od?od.scrollLeft:0;$('app').className='wrap'+(D.ui.role==='cust'?'':' pn');
   $('app').innerHTML=D.ui.role==='cust'?renderCust():D.ui.role==='studio'?renderStudio():renderAdmin();
   if(render.k===key){const n=document.querySelector('.scr');if(n)n.scrollTop=oy}{const dn=document.querySelector('.days');if(dn){dn.scrollLeft=dx;const o=dn.querySelector('.on');if(o&&(o.offsetLeft-dn.offsetLeft<dn.scrollLeft||o.offsetLeft-dn.offsetLeft+o.offsetWidth>dn.scrollLeft+dn.clientWidth+2))dn.scrollLeft=o.offsetLeft-dn.offsetLeft}}render.k=key;const nw=document.querySelector('.side .nvs');if(nw){nw.scrollLeft=ox;const on=nw.querySelector('.on');if(on&&(on.offsetLeft+on.offsetWidth>nw.scrollLeft+nw.clientWidth||on.offsetLeft<nw.scrollLeft))nw.scrollLeft=on.offsetLeft-20}

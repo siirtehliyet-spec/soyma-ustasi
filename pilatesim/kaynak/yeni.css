@@ -92,3 +92,5 @@ label.l{font-size:14px;font-weight:650;display:block;margin:6px 0 -4px}
 body.api{background:var(--bg)}body.api .wrap{padding:0}body.api .phone{width:100%;max-width:520px;height:100vh;height:100dvh;border-radius:0;box-shadow:none}body.api .sbar{display:none}body.api .scr{padding-top:calc(env(safe-area-inset-top) + 16px)}body.api .tabs{padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
 @media (min-width:821px){body.api .desk{max-width:none;min-height:100vh;border-radius:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.bekle{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}.bekle img{width:88px;height:88px;border-radius:22px}.bekle .btn{min-width:200px}.don{width:26px;height:26px;border-radius:50%;border:3px solid #DDD8F7;border-top-color:#6C5FDC;animation:don .8s linear infinite}@keyframes don{to{transform:rotate(360deg)}}

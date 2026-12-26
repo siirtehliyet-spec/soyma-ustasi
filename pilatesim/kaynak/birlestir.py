@@ -53,6 +53,12 @@ r("  catch(e){toast(e.message)}\n}\nconst val=","  catch(e){if(type==='savemem'&
 r("const N=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SocialLogin;\n      let r;","const N=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SignInWithApple;\n      let r;")
 r("const x=await N.login({provider:'apple',options:{scopes:['email','name']}});r={identityToken:x.result.idToken,authorizationCode:x.result.authorizationCode,givenName:x.result.profile&&x.result.profile.givenName,familyName:x.result.profile&&x.result.profile.familyName}","const x=(await N.authorize({clientId:'com.hozancelepkolu.pilatesim',redirectURI:window.PILATESIM_API+'/',scopes:'email name'})).response;r={identityToken:x.identityToken,authorizationCode:x.authorizationCode,givenName:x.givenName,familyName:x.familyName}")
 r("api('/api/config').then(c=>{CONF=c})","api('/api/config').then(c=>{CONF=c;if(!D.ui.auth&&!(D.ui.lg&&D.ui.lg.step!=='start'))render()})");r("/popup_closed|cancel/i","/popup_closed|cancel|1001|1000/i")
+r("  $('app').innerHTML=D.ui.role==='cust'?","  if(API&&TOKEN&&!YUK){$('app').className='wrap';$('app').innerHTML=bekleEkran();return}\n  $('app').innerHTML=D.ui.role==='cust'?")
+r("}catch(e){toast(e.message)}\n  LOADING=false;save();","YUK=1;YHATA=''}catch(e){YHATA=e.message;if(YUK)toast(e.message)}\n  LOADING=false;save();")
+r("return act('book',{cls:v}),1;","return act('book',{cls:v},()=>pushKur(1)),1;")
+r("if(g('data-notifs')){api(","if(g('data-notifs')){pushKur(1);api(")
+r("body:body?JSON.stringify(body):undefined});","body:body?JSON.stringify(body):undefined}).catch(()=>{throw new Error('İnternet bağlantısı yok, tekrar dene')});")
+r("if(v=g('data-st')){D.ui.sTab=v;save();loadState();return 1}","if(v=g('data-st')){D.ui.sTab=v;save();loadState();if(v==='bil')pushKur(1);return 1}")
 # ortak tiklamalar
 r("  if(v=g('data-lg'))return lgAct(v);","""  if(v=g('data-lg'))return lgAct(v);
   if(v=g('data-mt')){D.ui.mT=v;return save()}
