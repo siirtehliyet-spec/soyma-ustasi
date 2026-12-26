@@ -15,7 +15,7 @@ const S_={
  tLine:['{n} satır patlat','Clear {n} lines'],tCombo:['{n} kez 3\'lü kombo yap','Make {n} triple combos'],tBlock:['{n} parça yerleştir','Place {n} pieces'],tStage:['{n} bölüm geç','Win {n} stages'],tGem:['{n} elmas topla','Collect {n} diamonds'],tScore:['Bir oyunda {n} puan yap','Score {n} in one game'],
  thisWeek:['Bu hafta','This week'],weekLeft:['{n} gün kaldı','{n} days left'],weekNote:['En iyi 5 skorun toplanır, her pazartesi sıfırlanır','Your 5 best scores add up, resets every Monday'],lastWeeks:['Geçen haftalar','Past weeks'],none:['Henüz skor yok','No scores yet'],
  mosDone:['Mozaik tamamlandı!','Mosaic complete!'],piece:['parça','pieces'],newPiece:['Yeni mozaik parçası!','New mosaic piece!'],fever:['Saray canlandı!','The palace awakens!'],region:['Yeni diyar','New land'],
- promo:['Yeni oyunumuz: Sultan Match','Our new game: Sultan Match'],undoQ:['Bu oyun silinsin mi?','Discard this game?'],yes:['Evet','Yes'],no:['Vazgeç','Cancel'],newBest:['Yeni rekor!','New best!'],combo:['Kombo','Combo'],rowsGone:['Yol açıldı','Way cleared'],
+undoQ:['Bu oyun silinsin mi?','Discard this game?'],yes:['Evet','Yes'],no:['Vazgeç','Cancel'],newBest:['Yeni rekor!','New best!'],combo:['Kombo','Combo'],rowsGone:['Yol açıldı','Way cleared'],
  how1:['Parçayı tahtaya sürükle','Drag a piece onto the board'],how2:['Satır ya da sütunu doldur, patlasın','Fill a row or column to clear it']};
 const t=(k,n)=>{const v=(S_[k]||[k,k])[LANG==='tr'?0:1];return n==null?v:v.replace('{n}',n)};
 const fmt=n=>Math.round(n).toLocaleString(LANG==='tr'?'tr-TR':'en-US');
