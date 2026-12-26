@@ -11,7 +11,6 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      TEAM: ${{ secrets.APPLE_TEAM_ID }}
       ADMOB_APP_ID: ca-app-pub-9944945984155251~5274733045
       APP_VERSION: "1.0"
       BUILD_NUMBER: ${{ github.run_number }}
@@ -33,8 +32,10 @@ jobs:
         run: |
           set -o pipefail; KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
           BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
-          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"; export K="$KEY"
           A=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          python3 -m venv "$RUNNER_TEMP/v"; "$RUNNER_TEMP/v/bin/pip" -q install pyjwt cryptography requests
+          TEAM=$("$RUNNER_TEMP/v/bin/python" -c 'import os,time,jwt,requests;t=jwt.encode({"iss":os.environ["ASC_ISSUER_ID"],"iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"},open(os.environ["K"]).read(),algorithm="ES256",headers={"kid":os.environ["ASC_KEY_ID"]});print(requests.get("https://api.appstoreconnect.apple.com/v1/bundleIds?filter[identifier]=com.hozancelepkolu.pilatesim",headers={"Authorization":"Bearer "+t}).json()["data"][0]["attributes"]["seedId"])'); echo "Ekip: $TEAM"
           cd ios/App
           xcodebuild archive -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/p.xcarchive" DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/a.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/a.log" | sort -u | head -20; exit 1; }
           U="$RUNNER_TEMP/p.xcarchive/Products/Applications/App.app"; ls "$U/Watch"
