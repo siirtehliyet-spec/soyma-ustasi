@@ -1,0 +1,13 @@
+name: Park AAB
+on: { push: { branches: [park-aab-src] } }
+permissions: { contents: write, actions: read }
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh run download 51600824693 -n park-ustasi-android -D x
+          F=$(find x -name "*.aab" | head -1); ls -la $F; jarsigner -verify $F | head -2
+          git config user.name ci; git config user.email ci@x; git checkout --orphan park-aab-cikti; git rm -rfq --cached .; cp $F Park-Ustasi-1.0.3.aab; git add -f Park-Ustasi-1.0.3.aab; git commit -qm "aab [skip ci]"; git push -qf origin park-aab-cikti
