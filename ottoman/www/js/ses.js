@@ -3,7 +3,7 @@ const AY=(()=>{try{return Object.assign({s:1,m:1,v:1,t:1},JSON.parse(localStorag
 const aySave=()=>{try{localStorage.setItem('ob_set',JSON.stringify(AY))}catch(e){}};
 let AC=null,OUT=null,MG=null,MS=null,MB={},mTok=0,mNow=0;const SB={},SK=['place','pick','back','bad','click','color','win','over','clear','combo','board','v_great','v_super','v_excellent','v_supercombo','v_boardclear','v_levelcomplete','t_masallah','t_muhtesem','t_sahane','t_kombo'],SW={};
 function ac(){if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createDynamicsCompressor();OUT.connect(AC.destination);MG=AC.createGain();MG.gain.value=0;MG.connect(AC.destination)}if(AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{});return AC}
-function sLoad(){const a=ac();SK.forEach(k=>{if(SB[k]||SW[k]>performance.now())return;SW[k]=performance.now()+8000;fetch('sfx/'+k+'.m4a?v=13').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(b=>{SB[k]=b}).catch(()=>{SW[k]=0})})}
+function sLoad(){const a=ac();SK.forEach(k=>{if(SB[k]||SW[k]>performance.now())return;SW[k]=performance.now()+8000;fetch('sfx/'+k+'.m4a?v=15').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(b=>{SB[k]=b}).catch(()=>{SW[k]=0})})}
 // Türkçede kendi seslerimiz; konuşma sırasında müzik kısılır, iki konuşma üst üste binmez
 const TRS={v_great:'t_sahane',v_super:'t_masallah',v_excellent:'t_muhtesem',v_supercombo:'t_kombo',v_boardclear:'t_masallah',v_levelcomplete:'t_sahane'},MV=.34;let kon=0;
 function kis(d){try{if(!MS)return;const t=AC.currentTime,g=MG.gain;g.cancelScheduledValues(t);g.setTargetAtTime(MV*.35,t,.05);g.setTargetAtTime(MV,t+d,.35)}catch(e){}}
