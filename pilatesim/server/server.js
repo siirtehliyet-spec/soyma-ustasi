@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY, firm TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', btn TEXT NOT NULL DEFAULT 'İncele', url TEXT NOT NULL, tone TEXT NOT NULL DEFAULT 'lila', city TEXT NOT NULL DEFAULT '',
   until TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, views INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);`);
 // sonradan eklenen sütunlar (eski veritabanında yoksa ekler)
-for (const [t, c, d] of [['books', 'att', 'INTEGER NOT NULL DEFAULT 0']]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
+for (const [t, c, d] of [['books', 'att', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'pro_until', 'TEXT'], ['studios', 'pro_req', 'INTEGER NOT NULL DEFAULT 0']]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
 const q = (sql) => db.prepare(sql);
 const all = (sql, ...a) => q(sql).all(...a);
 const one = (sql, ...a) => q(sql).get(...a);
@@ -297,6 +297,7 @@ async function deleteAccount(u) {
 
 /* ---------------- ekran verisi (rol bazlı) ---------------- */
 const studioPub = s => ({ id: s.id, name: s.name, city: s.city, dist: s.dist, phone: s.phone, addr: s.addr, plan: s.plan, status: s.status, cancelH: s.cancelH });
+const studioOwn = s => ({ ...studioPub(s), proUntil: s.pro_until || '', proReq: s.pro_req });
 const memOut = m => ({ id: m.id, user: m.user, studio: m.studio, pack: m.pack, packName: m.packName, left: m.left, total: m.total, price: m.price, end: m.end, status: m.status });
 function stateCust(u, want) {
   const t = trToday();
@@ -334,11 +335,11 @@ function stateStudio(u, sid) {
   const reqs = all('SELECT id,user,studio,date FROM reqs WHERE studio=?', s.id);
   const uids = [...new Set([...mem, ...pays, ...reqs, ...books].map(x => x.user))];
   const users = uids.length ? all(`SELECT id,name,phone,email,login FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: x.phone, app: !!x.login, email: x.email && !/privaterelay/i.test(x.email) ? x.email : '' })) : [];
-  return { studios: studios.map(x => ({ ...studioPub(x), owner: x.owner, created: x.created })), classes, books, packs: all('SELECT id,studio,name,lessons,days,price FROM packs WHERE studio=? AND active=1', s.id), mem, pays, reqs, users };
+  return { studios: studios.map(x => ({ ...studioOwn(x), owner: x.owner, created: x.created })), classes, books, packs: all('SELECT id,studio,name,lessons,days,price FROM packs WHERE studio=? AND active=1', s.id), mem, pays, reqs, users };
 }
 function stateAdmin(u) {
   need(isAdmin(u), 'Yetkin yok', 403);
-  const studios = all('SELECT * FROM studios ORDER BY created DESC').map(x => ({ ...studioPub(x), owner: x.owner, created: x.created,
+  const studios = all('SELECT * FROM studios ORDER BY created DESC').map(x => ({ ...studioOwn(x), owner: x.owner, created: x.created,
     members: one(`SELECT COUNT(DISTINCT user) n FROM mem WHERE studio=? AND status='active'`, x.id).n }));
   return { studios, classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [], ads: all('SELECT * FROM ads ORDER BY active DESC, created DESC'),
     stats: { users: one('SELECT COUNT(*) n FROM users WHERE login=1 AND deleted=0').n, books30: one(`SELECT COUNT(*) n FROM books WHERE status='ok' AND created>?`, new Date(Date.now() - 30 * 864e5).toISOString()).n } };
@@ -504,7 +505,11 @@ const ACT = {
     run('UPDATE studios SET name=?, phone=?, addr=?, cancelH=? WHERE id=?', name, str(d.phone, 20), str(d.addr, 160), int(d.cancelH, 0, 72, 'İptal süresi 0-72 saat'), sid);
     return 'Kaydedildi';
   },
-  upgrade(u, d) { const sid = str(d.studio, 30); mustStaff(u, sid); return 'Pro paket için bizimle iletişime geç, hesabını biz yükseltelim'; },
+  upgrade(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); const s = getStudio(sid); need(s.plan !== 'pro', 'Zaten Pro paketesin');
+    if (!s.pro_req) { run('UPDATE studios SET pro_req=1 WHERE id=?', sid); for (const a of all('SELECT id,email FROM users WHERE deleted=0 AND login=1 AND email IS NOT NULL')) if (CFG.admins.includes(a.email.toLowerCase())) notify(a.id, 'Pro isteği', `${s.name} reklamsız kullanmak istiyor. Tel: ${s.phone || '-'}`); }
+    return 'İsteğin bize ulaştı, seni arayacağız';
+  },
   saveapp(u, d) {
     need(u.name, 'Önce adını yaz');
     need(one(`SELECT COUNT(*) n FROM studios WHERE owner_user=? AND status='pending'`, u.id).n < 2, 'Zaten bekleyen başvurun var');
@@ -526,7 +531,15 @@ const ACT = {
   },
   togad(u, d) { need(isAdmin(u), 'Yetkin yok', 403); run('UPDATE ads SET active=1-active WHERE id=?', str(d.ad, 30)); return 'Güncellendi'; },
   delad(u, d) { need(isAdmin(u), 'Yetkin yok', 403); run('DELETE FROM ads WHERE id=?', str(d.ad, 30)); return 'Reklam silindi'; },
-  setplan(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); const plan = d.plan === 'pro' ? 'pro' : 'free'; run('UPDATE studios SET plan=? WHERE id=?', plan, s.id); return `${s.name}: ${plan === 'pro' ? 'Pro' : 'Ücretsiz'} paket`; },
+  setplan(u, d) {
+    need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio);
+    if (d.plan !== 'pro') { run(`UPDATE studios SET plan='free',pro_until=NULL,pro_req=0 WHERE id=?`, s.id); return `${s.name}: Ücretsiz paket`; }
+    const m = int(d.months, 1, 24, 'Süre seç'), t = trToday(), x = new Date((s.plan === 'pro' && s.pro_until > t ? s.pro_until : t) + 'T00:00:00Z'), g = x.getUTCDate();
+    x.setUTCMonth(x.getUTCMonth() + m); if (x.getUTCDate() !== g) x.setUTCDate(0);
+    const end = x.toISOString().slice(0, 10); run(`UPDATE studios SET plan='pro',pro_until=?,pro_req=0 WHERE id=?`, end, s.id);
+    if (s.owner_user) notify(s.owner_user, 'Pro paketin açıldı', `${s.name} üyeleri artık reklam görmez. Bitiş: ${end.split('-').reverse().join('.')}`);
+    return `${s.name}: Pro, bitiş ${end.split('-').reverse().join('.')}`;
+  },
 };
 
 /* ---------------- zamanlanmış işler ---------------- */
@@ -544,6 +557,8 @@ function cron() {
     if (hour >= 9 && metaGet('daily') !== t) {
       metaSet('daily', t);
       run(`UPDATE mem SET status='expired' WHERE status='active' AND end<?`, t);
+      for (const s of all(`SELECT * FROM studios WHERE plan='pro' AND pro_until=?`, addDays(t, 7))) if (s.owner_user) notify(s.owner_user, 'Pro paketin bitiyor', `${s.name}: Pro paketin 7 gün sonra bitiyor. Yenilemezsen üyelerin reklam görmeye başlar.`);
+      for (const s of all(`SELECT * FROM studios WHERE plan='pro' AND pro_until<?`, t)) { run(`UPDATE studios SET plan='free',pro_until=NULL WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Pro paketin bitti', `${s.name} ücretsiz pakete döndü.`); }
       for (const m of all(`SELECT m.user,m.end,m.left,s.name FROM mem m JOIN studios s ON s.id=m.studio WHERE m.status='active' AND m.end=?`, addDays(t, 3)))
         notify(m.user, 'Paketin bitmek üzere', `${m.name}: paketin 3 gün sonra bitiyor${m.left ? `, ${m.left} ders hakkın kaldı` : ''}.`);
       // Haftalık otomatik borç hatırlatma (Pazartesi)
