@@ -67,7 +67,11 @@ CREATE TABLE IF NOT EXISTS reqs(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENC
 CREATE TABLE IF NOT EXISTS push_tokens(token TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, platform TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS notifs(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS notifs_user ON notifs(user,created);
-CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);`);
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY, firm TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', btn TEXT NOT NULL DEFAULT 'İncele', url TEXT NOT NULL, tone TEXT NOT NULL DEFAULT 'lila', city TEXT NOT NULL DEFAULT '',
+  until TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, views INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);`);
+// sonradan eklenen sütunlar (eski veritabanında yoksa ekler)
+for (const [t, c, d] of [['books', 'att', 'INTEGER NOT NULL DEFAULT 0']]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
 const q = (sql) => db.prepare(sql);
 const all = (sql, ...a) => q(sql).all(...a);
 const one = (sql, ...a) => q(sql).get(...a);
@@ -302,11 +306,14 @@ function stateCust(u, want) {
   const ph = ids.map(() => '?').join(',') || "''";
   const classes = all(`SELECT * FROM classes WHERE studio IN (${ph}) AND date BETWEEN ? AND ? ORDER BY date,time`, ...ids, addDays(t, -1), addDays(t, 14));
   const cids = classes.map(c => c.id), cph = cids.map(() => '?').join(',') || "''";
-  const books = all(`SELECT id,cls,user,status FROM books WHERE status IN ('ok','wait') AND cls IN (${cph}) ORDER BY created`, ...cids).map(b => ({ ...b, user: b.user === u.id ? u.id : '_' }));
-  const ownPast = all(`SELECT b.id,b.cls,b.user,b.status,c.studio,c.date,c.time,c.name,c.coach,c.cap FROM books b JOIN classes c ON c.id=b.cls WHERE b.user=? AND b.status IN ('ok','wait') AND c.date<?`, u.id, addDays(t, -1));
-  for (const b of ownPast) { classes.push({ id: b.cls, studio: b.studio, date: b.date, time: b.time, name: b.name, coach: b.coach, cap: b.cap }); books.push({ id: b.id, cls: b.cls, user: u.id, status: b.status }); }
+  const books = all(`SELECT id,cls,user,status,att FROM books WHERE status IN ('ok','wait') AND cls IN (${cph}) ORDER BY created`, ...cids).map(b => b.user === u.id ? b : { id: '', cls: b.cls, status: b.status, user: '_' });
+  const ownPast = all(`SELECT b.id,b.cls,b.user,b.status,b.att,c.studio,c.date,c.time,c.name,c.coach,c.cap FROM books b JOIN classes c ON c.id=b.cls WHERE b.user=? AND b.status IN ('ok','wait') AND c.date<?`, u.id, addDays(t, -1));
+  for (const b of ownPast) { classes.push({ id: b.cls, studio: b.studio, date: b.date, time: b.time, name: b.name, coach: b.coach, cap: b.cap }); books.push({ id: b.id, cls: b.cls, user: u.id, status: b.status, att: b.att }); }
+  // Reklam: yalnız ücretsiz paketteki stüdyonun üyelerine; şehir boşsa her yerde
+  const home = studios.find(x => x.id === want) || studios.find(x => mine.includes(x.id));
+  const ads = home && home.plan === 'pro' ? [] : all(`SELECT id,firm,title,body,btn,url,tone FROM ads WHERE active=1 AND until>=? AND (city='' OR city=?) ORDER BY views LIMIT 3`, t, home ? home.city : '');
   return {
-    studios, classes, books,
+    studios, classes, books, ads,
     packs: all(`SELECT id,studio,name,lessons,days,price FROM packs WHERE active=1 AND studio IN (${ph})`, ...ids),
     mem: all('SELECT * FROM mem WHERE user=?', u.id).map(memOut),
     pays: all('SELECT id,user,studio,amt,type,date FROM pays WHERE user=? ORDER BY date DESC', u.id),
@@ -321,19 +328,19 @@ function stateStudio(u, sid) {
   if (!s) return { studios: [], classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [] };
   const t = trToday();
   const classes = all('SELECT * FROM classes WHERE studio=? AND date BETWEEN ? AND ? ORDER BY date,time', s.id, addDays(t, -30), addDays(t, 90));
-  const books = all(`SELECT b.id,b.cls,b.user,b.status FROM books b JOIN classes c ON c.id=b.cls WHERE c.studio=? AND c.date BETWEEN ? AND ? AND b.status IN ('ok','wait') ORDER BY b.created`, s.id, addDays(t, -30), addDays(t, 90));
+  const books = all(`SELECT b.id,b.cls,b.user,b.status,b.att FROM books b JOIN classes c ON c.id=b.cls WHERE c.studio=? AND c.date BETWEEN ? AND ? AND b.status IN ('ok','wait') ORDER BY b.created`, s.id, addDays(t, -30), addDays(t, 90));
   const mem = all('SELECT * FROM mem WHERE studio=?', s.id).map(memOut);
   const pays = all('SELECT id,user,studio,amt,type,date FROM pays WHERE studio=? ORDER BY date DESC', s.id);
   const reqs = all('SELECT id,user,studio,date FROM reqs WHERE studio=?', s.id);
   const uids = [...new Set([...mem, ...pays, ...reqs, ...books].map(x => x.user))];
-  const users = uids.length ? all(`SELECT id,name,phone,email FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: x.phone, email: x.email && !/privaterelay/i.test(x.email) ? x.email : '' })) : [];
+  const users = uids.length ? all(`SELECT id,name,phone,email,login FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: x.phone, app: !!x.login, email: x.email && !/privaterelay/i.test(x.email) ? x.email : '' })) : [];
   return { studios: studios.map(x => ({ ...studioPub(x), owner: x.owner, created: x.created })), classes, books, packs: all('SELECT id,studio,name,lessons,days,price FROM packs WHERE studio=? AND active=1', s.id), mem, pays, reqs, users };
 }
 function stateAdmin(u) {
   need(isAdmin(u), 'Yetkin yok', 403);
   const studios = all('SELECT * FROM studios ORDER BY created DESC').map(x => ({ ...studioPub(x), owner: x.owner, created: x.created,
     members: one(`SELECT COUNT(DISTINCT user) n FROM mem WHERE studio=? AND status='active'`, x.id).n }));
-  return { studios, classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [],
+  return { studios, classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [], ads: all('SELECT * FROM ads ORDER BY active DESC, created DESC'),
     stats: { users: one('SELECT COUNT(*) n FROM users WHERE login=1 AND deleted=0').n, books30: one(`SELECT COUNT(*) n FROM books WHERE status='ok' AND created>?`, new Date(Date.now() - 30 * 864e5).toISOString()).n } };
 }
 
@@ -444,6 +451,35 @@ const ACT = {
     notify(userId, 'Paketin tanımlandı', `${s.name}: ${p.name} (${p.lessons} ders, ${p.days} gün). Artık uygulamadan ders ayırabilirsin.`);
     return 'Üye eklendi';
   },
+  /* Uygulamadan gelen kişiyi, stüdyonun elle eklediği üye kaydıyla birleştirir (paket, ödeme ve kayıtlar taşınır) */
+  linkreq(u, d) {
+    const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio);
+    const old = one(`SELECT u.id FROM users u WHERE u.id=? AND u.login=0 AND EXISTS(SELECT 1 FROM mem m WHERE m.user=u.id AND m.studio=?)`, str(d.user, 30), r.studio); need(old, 'Üye seç');
+    need(!one('SELECT 1 FROM mem WHERE user=? AND studio<>?', old.id, r.studio), 'Bu kayıt birleştirilemez');
+    run('UPDATE mem SET user=? WHERE user=? AND studio=?', r.user, old.id, r.studio); run('UPDATE pays SET user=? WHERE user=? AND studio=?', r.user, old.id, r.studio);
+    run('UPDATE books SET user=? WHERE user=? AND cls IN (SELECT id FROM classes WHERE studio=?)', r.user, old.id, r.studio);
+    run('DELETE FROM reqs WHERE id=?', r.id); run(`UPDATE users SET name='', phone='', deleted=1 WHERE id=?`, old.id);
+    notify(r.user, 'Üyeliğin bağlandı', `${getStudio(r.studio).name}: paketin ve ders hakların artık uygulamanda.`);
+    return 'Üye uygulamaya bağlandı';
+  },
+  att(u, d) {
+    const b = one('SELECT b.id,c.studio FROM books b JOIN classes c ON c.id=b.cls WHERE b.id=?', str(d.book, 30)); need(b, 'Kayıt bulunamadı', 404); mustStaff(u, b.studio);
+    run('UPDATE books SET att=? WHERE id=?', int(d.v, 0, 2, 'Geçersiz'), b.id); return '';
+  },
+  addbook(u, d) {
+    const c = getCls(d.cls); mustStaff(u, c.studio); const user = str(d.user, 30);
+    need(!one(`SELECT 1 FROM books WHERE cls=? AND user=? AND status IN ('ok','wait')`, c.id, user), 'Üye zaten bu derste'); need(okCount(c.id) < c.cap, 'Ders dolu');
+    const m = activeMem(user, c.studio, c.date); need(m, 'Üyenin ders hakkı yok ya da paketi bitmiş');
+    run('UPDATE mem SET left=left-1 WHERE id=?', m.id); run(`INSERT INTO books(id,cls,user,mem,status,created) VALUES(?,?,?,?,'ok',?)`, uid(), c.id, user, m.id, nowIso());
+    notify(user, 'Derse kaydın yapıldı', `${getStudio(c.studio).name}: ${c.name} (${c.date.split('-').reverse().slice(0, 2).join('.')} ${c.time}). 1 ders hakkın düştü.`);
+    return 'Üye derse eklendi';
+  },
+  delpay(u, d) {
+    const p = one('SELECT * FROM pays WHERE id=?', str(d.pay, 30)); need(p, 'Ödeme bulunamadı', 404); mustStaff(u, p.studio);
+    run('DELETE FROM pays WHERE id=?', p.id); notify(p.user, 'Ödeme kaydı düzeltildi', `${getStudio(p.studio).name}: ${tl(p.amt)} tutarındaki kayıt stüdyo tarafından silindi.`); return 'Ödeme kaydı silindi';
+  },
+  adview(u, d) { for (const id of (Array.isArray(d.ids) ? d.ids : []).slice(0, 3)) run('UPDATE ads SET views=views+1 WHERE id=?', str(id, 30)); return ''; },
+  adclick(u, d) { run('UPDATE ads SET clicks=clicks+1 WHERE id=?', str(d.id, 30)); return ''; },
   rejreq(u, d) { const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio); run('DELETE FROM reqs WHERE id=?', r.id); return 'İstek reddedildi'; },
   savepay(u, d) {
     const sid = str(d.studio, 30); mustStaff(u, sid); const user = str(d.user, 30);
@@ -482,6 +518,14 @@ const ACT = {
   /* platform yönetimi */
   app(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); run(`UPDATE studios SET status='approved' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Stüdyon onaylandı 🎉', `${s.name} artık Pilatesim'de görünüyor. Panelden paket ve ders ekleyebilirsin.`); return s.name + ' onaylandı'; },
   rej(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); run(`UPDATE studios SET status='rejected' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Başvurun hakkında', `${s.name} başvurusu şu an onaylanmadı. Bilgi için bize yazabilirsin.`); return 'Başvuru reddedildi'; },
+  savead(u, d) {
+    need(isAdmin(u), 'Yetkin yok', 403); const firm = str(d.firm, 40), title = str(d.title, 60), url = str(d.url, 300);
+    need(firm.length >= 2 && title.length >= 3, 'Firma ve başlık yaz'); need(/^(https:\/\/|tel:)/.test(url), 'Bağlantı https:// veya tel: ile başlamalı'); need(isDate(d.until), 'Bitiş tarihi seç');
+    run('INSERT INTO ads(id,firm,title,body,btn,url,tone,city,until,created) VALUES(?,?,?,?,?,?,?,?,?,?)', uid(), firm, title, str(d.body, 120), str(d.btn, 20) || 'İncele', url, ['lila', 'seftali', 'nane', 'gok'].includes(d.tone) ? d.tone : 'lila', str(d.city, 40), d.until, nowIso());
+    return 'Reklam yayında';
+  },
+  togad(u, d) { need(isAdmin(u), 'Yetkin yok', 403); run('UPDATE ads SET active=1-active WHERE id=?', str(d.ad, 30)); return 'Güncellendi'; },
+  delad(u, d) { need(isAdmin(u), 'Yetkin yok', 403); run('DELETE FROM ads WHERE id=?', str(d.ad, 30)); return 'Reklam silindi'; },
   setplan(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); const plan = d.plan === 'pro' ? 'pro' : 'free'; run('UPDATE studios SET plan=? WHERE id=?', plan, s.id); return `${s.name}: ${plan === 'pro' ? 'Pro' : 'Ücretsiz'} paket`; },
 };
 
@@ -522,6 +566,7 @@ function body(req) {
 }
 function serveStatic(req, res, p) {
   let f = decodeURIComponent(p.split('?')[0]);
+  if (f === '/kvkk' || f === '/kosullar') f += '.html';
   if (f === '/' || f === '/panel' || f === '/admin' || f.startsWith('/panel/') || f.startsWith('/admin/')) f = '/index.html';
   const full = path.normalize(path.join(CFG.pub, f));
   if (!full.startsWith(path.normalize(CFG.pub + path.sep))) { res.writeHead(403); return res.end(); }
