@@ -349,7 +349,6 @@ function custHome(){
   ${next?`<div class="stack" style="gap:10px"><div class="h3">Sıradaki dersin</div>${clsRow(next.c,dayTxt(next.c.date).split(' ')[0])}</div>`:''}
   ${adBox(s,0)}
   ${m&&open.length?`<div class="stack" style="gap:10px"><div class="row sb"><span class="h3">Yer olan dersler</span><button class="lnk" data-ct="classes">Tümü</button></div><div class="hs">${open.map(c=>`<button class="sq ${kls(c)}" data-cls="${c.id}"><span class="t">${c.time}</span><span class="mut sm2">${dayTxt(c.date)}</span><b>${esc(c.name)}</b><span class="mut sm2">${esc(c.coach)} · ${c.cap-booked(c).length} yer</span></button>`).join('')}</div></div>`:''}
-  ${m?'<button class="lnk" data-ct="find">Kodla başka stüdyoya katıl</button>':''}
   </div>`;
 }
 function custFind(){
@@ -394,7 +393,7 @@ function custAcc(){
   ${sids.map(id=>{const s=st(id),db=debt(ME,id),pp=D.pays.filter(p=>p.user===ME&&p.studio===id);return `<div class="card stack"><div class="h3">${esc(s.name)}</div>${ms.filter(m=>m.studio===id).map(m=>`<div><div class="row sb"><b>${esc(pk(m.pack).name)}</b><span>${m.left}/${m.total} ders</span></div><div class="pb" style="margin:7px 0 5px"><i style="width:${m.left/m.total*100}%"></i></div><div class="mut sm2">${fmtD(m.end)} tarihine kadar geçerli · ${tl(m.price)}</div></div>`).join('')}
    <div class="row sb" style="background:${db?'var(--ol)':'var(--mint)'};color:${db?'var(--od)':'var(--mintd)'};border-radius:14px;padding:11px 14px"><span>${db?'Kalan ödeme':'Borcun yok'}</span><b>${db?tl(db):''}</b></div>
    ${pp.length?`<div>${pp.map(p=>`<div class="li sb"><span>${fmtD(p.date)}<span class="mut"> · ${esc(p.type)}</span></span><b>${tl(p.amt)}</b></div>`).join('')}</div>`:''}</div>`}).join('')}
-  ${!API||(D.meInfo&&(D.meInfo.staff||[]).length)?'<button class="btn" data-panel="1">Stüdyo paneline geç</button>':'<button class="btn sec" onclick="applyModal()">Stüdyo sahibiyim, stüdyomu ekle</button>'}
+  ${(D.meInfo&&(D.meInfo.staff||[]).length)?'<button class="btn" data-panel="1">Stüdyo paneline geç</button>':ms.length?'':'<button class="btn sec" onclick="applyModal()">Stüdyo sahibiyim, stüdyomu ekle</button>'}
   <div class="card stack"><div class="row sb"><span class="mut">Giriş yöntemi</span><b>${{apple:'Apple',google:'Google',mail:'E-posta'}[D.ui.auth]||'-'}</b></div><a class="a" href="kvkk.html" target="_blank">KVKK ve gizlilik</a><a class="a" href="kosullar.html" target="_blank">Kullanım koşulları</a><button class="btn sec" data-logout="1">Çıkış yap</button><button class="lnk" style="color:var(--red)" data-delacc="1">Hesabımı sil</button></div></div>`;
 }
 
