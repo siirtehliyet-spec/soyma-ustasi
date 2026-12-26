@@ -93,7 +93,10 @@ struct Uye: View {
         }.tabViewStyle(.verticalPage)
     }
 }
-struct Siradaki: View { var d: Ders?, simdi: Date, studyo: String
+struct Siradaki: View {
+    let d: Ders?
+    let simdi: Date
+    let studyo: String
     var body: some View { ZStack { Zemin(r: d?.renk ?? .lila)
         if let d { VStack(alignment: .leading, spacing: 1) {
             Text(gunAdi(d.an)).font(yz(16)).foregroundStyle(d.renk)
