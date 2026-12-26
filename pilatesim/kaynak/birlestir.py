@@ -48,6 +48,8 @@ r("function setToken(t){","// Çıkışta bir önceki kişinin hiçbir bilgisi t
 r("if(r.status===401&&!path.startsWith('/api/auth')){setToken('');D.ui.auth=null;render()}","if(r.status===401&&!path.startsWith('/api/auth')&&TOKEN)cikis();")
 r("D.ui.auth=j.me.needsProfile?null:j.me.via;\n","D.ui.auth=j.me.needsProfile?null:j.me.via;try{localStorage.setItem('pil_yol',j.me.via)}catch(e){}\n")
 r("Bu işlem geri alınamaz.","Bu işlem geri alınamaz.${(D.meInfo&&(D.meInfo.staff||[]).length)?' <b>Stüdyo panelin de sahipsiz kalır.</b>':''}")
+r("payType:val('mPT'),reqUser:ru||undefined}),1}","payType:val('mPT'),ayri:D.ui.ayri?1:0,reqUser:ru||undefined}),1}")
+r("  catch(e){toast(e.message)}\n}\nconst val=","  catch(e){if(type==='savemem'&&/Ayrı bir kişiyse/.test(e.message)&&$('mA')){$('mA').innerHTML=`<div class=\"demo\" style=\"text-align:left\">${esc(e.message)}<label class=\"row\" style=\"margin-top:8px\"><input type=\"checkbox\" onchange=\"D.ui.ayri=this.checked\">Ayrı kişi, aynı telefonu kullanıyorlar</label></div>`;return}toast(e.message)}\n}\nconst val=")
 # ortak tiklamalar
 r("  if(v=g('data-lg'))return lgAct(v);","""  if(v=g('data-lg'))return lgAct(v);
   if(v=g('data-mt')){D.ui.mT=v;return save()}

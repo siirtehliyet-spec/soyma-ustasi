@@ -382,8 +382,9 @@ function stateStudio(u, sid) {
   const reqs = desk ? all('SELECT id,user,studio,date FROM reqs WHERE studio=?', s.id) : [], rreqs = desk ? all('SELECT id,user,studio,pack,date FROM rreqs WHERE studio=?', s.id) : [];
   const kasa = own ? all('SELECT id,studio,dir,cat,note,amt,type,date,paid,rep,ref FROM kasa WHERE studio=? ORDER BY date DESC, created DESC', s.id) : [];
   const uids = [...new Set([...mem, ...pays, ...reqs, ...books].map(x => x.user))];
-  const users = uids.length ? all(`SELECT id,name,phone,login FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: desk ? x.phone : '', app: !!x.login })) : [];
+  const users = uids.length ? all(`SELECT id,name,phone,login FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: desk ? x.phone : '', tag: String(x.phone).slice(-4), app: !!x.login })) : [];
   const team = own ? [...all(`SELECT st.user,st.role,st.coach,u.name,u.email FROM staff st JOIN users u ON u.id=st.user WHERE st.studio=? AND st.role<>'owner'`, s.id), ...all('SELECT email,role,coach FROM staffinv WHERE studio=?', s.id).map(x => ({ ...x, wait: 1 }))] : [];
+  { const k = {}, nm = x => x.name.trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' '); for (const x of users) k[nm(x)] = (k[nm(x)] || 0) + 1; for (const x of users) if (k[nm(x)] < 2) delete x.tag; }
   return { studios: outS, classes, books, kasa, rreqs, team, mem, pays, reqs, users, packs: all('SELECT id,studio,name,lessons,days,price,kinds FROM packs WHERE studio=? AND active=1', s.id).map(p => desk ? p : { ...p, price: 0 }),
     anns: desk ? all('SELECT id,studio,title,body,date,until FROM anns WHERE studio=? AND until>=? ORDER BY created DESC LIMIT 5', s.id, t) : [], sys: own ? all(`SELECT id,title,body,date FROM anns WHERE studio='*' AND until>=? ORDER BY created DESC LIMIT 2`, t) : [],
     hak: own && pro ? hakedis(s.id) : [], coachpay: own ? all('SELECT name,grp,prv,head FROM coachpay WHERE studio=?', s.id) : [] };
@@ -425,6 +426,7 @@ function kasaNext(k, by) {
 const debtOf = (user, studio) => Math.max(0, one('SELECT COALESCE(SUM(price),0) n FROM mem WHERE user=? AND studio=?', user, studio).n - one('SELECT COALESCE(SUM(amt),0) n FROM pays WHERE user=? AND studio=?', user, studio).n);
 
 const kindList = v => { const k = KINDS.filter(x => (Array.isArray(v) ? v : []).includes(x)); return k.length === KINDS.length ? '' : k.join(','); };
+const adNorm = n => String(n).trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
 const trD = x => x.split('-').reverse().slice(0, 2).join('.');
 function addCls(sid, date, time, name, coach, cap, kind, dur, series) { run('INSERT INTO classes(id,studio,date,time,name,coach,cap,kind,dur,series) VALUES(?,?,?,?,?,?,?,?,?,?)', uid(), sid, date, time, name, coach, cap, kind, dur, series); }
 /* Haftalık ders: takvim hep 5 hafta ilerisi dolu kalacak şekilde kendiliğinden uzar */
@@ -517,7 +519,8 @@ const ACT = {
       userId = str(d.user, 30); need(one('SELECT 1 FROM mem WHERE user=? AND studio=?', userId, sid), 'Üye bu stüdyoda değil', 403);
     } else {
       const name = str(d.name, 60), phone = normPhone(d.phone); need(name.length >= 3 && /^0\d{10}$/.test(phone), 'Ad soyad ve geçerli telefon gir');
-      const ex = one(`SELECT u.id FROM users u JOIN mem m ON m.user=u.id WHERE m.studio=? AND u.phone=? AND u.deleted=0 ORDER BY u.login DESC LIMIT 1`, sid, phone);
+      const L = all(`SELECT DISTINCT u.id,u.name,u.login FROM users u JOIN mem m ON m.user=u.id WHERE m.studio=? AND u.phone=? AND u.deleted=0 ORDER BY u.login DESC`, sid, phone), ex = L.find(x => adNorm(x.name) === adNorm(name));
+      if (L.length && !ex && !d.ayri) throw new Bad(`Bu telefon ${L[0].name} adına kayıtlı. Ayrı bir kişiyse onayla.`, 409);
       userId = ex ? ex.id : uid();
       if (!ex) run('INSERT INTO users(id,name,phone,login,created) VALUES(?,?,?,0,?)', userId, name, phone, nowIso());
     }
@@ -666,10 +669,10 @@ const ACT = {
   delann(u, d) { const a = one('SELECT * FROM anns WHERE id=?', str(d.id, 30)); need(a, 'Duyuru yok', 404); if (a.studio === '*') need(isAdmin(u), 'Yetkin yok', 403); else mustStaff(u, a.studio); run('DELETE FROM anns WHERE id=?', a.id); return 'Duyuru kaldırıldı'; },
   importmem(u, d) {
     const sid = str(d.studio, 30); mustStaff(u, sid); needPro(sid); const p = one('SELECT * FROM packs WHERE id=? AND studio=? AND active=1', str(d.pack, 30), sid); need(p, 'Paket seç'); const R = Array.isArray(d.rows) ? d.rows : []; need(R.length && R.length <= 300, 'Tek seferde en fazla 300 üye aktarılabilir');
-    let ok = 0, var_ = 0; const bad = [], have = new Set(all('SELECT DISTINCT u.phone FROM mem m JOIN users u ON u.id=m.user WHERE m.studio=? AND u.deleted=0', sid).map(x => x.phone));
+    let ok = 0, var_ = 0; const bad = [], have = new Set(all('SELECT DISTINCT u.phone,u.name FROM mem m JOIN users u ON u.id=m.user WHERE m.studio=? AND u.deleted=0', sid).map(x => x.phone + adNorm(x.name)));
     R.forEach((x, i) => {
       const name = str(x && x.name, 60), phone = normPhone(x && x.phone), left = x && x.left !== '' && x.left != null ? Math.round(+x.left) : p.lessons, end = x && isDate(x.end) ? x.end : addDays(trToday(), p.days), debt = Math.round(+(x && x.debt) || 0);
-      if (name.length < 3 || !/^0\d{10}$/.test(phone) || !(left >= 0 && left <= 300) || !(debt >= 0 && debt <= 10000000)) return bad.push(i + 1); if (have.has(phone)) return var_++; have.add(phone);
+      if (name.length < 3 || !/^0\d{10}$/.test(phone) || !(left >= 0 && left <= 300) || !(debt >= 0 && debt <= 10000000)) return bad.push(i + 1); if (have.has(phone + adNorm(name))) return var_++; have.add(phone + adNorm(name));
       const id = uid(); run('INSERT INTO users(id,name,phone,login,created) VALUES(?,?,?,0,?)', id, name, phone, nowIso());
       run('INSERT INTO mem(id,user,studio,pack,packName,left,total,price,end,status,created,kinds) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', uid(), id, sid, p.id, p.name, left, Math.max(left, p.lessons), debt, end, end >= trToday() ? 'active' : 'expired', nowIso(), p.kinds); ok++;
     });
