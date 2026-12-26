@@ -70,16 +70,27 @@ CREATE INDEX IF NOT EXISTS notifs_user ON notifs(user,created);
 CREATE TABLE IF NOT EXISTS kasa(id TEXT PRIMARY KEY, studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, dir TEXT NOT NULL, cat TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', amt INTEGER NOT NULL, type TEXT NOT NULL,
   date TEXT NOT NULL, paid INTEGER NOT NULL DEFAULT 1, rep INTEGER NOT NULL DEFAULT 0, by TEXT, created TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS kasa_s ON kasa(studio,date);
+CREATE TABLE IF NOT EXISTS series(id TEXT PRIMARY KEY, studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, time TEXT NOT NULL, name TEXT NOT NULL, coach TEXT NOT NULL DEFAULT '', cap INTEGER NOT NULL, kind TEXT NOT NULL, dur INTEGER NOT NULL, last TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS rreqs(id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, pack TEXT NOT NULL, date TEXT NOT NULL, UNIQUE(user,studio));
+CREATE TABLE IF NOT EXISTS staffinv(studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, email TEXT NOT NULL, role TEXT NOT NULL, coach TEXT NOT NULL DEFAULT '', PRIMARY KEY(studio,email));
+CREATE TABLE IF NOT EXISTS coachpay(studio TEXT NOT NULL REFERENCES studios(id) ON DELETE CASCADE, name TEXT NOT NULL, grp INTEGER NOT NULL DEFAULT 0, prv INTEGER NOT NULL DEFAULT 0, head INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(studio,name));
+CREATE TABLE IF NOT EXISTS anns(id TEXT PRIMARY KEY, studio TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, date TEXT NOT NULL, until TEXT NOT NULL, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS proinc(id TEXT PRIMARY KEY, studio TEXT NOT NULL, name TEXT NOT NULL, amt INTEGER NOT NULL, months INTEGER NOT NULL, date TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY, firm TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', btn TEXT NOT NULL DEFAULT 'İncele', url TEXT NOT NULL, tone TEXT NOT NULL DEFAULT 'lila', city TEXT NOT NULL DEFAULT '',
   until TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, views INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);`);
 // sonradan eklenen sütunlar (eski veritabanında yoksa ekler)
-for (const [t, c, d] of [['books', 'att', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'pro_until', 'TEXT'], ['studios', 'pro_req', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'code', 'TEXT']]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
+for (const [t, c, d] of [['books', 'att', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'pro_until', 'TEXT'], ['studios', 'pro_req', 'INTEGER NOT NULL DEFAULT 0'], ['studios', 'code', 'TEXT'], ['classes', 'kind', "TEXT NOT NULL DEFAULT ''"], ['classes', 'dur', 'INTEGER NOT NULL DEFAULT 50'], ['classes', 'series', "TEXT NOT NULL DEFAULT ''"], ['packs', 'kinds', "TEXT NOT NULL DEFAULT ''"], ['mem', 'kinds', "TEXT NOT NULL DEFAULT ''"], ['staff', 'coach', "TEXT NOT NULL DEFAULT ''"], ['kasa', 'ref', "TEXT NOT NULL DEFAULT ''"]]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
 const q = (sql) => db.prepare(sql);
 const all = (sql, ...a) => q(sql).all(...a);
 const one = (sql, ...a) => q(sql).get(...a);
 const run = (sql, ...a) => q(sql).run(...a);
 function tx(fn) { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }
+
+/* Ders türü: paket hangi türlerde geçerliyse yalnız o derse yazılır */
+const KINDS = ['reformer', 'mat', 'ozel', 'esneme'];
+const kindOf = (name, cap) => /özel|ozel|birebir|private/i.test(name) || cap === 1 ? 'ozel' : /mat/i.test(name) ? 'mat' : /esne|nefes|yoga/i.test(name) ? 'esneme' : 'reformer';
+for (const c of all("SELECT id,name,cap FROM classes WHERE kind=''")) run('UPDATE classes SET kind=? WHERE id=?', kindOf(c.name, c.cap), c.id);
 
 /* ---------------- yardımcılar ---------------- */
 const uid = () => crypto.randomBytes(9).toString('base64url');
@@ -195,6 +206,7 @@ function notify(user, title, body) {
 
 /* ---------------- oturum ---------------- */
 function newSession(userId) {
+  applyInv(one('SELECT * FROM users WHERE id=?', userId));
   const tok = crypto.randomBytes(32).toString('base64url');
   run('INSERT INTO sessions(hash,user,created,seen) VALUES(?,?,?,?)', sha(tok), userId, nowIso(), nowIso());
   return tok;
@@ -209,7 +221,20 @@ function auth(req) {
 }
 const isAdmin = u => !!(u && u.email && CFG.admins.includes(u.email.toLowerCase()));
 const staffOf = u => u ? all('SELECT studio FROM staff WHERE user=?', u.id).map(x => x.studio) : [];
-function mustStaff(u, studio) { need(u, 'Giriş yap', 401); need(isAdmin(u) || staffOf(u).includes(studio), 'Bu stüdyoda yetkin yok', 403); }
+/* Yetki: owner (sahip) her şeyi, desk (resepsiyon) üye/ders/ödeme, coach (eğitmen) yalnız kendi derslerini görür. Çalışan girişi Pro'da açıktır. */
+const RANK = { coach: 1, desk: 2, owner: 3 };
+function staffRow(u, studio) { return u && one('SELECT st.role,st.coach,s.plan,s.status FROM staff st JOIN studios s ON s.id=st.studio WHERE st.user=? AND st.studio=?', u.id, studio); }
+function roleOf(u, studio) { if (isAdmin(u)) return 'owner'; const r = staffRow(u, studio); return !r ? '' : r.role === 'owner' ? 'owner' : r.plan === 'pro' ? r.role : ''; }
+function mustStaff(u, studio, min = 'owner') {
+  need(u, 'Giriş yap', 401); const r = roleOf(u, studio); need(r && RANK[r] >= RANK[min], r ? 'Bu işlem için stüdyo sahibinin yetkisi gerekiyor' : 'Bu stüdyoda yetkin yok', 403);
+  if (!isAdmin(u)) need((one('SELECT status FROM studios WHERE id=?', studio) || {}).status === 'approved', 'Stüdyo şu an aktif değil', 403);
+}
+const sameName = (a, b) => String(a).trim().toLocaleLowerCase('tr-TR') === String(b).trim().toLocaleLowerCase('tr-TR');
+function mustCls(u, c) { mustStaff(u, c.studio, 'coach'); if (roleOf(u, c.studio) === 'coach') need(sameName(staffRow(u, c.studio).coach, c.coach), 'Bu ders senin değil', 403); }
+const deskOf = sid => all(`SELECT st.user FROM staff st JOIN studios s ON s.id=st.studio WHERE st.studio=? AND (st.role='owner' OR (st.role='desk' AND s.plan='pro'))`, sid);
+const ownersOf = sid => all(`SELECT user FROM staff WHERE studio=? AND role='owner'`, sid);
+const needPro = sid => need((one('SELECT plan FROM studios WHERE id=?', sid) || {}).plan === 'pro', 'Bu özellik Pro pakette', 402);
+function applyInv(u) { if (u.email) for (const i of all('SELECT * FROM staffinv WHERE email=?', u.email)) { run('INSERT OR IGNORE INTO staff(studio,user,role,coach) VALUES(?,?,?,?)', i.studio, u.id, i.role, i.coach); run('DELETE FROM staffinv WHERE studio=? AND email=?', i.studio, i.email); } }
 function meOut(u) {
   return { id: u.id, name: u.name, phone: u.phone, email: u.email && !/privaterelay\.appleid\.com$/i.test(u.email) ? u.email : (u.email ? 'Apple gizli e-posta' : ''), via: u.apple_sub ? 'apple' : u.google_sub ? 'google' : 'mail',
     needsProfile: !u.name, staff: staffOf(u), admin: isAdmin(u) };
@@ -294,7 +319,7 @@ async function deleteAccount(u) {
     }
     for (const s of own) for (const a of all('SELECT id,email FROM users WHERE deleted=0 AND login=1 AND email IS NOT NULL')) if (CFG.admins.includes(a.email.toLowerCase())) notify(a.id, 'Stüdyo sahibi hesabını sildi', `${s.name} sahipsiz kaldı.`);
     run('DELETE FROM sessions WHERE user=?', u.id); run('DELETE FROM push_tokens WHERE user=?', u.id);
-    run('DELETE FROM reqs WHERE user=?', u.id); run('DELETE FROM notifs WHERE user=?', u.id); run('DELETE FROM staff WHERE user=?', u.id);
+    run('DELETE FROM reqs WHERE user=?', u.id); run('DELETE FROM rreqs WHERE user=?', u.id); run('DELETE FROM notifs WHERE user=?', u.id); run('DELETE FROM staff WHERE user=?', u.id);
     // Stüdyonun muhasebe kaydı (paket/ödeme) kalır ama kişisel bilgi silinir
     run(`UPDATE users SET name='Silinmiş üye', phone='', email=NULL, apple_sub=NULL, google_sub=NULL, apple_refresh=NULL, deleted=1 WHERE id=?`, u.id);
   });
@@ -306,12 +331,12 @@ const studioPub = s => ({ id: s.id, name: s.name, city: s.city, dist: s.dist, ph
 // Üyelik kodu: üyeler stüdyo listesini görmez, stüdyosuna yalnız bu kodla katılır
 function newCode(id) { const A = 'ABCDEFGHJKMNPRSTUVYZ23456789'; let c; do c = Array.from({ length: 6 }, () => A[crypto.randomInt(A.length)]).join(''); while (one('SELECT 1 FROM studios WHERE code=?', c)); run('UPDATE studios SET code=? WHERE id=?', c, id); return c; }
 const studioOwn = s => ({ ...studioPub(s), code: s.code || newCode(s.id), proUntil: s.pro_until || '', proReq: s.pro_req });
-const memOut = m => ({ id: m.id, user: m.user, studio: m.studio, pack: m.pack, packName: m.packName, left: m.left, total: m.total, price: m.price, end: m.end, status: m.status });
+const memOut = m => ({ id: m.id, user: m.user, studio: m.studio, pack: m.pack, packName: m.packName, left: m.left, total: m.total, price: m.price, end: m.end, status: m.status, kinds: m.kinds });
 function stateCust(u, want) {
   const t = trToday();
   // Üye yalnız kendi stüdyosunu görür; istek gönderdiği stüdyonun sadece adı gider
   const mine = all('SELECT DISTINCT studio FROM mem WHERE user=?', u.id).map(x => x.studio);
-  const studios = all(`SELECT * FROM studios WHERE status='approved' AND id IN (SELECT studio FROM mem WHERE user=? UNION SELECT studio FROM reqs WHERE user=?) ORDER BY name`, u.id, u.id).map(s => mine.includes(s.id) ? studioPub(s) : { id: s.id, name: s.name, status: s.status, plan: s.plan, city: s.city });
+  const studios = all(`SELECT * FROM studios WHERE status IN ('approved','stopped') AND id IN (SELECT studio FROM mem WHERE user=? UNION SELECT studio FROM reqs WHERE user=?) ORDER BY name`, u.id, u.id).map(s => mine.includes(s.id) ? studioPub(s) : { id: s.id, name: s.name, status: s.status, plan: s.plan, city: s.city });
   const ids = mine;
   const ph = ids.map(() => '?').join(',') || "''";
   const classes = all(`SELECT * FROM classes WHERE studio IN (${ph}) AND date BETWEEN ? AND ? ORDER BY date,time`, ...ids, addDays(t, -1), addDays(t, 14));
@@ -324,47 +349,68 @@ function stateCust(u, want) {
   const ads = home && home.plan === 'pro' ? [] : all(`SELECT id,firm,title,body,btn,url,tone FROM ads WHERE active=1 AND until>=? AND (city='' OR city=?) ORDER BY views LIMIT 3`, t, home ? home.city : '');
   return {
     studios, classes, books, ads,
-    packs: all(`SELECT id,studio,name,lessons,days,price FROM packs WHERE active=1 AND studio IN (${ph})`, ...ids),
+    anns: all(`SELECT id,studio,title,body,date FROM anns WHERE until>=? AND studio IN (${ph}) ORDER BY created DESC LIMIT 3`, t, ...ids),
+    rreqs: all('SELECT studio,pack FROM rreqs WHERE user=?', u.id),
+    packs: all(`SELECT id,studio,name,lessons,days,price,kinds FROM packs WHERE active=1 AND studio IN (${ph})`, ...ids),
     mem: all('SELECT * FROM mem WHERE user=?', u.id).map(memOut),
     pays: all('SELECT id,user,studio,amt,type,date FROM pays WHERE user=? ORDER BY date DESC', u.id),
     reqs: all('SELECT id,user,studio,date FROM reqs WHERE user=?', u.id),
     users: [{ id: u.id, name: u.name, phone: u.phone }],
   };
 }
+const EMPTY = { studios: [], classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [] };
+/* Hakediş: üye gelen geçmiş dersler eğitmene ve aya göre sayılır */
+function hakedis(sid) {
+  const now = trNow().toISOString(), t = now.slice(0, 10), from = addDays(t.slice(0, 8) + '01', -62).slice(0, 8) + '01', g = {};
+  for (const c of all(`SELECT c.coach,c.kind,substr(c.date,1,7) ym,(SELECT COUNT(*) FROM books b WHERE b.cls=c.id AND b.status='ok') n,(SELECT COUNT(*) FROM books b WHERE b.cls=c.id AND b.status='ok' AND b.att<>2) h FROM classes c WHERE c.studio=? AND c.date>=? AND (c.date<? OR (c.date=? AND c.time<=?))`, sid, from, t, t, now.slice(11, 16))) {
+    if (!c.n || !c.coach) continue; const k = c.ym + '|' + c.coach, x = g[k] = g[k] || { ym: c.ym, coach: c.coach, grp: 0, prv: 0, head: 0 }; c.kind === 'ozel' ? x.prv++ : x.grp++; x.head += c.h;
+  }
+  return Object.values(g);
+}
 function stateStudio(u, sid) {
   const sids = isAdmin(u) && sid ? [sid] : staffOf(u);
   const studios = sids.length ? all(`SELECT * FROM studios WHERE id IN (${sids.map(() => '?').join(',')})`, ...sids) : [];
-  const s = studios.find(x => x.id === sid) || studios[0];
-  if (!s) return { studios: [], classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [] };
-  const t = trToday();
-  const classes = all('SELECT * FROM classes WHERE studio=? AND date BETWEEN ? AND ? ORDER BY date,time', s.id, addDays(t, -30), addDays(t, 90));
-  const books = all(`SELECT b.id,b.cls,b.user,b.status,b.att FROM books b JOIN classes c ON c.id=b.cls WHERE c.studio=? AND c.date BETWEEN ? AND ? AND b.status IN ('ok','wait') ORDER BY b.created`, s.id, addDays(t, -30), addDays(t, 90));
-  const mem = all('SELECT * FROM mem WHERE studio=?', s.id).map(memOut);
-  const pays = all('SELECT id,user,studio,amt,type,date FROM pays WHERE studio=? ORDER BY date DESC', s.id);
-  const reqs = all('SELECT id,user,studio,date FROM reqs WHERE studio=?', s.id);
-  const kasa = all('SELECT id,studio,dir,cat,note,amt,type,date,paid,rep FROM kasa WHERE studio=? ORDER BY date DESC, created DESC', s.id);
+  const s = studios.find(x => x.id === sid) || studios[0]; if (!s) return EMPTY;
+  const role = roleOf(u, s.id), t = trToday(), pro = s.plan === 'pro';
+  const outS = studios.map(x => { const r = roleOf(u, x.id); return r === 'owner' ? { ...studioOwn(x), owner: x.owner, created: x.created, role: r } : { ...studioPub(x), role: r, locked: !r, ...(r === 'desk' ? { code: studioOwn(x).code } : {}) }; });
+  if (!role) return { ...EMPTY, studios: outS };
+  const desk = role !== 'coach', own = role === 'owner', me = desk ? '' : staffRow(u, s.id).coach;
+  const classes = all('SELECT * FROM classes WHERE studio=? AND date BETWEEN ? AND ? ORDER BY date,time', s.id, addDays(t, -30), addDays(t, 90)).filter(c => desk || sameName(c.coach, me)), cset = new Set(classes.map(c => c.id));
+  const books = all(`SELECT b.id,b.cls,b.user,b.status,b.att FROM books b JOIN classes c ON c.id=b.cls WHERE c.studio=? AND c.date BETWEEN ? AND ? AND b.status IN ('ok','wait') ORDER BY b.created`, s.id, addDays(t, -30), addDays(t, 90)).filter(b => cset.has(b.cls));
+  const mem = all(`SELECT * FROM mem WHERE studio=?`, s.id).map(memOut).filter(m => desk || m.status === 'active').map(m => desk ? m : { ...m, price: 0 });
+  const pays = desk ? all('SELECT id,user,studio,amt,type,date FROM pays WHERE studio=? ORDER BY date DESC', s.id) : [];
+  const reqs = desk ? all('SELECT id,user,studio,date FROM reqs WHERE studio=?', s.id) : [], rreqs = desk ? all('SELECT id,user,studio,pack,date FROM rreqs WHERE studio=?', s.id) : [];
+  const kasa = own ? all('SELECT id,studio,dir,cat,note,amt,type,date,paid,rep,ref FROM kasa WHERE studio=? ORDER BY date DESC, created DESC', s.id) : [];
   const uids = [...new Set([...mem, ...pays, ...reqs, ...books].map(x => x.user))];
-  const users = uids.length ? all(`SELECT id,name,phone,login FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: x.phone, app: !!x.login })) : [];
-  return { studios: studios.map(x => ({ ...studioOwn(x), owner: x.owner, created: x.created })), classes, books, kasa, packs: all('SELECT id,studio,name,lessons,days,price FROM packs WHERE studio=? AND active=1', s.id), mem, pays, reqs, users };
+  const users = uids.length ? all(`SELECT id,name,phone,login FROM users WHERE id IN (${uids.map(() => '?').join(',')})`, ...uids).map(x => ({ id: x.id, name: x.name || '(adsız)', phone: desk ? x.phone : '', app: !!x.login })) : [];
+  const team = own ? [...all(`SELECT st.user,st.role,st.coach,u.name,u.email FROM staff st JOIN users u ON u.id=st.user WHERE st.studio=? AND st.role<>'owner'`, s.id), ...all('SELECT email,role,coach FROM staffinv WHERE studio=?', s.id).map(x => ({ ...x, wait: 1 }))] : [];
+  return { studios: outS, classes, books, kasa, rreqs, team, mem, pays, reqs, users, packs: all('SELECT id,studio,name,lessons,days,price,kinds FROM packs WHERE studio=? AND active=1', s.id).map(p => desk ? p : { ...p, price: 0 }),
+    anns: desk ? all('SELECT id,studio,title,body,date,until FROM anns WHERE studio=? AND until>=? ORDER BY created DESC LIMIT 5', s.id, t) : [], sys: own ? all(`SELECT id,title,body,date FROM anns WHERE studio='*' AND until>=? ORDER BY created DESC LIMIT 2`, t) : [],
+    hak: own && pro ? hakedis(s.id) : [], coachpay: own ? all('SELECT name,grp,prv,head FROM coachpay WHERE studio=?', s.id) : [] };
 }
 function stateAdmin(u) {
   need(isAdmin(u), 'Yetkin yok', 403);
   const studios = all('SELECT * FROM studios ORDER BY created DESC').map(x => ({ ...studioOwn(x), owner: x.owner, created: x.created,
-    ownerMail: (x.owner_user && (one('SELECT email FROM users WHERE id=?', x.owner_user) || {}).email) || '', members: one(`SELECT COUNT(DISTINCT user) n FROM mem WHERE studio=? AND status='active'`, x.id).n }));
-  return { studios, classes: [], books: [], packs: [], mem: [], pays: [], reqs: [], users: [], ads: all('SELECT * FROM ads ORDER BY active DESC, created DESC'),
+    ownerMail: (x.owner_user && (one('SELECT email FROM users WHERE id=?', x.owner_user) || {}).email) || '', used: (one('SELECT MAX(x.seen) m FROM sessions x JOIN staff st ON st.user=x.user WHERE st.studio=?', x.id).m || '').slice(0, 10), books30: one(`SELECT COUNT(*) n FROM books b JOIN classes c ON c.id=b.cls WHERE c.studio=? AND b.status='ok' AND b.created>?`, x.id, new Date(Date.now() - 30 * 864e5).toISOString()).n, members: one(`SELECT COUNT(DISTINCT user) n FROM mem WHERE studio=? AND status='active'`, x.id).n }));
+  return { ...EMPTY, studios, proinc: all('SELECT id,name,amt,months,date FROM proinc ORDER BY date DESC LIMIT 200'), anns: all(`SELECT id,title,body,date,until FROM anns WHERE studio='*' ORDER BY created DESC LIMIT 5`), ads: all('SELECT * FROM ads ORDER BY active DESC, created DESC'),
     stats: { users: one('SELECT COUNT(*) n FROM users WHERE login=1 AND deleted=0').n, books30: one(`SELECT COUNT(*) n FROM books WHERE status='ok' AND created>?`, new Date(Date.now() - 30 * 864e5).toISOString()).n } };
 }
 
 /* ---------------- işlemler ---------------- */
 const getCls = id => { const c = one('SELECT * FROM classes WHERE id=?', str(id, 30)); need(c, 'Ders bulunamadı', 404); return c; };
 const getStudio = id => { const s = one('SELECT * FROM studios WHERE id=?', str(id, 30)); need(s, 'Stüdyo bulunamadı', 404); return s; };
-const activeMem = (user, studio, date) => one(`SELECT * FROM mem WHERE user=? AND studio=? AND status='active' AND end>=? AND left>0 ORDER BY end`, user, studio, date || trToday());
+const kindOk = (m, kind) => !m.kinds || m.kinds.split(',').includes(kind);
+const activeMem = (user, c) => all(`SELECT * FROM mem WHERE user=? AND studio=? AND status='active' AND end>=? AND left>0 ORDER BY (kinds='') , end`, user, c.studio, c.date).find(m => kindOk(m, c.kind));
+const KTXT = { reformer: 'Reformer', mat: 'Mat', ozel: 'Özel ders', esneme: 'Esneme ve yoga' };
+function noMem(user, c, who) { const o = one(`SELECT 1 FROM mem WHERE user=? AND studio=? AND status='active' AND end>=? AND left>0`, user, c.studio, c.date); return o ? `${who} ${KTXT[c.kind]} dersinde geçmiyor` : ''; }
+const mins = t => +t.slice(0, 2) * 60 + +t.slice(3);
+const clash = (user, c) => all(`SELECT c.id,c.name,c.time,c.dur FROM books b JOIN classes c ON c.id=b.cls WHERE b.user=? AND b.status='ok' AND c.date=? AND c.id<>?`, user, c.date, c.id).find(x => mins(x.time) < mins(c.time) + c.dur && mins(c.time) < mins(x.time) + x.dur);
 const okCount = cls => one(`SELECT COUNT(*) n FROM books WHERE cls=? AND status='ok'`, cls).n;
 function promoteWaiting(c) {
   for (const w of all(`SELECT * FROM books WHERE cls=? AND status='wait' ORDER BY created`, c.id)) {
     if (okCount(c.id) >= c.cap) return;
-    const m = activeMem(w.user, c.studio, c.date);
-    if (!m) continue;
+    const m = activeMem(w.user, c);
+    if (!m || clash(w.user, c)) continue;
     run('UPDATE mem SET left=left-1 WHERE id=?', m.id);
     run(`UPDATE books SET status='ok', mem=? WHERE id=?`, m.id, w.id);
     notify(w.user, 'Yer açıldı 🎉', `${c.name} (${c.date.split('-').reverse().slice(0, 2).join('.')} ${c.time}) dersine kaydın yapıldı. 1 ders hakkın düştü.`);
@@ -378,13 +424,19 @@ function kasaNext(k, by) {
 }
 const debtOf = (user, studio) => Math.max(0, one('SELECT COALESCE(SUM(price),0) n FROM mem WHERE user=? AND studio=?', user, studio).n - one('SELECT COALESCE(SUM(amt),0) n FROM pays WHERE user=? AND studio=?', user, studio).n);
 
+const kindList = v => { const k = KINDS.filter(x => (Array.isArray(v) ? v : []).includes(x)); return k.length === KINDS.length ? '' : k.join(','); };
+const trD = x => x.split('-').reverse().slice(0, 2).join('.');
+function addCls(sid, date, time, name, coach, cap, kind, dur, series) { run('INSERT INTO classes(id,studio,date,time,name,coach,cap,kind,dur,series) VALUES(?,?,?,?,?,?,?,?,?,?)', uid(), sid, date, time, name, coach, cap, kind, dur, series); }
+/* Haftalık ders: takvim hep 5 hafta ilerisi dolu kalacak şekilde kendiliğinden uzar */
+function genSeries(x) { let d = addDays(x.last, 7); const lim = addDays(trToday(), 35); while (d <= lim) { if (d >= trToday()) addCls(x.studio, d, x.time, x.name, x.coach, x.cap, x.kind, x.dur, x.id); x.last = d; d = addDays(d, 7); } run('UPDATE series SET last=? WHERE id=?', x.last, x.id); }
+
 const ACT = {
   /* üye */
   book(u, d) {
     const c = getCls(d.cls), s = getStudio(c.studio); need(s.status === 'approved', 'Stüdyo aktif değil');
     need(clsTime(c) > Date.now(), 'Bu dersin saati geçti');
     need(!one(`SELECT 1 FROM books WHERE cls=? AND user=? AND status IN ('ok','wait')`, c.id, u.id), 'Bu derse zaten kaydın var');
-    const m = activeMem(u.id, c.studio, c.date); need(m, 'Ders hakkın yok ya da paketinin süresi bitti');
+    const m = activeMem(u.id, c); need(m, noMem(u.id, c, 'Paketin') || 'Ders hakkın yok ya da paketinin süresi bitti'); const ck = clash(u.id, c); need(!ck, `Aynı saatte ${ck && ck.time} ${ck && ck.name} dersin var`);
     need(okCount(c.id) < c.cap, 'Ders doldu, sıraya girebilirsin');
     run('UPDATE mem SET left=left-1 WHERE id=?', m.id);
     run(`INSERT INTO books(id,cls,user,mem,status,created) VALUES(?,?,?,?,'ok',?)`, uid(), c.id, u.id, m.id, nowIso());
@@ -393,14 +445,14 @@ const ACT = {
   wait(u, d) {
     const c = getCls(d.cls); need(clsTime(c) > Date.now(), 'Bu dersin saati geçti');
     need(!one(`SELECT 1 FROM books WHERE cls=? AND user=? AND status IN ('ok','wait')`, c.id, u.id), 'Bu derse zaten kaydın var');
-    need(getStudio(c.studio).status === 'approved', 'Stüdyo aktif değil'); need(activeMem(u.id, c.studio, c.date), 'Ders hakkın yok ya da paketinin süresi bitti'); need(okCount(c.id) >= c.cap, 'Derste yer var, sıraya girmeden ayırtabilirsin');
+    need(getStudio(c.studio).status === 'approved', 'Stüdyo aktif değil'); need(activeMem(u.id, c), noMem(u.id, c, 'Paketin') || 'Ders hakkın yok ya da paketinin süresi bitti'); need(okCount(c.id) >= c.cap, 'Derste yer var, sıraya girmeden ayırtabilirsin');
     run(`INSERT INTO books(id,cls,user,status,created) VALUES(?,?,?,'wait',?)`, uid(), c.id, u.id, nowIso());
     return 'Sıraya girdin, yer açılınca bildirim gelir';
   },
   cancel(u, d) {
     const b = one('SELECT * FROM books WHERE id=?', str(d.book, 30)); need(b, 'Kayıt bulunamadı', 404);
     const c = getCls(b.cls), s = getStudio(c.studio);
-    need(b.user === u.id || isAdmin(u) || staffOf(u).includes(c.studio), 'Yetkin yok', 403);
+    if (b.user !== u.id) mustCls(u, c);
     need(b.status === 'ok' || b.status === 'wait', 'Bu kayıt zaten iptal'); need(clsTime(c) > Date.now(), 'Bu ders başladı, artık iptal edilemez');
     run(`UPDATE books SET status='cancel' WHERE id=?`, b.id);
     if (b.status === 'wait') return 'Sıradan çıktın';
@@ -418,37 +470,44 @@ const ACT = {
     need(!one(`SELECT 1 FROM mem WHERE user=? AND studio=? AND status='active'`, u.id, s.id), 'Bu stüdyonun zaten üyesisin');
     need(!one('SELECT 1 FROM reqs WHERE user=? AND studio=?', u.id, s.id), 'İsteğin zaten stüdyoda');
     run('INSERT INTO reqs(id,user,studio,date) VALUES(?,?,?,?)', uid(), u.id, s.id, trToday());
-    for (const st of all('SELECT user FROM staff WHERE studio=?', s.id)) notify(st.user, 'Yeni üyelik isteği', `${u.name} stüdyona katılmak istiyor.`);
+    for (const st of deskOf(s.id)) notify(st.user, 'Yeni üyelik isteği', `${u.name} stüdyona katılmak istiyor.`);
     return `Üyelik isteğin gitti: ${s.name}`;
   },
   newcode(u, d) { const sid = str(d.studio, 30); mustStaff(u, sid); newCode(getStudio(sid).id); return 'Yeni kod hazır, eski kod artık çalışmaz'; },
   /* stüdyo */
   savecls(u, d) {
-    const sid = str(d.studio, 30); mustStaff(u, sid);
-    need(isDate(d.date), 'Tarih seç'); need(isTime(d.time), 'Saat seç');
-    const name = str(d.name, 60) || 'Ders', coach = str(d.coach, 40), cap = int(d.cap, 1, 60, 'Kapasite 1-60 arası olmalı');
-    const n = d.repeat ? 4 : 1;
-    for (let i = 0; i < n; i++) run('INSERT INTO classes(id,studio,date,time,name,coach,cap) VALUES(?,?,?,?,?,?,?)', uid(), sid, addDays(d.date, i * 7), d.time, name, coach, cap);
-    return n > 1 ? '4 haftalık ders eklendi' : 'Ders eklendi';
+    const sid = str(d.studio, 30); mustStaff(u, sid, 'desk');
+    need(isDate(d.date) && d.date <= addDays(trToday(), 90), 'Tarih seç'); need(isTime(d.time), 'Saat seç');
+    const name = str(d.name, 60) || 'Ders', coach = str(d.coach, 40), cap = int(d.cap, 1, 60, 'Kapasite 1-60 arası olmalı'), kind = KINDS.includes(d.kind) ? d.kind : kindOf(name, cap), dur = int(d.dur || 50, 10, 240, 'Süre 10-240 dakika');
+    if (!d.weekly) { addCls(sid, d.date, d.time, name, coach, cap, kind, dur, ''); return 'Ders eklendi'; }
+    const id = uid(); run('INSERT INTO series(id,studio,time,name,coach,cap,kind,dur,last) VALUES(?,?,?,?,?,?,?,?,?)', id, sid, d.time, name, coach, cap, kind, dur, d.date);
+    addCls(sid, d.date, d.time, name, coach, cap, kind, dur, id); genSeries(one('SELECT * FROM series WHERE id=?', id)); return 'Ders her hafta eklenecek';
   },
   delcls(u, d) {
-    const c = getCls(d.cls); mustStaff(u, c.studio); const s = getStudio(c.studio); need(clsTime(c) > Date.now(), 'Geçmiş ders iptal edilemez');
-    for (const b of all(`SELECT * FROM books WHERE cls=? AND status IN ('ok','wait')`, c.id)) {
-      if (b.status === 'ok' && b.mem) run('UPDATE mem SET left=left+1 WHERE id=?', b.mem);
-      notify(b.user, 'Ders iptal edildi', `${s.name}: ${c.name} (${c.date} ${c.time}) iptal edildi.${b.status === 'ok' ? ' Ders hakkın iade edildi.' : ''}`);
+    const c = getCls(d.cls); mustStaff(u, c.studio, 'desk'); const s = getStudio(c.studio); need(clsTime(c) > Date.now(), 'Geçmiş ders iptal edilemez');
+    const L = d.all && c.series ? all('SELECT * FROM classes WHERE series=? AND date>=?', c.series, c.date) : [c]; if (d.all && c.series) run('UPDATE series SET active=0 WHERE id=?', c.series);
+    for (const x of L) {
+      for (const b of all(`SELECT * FROM books WHERE cls=? AND status IN ('ok','wait')`, x.id)) {
+        if (b.status === 'ok' && b.mem) run('UPDATE mem SET left=left+1 WHERE id=?', b.mem);
+        notify(b.user, 'Ders iptal edildi', `${s.name}: ${x.name} (${trD(x.date)} ${x.time}) iptal edildi.${b.status === 'ok' ? ' Ders hakkın iade edildi.' : ''}`);
+      }
+      run('DELETE FROM classes WHERE id=?', x.id);
     }
-    run('DELETE FROM classes WHERE id=?', c.id);
-    return 'Ders iptal edildi, üyelere bildirim gitti';
+    return L.length > 1 ? 'Bu ve sonraki haftalar kaldırıldı' : 'Ders iptal edildi, üyelere bildirim gitti';
   },
   savepack(u, d) {
     const sid = str(d.studio, 30); mustStaff(u, sid);
-    run('INSERT INTO packs(id,studio,name,lessons,days,price) VALUES(?,?,?,?,?,?)', uid(), sid, str(d.name, 60) || 'Yeni paket',
+    run('INSERT INTO packs(id,studio,kinds,name,lessons,days,price) VALUES(?,?,?,?,?,?,?)', uid(), sid, kindList(d.kinds), str(d.name, 60) || 'Yeni paket',
       int(d.lessons, 1, 300, 'Ders sayısı 1-300'), int(d.days, 1, 730, 'Süre 1-730 gün'), int(d.price, 0, 10000000, 'Fiyatı kontrol et'));
     return 'Paket eklendi';
   },
+  editpack(u, d) {
+    const p = one('SELECT * FROM packs WHERE id=?', str(d.pack, 30)); need(p, 'Paket yok', 404); mustStaff(u, p.studio); const k = kindList(d.kinds);
+    run('UPDATE packs SET name=?,price=?,kinds=? WHERE id=?', str(d.name, 60) || p.name, int(d.price, 0, 10000000, 'Fiyatı kontrol et'), k, p.id); run(`UPDATE mem SET kinds=? WHERE pack=? AND status='active'`, k, p.id); return 'Paket güncellendi';
+  },
   delpack(u, d) { const p = one('SELECT * FROM packs WHERE id=?', str(d.pack, 30)); need(p, 'Paket yok', 404); mustStaff(u, p.studio); run('UPDATE packs SET active=0 WHERE id=?', p.id); return 'Paket kaldırıldı'; },
   savemem(u, d) {
-    const sid = str(d.studio, 30); mustStaff(u, sid);
+    const sid = str(d.studio, 30); mustStaff(u, sid, 'desk');
     const p = one('SELECT * FROM packs WHERE id=? AND studio=? AND active=1', str(d.pack, 30), sid); need(p, 'Paket seç');
     let userId;
     if (d.reqUser) {
@@ -462,8 +521,9 @@ const ACT = {
       userId = ex ? ex.id : uid();
       if (!ex) run('INSERT INTO users(id,name,phone,login,created) VALUES(?,?,?,0,?)', userId, name, phone, nowIso());
     }
-    run(`INSERT INTO mem(id,user,studio,pack,packName,left,total,price,end,status,created) VALUES(?,?,?,?,?,?,?,?,?,'active',?)`,
-      uid(), userId, sid, p.id, p.name, p.lessons, p.lessons, p.price, addDays(trToday(), p.days), nowIso());
+    run(`INSERT INTO mem(id,user,studio,pack,packName,left,total,price,end,status,created,kinds) VALUES(?,?,?,?,?,?,?,?,?,'active',?,?)`,
+      uid(), userId, sid, p.id, p.name, p.lessons, p.lessons, p.price, addDays(trToday(), p.days), nowIso(), p.kinds);
+    run('DELETE FROM rreqs WHERE user=? AND studio=?', userId, sid);
     const paid = int(d.paid || 0, 0, 10000000, 'Ödeme tutarını kontrol et');
     if (paid > 0) run('INSERT INTO pays(id,user,studio,amt,type,date,by) VALUES(?,?,?,?,?,?,?)', uid(), userId, sid, paid, KTYPE.includes(d.payType) ? d.payType : 'Nakit', trToday(), u.id);
     const s = getStudio(sid);
@@ -472,7 +532,7 @@ const ACT = {
   },
   /* Uygulamadan gelen kişiyi, stüdyonun elle eklediği üye kaydıyla birleştirir (paket, ödeme ve kayıtlar taşınır) */
   linkreq(u, d) {
-    const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio);
+    const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio, 'desk');
     const old = one(`SELECT u.id,u.login FROM users u WHERE u.id=? AND u.deleted=0 AND EXISTS(SELECT 1 FROM mem m WHERE m.user=u.id AND m.studio=?)`, str(d.user, 30), r.studio); need(old && old.id !== r.user, 'Üye seç');
     need(!old.login || d.sure, 'Bu üyenin zaten hesabı var. Aynı kişi olduğundan emin olduğunu onayla.');
     run('UPDATE mem SET user=? WHERE user=? AND studio=?', r.user, old.id, r.studio); run('UPDATE pays SET user=? WHERE user=? AND studio=?', r.user, old.id, r.studio);
@@ -484,27 +544,31 @@ const ACT = {
     return 'Üye uygulamaya bağlandı';
   },
   editcls(u, d) {
-    const c = getCls(d.cls); mustStaff(u, c.studio); need(clsTime(c) > Date.now(), 'Geçmiş ders değiştirilemez');
-    const name = str(d.name, 60) || c.name, coach = str(d.coach, 40), cap = int(d.cap, 1, 60, 'Kapasite 1-60 arası olmalı'), time = str(d.time, 5); need(isTime(time), 'Saat seç');
+    const c = getCls(d.cls); mustStaff(u, c.studio, 'desk'); need(clsTime(c) > Date.now(), 'Geçmiş ders değiştirilemez');
+    const name = str(d.name, 60) || c.name, coach = str(d.coach, 40), cap = int(d.cap, 1, 60, 'Kapasite 1-60 arası olmalı'), time = str(d.time, 5), kind = KINDS.includes(d.kind) ? d.kind : c.kind, dur = int(d.dur || c.dur, 10, 240, 'Süre 10-240 dakika'); need(isTime(time), 'Saat seç');
     need(cap >= okCount(c.id), 'Kayıtlı üye sayısından az olamaz'); need(clsTime({ date: c.date, time }) > Date.now(), 'Bu saat geçti');
-    run('UPDATE classes SET name=?,coach=?,cap=?,time=? WHERE id=?', name, coach, cap, time, c.id);
-    if (time !== c.time) { run('UPDATE books SET reminded=0 WHERE cls=?', c.id); for (const b of all(`SELECT user FROM books WHERE cls=? AND status IN ('ok','wait')`, c.id)) notify(b.user, 'Ders saati değişti', `${getStudio(c.studio).name}: ${name} (${c.date.split('-').reverse().slice(0, 2).join('.')}) artık saat ${time}.`); }
-    promoteWaiting({ ...c, name, cap, time }); return 'Ders güncellendi';
+    const hep = d.all && c.series, L = hep ? all('SELECT * FROM classes WHERE series=? AND date>=?', c.series, c.date) : [c]; if (hep) run('UPDATE series SET name=?,coach=?,cap=?,time=?,kind=?,dur=? WHERE id=?', name, coach, cap, time, kind, dur, c.series);
+    for (const x of L) {
+      const k = Math.max(cap, okCount(x.id)); run('UPDATE classes SET name=?,coach=?,cap=?,time=?,kind=?,dur=? WHERE id=?', name, coach, k, time, kind, dur, x.id);
+      if (time !== x.time) { run('UPDATE books SET reminded=0 WHERE cls=?', x.id); for (const b of all(`SELECT user FROM books WHERE cls=? AND status IN ('ok','wait')`, x.id)) notify(b.user, 'Ders saati değişti', `${getStudio(c.studio).name}: ${name} (${trD(x.date)}) artık saat ${time}.`); }
+      promoteWaiting({ ...x, name, cap: k, time, kind, dur });
+    }
+    return L.length > 1 ? 'Bu ve sonraki haftalar güncellendi' : 'Ders güncellendi';
   },
   editmem(u, d) {
-    const m = one('SELECT * FROM mem WHERE id=?', str(d.mem, 30)); need(m, 'Paket bulunamadı', 404); mustStaff(u, m.studio);
+    const m = one('SELECT * FROM mem WHERE id=?', str(d.mem, 30)); need(m, 'Paket bulunamadı', 404); mustStaff(u, m.studio, 'desk');
     const left = int(d.left, 0, 300, 'Ders hakkı 0-300 arası olmalı'); need(isDate(d.end) && d.end >= '2020-01-01' && d.end <= addDays(trToday(), 1100), 'Bitiş tarihini kontrol et');
     run('UPDATE mem SET left=?,total=?,end=?,status=? WHERE id=?', left, Math.max(m.total, left), d.end, d.end >= trToday() ? 'active' : 'expired', m.id);
     notify(m.user, 'Paketin güncellendi', `${getStudio(m.studio).name}: ${m.packName}, ${left} ders hakkın var, son gün ${d.end.split('-').reverse().join('.')}.`); return 'Paket güncellendi';
   },
   att(u, d) {
-    const b = one('SELECT b.id,c.studio FROM books b JOIN classes c ON c.id=b.cls WHERE b.id=?', str(d.book, 30)); need(b, 'Kayıt bulunamadı', 404); mustStaff(u, b.studio);
+    const b = one('SELECT b.id,c.studio,c.coach FROM books b JOIN classes c ON c.id=b.cls WHERE b.id=?', str(d.book, 30)); need(b, 'Kayıt bulunamadı', 404); mustCls(u, b);
     run('UPDATE books SET att=? WHERE id=?', int(d.v, 0, 2, 'Geçersiz'), b.id); return '';
   },
   addbook(u, d) {
-    const c = getCls(d.cls); mustStaff(u, c.studio); const user = str(d.user, 30); need(clsTime(c) > Date.now() - 864e5, 'Ders üzerinden 1 günden fazla geçti');
+    const c = getCls(d.cls); mustCls(u, c); const user = str(d.user, 30); need(clsTime(c) > Date.now() - 864e5, 'Ders üzerinden 1 günden fazla geçti');
     need(!one(`SELECT 1 FROM books WHERE cls=? AND user=? AND status IN ('ok','wait')`, c.id, user), 'Üye zaten bu derste'); need(okCount(c.id) < c.cap, 'Ders dolu');
-    const m = activeMem(user, c.studio, c.date); need(m, 'Üyenin ders hakkı yok ya da paketi bitmiş');
+    const m = activeMem(user, c); need(m, noMem(user, c, 'Üyenin paketi') || 'Üyenin ders hakkı yok ya da paketi bitmiş'); need(!clash(user, c), 'Üyenin aynı saatte başka dersi var');
     run('UPDATE mem SET left=left-1 WHERE id=?', m.id); run(`INSERT INTO books(id,cls,user,mem,status,created) VALUES(?,?,?,?,'ok',?)`, uid(), c.id, user, m.id, nowIso());
     notify(user, 'Derse kaydın yapıldı', `${getStudio(c.studio).name}: ${c.name} (${c.date.split('-').reverse().slice(0, 2).join('.')} ${c.time}). 1 ders hakkın düştü.`);
     return 'Üye derse eklendi';
@@ -515,7 +579,7 @@ const ACT = {
   },
   adview(u, d) { for (const id of (Array.isArray(d.ids) ? d.ids : []).slice(0, 3)) run('UPDATE ads SET views=views+1 WHERE id=?', str(id, 30)); return ''; },
   adclick(u, d) { run('UPDATE ads SET clicks=clicks+1 WHERE id=?', str(d.id, 30)); return ''; },
-  rejreq(u, d) { const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio); run('DELETE FROM reqs WHERE id=?', r.id); return 'İstek reddedildi'; },
+  rejreq(u, d) { const r = one('SELECT * FROM reqs WHERE id=?', str(d.req, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio, 'desk'); run('DELETE FROM reqs WHERE id=?', r.id); return 'İstek reddedildi'; },
   /* Kasa: üye ödemesi dışındaki gelirler ve bütün giderler */
   savekasa(u, d) {
     const sid = str(d.studio, 30); mustStaff(u, sid); const dir = d.dir === 'in' ? 'in' : 'out';
@@ -523,7 +587,7 @@ const ACT = {
     need(isDate(d.date) && d.date >= '2020-01-01' && d.date <= addDays(trToday(), 400), 'Tarihi kontrol et');
     const paid = dir === 'in' || d.paid ? 1 : 0; need(!paid || d.date <= trToday(), dir === 'in' ? 'Gelir tarihi ileri olamaz' : 'İleri tarihli gider için "Ödendi" işaretini kaldır');
     const rep = dir === 'out' && d.rep ? +d.date.slice(8) : 0, note = str(d.note, 80);
-    run('INSERT INTO kasa(id,studio,dir,cat,note,amt,type,date,paid,rep,by,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', uid(), sid, dir, cat, note, amt, type, d.date, paid, rep, u.id, nowIso()); if (paid && rep) kasaNext({ studio: sid, cat, note, amt, type, date: d.date, rep }, u.id);
+    run('INSERT INTO kasa(id,studio,dir,cat,note,amt,type,date,paid,rep,by,created,ref) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', uid(), sid, dir, cat, note, amt, type, d.date, paid, rep, u.id, nowIso(), /^hak:\d{4}-\d{2}:/.test(d.ref) ? str(d.ref, 60) : ''); if (paid && rep) kasaNext({ studio: sid, cat, note, amt, type, date: d.date, rep }, u.id);
     return dir === 'in' ? 'Gelir kasaya yazıldı' : paid ? 'Gider kasaya yazıldı' : 'Ödenecekler listesine eklendi';
   },
   okkasa(u, d) {
@@ -534,7 +598,7 @@ const ACT = {
   },
   delkasa(u, d) { const k = one('SELECT * FROM kasa WHERE id=?', str(d.id, 30)); need(k, 'Kayıt bulunamadı', 404); mustStaff(u, k.studio); run('DELETE FROM kasa WHERE id=?', k.id); return 'Kayıt silindi'; },
   savepay(u, d) {
-    const sid = str(d.studio, 30); mustStaff(u, sid); const user = str(d.user, 30);
+    const sid = str(d.studio, 30); mustStaff(u, sid, 'desk'); const user = str(d.user, 30);
     need(one('SELECT 1 FROM mem WHERE user=? AND studio=?', user, sid), 'Üye bu stüdyoda değil', 403);
     const amt = int(d.amt, 1, 10000000, 'Tutar gir'), type = KTYPE.includes(d.type) ? d.type : 'Nakit', date = d.date ? str(d.date, 10) : trToday();
     need(isDate(date) && date >= '2020-01-01' && date <= trToday(), 'Ödeme tarihi ileri olamaz');
@@ -544,7 +608,7 @@ const ACT = {
     return 'Ödeme kasaya yazıldı';
   },
   remind(u, d) {
-    const sid = str(d.studio, 30); mustStaff(u, sid); const s = getStudio(sid);
+    const sid = str(d.studio, 30); mustStaff(u, sid, 'desk'); const s = getStudio(sid);
     need(s.last_remind !== trToday(), 'Bugün zaten hatırlatma gönderdin');
     let n = 0;
     for (const m of all('SELECT DISTINCT user FROM mem WHERE studio=?', sid)) { const db_ = debtOf(m.user, sid); if (db_ > 0) { notify(m.user, 'Ödeme hatırlatması', `${s.name}: kalan ödemen ${tl(db_)}. Stüdyoda ödeyebilirsin.`); n++; } }
@@ -572,7 +636,52 @@ const ACT = {
     for (const a of all('SELECT id,email FROM users WHERE deleted=0 AND login=1 AND email IS NOT NULL')) if (CFG.admins.includes(a.email.toLowerCase())) notify(a.id, 'Yeni stüdyo başvurusu', name);
     return { msg: 'Başvurun alındı, onaylanınca bildirim gelecek', studio: id };
   },
+  renewreq(u, d) {
+    const sid = str(d.studio, 30), p = one('SELECT * FROM packs WHERE id=? AND studio=? AND active=1', str(d.pack, 30), sid); need(p, 'Paket seç'); need(getStudio(sid).status === 'approved', 'Stüdyo aktif değil');
+    need(one('SELECT 1 FROM mem WHERE user=? AND studio=?', u.id, sid), 'Bu stüdyonun üyesi değilsin', 403); const v = one('SELECT pack FROM rreqs WHERE user=? AND studio=?', u.id, sid); need(!v || v.pack !== p.id, 'İsteğin zaten stüdyoda');
+    run('INSERT OR REPLACE INTO rreqs(id,user,studio,pack,date) VALUES(?,?,?,?,?)', uid(), u.id, sid, p.id, trToday()); if (!v) for (const x of deskOf(sid)) notify(x.user, 'Paket yenileme isteği', `${u.name}: ${p.name}, ${tl(p.price)}.`);
+    return 'İsteğin stüdyona gitti. Ödemeyi stüdyoda yapınca paketin açılır.';
+  },
+  rejrenew(u, d) { const r = one('SELECT * FROM rreqs WHERE id=?', str(d.id, 30)); need(r, 'İstek yok', 404); mustStaff(u, r.studio, 'desk'); run('DELETE FROM rreqs WHERE id=?', r.id); return 'İstek kapatıldı'; },
+  /* Pro: çalışan girişi, hakediş, duyuru, toplu üye */
+  addstaff(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); needPro(sid); const email = str(d.email, 120).toLowerCase(), role = d.role === 'desk' ? 'desk' : 'coach', coach = role === 'coach' ? str(d.coach, 40) : '';
+    need(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), 'Geçerli bir e-posta yaz'); need(role === 'desk' || coach.length >= 2, 'Eğitmenin derslerdeki adını seç');
+    need(one('SELECT (SELECT COUNT(*) FROM staff WHERE studio=?)+(SELECT COUNT(*) FROM staffinv WHERE studio=?) n', sid, sid).n < 30, 'En fazla 30 çalışan eklenebilir');
+    const x = one('SELECT id FROM users WHERE email=? AND login=1 AND deleted=0', email), v = x && staffRow(x, sid); need(!v || v.role !== 'owner', 'Bu kişi zaten stüdyonun sahibi');
+    if (!x) { run('INSERT OR REPLACE INTO staffinv(studio,email,role,coach) VALUES(?,?,?,?)', sid, email, role, coach); return 'Davet hazır. Bu e-postayla giriş yapınca paneli açılır.'; }
+    run('INSERT OR REPLACE INTO staff(studio,user,role,coach) VALUES(?,?,?,?)', sid, x.id, role, coach); notify(x.id, 'Stüdyo paneline eklendin', `${getStudio(sid).name}: Hesabım sayfasından panele geçebilirsin.`); return 'Çalışan eklendi';
+  },
+  delstaff(u, d) { const sid = str(d.studio, 30); mustStaff(u, sid); if (d.user) run(`DELETE FROM staff WHERE studio=? AND user=? AND role<>'owner'`, sid, str(d.user, 30)); else run('DELETE FROM staffinv WHERE studio=? AND email=?', sid, str(d.email, 120)); return 'Çalışanın girişi kapatıldı'; },
+  savecoach(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); needPro(sid); const name = str(d.name, 40); need(name, 'Eğitmen seç'); const n = v => int(v || 0, 0, 1000000, 'Ücreti kontrol et');
+    run('INSERT OR REPLACE INTO coachpay(studio,name,grp,prv,head) VALUES(?,?,?,?,?)', sid, name, n(d.grp), n(d.prv), n(d.head)); return 'Ücret kaydedildi';
+  },
+  announce(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); needPro(sid); const title = str(d.title, 60), body = str(d.body, 300), days = int(d.days || 3, 1, 30, 'Gün sayısını kontrol et'); need(title.length >= 3 && body.length >= 3, 'Başlık ve mesaj yaz');
+    need(one('SELECT COUNT(*) n FROM anns WHERE studio=? AND date=?', sid, trToday()).n < 3, 'Günde en fazla 3 duyuru gönderilebilir'); const nm = getStudio(sid).name;
+    run('INSERT INTO anns(id,studio,title,body,date,until,created) VALUES(?,?,?,?,?,?,?)', uid(), sid, title, body, trToday(), addDays(trToday(), days - 1), nowIso());
+    const L = all('SELECT DISTINCT m.user FROM mem m JOIN users u ON u.id=m.user WHERE m.studio=? AND u.login=1 AND u.deleted=0', sid); for (const x of L) notify(x.user, title, `${nm}: ${body}`); return `Duyuru ${L.length} üyeye gitti`;
+  },
+  delann(u, d) { const a = one('SELECT * FROM anns WHERE id=?', str(d.id, 30)); need(a, 'Duyuru yok', 404); if (a.studio === '*') need(isAdmin(u), 'Yetkin yok', 403); else mustStaff(u, a.studio); run('DELETE FROM anns WHERE id=?', a.id); return 'Duyuru kaldırıldı'; },
+  importmem(u, d) {
+    const sid = str(d.studio, 30); mustStaff(u, sid); needPro(sid); const p = one('SELECT * FROM packs WHERE id=? AND studio=? AND active=1', str(d.pack, 30), sid); need(p, 'Paket seç'); const R = Array.isArray(d.rows) ? d.rows : []; need(R.length && R.length <= 300, 'Tek seferde en fazla 300 üye aktarılabilir');
+    let ok = 0, var_ = 0; const bad = [], have = new Set(all('SELECT DISTINCT u.phone FROM mem m JOIN users u ON u.id=m.user WHERE m.studio=? AND u.deleted=0', sid).map(x => x.phone));
+    R.forEach((x, i) => {
+      const name = str(x && x.name, 60), phone = normPhone(x && x.phone), left = x && x.left !== '' && x.left != null ? Math.round(+x.left) : p.lessons, end = x && isDate(x.end) ? x.end : addDays(trToday(), p.days), debt = Math.round(+(x && x.debt) || 0);
+      if (name.length < 3 || !/^0\d{10}$/.test(phone) || !(left >= 0 && left <= 300) || !(debt >= 0 && debt <= 10000000)) return bad.push(i + 1); if (have.has(phone)) return var_++; have.add(phone);
+      const id = uid(); run('INSERT INTO users(id,name,phone,login,created) VALUES(?,?,?,0,?)', id, name, phone, nowIso());
+      run('INSERT INTO mem(id,user,studio,pack,packName,left,total,price,end,status,created,kinds) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', uid(), id, sid, p.id, p.name, left, Math.max(left, p.lessons), debt, end, end >= trToday() ? 'active' : 'expired', nowIso(), p.kinds); ok++;
+    });
+    return { msg: `${ok} üye eklendi${var_ ? `, ${var_} kişi zaten kayıtlıydı` : ''}${bad.length ? `, ${bad.length} satır hatalı` : ''}`, added: ok, dup: var_, bad: bad.slice(0, 20) };
+  },
   /* platform yönetimi */
+  stop(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); need(s.status === 'approved', 'Stüdyo zaten aktif değil'); run(`UPDATE studios SET status='stopped' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Stüdyon durduruldu', `${s.name} şu an kapalı. Bilgi için bize yaz.`); return s.name + ' durduruldu'; },
+  annall(u, d) {
+    need(isAdmin(u), 'Yetkin yok', 403); const title = str(d.title, 60), body = str(d.body, 300); need(title.length >= 3 && body.length >= 3, 'Başlık ve mesaj yaz'); run(`INSERT INTO anns(id,studio,title,body,date,until,created) VALUES(?,'*',?,?,?,?,?)`, uid(), title, body, trToday(), addDays(trToday(), int(d.days || 7, 1, 30, 'Gün sayısını kontrol et') - 1), nowIso());
+    const L = all(`SELECT DISTINCT st.user FROM staff st JOIN studios s ON s.id=st.studio WHERE st.role='owner' AND s.status='approved'`); for (const x of L) notify(x.user, title, 'Pilatesim: ' + body); return `Duyuru ${L.length} stüdyo sahibine gitti`;
+  },
+  delinc(u, d) { need(isAdmin(u), 'Yetkin yok', 403); run('DELETE FROM proinc WHERE id=?', str(d.id, 30)); return 'Gelir kaydı silindi'; },
   app(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); run(`UPDATE studios SET status='approved' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Stüdyon onaylandı 🎉', `${s.name} artık Pilatesim'de görünüyor. Panelden paket ve ders ekleyebilirsin.`); return s.name + ' onaylandı'; },
   rej(u, d) { need(isAdmin(u), 'Yetkin yok', 403); const s = getStudio(d.studio); run(`UPDATE studios SET status='rejected' WHERE id=?`, s.id); if (s.owner_user) notify(s.owner_user, 'Başvurun hakkında', `${s.name} başvurusu şu an onaylanmadı. Bilgi için bize yazabilirsin.`); return 'Başvuru reddedildi'; },
   savead(u, d) {
@@ -596,6 +705,7 @@ const ACT = {
     if (d.plan !== 'pro') { run(`UPDATE studios SET plan='free',pro_until=NULL,pro_req=0 WHERE id=?`, s.id); return `${s.name}: Ücretsiz paket`; }
     const m = int(d.months, 1, 24, 'Süre seç'), t = trToday(), x = new Date((s.plan === 'pro' && s.pro_until > t ? s.pro_until : t) + 'T00:00:00Z'), g = x.getUTCDate();
     x.setUTCMonth(x.getUTCMonth() + m); if (x.getUTCDate() !== g) x.setUTCDate(0);
+    const inc = int(d.amt || 0, 0, 10000000, 'Tutarı kontrol et'); if (inc) run('INSERT INTO proinc(id,studio,name,amt,months,date) VALUES(?,?,?,?,?,?)', uid(), s.id, s.name, inc, m, t);
     const end = x.toISOString().slice(0, 10); run(`UPDATE studios SET plan='pro',pro_until=?,pro_req=0 WHERE id=?`, end, s.id);
     if (s.owner_user) notify(s.owner_user, 'Pro paketin açıldı', `${s.name} üyeleri artık reklam görmez. Bitiş: ${end.split('-').reverse().join('.')}`);
     return `${s.name}: Pro, bitiş ${end.split('-').reverse().join('.')}`;
@@ -625,7 +735,9 @@ function cron() {
       if (trNow().getUTCDay() === 1) for (const s of all(`SELECT * FROM studios WHERE status='approved'`))
         for (const m of all('SELECT DISTINCT user FROM mem WHERE studio=?', s.id)) { const d = debtOf(m.user, s.id); if (d > 0) notify(m.user, 'Ödeme hatırlatması', `${s.name}: kalan ödemen ${tl(d)}.`); }
       for (const k of all(`SELECT k.*,s.name sname FROM kasa k JOIN studios s ON s.id=k.studio WHERE k.paid=0 AND k.date IN (?,?)`, t, addDays(t, 1)))
-        for (const x of all('SELECT user FROM staff WHERE studio=?', k.studio)) notify(x.user, 'Ödeme günü', `${k.sname}: ${k.note || k.cat}, ${tl(k.amt)} ${k.date === t ? 'bugün' : 'yarın'} ödenecek.`);
+        for (const x of ownersOf(k.studio)) notify(x.user, 'Ödeme günü', `${k.sname}: ${k.note || k.cat}, ${tl(k.amt)} ${k.date === t ? 'bugün' : 'yarın'} ödenecek.`);
+      for (const x of all(`SELECT x.* FROM series x JOIN studios s ON s.id=x.studio WHERE x.active=1 AND s.status='approved'`)) genSeries(x);
+      run('DELETE FROM anns WHERE until<?', addDays(t, -30));
       run(`DELETE FROM notifs WHERE created<?`, new Date(now - 90 * 864e5).toISOString());
       run(`DELETE FROM email_codes WHERE expires<?`, now);
     }
