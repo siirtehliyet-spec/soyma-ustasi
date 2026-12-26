@@ -11,10 +11,10 @@ with sync_playwright() as p:
         if g.evaluate("document.documentElement.scrollWidth>innerWidth+1"):H.append('TASMA '+ad)
     for w in(360,1200):
         g=ac(T['own'],'/panel',w);n=0
-        for k in('today','prog','members','reqs','pays','team','rep','packs','plan','set'):
+        for k in('today','prog','members','reqs','pays','bil','team','rep','packs','plan','set'):
             g.click(f'[data-st={k}]');bak(g,f'{k} {w}')
-            for sel in('[data-roster]','[data-memb]','[data-paynew]','[data-newmem]','[data-newcls]','[data-newpack]','[data-knew=in]','[data-knew=out]','[data-kok]','[data-remq]','[data-codeq]','[data-kf=bek]','[data-linkm]','[data-kdel]','[data-delpack]','[data-kmo="-1"]','[onclick*=packNewModal]','[onclick*=impModal]','[onclick*=coachModal]','[onclick*=staffModal]','[onclick*=annModal]','[onclick*=staffDel]','[onclick*=hakOde]'):
-                for i in range(min(3,g.locator('.main '+sel).count())):
+            for sel in('[data-roster]','[data-memb]','[data-paynew]','[data-newmem]','[data-newcls]','[data-newpack]','[data-knew=in]','[data-knew=out]','[data-kok]','[data-remq]','[data-codeq]','[data-kf=bek]','[data-linkm]','[data-kdel]','[data-delpack]','[data-kmo="-1"]','[onclick*=packNewModal]','[onclick*=impModal]','[onclick*=coachModal]','[onclick*=staffModal]','[onclick*=msgModal]','[onclick*=staffDel]','[onclick*=hakOde]'):
+                for i in range(min(7 if 'msgModal' in sel else 3,g.locator('.main '+sel).count())):
                     if g.locator('.main '+sel).count()<=i or not g.locator('.main '+sel).nth(i).is_enabled():continue
                     g.locator('.main '+sel).nth(i).click();n+=1;bak(g,f'{k} {sel} {w}')
                     for ic in('[data-edc]','[data-edm]','[onclick*=clsDel]'):
