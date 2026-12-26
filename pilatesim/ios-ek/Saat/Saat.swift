@@ -80,7 +80,10 @@ struct Zemin: View { var r: Color; var body: some View { LinearGradient(stops: [
 
 // ---- Üye ----
 struct Uye: View {
-    var o: Ozet, simdi: Date; @State var s = demoSayfa
+    let o: Ozet
+    let simdi: Date
+    @State private var s: Int
+    init(o: Ozet, simdi: Date) { self.o = o; self.simdi = simdi; _s = State(initialValue: demoSayfa) }
     var body: some View {
         let L = o.ders.filter { $0.bitis > simdi }.sorted { $0.an < $1.an }
         TabView(selection: $s) {
