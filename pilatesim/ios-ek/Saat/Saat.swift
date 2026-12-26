@@ -49,7 +49,7 @@ final class Veri: NSObject, ObservableObject, WCSessionDelegate {
     /// Üyenin dersinden 15 dakika önce bilek titreşir
     func titret() {
         let m = UNUserNotificationCenter.current(); m.removeAllPendingNotificationRequests()
-        guard let o, o.rol == "uye" else { return }
+        guard let o, o.rol == "uye", !ARG.contains("-izinsiz") else { return }
         let L = o.ders.filter { $0.an.timeIntervalSinceNow > 16 * 60 }.prefix(20); guard !L.isEmpty else { return }
         m.requestAuthorization(options: [.alert, .sound]) { ok, _ in guard ok else { return }
             for d in L { let c = UNMutableNotificationContent(); c.title = "Dersine 15 dakika kaldı"; c.body = "\(d.ad), saat \(d.s)"; c.sound = .default
