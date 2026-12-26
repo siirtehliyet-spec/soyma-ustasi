@@ -1,0 +1,27 @@
+Pilatesim, pilates stüdyoları ile üyelerini aynı uygulamada buluşturur. Üye dersini ayırtır, stüdyo programını, paketlerini ve kasasını tek yerden yönetir.
+
+ÜYELER İÇİN
+• Kalan ders hakkını ve paketinin son gününü gör
+• Boş yeri olan dersleri gör, yerini ayırt
+• Gelemeyeceksen iptal et, stüdyonun süresi geçmediyse hakkın geri gelsin
+• Ders dolduysa sıraya yazıl
+• Ders ve paket hatırlatmalarını al
+
+STÜDYOLAR İÇİN
+• Haftalık ders programını bir kez kur, her hafta kendiliğinden devam etsin
+• Üyelerini 6 haneli kodla davet et
+• Reformer, mat, özel ders ve esneme paketleri oluştur
+• Ödemeleri, borçları ve giderleri kasada takip et
+• Yoklama al, doluluğu gör, aylık raporuna bak
+• Bugünün derslerini ve ödeme bekleyenleri tek ekranda gör
+
+APPLE WATCH
+• Sıradaki dersin, kalan hakkın ve randevuların bileğinde
+• Eğitmen, günün derslerini ve derse gelecekleri görür
+
+GÜVENLİ VE SADE
+• Şifre yok, Apple ile ya da e-postana gelen kodla girersin
+• Üyeler yalnız kendi stüdyosunu görür, başka üyenin bilgisini göremez
+• Hesabını uygulamadan silebilirsin
+
+Uygulama üzerinden ödeme alınmaz. Ders ücretini stüdyona ödersin. Ücretsiz kullanımda reklam gösterilir. Stüdyolar başvurduktan sonra onaylanır.

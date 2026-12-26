@@ -1,0 +1,21 @@
+WHAT IT IS: Pilatesim connects pilates studios in Turkey with their members. Members book classes and see their remaining lessons. Studios manage the class schedule, members, lesson packages, attendance and their cash book. The interface is in Turkish.
+
+HOW TO SIGN IN (no password): on the first screen tap "E-posta ile devam et" (Continue with email), type one of the demo addresses below and tap the button. For these two demo addresses only, the 6-digit code is shown in the app, so no inbox is needed. Sign in with Apple also works and creates a new empty account.
+
+1) STUDIO OWNER: ornek-studyo@pilatesim.test
+Then open "Hesabım" (Account, last tab) and tap "Stüdyo paneline geç" (Go to studio panel). Tabs: Bugün (today), Dersler (classes), Üyeler (members), İstekler (requests), Kasa (cash book), Bildirimler (notifications), Ekip (team), Rapor (report), Paketler (packages), Ayarlar (settings).
+
+2) MEMBER: ornek-uye@pilatesim.test
+Tap "Ders ayırt" to book a class. "Randevular" lists bookings and lets you cancel.
+
+WHY AN ACCOUNT IS NEEDED: bookings, remaining lessons and payments belong to a person and a studio.
+
+ACCOUNT DELETION: Hesabım > Hesabımı sil. Please use a new Sign in with Apple account for this test so the demo accounts stay available.
+
+PAYMENTS: nothing is sold in the app and there are no in-app purchases. Members pay for real-world classes at the studio; the studio only records that payment.
+
+EXTERNAL SERVICES: our own server (stores accounts, classes, bookings), Sign in with Apple, Apple push notifications, Google AdMob (one banner on member screens). App Tracking Transparency is requested before ads are initialized; the app works the same if declined.
+
+APPLE WATCH: the companion app shows the next class, remaining lessons and bookings sent from the iPhone. It does not read or collect any health data.
+
+REGIONS: the app works the same everywhere; it is offered in Turkey.
