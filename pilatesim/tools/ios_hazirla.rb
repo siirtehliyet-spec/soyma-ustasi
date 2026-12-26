@@ -10,7 +10,7 @@ ip = "#{A}/App/Info.plist"; p = Xcodeproj::Plist.read_from_path(ip)
 p.merge!('CFBundleDisplayName' => 'Pilatesim', 'CFBundleDevelopmentRegion' => 'tr', 'CFBundleLocalizations' => ['tr'], 'ITSAppUsesNonExemptEncryption' => false,
   'UISupportedInterfaceOrientations' => ['UIInterfaceOrientationPortrait'], 'UISupportedInterfaceOrientations~ipad' => %w[Portrait PortraitUpsideDown LandscapeLeft LandscapeRight].map { |x| "UIInterfaceOrientation#{x}" },
   'UIUserInterfaceStyle' => 'Light', 'UIBackgroundModes' => ['remote-notification'], 'LSApplicationQueriesSchemes' => %w[whatsapp tel],
-  'GADApplicationIdentifier' => ENV['ADMOB_APP_ID'], 'NSUserTrackingUsageDescription' => 'Bu izin size daha ilgili reklamlar göstermek için kullanılır.', 'SKAdNetworkItems' => [{ 'SKAdNetworkIdentifier' => 'cstr6suwn9.skadnetwork' }])
+  'GADApplicationIdentifier' => ENV['ADMOB_APP_ID'], 'NSUserTrackingUsageDescription' => 'Bu izin size daha ilgili reklamlar göstermek için kullanılır.', 'SKAdNetworkItems' => %w[cstr6suwn9 4fzdc2evr5 2fnua5tdw4 ydx93a7ass p78axxw29g v72qych5uu ludvb6z3bs cp8zw746q7 3sh42y64q3 c6k4g5qg8m s39g8k73mm 3qy4746246 hs6bdukanm mlmmfzh3r3 v4nxqhlyqp wzmmz9fp6w su67r6k2v3 yclnxrl5pm 7ug5zh24hu gta9lk7p23 vutu7akeur y5ghdn5j9k v9wttpbfk9 n38lu8286q 47vhws6wlr kbd757ywx3 9t245vhmpl a2p9lx4jpn 22mmun2rn5 44jx6755aq k674qkevps 4468km3ulz 2u9pt9hc89 8s468mfl3y ppxm28t8ap uw77j35x4d pwa73g5rt2 578prtvx9j 4dzt52r2t5 tl55sbb4fm e5fvkxwrpn 8c4e2ghe7u 3rd42ekr43 3qcr597p9d].map { |x| { 'SKAdNetworkIdentifier' => "#{x}.skadnetwork" } })
 p['NSAppTransportSecurity'] = { 'NSAllowsLocalNetworking' => true } if ENV['YEREL'] == '1'
 Xcodeproj::Plist.write_to_path(p, ip)
 

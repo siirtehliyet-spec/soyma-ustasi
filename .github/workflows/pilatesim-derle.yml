@@ -1,0 +1,50 @@
+# Yalnizca pilatesim/DERLE degisince calisir: Xcode bulut imzasi ile derler, TestFlight'a yukler. Sertifika silmez.
+name: Pilatesim iOS
+on: { push: { branches: [pilatesim-yeni], paths: [pilatesim/DERLE] } }
+permissions: { contents: read }
+jobs:
+  build:
+    timeout-minutes: 60
+    runs-on: macos-26-intel
+    defaults: { run: { working-directory: pilatesim } }
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~5274733045
+      APP_VERSION: "1.0"
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: proje
+        run: |
+          npm install --no-audit --no-fund 2>&1 | tail -2; sh tools/www.sh https://91-99-231-240.sslip.io/p
+          grep -q 'ca-app-pub-9944945984155251/1296280388' www/index.html; ! grep -q "localhost:8791" www/index.html
+          npx cap add ios 2>&1 | tail -3
+          npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#6C5FDC' --splashBackgroundColor '#F6F5FB' --splashBackgroundColorDark '#F6F5FB' 2>&1 | tail -2
+          gem list xcodeproj | grep xcodeproj || sudo gem install xcodeproj --no-document
+          ruby tools/ios_hazirla.rb; npx cap sync ios 2>&1 | tail -4
+      - name: imzala ve yukle
+        run: |
+          set -o pipefail; KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          A=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          cd ios/App
+          xcodebuild archive -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/p.xcarchive" DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/a.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/a.log" | sort -u | head -20; exit 1; }
+          U="$RUNNER_TEMP/p.xcarchive/Products/Applications/App.app"; ls "$U/Watch"
+          codesign -f -s - "$U/Watch/PilatesimSaat.app"; codesign -f -s - --entitlements App/App.entitlements "$U"
+          cat > "$RUNNER_TEMP/e.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>export</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/p.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/e.plist" -exportPath "$RUNNER_TEMP/cik" "${A[@]}" 2>&1 | tail -25
+          cd "$RUNNER_TEMP/cik"; ls -la; unzip -qo *.ipa -d x; codesign -d --entitlements - x/Payload/App.app 2>&1 | grep -E "aps|applesignin|Default|production"
+          mkdir -p ~/.appstoreconnect/private_keys; cp "$KEY" ~/.appstoreconnect/private_keys/
+          xcrun altool --upload-app -f *.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tail -8; echo "Yuklendi: Pilatesim $APP_VERSION ($BUILD_NUMBER)"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8 ~/.appstoreconnect/private_keys/*.p8

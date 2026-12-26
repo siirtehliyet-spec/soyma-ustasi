@@ -202,11 +202,23 @@ async function sendMail(to, subject, text) {
 }
 
 /* ---------------- bildirim (push) ---------------- */
+/* Apple anahtarı (.p8): yönetici panelden kendisi yükler; bildirim ve Apple hesap bağlantısını koparmak için kullanılır */
+const appleKey = () => { try { return JSON.parse(cfgGet('applekey') || 'null'); } catch { return null; } };
+async function appleKeySet(u, b) {
+  need(isAdmin(u), 'Yetkin yok', 403); if (b.off) { run("DELETE FROM cfg WHERE k='applekey'"); apnsJwt = { t: 0, v: '' }; return { ok: true, msg: 'Apple anahtarı kaldırıldı' }; }
+  const pem = String(b.pem || '').slice(0, 3000).trim(), keyId = str(b.keyId, 12).toUpperCase(), teamId = str(b.teamId, 12).toUpperCase();
+  need(/^[A-Z0-9]{10}$/.test(keyId) && /^[A-Z0-9]{10}$/.test(teamId), 'Anahtar ve ekip kimliği 10 karakter olmalı');
+  let v; try { v = signES256({ alg: 'ES256', kid: keyId }, { iss: teamId, iat: Math.floor(Date.now() / 1000) }, pem); } catch { throw new Bad('Bu dosya bir Apple anahtarı değil (.p8 olmalı)'); }
+  const st = await apnsTry(v); log('apns deneme', st); need(st !== 'InvalidProviderToken', 'Apple anahtarı kabul etmedi. Anahtar ve ekip kimliğini kontrol et.'); need(st === 'BadDeviceToken' || st === 'DeviceTokenNotForTopic', 'Apple sunucusuna ulaşılamadı, biraz sonra dene' + (st ? ' (' + st + ')' : ''), 502);
+  run("INSERT OR REPLACE INTO cfg(k,v) VALUES('applekey',?)", JSON.stringify({ pem, keyId, teamId })); apnsJwt = { t: 0, v: '' }; return { ok: true, msg: 'Anahtar çalışıyor, bildirimler açıldı' };
+}
+const apnsTry = jwt => new Promise(res => { const c = http2.connect(E.APNS_URL || 'https://api.push.apple.com'); c.on('error', () => res('')); c.setTimeout(15000, () => { c.destroy(); res(''); });
+  const q = c.request({ ':method': 'POST', ':path': '/3/device/' + '0'.repeat(64), authorization: 'bearer ' + jwt, 'apns-topic': CFG.apns.topic || 'com.hozancelepkolu.pilatesim', 'apns-push-type': 'alert' }); let o = ''; q.on('error', () => res('')); q.on('data', d => o += d); q.on('end', () => { c.close(); try { res(JSON.parse(o).reason || ''); } catch { res(''); } }); q.end('{"aps":{"alert":"x"}}'); });
 let apnsJwt = { t: 0, v: '' };
 function apnsToken() {
   if (Date.now() - apnsJwt.t < 40 * 60e3) return apnsJwt.v;
-  const pem = readKey(CFG.apns.keyPath); if (!pem) return '';
-  apnsJwt = { t: Date.now(), v: signES256({ alg: 'ES256', kid: CFG.apns.keyId }, { iss: CFG.apns.teamId, iat: Math.floor(Date.now() / 1000) }, pem) };
+  const k = appleKey() || { pem: readKey(CFG.apns.keyPath), keyId: CFG.apns.keyId, teamId: CFG.apns.teamId }; if (!k.pem) return '';
+  apnsJwt = { t: Date.now(), v: signES256({ alg: 'ES256', kid: k.keyId }, { iss: k.teamId, iat: Math.floor(Date.now() / 1000) }, k.pem) };
   return apnsJwt.v;
 }
 function sendApns(token, title, body) {
@@ -331,9 +343,9 @@ async function appleLogin(b) {
   return { token: newSession(u.id), me: meOut(one('SELECT * FROM users WHERE id=?', u.id)) };
 }
 function appleClientSecret(clientId) {
-  const pem = readKey(CFG.apple.keyPath); if (!pem || !CFG.apple.keyId || !CFG.apple.teamId) return '';
+  const k = appleKey() || { pem: readKey(CFG.apple.keyPath), keyId: CFG.apple.keyId, teamId: CFG.apple.teamId }; if (!k.pem || !k.keyId || !k.teamId) return '';
   const iat = Math.floor(Date.now() / 1000);
-  return signES256({ alg: 'ES256', kid: CFG.apple.keyId }, { iss: CFG.apple.teamId, iat, exp: iat + 3000, aud: 'https://appleid.apple.com', sub: clientId }, pem);
+  return signES256({ alg: 'ES256', kid: k.keyId }, { iss: k.teamId, iat, exp: iat + 3000, aud: 'https://appleid.apple.com', sub: clientId }, k.pem);
 }
 async function appleExchange(userId, code, clientId) { // hesap silinirken Apple bağlantısını koparabilmek için
   const secret = appleClientSecret(clientId); if (!secret) return;
@@ -899,7 +911,8 @@ const server = http.createServer(async (req, res) => {
     else {
       need(u, 'Giriş yapman gerekiyor', 401);
       if (p === '/api/mail' && req.method === 'POST') out = await mailSet(u, b);
-      else if (p === '/api/mail') { need(isAdmin(u), 'Yetkin yok', 403); out = { user: (gmail() || {}).user || '' }; }
+      else if (p === '/api/mail') { need(isAdmin(u), 'Yetkin yok', 403); out = { user: (gmail() || {}).user || '', apple: (appleKey() || {}).keyId || '' }; }
+      else if (p === '/api/applekey' && req.method === 'POST') out = await appleKeySet(u, b);
       else if (p === '/api/me') out = { me: meOut(u) };
       else if (p === '/api/me/profile' && req.method === 'POST') out = saveProfile(u, b);
       else if (p === '/api/me/delete' && req.method === 'POST') out = await deleteAccount(u);
