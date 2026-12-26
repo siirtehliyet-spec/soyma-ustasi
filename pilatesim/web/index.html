@@ -268,7 +268,7 @@ async function lgActApi(v){
   try{LGBUSY=true;
     if(v==='mail'){L.step='mail';return render()}
     if(v==='back'){L.step=L.step==='code'?'mail':'start';return render()}
-    if(v==='sendcode'){const m=(val('lgMail')||L.mail||'').trim();const j=await api('/api/auth/email/start',{email:m});L.mail=m;L.code=j.demoCode||'';L.step='code';toast('Kod gönderildi, e-postanı kontrol et');return render()}
+    if(v==='sendcode'){const m=(val('lgMail')||L.mail||'').trim();const j=await api('/api/auth/email/start',{email:m});L.mail=m;L.code=j.demoCode||'';L.step='code';if(!L.code)toast('Kod gönderildi, e-postanı kontrol et');return render()}
     if(v==='verify'){const j=await api('/api/auth/email/verify',{email:L.mail,code:(val('lgCode')||'').trim()});return done(j)}
     if(v==='apple'){
       const N=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SignInWithApple;
@@ -448,9 +448,9 @@ function loginScr(){
   if(L.step==='mail')return `<div class="lg"><h1 class="hd">E-posta ile giriş</h1><div class="mut">Adresine 6 haneli bir kod göndereceğiz. Şifre yok.</div>
     <label class="l" for="lgMail">E-posta</label><input id="lgMail" type="email" inputmode="email" autocomplete="email" placeholder="ornek@gmail.com" value="${esc(L.mail||'')}">
     <button class="btn" data-lg="sendcode">Kod gönder</button><button class="btn sec" data-lg="back">Geri</button></div>`;
-  if(L.step==='code')return `<div class="lg"><h1 class="hd">Kodu gir</h1><div class="mut">${esc(L.mail)} adresine gönderdik. Kod 10 dakika geçerli.</div>
+  if(L.step==='code')return `<div class="lg"><h1 class="hd">Kodu gir</h1><div class="mut">${L.code&&API?'Bu bir örnek hesap, kod aşağıda.':esc(L.mail)+' adresine gönderdik. Kod 10 dakika geçerli.'}</div>
     <input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Giriş kodu" style="text-align:center;font-size:28px;letter-spacing:10px;font-weight:700;height:66px">
-    ${L.code?`<div class="demo">Test modu, e-posta gitmiyor. Kod: <b>${L.code}</b></div>`:''}
+    ${L.code?`<div class="demo">${API?'Örnek hesap kodu':'Demo, e-posta gitmiyor. Kod'}: <b>${L.code}</b></div>`:''}
     <button class="btn" data-lg="verify">Giriş yap</button><button class="btn sec" data-lg="sendcode">Kodu tekrar gönder</button><button class="lnk" data-lg="back">E-postayı değiştir</button></div>`;
   if(L.step==='profile')return `<div class="lg"><h1 class="hd">Seni tanıyalım</h1><div class="mut">Stüdyon seni bu bilgilerle bulur. Telefonuna SMS gönderilmez.</div>
     <label class="l" for="lgName">Ad soyad</label><input id="lgName" autocomplete="name" value="${esc(L.name||'')}" placeholder="Adın ve soyadın">

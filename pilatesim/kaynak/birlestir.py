@@ -59,6 +59,9 @@ r("return act('book',{cls:v}),1;","return act('book',{cls:v},()=>pushKur(1)),1;"
 r("if(g('data-notifs')){api(","if(g('data-notifs')){pushKur(1);api(")
 r("body:body?JSON.stringify(body):undefined});","body:body?JSON.stringify(body):undefined}).catch(()=>{throw new Error('İnternet bağlantısı yok, tekrar dene')});")
 r("if(v=g('data-st')){D.ui.sTab=v;save();loadState();return 1}","if(v=g('data-st')){D.ui.sTab=v;save();loadState();if(v==='bil')pushKur(1);return 1}")
+r("""<div class="mut">${esc(L.mail)} adresine gönderdik. Kod 10 dakika geçerli.</div>""","""<div class="mut">${L.code&&API?'Bu bir örnek hesap, kod aşağıda.':esc(L.mail)+' adresine gönderdik. Kod 10 dakika geçerli.'}</div>""")
+r("Test modu, e-posta gitmiyor. Kod: <b>","${API?'Örnek hesap kodu':'Demo, e-posta gitmiyor. Kod'}: <b>")
+r("L.step='code';toast('Kod gönderildi, e-postanı kontrol et')","L.step='code';if(!L.code)toast('Kod gönderildi, e-postanı kontrol et')")
 # ortak tiklamalar
 r("  if(v=g('data-lg'))return lgAct(v);","""  if(v=g('data-lg'))return lgAct(v);
   if(v=g('data-mt')){D.ui.mT=v;return save()}
