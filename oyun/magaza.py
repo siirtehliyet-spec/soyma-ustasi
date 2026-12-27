@@ -48,7 +48,7 @@ for tip,f in[('IPHONE_67' if O=='berber' else 'IPHONE_65',f'{O}/store/tanitim.mp
     es=q('GET',f'/v1/appPreviewSets/{s}/appPreviews')[1]['data']
     if [x['attributes'].get('sourceFileChecksum') for x in es]!=[m]:
         for x in es:q('DELETE',f"/v1/appPreviews/{x['id']}")
-        c,j=q('POST','/v1/appPreviews',{'data':{'type':'appPreviews','attributes':{'fileName':'tanitim.mp4','fileSize':len(b),'mimeType':'video/mp4','previewFrameTimeCode':'00:00:01:00'},'relationships':{'appPreviewSet':{'data':{'type':'appPreviewSets','id':s}}}}});assert c<300
+        c,j=q('POST','/v1/appPreviews',{'data':{'type':'appPreviews','attributes':{'fileName':'tanitim.mp4','fileSize':len(b),'mimeType':'video/mp4','previewFrameTimeCode':'00:00:09:00' if O=='berber' else '00:00:01:15'},'relationships':{'appPreviewSet':{'data':{'type':'appPreviewSets','id':s}}}}});assert c<300
         for o in j['data']['attributes']['uploadOperations']:requests.request(o['method'],o['url'],headers={h['name']:h['value'] for h in o['requestHeaders']},data=b[o['offset']:o['offset']+o['length']])
         yaz('appPreviews',j['data']['id'],{'uploaded':True,'sourceFileChecksum':m})
     for _ in range(60):
