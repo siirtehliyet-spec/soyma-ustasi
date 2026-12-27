@@ -1,6 +1,13 @@
-3D modeller (Sketchfab, CC BY 4.0):
+3D modeller (Sketchfab, CC BY 4.0). Modeller oyun icin sadelestirildi, birlestirildi ve renklendirildi.
 - Araçlar - Daniel Zhabotinsky
 - "Free 1975 Porsche 911 (930) Turbo" - Lionsharp Studios
 - Motosiklet - Sidra
-- "Nathan Animated 003 - Walking 3D Man" - Renderpeople
-- "Maple Trees Pack Lowpoly Game Ready LODs" - LOLIPOP
+- "Generic Truck" - Willy Decarpentrie - https://sketchfab.com/3d-models/generic-truck-2819f02722574b59b5efc5c3e62f3b2c
+- "Generic Town Bus" - own.guest - https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd
+- "Generic passenger car pack" - Comrade1280 - https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+- "Eric Rigged 001", "Claudia Rigged 002", "Nathan Animated 003" - Renderpeople - https://sketchfab.com/renderpeople
+- "Car Engine" - MantasMacidulskas - https://sketchfab.com/3d-models/car-engine-8738c3efc1364a438f1cce8ae4e7629b (sadeleştirildi, renkleri değiştirildi)
+- "Realistic Fire Extinguisher" - RED2000 - https://sketchfab.com/3d-models/realistic-fire-extinguisher-8b52b1f4c4c44bb9866146f60dbe534c
+- "Car jack" - utkin-serzh1990 - https://sketchfab.com/3d-models/car-jack-a0db145b86a44f4982bec44695fb6cc4
+- "Lug Wrench (Cross Wheel Spanner)" - dinoxwave - https://sketchfab.com/3d-models/lug-wrench-cross-wheel-spanner-2c135201029744d98680ec7c086baedb
+Lisans: https://creativecommons.org/licenses/by/4.0/

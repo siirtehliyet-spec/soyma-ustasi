@@ -1,0 +1,13 @@
+Purpose and audience: Park Ustası ("Parking Master") is an offline 3D driving and parking practice game for all ages. It recreates the practical driving exam courses used in Turkey for cars, motorcycles and heavy vehicles. It is a learning game made by an individual developer. It is not affiliated with any government body and says so in the description.
+
+New in 1.1: 3D vehicle knowledge (tap engine parts, boot items and dashboard lights), free driving in a city with night and rain, replay of mistakes, a readiness summary, and a shareable in-game achievement certificate. The certificate is labelled as part of the game and is not an official document.
+
+How to use: No account, login or setup is required. Tap "BAŞLA", then choose "EĞİTİM" (training), "SINAV" (exam) or "SERBEST SÜRÜŞ" (free drive). Use the on-screen steering wheel, D/N/R gear, brake and gas pedals. "Araç bilgisi" on the menu opens the 3D engine bay. Settings, including credits, are behind the gear icon.
+
+Ads: Google AdMob is the only third-party service. A banner is shown on the menu and garage screens only, never while driving. An interstitial can appear only after returning to the menu, at most once per three finished courses and never in the first four minutes. The optional rewarded ad starts only when the player taps "1 saat kesintisiz oyna"; it removes the interstitials and the banner for one hour. The App Tracking Transparency prompt is shown before ads load, and Google's consent form is shown in the EEA/UK.
+
+External services: no accounts, analytics or AI services at run time. Graphics, sounds and voice prompts are bundled. The game works offline.
+
+Third-party material: some 3D models are from Sketchfab under CC BY 4.0 and are credited in the settings screen. Vehicles carry no manufacturer names or logos.
+
+In-app purchases: none.

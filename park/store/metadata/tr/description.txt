@@ -1,23 +1,32 @@
-Park Ustası, direksiyon sınavındaki parkurları gerçeğe yakın bir 3D ortamda adım adım öğreten bir park etme oyunudur. Deneyimli direksiyon eğitmenlerinin sınavda kullandığı püf noktalarıyla hazırlandı.
+Park Ustası, direksiyon sınavındaki parkurları gerçeğe yakın bir 3D ortamda adım adım öğreten bir sürüş ve park oyunudur. Hoca konuşarak anlatır, sen uygularsın.
 
 SINAV PARKURLARI
-• Paralel park (4 dubalı), L park, dar alanda U dönüşü, rampa kalkışı, 25 m geri gitme ve daha fazlası
-• Motosiklet (A2) parkurları: sekiz çizme, slalom, dar alanda dönüş, ani fren
-• Her parkur numaralı alanda, sırayla açılır
+• Otomobil: paralel park, L park, dar alanda U dönüşü, rampa kalkışı, 25 metre geri gitme, ani fren ve yol etabı
+• Motosiklet: sekiz çizme, slalom, dar alanda dönüş, ani fren
+• Kamyon, otobüs ve tır: geri geri park, 90 derece dönüş, rampa, ani fren
 
-ADIM ADIM REHBER
-• "Sol aynada 2. duba görünce dur", "duba kapı koluna gelince düz geri" gibi gerçek sınav ipuçları
-• Durma noktalarında ok ve uyarılar, kaldırım yaklaşma bölgesi
-• Eğitim modunda rehber, sınav modunda tek başına
+HOCA ADIM ADIM ANLATIR
+• Eğitim modunda sesli rehber, yerde yardım çizgileri ve ayna ipuçları
+• Sınav modunda tek başınasın, hatalar kırmızı, sarı ve mavi olarak sayılır
+• Hatanı izle: yaptığın hatayı baştan seyret, nerede yanlış yaptığını gör
+• Sınava hazır mıyım: hangi parkurda ne kadar hazır olduğunu gör
 
-GERÇEKÇİ SÜRÜŞ
-• Geri vitese takınca aynalar otomatik açılır, dubalar aynada görünür
-• Direksiyon, vites, sinyal, dörtlü, el freni ve korna
-• Parmakla kamerayı döndür, araç ve renk seç
-• Gündüz, akşam ve yağmurlu hava
+3D ARAÇ BİLGİSİ
+• Kaputu aç, motor parçalarına dokun: yağ çubuğu, soğutma suyu, akü ve diğerleri
+• Bagajdaki malzemeler ve gösterge ışıkları, sesli anlatım ve sorular
 
-PUANLAMA
-• Duba devirme, kaldırıma çarpma, sinyal unutma gibi hatalar sınavdaki gibi sayılır
-• Açı ve kaldırıma uzaklık anlık gösterilir
+SERBEST SÜRÜŞ
+• Trafik, ışıklar ve yayalarla büyük bir şehirde sür
+• Gece ve yağmurda da dene, farlarını ve hızını ayarla
 
-Telefon ve iPad'de yatay ekranda oynanır. Oyun reklam içerir.
+ARAÇLAR
+• Şehir hatchback, sedan ve klasik spor araç; altı farklı renk
+• Gerçekçi motor, lastik ve yağmur sesleri
+
+Tüm parkurlar bitince adına bir başarı belgesi hazırlayıp paylaşabilirsin. Bu belge oyun içindir, resmi bir belge değildir.
+
+Bu uygulama eğitim amaçlı bir oyundur; hiçbir resmi kurumla bağlantısı yoktur. Telefon ve iPad'de yatay ekranda oynanır. Ücretsizdir ve reklam içerir; ödüllü reklam izlemek isteğe bağlıdır.
+
+3D modellerin bir kısmı CC BY 4.0 lisanslıdır; yapımcıları oyunun ayarlar bölümünde yazılıdır.
+
+Instagram: @lidersurucukursu56
