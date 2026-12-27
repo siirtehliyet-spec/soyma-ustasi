@@ -1,4 +1,5 @@
 • Yeni: 3D araç bilgisi. Kaputu ve bagajı aç, parçalara dokun, hoca anlatsın.
+• Yeni: 81 ilde yol etabı. İlini adıyla bul; trafik, ışıklar, dönel kavşak ve yayalarla sınav pratiği yap.
 • Yeni: Büyük şehirde serbest sürüş, gece ve yağmur.
 • Yeni: Hatanı izle ve Sınava hazır mıyım bölümleri.
 • Yeni: Parkurları bitirene başarı belgesi.

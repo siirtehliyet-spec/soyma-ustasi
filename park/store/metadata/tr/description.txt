@@ -15,6 +15,11 @@ HOCA ADIM ADIM ANLATIR
 • Kaputu aç, motor parçalarına dokun: yağ çubuğu, soğutma suyu, akü ve diğerleri
 • Bagajdaki malzemeler ve gösterge ışıkları, sesli anlatım ve sorular
 
+81 İLDE YOL ETABI
+• İlini listeden ya da adını yazarak seç, trafikte sınav pratiği yap
+• Işıklı ve dönel kavşaklar, yaya geçitleri, hız sınırı; hoca yolu sesli anlatır
+• Her il kendi manzarasından esinlenir; yollar oyun için tasarlanmıştır, gerçek sokak haritası değildir
+
 SERBEST SÜRÜŞ
 • Trafik, ışıklar ve yayalarla büyük bir şehirde sür
 • Gece ve yağmurda da dene, farlarını ve hızını ayarla
