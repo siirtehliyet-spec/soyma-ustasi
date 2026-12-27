@@ -1,0 +1,13 @@
+name: park magaza
+on: { push: { branches: [oyun-guncel], paths: [oyun/PARK_MAGAZA] } }
+permissions: { contents: write }
+jobs:
+  m:
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}", ASC_KEY_P8: "${{ secrets.ASC_KEY_P8 }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests && mkdir -p cikti && . oyun/PARK_MAGAZA && export GONDER && python3 -u oyun/magaza.py park $SURUM 2>&1 | tee cikti/magaza_park.txt
+      - if: always()
+        run: git config user.name ci; git config user.email ci@x; git checkout -q --orphan oyun-magaza-park; git reset -q; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin oyun-magaza-park
