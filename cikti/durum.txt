@@ -1,0 +1,87 @@
+ACIK 3059301306072a8648ce3d020106082a8648ce3d030107034200048b9f0d7d01135d74ebd99aecf0e47f1d65f60a396c44ce99d0cb4b84866e47f6c655d022917b3bd17916e887e31f3e555e72720c683c3be29c32fbe8022c25e3
+== Berber Ustası com.hozancelepkolu.berberustasi DOES_NOT_USE_THIRD_PARTY_CONTENT
+SURUM 1.2 READY_FOR_SALE AFTER_APPROVAL
+SURUM 1.0 READY_FOR_SALE AFTER_APPROVAL
+DIL tr | berber,kuaför,dükkan,işletme,saç,tıraş,idle,simülasyon,tycoon,makas,salon,para | Saç kes, parayı topla, yeni koltuklar ve VIP salon aç. Çırak tut, şubeden şubeye büyü! | • Yeni: Berber Şekeri! Kapının yanındaki şeker makinesinde 45 saniyelik eşleştirme oyunu oyna, para kazan.
+• Yeni: 12. şube İstanbul Genel Merkez, oyun sonu kutlaması ve Prestij yıldızı ile kalıcı kazanç bonusu.
+• Yarım bırakılan ödemeler artık kaybolmuyor.
+• Büyük paralar artık okunaklı (154 Bin, 1,5 Mn…).
+• Pasif gelir dengelendi, hata düzeltmeleri.
+Kendi berber dükkanının ustası ol!
+
+Berber Ustası'nda küçük bir mahalle berberinden başlıyorsun. Müşteriler gelir, koltuğa oturur; sen de makasını alıp saçlarını kesersin. Her tıraşta para kazanır, kasadaki parayı toplar ve dükkanını adım adım büyütürsün.
+
+NASIL OYNANIR
+• Parmağını sürükleyerek ustayı yürüt.
+• Koltuktaki müşterinin yanında dur, saçı kendiliğinden kesilsin.
+• Kasaya git, biriken parayı topla.
+• Yerdeki yeşil alanların üstünde dur: paran akar, yeni eşya açılır.
+
+DÜKKANINI BÜYÜT
+• Yeni berber koltukları ve bekleme koltuğu aç.
+• Ayna, dekor ve yıkama yeri ile kazancını artır.
+• Yan salonu ve lüks VIP salonu aç; VIP müşteriler iki kat öder.
+• Hızlı ayakkabı ve altın makasla daha hızlı çalış.
+
+PERSONEL TUT
+• Berber çırakları koltuklarında senin yerine saç keser.
+• Kasiyer parayı senin yerine toplar.
+• VIP berber lüks salonu yönetir.
+
+YENİ ŞUBELER
+Mahalle Berberi'nden Çarşı Berberi'ne, AVM Kuaför'den Lüks Salon'a… Her yeni şubede kazancın ikiye katlanır.
+
+• İnternet gerekmez, her yerde oyna.
+• Reklam yok, kişisel veri toplanmaz.
+• İlerlemen cihazında otomatik kaydedilir.
+
+Sorun ve önerilerin için: siirtehliyet@gmail.com
+EKRAN APP_IPHONE_67 4
+DERLEME 7 VALID
+DERLEME 5 VALID
+DERLEME 3 VALID
+GONDERIM COMPLETE 2026-12-14T19:54:53.03Z
+GONDERIM COMPLETE 2026-12-14T09:46:27.348Z
+GONDERIM COMPLETE 2026-12-09T19:07:07.711Z
+GONDERIM COMPLETE 2026-12-09T18:56:10.6Z
+YAS {'advertising': True}
+== Park Ustası Direksiyon Sınavı com.hozancelepkolu.parkustasi USES_THIRD_PARTY_CONTENT
+SURUM 1.0.3 READY_FOR_SALE AFTER_APPROVAL
+SURUM 1.0.2 READY_FOR_SALE AFTER_APPROVAL
+SURUM 1.0.1 READY_FOR_SALE AFTER_APPROVAL
+DIL tr | park,direksiyon,sınav,ehliyet,paralel park,araba,sürüş,motosiklet,A2,dubalar,sürücü kursu | Paralel park, L park, U dönüşü ve motosiklet parkurlarını adım adım öğren. Aynalardaki dubalara bak, sınavı ilk seferde geç. | Yeni yol etabı: trafik ışıkları, yaya geçitleri ve okul bölgesi. Yeni şehir hatchback, gerçekçi sürücü kokpiti, yenilenen ana ekran, fotoğraf üzerinde işaretlemeli araç bilgisi soruları, daha hızlı açılış ve birçok düzeltme.
+Park Ustası, direksiyon sınavındaki parkurları gerçeğe yakın bir 3D ortamda adım adım öğreten bir park etme oyunudur. Siirt Lider Sürücü Kursu eğitmenlerinin sınavda kullandığı püf noktalarıyla hazırlandı.
+
+SINAV PARKURLARI
+• Paralel park (4 dubalı), L park, dar alanda U dönüşü, rampa kalkışı, 25 m geri gitme ve daha fazlası
+• Motosiklet (A2) parkurları: sekiz çizme, slalom, dar alanda dönüş, ani fren
+• Her parkur numaralı alanda, sırayla açılır
+
+ADIM ADIM REHBER
+• "Sol aynada 2. duba görünce dur", "duba kapı koluna gelince düz geri" gibi gerçek sınav ipuçları
+• Durma noktalarında ok ve uyarılar, kaldırım yaklaşma bölgesi
+• Eğitim modunda rehber, sınav modunda tek başına
+
+GERÇEKÇİ SÜRÜŞ
+• Geri vitese takınca aynalar otomatik açılır, dubalar aynada görünür
+• Direksiyon, vites, sinyal, dörtlü, el freni ve korna
+• Parmakla kamerayı döndür, araç ve renk seç
+• Gündüz, akşam ve yağmurlu hava
+
+PUANLAMA
+• Duba devirme, kaldırıma çarpma, sinyal unutma gibi hatalar sınavdaki gibi sayılır
+• Açı ve kaldırıma uzaklık anlık gösterilir
+
+Telefon ve iPad'de yatay ekranda oynanır. Oyun reklam içerir.
+
+Instagram: @lidersurucukursu56
+EKRAN APP_IPHONE_65 5
+EKRAN APP_IPAD_PRO_3GEN_129 5
+DERLEME 32 VALID
+DERLEME 31 VALID
+DERLEME 30 VALID
+GONDERIM COMPLETE 2026-12-24T15:00:35.305Z
+GONDERIM COMPLETE 2026-12-17T08:57:42.84Z
+GONDERIM COMPLETE 2026-12-15T06:31:46.841Z
+GONDERIM COMPLETE 2026-12-10T20:47:24.884Z
+YAS {'advertising': True}
