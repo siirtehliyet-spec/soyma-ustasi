@@ -1,0 +1,50 @@
+# Yalnizca oyun/BERBER_DERLE degisince calisir. Xcode bulut imzasi ile derler, App Store Connect'e yukler. Sertifika silmez.
+name: Berber Ustasi 1.x iOS
+on: { push: { branches: [oyun-guncel], paths: [oyun/BERBER_DERLE] } }
+permissions: { contents: write }
+jobs:
+  build:
+    timeout-minutes: 60
+    runs-on: macos-26-intel
+    env:
+      OYUN: berber
+      BID: com.hozancelepkolu.berberustasi
+      ADMOB_APP_ID: ca-app-pub-9944945984155251~4576731643
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: anahtar ve gorseller
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"; BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----BEGIN PRIVATE KEY-----//g' -e 's/-----END PRIVATE KEY-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          python3 -m venv "$RUNNER_TEMP/v"; "$RUNNER_TEMP/v/bin/pip" -q install pyjwt cryptography requests
+          echo "K=$KEY" >> "$GITHUB_ENV"; echo "APP_VERSION=$(node -p "require('./berber/package.json').version.replace(/\.0$/,'')")" >> "$GITHUB_ENV"; echo "BUILD_NUMBER=$((10 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+          if [ -f berber/yuz.bin ]; then K="$KEY" "$RUNNER_TEMP/v/bin/python" oyun/yuz.py ac berber/yuz.bin berber/www; test -f berber/www/foto/m4/sifir.webp; fi
+      - name: proje
+        run: |
+          cd berber; npm install --no-audit --no-fund 2>&1 | tail -2; npx cap add ios 2>&1 | tail -3
+          npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#1E4FA8' --splashBackgroundColor '#2B2320' --splashBackgroundColorDark '#2B2320' 2>&1 | tail -2
+          cd ..; gem list xcodeproj | grep xcodeproj || sudo gem install xcodeproj --no-document
+          ruby oyun/ios.rb; cd berber; npx cap sync ios 2>&1 | tail -4; plutil -lint ios/App/App/Info.plist ios/App/App/PrivacyInfo.xcprivacy
+      - name: imzala ve yukle
+        run: |
+          set -o pipefail; A=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          TEAM=$("$RUNNER_TEMP/v/bin/python" -c 'import os,time,jwt,requests;t=jwt.encode({"iss":os.environ["ASC_ISSUER_ID"],"iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"},open(os.environ["K"]).read(),algorithm="ES256",headers={"kid":os.environ["ASC_KEY_ID"]});print([x for x in requests.get("https://api.appstoreconnect.apple.com/v1/bundleIds?filter[identifier]="+os.environ["BID"],headers={"Authorization":"Bearer "+t}).json()["data"] if x["attributes"]["identifier"]==os.environ["BID"]][0]["attributes"]["seedId"])')
+          cd berber/ios/App
+          xcodebuild archive -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/p.xcarchive" DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/a.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/a.log" | sort -u | head -20; exit 1; }
+          U="$RUNNER_TEMP/p.xcarchive/Products/Applications/App.app"; ls "$U/PrivacyInfo.xcprivacy"; du -sh "$U"; codesign -f -s - "$U"
+          printf '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>export</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>%s</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>' "$TEAM" > "$RUNNER_TEMP/e.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/p.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/e.plist" -exportPath "$RUNNER_TEMP/cik" "${A[@]}" 2>&1 | tail -15
+          cd "$RUNNER_TEMP/cik"; ls -la; mkdir -p ~/.appstoreconnect/private_keys; cp "$K" ~/.appstoreconnect/private_keys/
+          xcrun altool --upload-app -f *.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tail -8; echo "Yuklendi: Berber Ustasi $APP_VERSION ($BUILD_NUMBER)" | tee "$RUNNER_TEMP/tamam.txt"
+      - if: always()
+        run: |
+          rm -f "$RUNNER_TEMP"/AuthKey_*.p8 ~/.appstoreconnect/private_keys/*.p8
+          mkdir -p /tmp/c; cp "$RUNNER_TEMP/tamam.txt" /tmp/c/derle_berber.txt 2>/dev/null || (echo "BASARISIZ"; grep -E "error:" "$RUNNER_TEMP/a.log" 2>/dev/null | sort -u | head -20) > /tmp/c/derle_berber.txt
+          git config user.name ci; git config user.email ci@x; git checkout -q --orphan oyun-derle-berber; git reset -q; cp -r /tmp/c cikti; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin oyun-derle-berber
