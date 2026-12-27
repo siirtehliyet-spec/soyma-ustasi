@@ -1,0 +1,12 @@
+surum 1.3 WAITING_FOR_REVIEW
+geri cekildi 200
+durum DEVELOPER_REJECTED
+yayin AFTER_APPROVAL 200 haklar 200
+metin 200
+APP_IPHONE_67 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
+video IPHONE_67 COMPLETE []
+not 200
+iletisim dolu True
+derleme 11 VALID baglandi 204
+gonder 200
+SON DURUM WAITING_FOR_REVIEW
