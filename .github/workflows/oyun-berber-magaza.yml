@@ -8,6 +8,6 @@ jobs:
     env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}", ASC_KEY_P8: "${{ secrets.ASC_KEY_P8 }}" }
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q pyjwt cryptography requests && mkdir -p cikti && . oyun/BERBER_MAGAZA && export GONDER && python3 -u oyun/magaza.py berber $SURUM 2>&1 | tee cikti/magaza_berber.txt
+      - run: pip install -q pyjwt cryptography requests && mkdir -p cikti && . oyun/BERBER_MAGAZA && export GONDER CEK YAYIN && python3 -u oyun/magaza.py berber $SURUM 2>&1 | tee cikti/magaza_berber.txt
       - if: always()
         run: git config user.name ci; git config user.email ci@x; git checkout -q --orphan oyun-magaza-berber; git reset -q; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin oyun-magaza-berber

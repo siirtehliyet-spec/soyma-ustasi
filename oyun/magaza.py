@@ -11,8 +11,15 @@ oku=lambda f:open(M+f,encoding='utf8').read().strip()
 vs=q('GET',f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')[1]['data'];v=next((x for x in vs if x['attributes']['versionString']==VER),None)
 if not v:v=q('POST','/v1/appStoreVersions',{'data':{'type':'appStoreVersions','attributes':{'platform':'IOS','versionString':VER,'releaseType':'MANUAL'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})[1]['data']
 V=v['id'];print('surum',VER,v['attributes']['appStoreState'])
-if v['attributes']['appStoreState'] in('WAITING_FOR_REVIEW','IN_REVIEW'):sys.exit('zaten incelemede')
-print('elle yayin',yaz('appStoreVersions',V,{'releaseType':'MANUAL'}),'haklar',yaz('apps',APP,{'contentRightsDeclaration':'USES_THIRD_PARTY_CONTENT'}))
+if v['attributes']['appStoreState'] in('WAITING_FOR_REVIEW','IN_REVIEW'):
+    if os.environ.get('CEK')!='1' or v['attributes']['appStoreState']=='IN_REVIEW':sys.exit('zaten incelemede')
+    for x in q('GET',f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5')[1]['data']:
+        print('geri cekildi',q('PATCH',f"/v1/reviewSubmissions/{x['id']}",{'data':{'type':'reviewSubmissions','id':x['id'],'attributes':{'canceled':True}}})[0])
+    for _ in range(40):
+        time.sleep(8);d=q('GET',f'/v1/appStoreVersions/{V}')[1]['data']['attributes']['appStoreState']
+        if d not in('WAITING_FOR_REVIEW','IN_REVIEW'):break
+    print('durum',d);time.sleep(20)
+print('yayin',os.environ.get('YAYIN','MANUAL'),yaz('appStoreVersions',V,{'releaseType':os.environ.get('YAYIN','MANUAL')}),'haklar',yaz('apps',APP,{'contentRightsDeclaration':'USES_THIRD_PARTY_CONTENT'}))
 l=[x for x in q('GET',f'/v1/appStoreVersions/{V}/appStoreVersionLocalizations')[1]['data'] if x['attributes']['locale']=='tr'][0]['id']
 print('metin',yaz('appStoreVersionLocalizations',l,{'description':oku('description.txt'),'promotionalText':oku('promotional_text.txt'),'keywords':oku('keywords.txt'),'whatsNew':oku('release_notes.txt'),'marketingUrl':'https://siirtehliyet-spec.github.io/'}))
 var={s['attributes']['screenshotDisplayType']:s['id'] for s in q('GET',f'/v1/appStoreVersionLocalizations/{l}/appScreenshotSets')[1]['data']};top=0
@@ -32,6 +39,22 @@ for tip,ek in[('APP_IPHONE_67','iphone69'),('APP_IPHONE_65','iphone65'),('APP_IP
         time.sleep(10);d=[x['attributes']['assetDeliveryState']['state'] for x in q('GET',f'/v1/appScreenshotSets/{s}/appScreenshots')[1]['data']]
         if all(x=='COMPLETE' for x in d):break
     print(tip,d);assert len(d)==len(fs) and all(x=='COMPLETE' for x in d)
+# tanitim videosu (App Preview)
+for tip,f in[('IPHONE_67' if O=='berber' else 'IPHONE_65',f'{O}/store/tanitim.mp4')]:
+    if not os.path.exists(f):continue
+    b=open(f,'rb').read();m=hashlib.md5(b).hexdigest()
+    st={x['attributes']['previewType']:x['id'] for x in q('GET',f'/v1/appStoreVersionLocalizations/{l}/appPreviewSets')[1]['data']}
+    s=st.get(tip) or q('POST','/v1/appPreviewSets',{'data':{'type':'appPreviewSets','attributes':{'previewType':tip},'relationships':{'appStoreVersionLocalization':{'data':{'type':'appStoreVersionLocalizations','id':l}}}}})[1]['data']['id']
+    es=q('GET',f'/v1/appPreviewSets/{s}/appPreviews')[1]['data']
+    if [x['attributes'].get('sourceFileChecksum') for x in es]!=[m]:
+        for x in es:q('DELETE',f"/v1/appPreviews/{x['id']}")
+        c,j=q('POST','/v1/appPreviews',{'data':{'type':'appPreviews','attributes':{'fileName':'tanitim.mp4','fileSize':len(b),'mimeType':'video/mp4','previewFrameTimeCode':'00:00:01:00'},'relationships':{'appPreviewSet':{'data':{'type':'appPreviewSets','id':s}}}}});assert c<300
+        for o in j['data']['attributes']['uploadOperations']:requests.request(o['method'],o['url'],headers={h['name']:h['value'] for h in o['requestHeaders']},data=b[o['offset']:o['offset']+o['length']])
+        yaz('appPreviews',j['data']['id'],{'uploaded':True,'sourceFileChecksum':m})
+    for _ in range(60):
+        time.sleep(15);x=q('GET',f'/v1/appPreviewSets/{s}/appPreviews')[1]['data'][0]['attributes'];d=x.get('videoDeliveryState') or x.get('assetDeliveryState') or {}
+        if d.get('state') in('COMPLETE','FAILED'):break
+    print('video',tip,d.get('state'),[e.get('description') for e in d.get('errors') or []]);assert d.get('state')=='COMPLETE'
 rd=q('GET',f'/v1/appStoreVersions/{V}/appStoreReviewDetail')[1].get('data');R={'demoAccountRequired':False,'notes':open(f'oyun/not_{O}.txt',encoding='utf8').read().strip()}
 print('not',yaz('appStoreReviewDetails',rd['id'],R,1) if rd else 'inceleme bilgisi yok');at=rd['attributes'] if rd else {};print('iletisim dolu',all(at.get(k) for k in('contactFirstName','contactLastName','contactPhone','contactEmail')))
 if rd:
