@@ -17,7 +17,7 @@ window.K = (function () {
     { id: 'defne', c: 'defne', ad: ['Defne', 'Defne'], fiyat: 500, r1: '#3f8f86', r2: '#3a3040', atki: '#f07a1c', sac: '#5a2a18', kap: 0 },
     { id: 'golge', c: 'golge', ad: ['Gölge', 'Shade'], fiyat: 1500, r1: '#4c4668', r2: '#1f1d2c', atki: '#3f2d68', sac: '#111', kap: 1 },
     { id: 'kizil', c: 'kizil', ad: ['Kızıl Pelerin', 'Red Hood'], fiyat: 3000, r1: '#b32d2a', r2: '#3a1f1c', atki: '#f3e6d0', sac: '#2a1a12', kap: 1 },
-    { id: 'altin', c: 'altin', ad: ['Altın Korucu', 'Golden Ranger'], fiyat: 6000, r1: '#e0a92e', r2: '#54391a', atki: '#fff2cf', sac: '#8a5a24', kap: 0 }
+    { id: 'altin', c: 'altin', ad: ['Altın Korucu', 'Golden Ranger'], fiyat: 6000, elm: 40, r1: '#e0a92e', r2: '#54391a', atki: '#fff2cf', sac: '#8a5a24', kap: 0 }
   ];
   let kvT = null; const kvr = () => { if (kvT) return kvT; const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'); for (let i = 0; i < 64; i++) { const v = 214 + 20 * Math.sin(i * .16 + .6) + 7 * Math.sin(i * .42 + 1); x.fillStyle = 'rgb(' + [v, v, v].map(q => q | 0) + ')'; x.fillRect(i, 0, 1, 128); } x.fillStyle = 'rgba(60,20,20,.35)'; x.fillRect(0, 0, 3, 128); x.fillRect(61, 0, 3, 128); const g = x.createLinearGradient(0, 128, 0, 90); g.addColorStop(0, 'rgba(40,10,10,.6)'); g.addColorStop(1, 'rgba(40,10,10,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 128); kvT = new T.CanvasTexture(c); kvT.encoding = T.sRGBEncoding; return kvT; };
   function kahraman(id) {
