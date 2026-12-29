@@ -13,10 +13,11 @@ print('derleme',b[0]['attributes']['version'],b[0]['attributes']['processingStat
 T={}
 for a in('6844022881','6842365246','6849690893','6852430789'):
     for g in q('GET',f'/v1/betaGroups?filter[app]={a}&filter[isInternalGroup]=true&limit=10')[1].get('data',[]):
-        t=[x['id'] for x in q('GET',f"/v1/betaGroups/{g['id']}/betaTesters?limit=20")[1].get('data',[])];print('ornek grup',a,g['attributes']['name'],len(t),'kisi')
-        for x in t:T[x]=T.get(x,0)+1
+        t=q('GET',f"/v1/betaGroups/{g['id']}/betaTesters?limit=20")[1].get('data',[]);[T.setdefault((x['attributes'].get('email') or '').lower(),[]).append((a,x)) for x in t];print('ornek grup',a,len(t),'kisi')
 gs=q('GET',f'/v1/betaGroups?filter[app]={APP}&limit=10')[1]['data']
 g=next((x for x in gs if x['attributes']['isInternalGroup']),None) or q('POST','/v1/betaGroups',{'data':{'type':'betaGroups','attributes':{'name':'Ekip','isInternalGroup':True,'hasAccessToAllBuilds':True},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})[1].get('data')
 print('grup',bool(g),'farkli kisi',len(T))
-if g and len(T)==1:print('eklendi',q('POST',f"/v1/betaGroups/{g['id']}/relationships/betaTesters",{'data':[{'type':'betaTesters','id':x} for x in T]})[0])
-if g:print('gruptaki kisi',len(q('GET',f"/v1/betaGroups/{g['id']}/betaTesters?limit=20")[1].get('data',[])))
+son=[e for e,l in T.items() if any(a in('6852430789','6849690893') for a,_ in l)];print('kisi basina uygulama',sorted(len(l) for l in T.values()),'son iki uygulamada',len(son))
+if g and len(son)==1:
+    x=T[son[0]][0][1]['attributes'];c,j=q('POST','/v1/betaTesters',{'data':{'type':'betaTesters','attributes':{'email':x['email'],'firstName':x.get('firstName'),'lastName':x.get('lastName')},'relationships':{'betaGroups':{'data':[{'type':'betaGroups','id':g['id']}]}}}});print('eklendi',c)
+if g:print('gruptaki kisi',[x['attributes'].get('state') for x in q('GET',f"/v1/betaGroups/{g['id']}/betaTesters?limit=20")[1].get('data',[])])
