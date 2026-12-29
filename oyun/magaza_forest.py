@@ -41,18 +41,18 @@ y=q('GET',f'/v1/appInfos/{inf}/ageRatingDeclaration')[1]['data'];A=y['attributes
 for k,x in A.items():
     if k in('violenceCartoonOrFantasy','horrorOrFearThemes'):yeni[k]='INFREQUENT_OR_MILD'
     elif k=='advertising':yeni[k]=True
-    elif k in('gambling','unrestrictedWebAccess','lootBox','messagingAndChat','userGeneratedContent','parentalControls','ageAssurance','healthOrWellnessTopics'):yeni[k]=False
+    elif k in('gambling','unrestrictedWebAccess','lootBox','messagingAndChat','userGeneratedContent','parentalControls','ageAssurance','healthOrWellnessTopics','socialMedia','socialMediaAgeRestricted','datingAndRelationships','sharedLocation'):yeni[k]=False
     elif k in('alcoholTobaccoOrDrugUseOrReferences','contests','gamblingSimulated','gunsOrOtherWeapons','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','matureOrSuggestiveThemes','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic'):yeni[k]='NONE'
 print('yas',yaz('ageRatingDeclarations',y['id'],yeni),'alanlar',sorted(set(A)-set(yeni)));print('yas derecesi',{k:x for k,x in q('GET',f'/v1/appInfos/{inf}')[1]['data']['attributes'].items() if 'ating' in k or k=='state'})
 pp=q('GET',f'/v1/apps/{APP}/appPricePoints?filter[territory]=USA&limit=1')[1]['data'][0];print('ucret noktasi',pp['attributes']['customerPrice'])
 if float(pp['attributes']['customerPrice'])==0:print('fiyat',q('POST','/v1/appPriceSchedules',{'data':{'type':'appPriceSchedules','relationships':{'app':bag('apps',APP),'baseTerritory':bag('territories','USA'),'manualPrices':{'data':[{'type':'appPrices','id':'${p}'}]}}},'included':[{'type':'appPrices','id':'${p}','attributes':{'startDate':None},'relationships':{'appPricePoint':bag('appPricePoints',pp['id'])}}]})[0])
-T=[];u=f'/v2/appAvailabilities/{ORN}/territoryAvailabilities?include=territory&limit=200'
+T=[];YOK=[];u=f'/v2/appAvailabilities/{ORN}/territoryAvailabilities?include=territory&limit=200'
 c,j=q('GET',u)
 for x in j.get('data',[]):
-    if x['attributes'].get('available'):T.append(x['relationships']['territory']['data']['id'])
-print('ornek ulke',len(T),'CN' if 'CHN' in T else 'Cin yok','TUR' in T)
+    (T if x['attributes'].get('available') else YOK).append(x['relationships']['territory']['data']['id'])
+print('ornek ulke',len(T),'kapali',YOK,'CN' if 'CHN' in T else 'Cin yok','TUR' in T)
 if T and q('GET',f'/v1/apps/{APP}/appAvailabilityV2',s=1)[0]>=300 or T and not q('GET',f'/v2/appAvailabilities/{APP}/territoryAvailabilities?limit=1',s=1)[1].get('data'):
-    print('ulkeler',q('POST','/v2/appAvailabilities',{'data':{'type':'appAvailabilities','attributes':{'availableInNewTerritories':False},'relationships':{'app':bag('apps',APP),'territoryAvailabilities':{'data':[{'type':'territoryAvailabilities','id':'${%s}'%t} for t in T]}}},'included':[{'type':'territoryAvailabilities','id':'${%s}'%t,'attributes':{'available':True},'relationships':{'territory':bag('territories',t)}} for t in T]})[0])
+    print('ulkeler',q('POST','/v2/appAvailabilities',{'data':{'type':'appAvailabilities','attributes':{'availableInNewTerritories':False},'relationships':{'app':bag('apps',APP),'territoryAvailabilities':{'data':[{'type':'territoryAvailabilities','id':'${%s}'%t} for t in T+YOK]}}},'included':[{'type':'territoryAvailabilities','id':'${%s}'%t,'attributes':{'available':t in T},'relationships':{'territory':bag('territories',t)}} for t in T+YOK]})[0])
 bv=q('GET',f'/v1/apps/{BER}/appStoreVersions?filter[platform]=IOS&limit=1')[1]['data'][0]['id'];bd=(q('GET',f'/v1/appStoreVersions/{bv}/appStoreReviewDetail')[1].get('data') or {}).get('attributes',{})
 R={k:bd.get(k) for k in('contactFirstName','contactLastName','contactPhone','contactEmail')};print('iletisim dolu',all(R.values()));R.update(demoAccountRequired=False,notes=open('oyun/not_forest.txt',encoding='utf8').read().strip())
 rd=q('GET',f'/v1/appStoreVersions/{V}/appStoreReviewDetail',s=1)[1].get('data');print('not',yaz('appStoreReviewDetails',rd['id'],R) if rd else q('POST','/v1/appStoreReviewDetails',{'data':{'type':'appStoreReviewDetails','attributes':R,'relationships':{'appStoreVersion':bag('appStoreVersions',V)}}})[0])
