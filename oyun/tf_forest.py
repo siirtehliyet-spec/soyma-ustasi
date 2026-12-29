@@ -5,7 +5,11 @@ def q(m,p,b=None):
     r=requests.request(m,H+p,headers={'Authorization':'Bearer '+jwt.encode({'iss':I,'iat':int(time.time()),'exp':int(time.time())+900,'aud':'appstoreconnect-v1'},P,algorithm='ES256',headers={'kid':K})},json=b);j=r.json() if r.text else {}
     if r.status_code>=300:print(' !',m,p.split('?')[0][:70],r.status_code,[e.get('detail') for e in j.get('errors',[])][:3])
     return r.status_code,j
-for _ in range(60):
+c,j=q('GET',f'/v1/apps/{APP}/buildUploads?limit=10&sort=-uploadedDate')
+for x in j.get('data',[]):
+    a=x['attributes'];print('yukleme',a.get('cfBundleShortVersionString'),a.get('cfBundleVersion'),a.get('uploadedDate'),__import__('json').dumps(a.get('state'))[:900])
+for x in q('GET',f'/v1/builds?filter[app]={APP}&limit=10')[1].get('data',[]):print('derlemeler',x['attributes']['version'],x['attributes']['processingState'],x['attributes']['uploadedDate'])
+for _ in range(9):
     b=q('GET',f'/v1/builds?filter[app]={APP}&limit=1&sort=-uploadedDate')[1].get('data')
     if b and b[0]['attributes']['processingState']!='PROCESSING' and int(b[0]['attributes']['version'])>=int(os.environ.get('EN_AZ','2')):break
     time.sleep(20)
