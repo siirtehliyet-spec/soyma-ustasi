@@ -1,0 +1,9 @@
+Purpose and audience: Forest Runner is an offline casual 3D endless runner. The player runs through a forest chased by fantasy wooden creatures, avoids obstacles and collects acorns.
+
+How to use: No account, login or setup is required. Tap "RUN!" (KOŞ! in Turkish). Swipe left or right to change lanes and to turn at corners, swipe up to jump, swipe down to slide. A short tutorial appears during the first run. The Shop has heroes and power upgrades that are bought only with acorns collected in the game. Settings (difficulty, sound, language, credits, privacy, reset progress) are behind the gear icon.
+
+Ads: Google AdMob is the only third-party service. No ad is shown during a run. Rewarded ads are optional and start only when the player taps a button labelled as an ad (continue the run, double the acorns, try a hero for one run). A full-screen ad may appear between runs, at most once every three runs. The App Tracking Transparency prompt is shown before ads load. No accounts, analytics or AI services are used at run time.
+
+Third-party material: some 3D models are from Sketchfab under CC BY 4.0, animations are from Quaternius (CC0) and some sounds are from Kenney (CC0). They are credited in Settings > Credits. All other art, music and models were made for this game.
+
+In-app purchases: none. Acorns are virtual and cannot be bought.
