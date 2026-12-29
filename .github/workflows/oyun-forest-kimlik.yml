@@ -1,0 +1,18 @@
+# Yalnizca oyun/FOREST_KIMLIK degisince calisir: App Store Connect'te paket kimligini acar.
+name: Forest paket kimligi
+on: { push: { branches: [oyun-guncel], paths: [oyun/FOREST_KIMLIK] } }
+jobs:
+  k:
+    runs-on: ubuntu-latest
+    env: { I: "${{ secrets.ASC_KEY_ID }}", S: "${{ secrets.ASC_ISSUER_ID }}", P: "${{ secrets.ASC_KEY_P8 }}" }
+    steps:
+      - run: |
+          pip install -q pyjwt cryptography requests; python3 - <<'P'
+          import os,time,jwt,requests
+          H={'Authorization':'Bearer '+jwt.encode({'iss':os.environ['S'],'iat':int(time.time()),'exp':int(time.time())+600,'aud':'appstoreconnect-v1'},os.environ['P'],algorithm='ES256',headers={'kid':os.environ['I']})}
+          U='https://api.appstoreconnect.apple.com/v1/';B='com.hozancelepkolu.forestrunner'
+          v=[x for x in requests.get(U+'bundleIds?filter[identifier]='+B,headers=H).json()['data'] if x['attributes']['identifier']==B]
+          r=None if v else requests.post(U+'bundleIds',headers=H,json={'data':{'type':'bundleIds','attributes':{'identifier':B,'name':'Forest Runner Wildroot','platform':'IOS'}}})
+          print('SONUC','vardi' if v else r.status_code,'' if v or r.status_code<300 else r.text[:300])
+          print('UYGULAMA',[(a['id'],a['attributes']['name']) for a in requests.get(U+'apps?filter[bundleId]='+B,headers=H).json().get('data',[])])
+          P
