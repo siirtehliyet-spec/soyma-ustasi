@@ -9,7 +9,7 @@ c,j=q('GET',f'/v1/apps/{APP}/buildUploads?limit=10&sort=-uploadedDate')
 for x in j.get('data',[]):
     a=x['attributes'];print('yukleme',a.get('cfBundleShortVersionString'),a.get('cfBundleVersion'),a.get('uploadedDate'),__import__('json').dumps(a.get('state'))[:900])
 for x in q('GET',f'/v1/builds?filter[app]={APP}&limit=10')[1].get('data',[]):print('derlemeler',x['attributes']['version'],x['attributes']['processingState'],x['attributes']['uploadedDate'])
-for _ in range(9):
+for _ in range(24):
     b=q('GET',f'/v1/builds?filter[app]={APP}&limit=1&sort=-uploadedDate')[1].get('data')
     if b and b[0]['attributes']['processingState']!='PROCESSING' and int(b[0]['attributes']['version'])>=int(os.environ.get('EN_AZ','2')):break
     time.sleep(20)
