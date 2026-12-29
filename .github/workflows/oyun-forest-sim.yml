@@ -1,0 +1,43 @@
+# Yalnizca oyun/FOREST_SIM degisince calisir. Oyunu gercek iPhone ve iPad simulatorlerinde acar, goruntuler. Magazaya bir sey gondermez.
+name: Forest Runner simulator testi
+on: { push: { branches: [oyun-guncel], paths: [oyun/FOREST_SIM] } }
+permissions: { contents: write }
+jobs:
+  sim:
+    timeout-minutes: 60
+    runs-on: macos-26
+    env: { OYUN: forest, ADMOB_APP_ID: "ca-app-pub-3940256099942544~1458002511", APP_VERSION: "1.0", BUILD_NUMBER: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          mkdir -p /tmp/c; cp oyun/oto_forest.js forest/www/js/; sed -i '' 's#<script src="js/arayuz.js"></script>#<script src="js/arayuz.js"></script><script src="js/oto_forest.js"></script>#' forest/www/index.html; grep -c oto_forest forest/www/index.html
+          cd forest; npm install --no-audit --no-fund 2>&1 | tail -2; npx cap add ios 2>&1 | tail -3
+          npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#16241a' --splashBackgroundColor '#16241a' --splashBackgroundColorDark '#16241a' 2>&1 | tail -2
+          cd ..; gem list xcodeproj | grep xcodeproj || sudo gem install xcodeproj --no-document
+          ruby oyun/ios.rb; cd forest; npx cap sync ios 2>&1 | tail -4; plutil -lint ios/App/App/Info.plist ios/App/App/PrivacyInfo.xcprivacy ios/App/App/en.lproj/InfoPlist.strings
+          cd ios/App; set -o pipefail
+          xcodebuild build -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/a.log 2>&1 || { grep -E "error:" /tmp/a.log | sort -u | head -20 | tee /tmp/c/sonuc.txt; exit 1; }
+          ls -d /tmp/dd/Build/Products/Release-iphonesimulator/App.app; ls /tmp/dd/Build/Products/Release-iphonesimulator/App.app | head -40
+      - run: |
+          A=/tmp/dd/Build/Products/Release-iphonesimulator/App.app; B=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' $A/Info.plist)
+          xcrun simctl list runtimes | tee /tmp/c/sonuc.txt; xcrun simctl list devicetypes | grep -E "iPhone|iPad" | tail -45 >> /tmp/c/sonuc.txt
+          R=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys;r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and "iOS" in x["name"]];print(r[-1]["identifier"])')
+          dene(){ ad="$1"; tip="$2"; U=$(xcrun simctl create "t$ad" "$tip" "$R" 2>/dev/null) || { echo "yok: $tip" >> /tmp/c/sonuc.txt; return; }
+            xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null 2>&1; xcrun simctl install $U $A; L="$3"; S=$(date +%s); xcrun simctl launch $U $B -AppleLanguages "($L)" -AppleLocale "$L" >/dev/null
+            for i in $(seq 1 26); do sleep 5; xcrun simctl io $U screenshot --type=jpeg /tmp/c/${ad}_$(printf %02d $i).jpg >/dev/null 2>&1; done
+            xcrun simctl spawn $U launchctl list | grep -q $B && echo "$ad acik kaldi" >> /tmp/c/sonuc.txt || echo "$ad KAPANDI" >> /tmp/c/sonuc.txt
+            ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "^App" >> /tmp/c/sonuc.txt; xcrun simctl shutdown $U; xcrun simctl delete $U; }
+          dene se com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation tr_TR
+          dene mini com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini en_US
+          dene i17 com.apple.CoreSimulator.SimDeviceType.iPhone-17 tr_TR
+          dene promax com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max en_US
+          dene ipadmini com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro tr_TR
+          dene ipadpro com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB en_US || true
+      - if: always()
+        run: |
+          cd /tmp/c; for f in *.jpg; do sips -Z 700 "$f" >/dev/null 2>&1; done; cd "$GITHUB_WORKSPACE"
+          git config user.name ci; git config user.email ci@x; git checkout -q --orphan oyun-sim-forest; git reset -q; cp -r /tmp/c cikti; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin oyun-sim-forest
