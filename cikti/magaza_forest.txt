@@ -1,0 +1,18 @@
+surum 1.0 PREPARE_FOR_SUBMISSION
+surum ayari 200 haklar 200
+kategori 200
+en-US bilgi 200
+en-US metin 200
+en-US APP_IPHONE_67 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
+en-US APP_IPAD_PRO_3GEN_129 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
+tr bilgi 200
+tr metin 200
+tr APP_IPHONE_67 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
+tr APP_IPAD_PRO_3GEN_129 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
+yas 200 alanlar ['ageRatingOverride', 'ageRatingOverrideV2', 'developerAgeRatingInfoUrl', 'gracRatingClassificationNumber', 'kidsAgeBand', 'koreaAgeRatingOverride']
+yas derecesi {'state': 'PREPARE_FOR_SUBMISSION', 'appStoreAgeRating': 'NINE_PLUS', 'australiaAgeRating': None, 'brazilAgeRating': 'TEN', 'brazilAgeRatingV2': 'SELF_RATED_TEN', 'franceAgeRating': None, 'koreaAgeRating': 'ALL'}
+ucret noktasi 0.0
+fiyat 201
+ornek ulke 172 kapali ['VNM', 'KOR', 'CHN'] Cin yok True
+iletisim dolu True
+not 200
