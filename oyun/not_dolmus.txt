@@ -1,0 +1,11 @@
+Purpose and audience: Dolmuş Ustası is an offline casual 3D driving game in Turkish. "Dolmuş" is the shared minibus used across Türkiye. The player drives a minibus to stops, picks up passengers and gives the right change.
+
+How to use: No account, login or setup is required. The game is played in landscape. Tap "OYNA" (Play), choose a trip and tap it. Turn the wheel on the left to steer, hold "GAZ" to accelerate and "FREN" to brake. Follow the blue arrows to the stop, stop next to the kerb and tap "KAPI" (Door). Then tap the notes and coins to give the change and tap "PARA ÜSTÜ VER". "Korsan taksi" is a taxi mode, "Serbest sürüş" is free driving and "Garaj" is the garage for paint and horn. The camera button changes the view, including the interior view. The radio button opens the radio. Settings (steering type, camera, sound, privacy, credits, reset progress) are behind the gear icon.
+
+Tilt steering: optional. The motion permission is asked only if the player chooses "Telefonu eğ" in Settings.
+
+Ads: Google AdMob is the only third-party service. No ad is shown while driving. Rewarded ads are optional and start only when the player taps a button labelled "Reklam izle" (watch an ad) that states the reward. A full-screen ad may appear after the result screen, at most once every three trips. The App Tracking Transparency prompt is shown before ads load. No accounts, analytics or AI services are used at run time.
+
+Third-party material: some 3D models are from Sketchfab under CC BY 4.0 and road textures are from Poly Haven (CC0). They are credited in Settings > Kaynaklar. The other vehicles are fictional designs made for this game. Music, voices and sound effects were made for this game with ElevenLabs under a paid licence.
+
+In-app purchases: none. The in-game money cannot be bought and has no real value.
