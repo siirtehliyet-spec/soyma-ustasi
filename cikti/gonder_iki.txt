@@ -1,0 +1,6 @@
+Dolmus Ustasi 1.0 WAITING_FOR_REVIEW derleme ['1'] AFTER_APPROVAL
+  gonderim WAITING_FOR_REVIEW 2026-12-30T09:58:00.147Z oge 1
+Forest Runner 1.0 PREPARE_FOR_SUBMISSION derleme ['2'] AFTER_APPROVAL
+  eklendi 201
+  gonderildi 200
+  yeni durum WAITING_FOR_REVIEW
