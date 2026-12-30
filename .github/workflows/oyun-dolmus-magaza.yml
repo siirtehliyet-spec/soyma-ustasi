@@ -1,0 +1,13 @@
+name: dolmus magaza taslagi
+on: { push: { branches: [oyun-guncel], paths: [oyun/DOLMUS_MAGAZA] } }
+permissions: { contents: write }
+jobs:
+  m:
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}", ASC_KEY_P8: "${{ secrets.ASC_KEY_P8 }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests && mkdir -p cikti && set -o pipefail && python3 -u oyun/magaza_dolmus.py 2>&1 | tee cikti/magaza_dolmus.txt
+      - if: always()
+        run: git config user.name ci; git config user.email ci@x; git checkout -q --orphan oyun-magaza-dolmus; git reset -q; git add -f cikti; git commit -qm "cikti [skip ci]"; git push -qf origin oyun-magaza-dolmus

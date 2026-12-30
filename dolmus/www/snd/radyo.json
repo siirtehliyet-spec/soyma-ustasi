@@ -1,0 +1,6 @@
+{"istasyon":[
+{"ad":"Memleket FM","f":"88.6","parca":[{"d":"r/turku.mp3","ad":"Türkü"},{"d":"r/halay.mp3","ad":"Halay"},{"d":"r/halk1.mp3","ad":"Bağlama"}],"anons":["v_dj_0","v_dj_5"]},
+{"ad":"Damar FM","f":"92.1","parca":[{"d":"r/arabesk.mp3","ad":"Arabesk"},{"d":"r/fantezi.mp3","ad":"Fantezi"}],"anons":["v_dj_1","v_dj_5"]},
+{"ad":"Anadolu Rock","f":"97.4","parca":[{"d":"r/rock.mp3","ad":"Anadolu Rock"},{"d":"r/halk1.mp3","ad":"Bağlama"}],"anons":["v_dj_2","v_dj_5"]},
+{"ad":"Şehir FM","f":"101.3","parca":[{"d":"r/pop.mp3","ad":"Pop"},{"d":"r/fantezi.mp3","ad":"Fantezi"}],"anons":["v_dj_3","v_dj_5"]},
+{"ad":"Gece FM","f":"106.8","parca":[{"d":"r/gece.mp3","ad":"Gece yolculuğu"},{"d":"r/menu.mp3","ad":"Hafif müzik"}],"anons":["v_dj_4"]}]}

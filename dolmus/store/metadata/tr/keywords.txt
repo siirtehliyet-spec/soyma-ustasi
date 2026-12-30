@@ -1,0 +1,1 @@
+dolmuş,minibüs,otobüs,şoför,taksi,sürüş,simülatör,araba,yolcu,klasik,şehir,direksiyon,para üstü

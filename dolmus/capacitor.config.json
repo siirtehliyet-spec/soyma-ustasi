@@ -1,0 +1,4 @@
+{"appId":"com.hozancelepkolu.dolmusustasi","appName":"Dolmuş Ustası","webDir":"www",
+ "ios":{"contentInset":"never","scrollEnabled":false,"backgroundColor":"#060a12"},
+ "android":{"backgroundColor":"#060a12"},
+ "plugins":{"SplashScreen":{"launchShowDuration":500,"backgroundColor":"#060a12","showSpinner":false}}}
