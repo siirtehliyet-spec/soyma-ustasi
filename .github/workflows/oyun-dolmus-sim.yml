@@ -36,7 +36,7 @@ jobs:
           E=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys;r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and "iOS" in x["name"]];print(r[0]["identifier"])')
           echo "yeni $R eski $E" >> /tmp/c/sonuc.txt
           case "${{ matrix.is }}" in
-            a) dene promax $T.iPhone-17-Pro-Max tr_TR;;
+            a) dene promax $T.iPhone-16-Pro-Max tr_TR;;
             b) R=$E; dene ipadpro $T.iPad-Pro-13-inch-M4-8GB tr_TR;;
             c) dene yeni $T.iPhone-17 tr_TR; dene yeni16 $T.iPhone-16 tr_TR;;
           esac
