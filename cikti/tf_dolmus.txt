@@ -1,0 +1,11 @@
+yukleme 1.0 1 2026-12-30T01:25:35-08:00 {"errors": [], "warnings": [{"code": "90725", "description": "SDK version issue. This app was built with the iOS 26.5 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution."}], "infos": [], "state": "PROCESSING"}
+derleme 1 VALID sifreleme False
+ornek grup 6844022881 1 kisi
+ornek grup 6842365246 1 kisi
+ornek grup 6849690893 1 kisi
+ornek grup 6852430789 1 kisi
+ornek grup 6853788974 1 kisi
+grup True farkli kisi 1
+kisi basina uygulama [5] son iki uygulamada 1
+eklendi 201
+gruptaki kisi ['INVITED']
