@@ -5,4 +5,4 @@ Sketchfab, CC BY 4.0 (sadeleştirildi, birleştirildi, renkleri değiştirildi):
 Poly Haven, CC0: yol ve kaldırım dokuları
 Minibüsler, otomobiller, araç içleri ve radyo: kendi tasarımımız (Gemini görseli, Meshy ile 3B)
 Müzik, konuşma ve ses efektleri: ElevenLabs ile üretildi
-Yazı tipleri: Barlow, logoda Rubik (SIL OFL). Motor: three.js (MIT)
+Yazı tipi: Barlow (SIL OFL). Motor: three.js (MIT)
