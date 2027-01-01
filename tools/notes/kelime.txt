@@ -1,0 +1,9 @@
+Answers to the Guideline 2.1 information request:
+1) Screen recording: a recording made on a physical iPhone is attached to this submission. It shows launching the app, choosing a topic, playing levels (dragging across letter tiles to find words), hints, coins and the ad buttons.
+2) Purpose and audience: Kelime Ustası is a free, offline Turkish word-search puzzle game for a general casual audience. Words are grouped by topics (animals, fruits, colors...) and levels unlock one by one.
+3) Account / login: none. There is no sign-in, registration or user account of any kind.
+4) External services: only Google AdMob for ads. The App Tracking Transparency prompt is shown before ads are requested; if declined, non-personalized ads are served. No other third-party services or APIs.
+5) User-generated content: none. Users cannot post, share or upload anything.
+6) In-app purchases: none. Coins are earned only by playing or by watching optional rewarded videos.
+7) Regional differences: the app works the same in all regions; its content is in Turkish.
+How to test: open the app, tap the first level, drag a finger in a straight line across letter tiles to find the hidden words; find all words to complete the level. Ads: a small banner on the game screen, optional rewarded videos (coins, hint, extra life, double daily reward) and an occasional interstitial between levels (never during a level). Optional local daily reminder notification (asked after the first level).

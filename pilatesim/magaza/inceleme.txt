@@ -1,0 +1,21 @@
+WHAT IT IS: Pilatesim connects pilates studios in Turkey with their members. Members book classes and see their remaining lessons. Studios manage the class schedule, members, lesson packages, attendance and their cash book. The interface is in Turkish.
+
+HOW TO SIGN IN (no password, no code): on the first screen tap "Örnek hesapla gez" (Try with a sample account), then choose one of the two sample accounts. Sign in with Apple also works and creates a new empty account.
+
+1) "Üye olarak gez" (as a MEMBER): tap "Ders ayırt" to book a class. "Randevular" lists bookings and lets you cancel.
+
+2) "Stüdyo olarak gez" (as a STUDIO OWNER): opens the studio panel. Tabs: Bugün (today), Dersler (classes), Üyeler (members), İstekler (requests), Kasa (cash book), Bildirimler (notifications), Ekip (team), Rapor (report), Paketler (packages), Ayarlar (settings).
+
+To switch accounts, sign out: Hesabım (last tab) or Ayarlar > "Çıkış yap". Real studio owners and staff use the "Stüdyo paneli girişi" button at the bottom of the first screen; members do not see any studio tools.
+
+WHY AN ACCOUNT IS NEEDED: bookings, remaining lessons and payments belong to a person and a studio.
+
+ACCOUNT DELETION: Hesabım > Hesabımı sil. Please use a new Sign in with Apple account for this test; the two shared sample accounts are protected and cannot be deleted.
+
+PAYMENTS: nothing is sold in the app and there are no in-app purchases. Members pay for real-world classes at the studio; the studio only records that payment. All daily features are free for studios. A few extra team features are marked "Pro"; that plan is arranged directly with studio businesses, and the app shows no price, purchase button or link for it.
+
+EXTERNAL SERVICES: our own server (stores accounts, classes, bookings), Sign in with Apple, Apple push notifications, Google AdMob (one banner on member screens). App Tracking Transparency is requested before ads are initialized; the app works the same if declined.
+
+APPLE WATCH: the companion app shows the next class, remaining lessons and bookings sent from the iPhone. It does not read or collect any health data.
+
+REGIONS: the app works the same everywhere; it is offered in Turkey.

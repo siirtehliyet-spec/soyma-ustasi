@@ -1,0 +1,11 @@
+Purpose and audience: Parcel Rush: City Courier is a 3D delivery driving game for all ages. The player picks one of 18 cities, loads parcels at the depot, follows the on-screen arrow and delivers them to the right address before the timer runs out. There is also an Air Cargo mode where the player flies a cargo plane through rings and lands.
+
+How to use: No account, login or setup is required. Launch the app, pick a city and a vehicle, and tap Start. Steer with the on-screen buttons, use the gas/brake pedals, and drive into the glowing marker to pick up or drop off parcels. Settings (sound, units, graphics, camera) are under the gear icon.
+
+External services: Google AdMob (Google Mobile Ads SDK) is the only third-party service. Interstitial ads may appear between deliveries, and an optional rewarded ad can be watched for bonus coins. The App Tracking Transparency prompt is shown before ads load, and Google's UMP consent form is shown to users in the EEA/UK. No accounts, logins, analytics or AI services. City maps are bundled in the app, so gameplay works offline.
+
+Regional differences: None. The app works the same in all regions.
+
+Third-party material: City street layouts come from OpenStreetMap data (© OpenStreetMap contributors, ODbL), credited in the app and the store description. Some 3D models are from Sketchfab under CC BY 4.0, credited in the app's credits screen. No real company brands are used; delivery companies and vehicles are fictional.
+
+In-App Purchase: None. All cities and vehicles are unlocked with in-game coins earned by playing.

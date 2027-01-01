@@ -1,0 +1,3 @@
+{"appId":"com.hozancelepkolu.pdfustasi","appName":"PDF Ustası","webDir":"www",
+ "ios":{"contentInset":"never","scrollEnabled":true},
+ "plugins":{"SplashScreen":{"launchShowDuration":700,"backgroundColor":"#F7F4EC","showSpinner":false}}}

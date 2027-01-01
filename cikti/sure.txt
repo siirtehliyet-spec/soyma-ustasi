@@ -1,0 +1,8 @@
+yeni 45 pid 2984 58.0 com.hozancelepkolu.parkustasi 19.3 com.google.android.apps.messaging 16.1 system_server 12.9 com.android.settings 
+yeni 90 pid 2984 74.0 com.hozancelepkolu.parkustasi 22.2 com.google.android.as.oss 14.8 com.google.android.googlequicksearchbox 14.8 system_server 
+yeni 135 pid 2984 46.4 com.hozancelepkolu.parkustasi 25.0 android.hardware.graphics.composer3-service.ranchu 10.7 system_server 10.7 surfaceflinger 
+yeni 180 pid 2984 63.3 surfaceflinger 60.0 com.hozancelepkolu.parkustasi 10.0 com.google.android.gms.persistent 6.6 top 
+yeni 225 pid 2984 111 com.hozancelepkolu.parkustasi 34.6 com.google.android.gms.persistent 15.3 system_server 7.6 top 
+yeni 270 pid 2984 142 com.hozancelepkolu.parkustasi 10.7 android.hardware.graphics.composer3-service.ranchu 3.5 top 3.5 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 
+yeni 315 pid 2984 89.6 com.hozancelepkolu.parkustasi 75.8 android.hardware.graphics.composer3-service.ranchu 3.4 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 0.0 top 
+yeni 360 pid 2984 60.4 android.hardware.graphics.composer3-service.ranchu 53.4 surfaceflinger 39.5 com.hozancelepkolu.parkustasi 2.3 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 

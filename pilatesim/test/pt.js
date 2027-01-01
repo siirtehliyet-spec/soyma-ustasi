@@ -1,0 +1,48 @@
+process.env.PIL_PORT=8791;process.env.PIL_ADMIN='admin@x.test';
+const cp=require('child_process'),fs=require('fs');fs.rmSync('/tmp/pt.db',{force:true});
+const yeni=()=>cp.spawn('node',['/home/claude/pil/server/server.js'],{env:{...process.env,PORT:'8791',HOST:'127.0.0.1',DB_PATH:'/tmp/pt.db',PUBLIC_DIR:'/home/claude/pil/web',DEMO_CODES:'1',MAIL_MODE:'log',ADMIN_EMAILS:'admin@x.test',ENV_FILE:'/yok'},stdio:['ignore',require('fs').openSync('/tmp/pt.log','w'),'inherit']});
+let ch=yeni();const B='http://127.0.0.1:8791';const rq=async(p,b,t)=>{const r=await fetch(B+p,{method:b?'POST':'GET',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined});return{s:r.status,...await r.json()}};
+const login=async(e,n,p)=>{const s=await rq('/api/auth/email/start',{email:e}),v=await rq('/api/auth/email/verify',{email:e,code:s.demoCode});await rq('/api/me/profile',{name:n,phone:p},v.token);return v.token};
+const act=(t,type,data)=>rq('/api/act',{type,data},t);let k=0,x=0;const ok=(n,c)=>{c?k++:(x++,console.log('KALDI',n))};
+(async()=>{await new Promise(r=>setTimeout(r,1200));await require('/tmp/mainw/sultan-server/pilatesim/seed.js')();
+ const adm=await login('admin@x.test','Yon Etim','05321112233'),own=await login('ornek-studyo@pilatesim.test','Elif Balık','05321234567'),u=await login('uye@x.test','Fatma Arslan','05443334455'),y=await login('yabanci@x.test','Yab Ancı','05440000000');
+ let s=await rq('/api/state?view=studio',0,own);const sid=s.studios[0].id,f=s.users.find(z=>z.name=='Fatma Arslan');ok('app bayrağı',f.app===false);
+ const kod=s.studios[0].code;ok('kod var',/^[A-Z2-9]{6}$/.test(kod));
+ let bos=await rq('/api/state?view=cust&studio='+sid,0,y);ok('üye olmayan hiçbir stüdyo görmez',bos.studios.length===0&&bos.classes.length===0&&bos.packs.length===0);
+ ok('kimlikle katılamaz',!(await act(u,'join',{studio:sid})).ok);ok('yanlış kod',(await act(u,'join',{code:'AAAAAA'})).s===404);
+ const o2=await login('iki@x.test','Iki Studyo','05321110000'),s2=(await act(o2,'saveapp',{name:'Gizli Studyo',city:'Batman',phone:'0488',owner:'I',agree:true})).studio;await act(adm,'app',{studio:s2});
+ ok('uye istek',(await act(u,'join',{code:kod.toLowerCase()})).ok);let bk=await rq('/api/state?view=cust&studio='+s2,0,u);ok('beklerken yalnız ad',bk.studios.length===1&&!bk.studios[0].phone&&!bk.studios[0].addr&&bk.classes.length===0);
+ ok('üye kodu görmez',!('code' in bk.studios[0]));ok('üye kod yenileyemez',(await act(u,'newcode',{studio:sid})).s===403);ok('başka stüdyo kod yenileyemez',(await act(o2,'newcode',{studio:sid})).s===403);
+ s=await rq('/api/state?view=studio&studio='+sid,0,own);
+ ok('yabancı eşleştiremez',(await act(y,'linkreq',{req:s.reqs[0].id,user:f.id})).s===403);
+ ok('eşleştir',(await act(own,'linkreq',{req:s.reqs[0].id,user:f.id})).ok);
+ let c=await rq('/api/state?view=cust&studio='+sid,0,u);ok('başka stüdyo görünmez',c.studios.length===1&&!JSON.stringify(c).includes('Gizli Studyo'));ok('üye olmayan ayırtamaz',!(await act(y,'book',{cls:c.classes.find(z=>z.date>new Date().toISOString().slice(0,10)).id})).ok);ok('paket geldi',c.mem.length===1&&c.pays.length===1);const cl=c.classes.find(z=>z.date>new Date().toISOString().slice(0,10));
+ ok('ayırt',(await act(u,'book',{cls:cl.id})).ok);s=await rq('/api/state?view=studio&studio='+sid,0,own);const b=s.books[0];
+ ok('yoklama',(await act(own,'att',{book:b.id,v:1})).ok);ok('üye yoklama yapamaz',(await act(u,'att',{book:b.id,v:2})).s===403);
+ c=await rq('/api/state?view=cust&studio='+sid,0,u);ok('att göründü',c.books.find(z=>z.user!=='_').att===1);
+ const m=s.users.find(z=>z.name=='Merve Demir');ok('derse ekle',(await act(own,'addbook',{cls:cl.id,user:m.id})).ok);ok('iki kez olmaz',!(await act(own,'addbook',{cls:cl.id,user:m.id})).ok);
+ c=await rq('/api/state?view=cust&studio='+sid,0,u);ok('başkasının kimliği gizli',c.books.filter(z=>z.user==='_').every(z=>!z.id));ok('başkası ekleyemez',(await act(y,'addbook',{cls:cl.id,user:m.id})).s===403);
+ ok('ödeme sil yetki',(await act(u,'delpay',{pay:s.pays[0].id})).s===403);ok('ödeme sil',(await act(own,'delpay',{pay:s.pays[0].id})).ok);
+ ok('reklam yetki',(await act(own,'savead',{firm:'AA',title:'Deneme',url:'https://a.b',until:'2027-05-05'})).s===403);ok('js link olmaz',!(await act(adm,'savead',{firm:'AA',title:'Deneme',url:'javascript:alert(1)',until:'2027-05-05'})).ok);
+ ok('reklam',(await act(adm,'savead',{firm:'Firma',title:'Deneme reklam',url:'https://a.b',until:'2027-05-05',tone:'nane'})).ok);ok('şehir dışı',(await act(adm,'savead',{firm:'Izmir',title:'Izmir reklam',url:'https://a.b',until:'2027-05-05',city:'İzmir'})).ok);
+ c=await rq('/api/state?view=cust&studio='+sid,0,u);ok('reklam üyede 1',c.ads.length===1);await act(u,'adview',{ids:[c.ads[0].id]});await act(u,'adclick',{id:c.ads[0].id});let a=await rq('/api/state?view=admin',0,adm);ok('sayaç',a.ads.find(z=>z.firm=='Firma').views===1&&a.ads.find(z=>z.firm=='Firma').clicks===1);
+ ok('kod yenile',(await act(own,'newcode',{studio:sid})).ok);ok('eski kod çalışmaz',(await act(y,'join',{code:kod})).s===404);
+ const G=(n)=>{const d=new Date(Date.now()+3*36e5+n*864e5);return d.toISOString().slice(0,10)},K=async()=>(await rq('/api/state?view=studio&studio='+sid,0,own)).kasa;
+ ok('gelir',(await act(own,'savekasa',{studio:sid,dir:'in',cat:'Ürün satışı',amt:300,type:'Nakit',date:G(0),note:'çorap'})).ok);ok('gider',(await act(own,'savekasa',{studio:sid,dir:'out',cat:'Temizlik',amt:120,type:'Kart',date:G(-1),paid:1})).ok);
+ ok('ileri gelir olmaz',!(await act(own,'savekasa',{studio:sid,dir:'in',cat:'Ürün satışı',amt:3,type:'Nakit',date:G(3)})).ok);ok('ileri ödenmiş olmaz',!(await act(own,'savekasa',{studio:sid,dir:'out',cat:'Kira',amt:3,type:'Nakit',date:G(3),paid:1})).ok);ok('eksi tutar olmaz',!(await act(own,'savekasa',{studio:sid,dir:'out',cat:'Kira',amt:-5,type:'Nakit',date:G(0),paid:1})).ok);
+ ok('bekleyen kira',(await act(own,'savekasa',{studio:sid,dir:'out',cat:'Kira',amt:9000,type:'Havale',date:'2027-01-31',rep:1})).ok);let ks=await K();const kr=ks.find(z=>z.cat==='Kira');ok('bekliyor',kr.paid===0&&kr.rep===31);
+ ok('üye kasa göremez',!('kasa' in await rq('/api/state?view=cust&studio='+sid,0,u)));ok('üye yazamaz',(await act(u,'savekasa',{studio:sid,dir:'in',amt:5,date:G(0)})).s===403);ok('başka stüdyo onaylayamaz',(await act(o2,'okkasa',{id:kr.id,amt:1})).s===403);ok('başka stüdyo silemez',(await act(o2,'delkasa',{id:kr.id})).s===403);
+ ok('ödendi',(await act(own,'okkasa',{id:kr.id,amt:9500,type:'Kart'})).ok);ok('iki kez ödenmez',!(await act(own,'okkasa',{id:kr.id,amt:9500})).ok);ks=await K();const sn=ks.filter(z=>z.cat==='Kira'&&!z.paid);ok('gelecek ay 28 Şubat',sn.length===1&&sn[0].date==='2027-02-28'&&sn[0].rep===31&&sn[0].amt===9500);
+ await act(own,'okkasa',{id:sn[0].id,amt:9500});ks=await K();ok('sonra 31 Mart',ks.find(z=>z.cat==='Kira'&&!z.paid).date==='2027-03-31');ok('sil',(await act(own,'delkasa',{id:ks.find(z=>z.cat==='Temizlik').id})).ok&&!(await K()).some(z=>z.cat==='Temizlik'));
+ ok('ileri ödeme olmaz',!(await act(own,'savepay',{studio:sid,user:m.id,amt:10,type:'Kart',date:G(2)})).ok);ok('geçmiş ödeme',(await act(own,'savepay',{studio:sid,user:m.id,amt:10,type:'Kart',date:G(-3)})).ok);
+ ok('pro isteği',(await act(own,'upgrade',{studio:sid})).ok);ok('üye isteyemez',(await act(u,'upgrade',{studio:sid})).s===403);
+ a=await rq('/api/state?view=admin',0,adm);ok('admin görür',a.studios.find(z=>z.id===sid).proReq===1);ok('admin bildirim',(await rq('/api/notifs',0,adm)).notifs.some(n=>n.title==='Pro isteği'));
+ ok('stüdyo kendi açamaz',(await act(own,'setplan',{studio:sid,plan:'pro',months:1})).s===403);ok('süresiz olmaz',!(await act(adm,'setplan',{studio:sid,plan:'pro'})).ok);
+ ok('pro 1 ay',(await act(adm,'setplan',{studio:sid,plan:'pro',months:1})).ok);a=await rq('/api/state?view=admin',0,adm);const e1=a.studios.find(z=>z.id===sid).proUntil;await act(adm,'setplan',{studio:sid,plan:'pro',months:6});a=await rq('/api/state?view=admin',0,adm);const e2=a.studios.find(z=>z.id===sid).proUntil;console.log('bitiş',e1,e2);ok('üstüne eklendi',e2>e1);
+ c=await rq('/api/state?view=cust&studio='+sid,0,u);ok('pro reklamsız',c.ads.length===0);ok('üye bitişi görmez',!('proUntil' in c.studios[0]));
+ // süre bitişi: sunucuyu kapat, tarihi geriye al, yeniden aç (cron açılışta/aralıkta çalışır)
+ {const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync('/tmp/pt.db');d.exec("UPDATE studios SET pro_until='2026-12-01' WHERE plan='pro';DELETE FROM meta WHERE k='daily'");d.close()}
+ ch.kill();await new Promise(r=>setTimeout(r,400));ch=yeni();await new Promise(r=>setTimeout(r,9000));c=await rq('/api/state?view=cust&studio='+sid,0,u);ok('süre bitince reklam döner',c.ads.length===1&&c.studios.find(z=>z.id===sid).plan==='free');
+ console.log('gecti',k,'kaldi',x);
+ const {execSync}=require('child_process');fs.writeFileSync('/tmp/tok.json',JSON.stringify({own,u,adm}));try{console.log(execSync('python3 /tmp/pa.py 2>&1 | grep -vE "agent|connect_rej|If a host|Allowed|Use the|^ *$"').toString())}catch(e){console.log('py',e.stdout+'')}
+ ch.kill()})();

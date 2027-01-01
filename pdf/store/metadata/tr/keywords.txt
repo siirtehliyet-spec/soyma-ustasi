@@ -1,0 +1,1 @@
+pdf,tarayıcı,belge tara,pdf birleştir,sıkıştır,imza,dilekçe,cv,resimden pdf,jpg,düzenle

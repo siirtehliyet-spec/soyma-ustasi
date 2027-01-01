@@ -1,0 +1,3 @@
+{"appId":"com.hozancelepkolu.forestrunner","appName":"Forest Runner","webDir":"www",
+ "ios":{"contentInset":"never","scrollEnabled":false,"backgroundColor":"#16241a"},
+ "plugins":{"SplashScreen":{"launchShowDuration":500,"backgroundColor":"#16241a","showSpinner":false}}}

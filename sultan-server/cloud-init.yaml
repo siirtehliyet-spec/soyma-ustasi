@@ -1,0 +1,78 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+packages: [ufw, fail2ban, unattended-upgrades, git, rsync, sqlite3, curl, gnupg, debian-keyring, debian-archive-keyring, apt-transport-https]
+ssh_pwauth: false
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-sultan.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  - path: /etc/systemd/system/sultan.service
+    content: |
+      [Unit]
+      Description=Sultan Match sunucusu
+      After=network.target
+      [Service]
+      User=sultan
+      WorkingDirectory=/opt/sultan/app
+      EnvironmentFile=/opt/sultan/.env
+      ExecStart=/usr/bin/node --no-warnings server.js
+      Restart=always
+      RestartSec=3
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      ReadWritePaths=/opt/sultan/data
+      PrivateTmp=true
+      MemoryMax=600M
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/systemd/system/sultan-deploy.service
+    content: |
+      [Unit]
+      Description=Sultan sunucu guncelleme
+      [Service]
+      Type=oneshot
+      ExecStart=/opt/sultan/deploy.sh
+  - path: /etc/systemd/system/sultan-deploy.timer
+    content: |
+      [Unit]
+      Description=Sultan guncelleme kontrolu
+      [Timer]
+      OnBootSec=1min
+      OnUnitActiveSec=2min
+      [Install]
+      WantedBy=timers.target
+  - path: /etc/cron.d/sultan-backup
+    content: |
+      30 3 * * * root mkdir -p /opt/sultan/backups && sqlite3 /opt/sultan/data/sultan.db ".backup /opt/sultan/backups/sultan-$(date +\%F).db" && find /opt/sultan/backups -name 'sultan-*.db' -mtime +14 -delete
+runcmd:
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  - systemctl restart ssh || systemctl restart sshd || true
+  - systemctl enable --now fail2ban
+  - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
+  - apt-get install -y nodejs
+  - curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  - curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
+  - apt-get update && apt-get install -y caddy
+  - useradd -r -M -d /opt/sultan -s /usr/sbin/nologin sultan || true
+  - mkdir -p /opt/sultan/app /opt/sultan/data /opt/sultan/backups
+  - git clone -q --depth 1 --filter=blob:none --sparse https://github.com/siirtehliyet-spec/soyma-ustasi /opt/sultan/repo
+  - cd /opt/sultan/repo && git sparse-checkout set sultan-server
+  - cp /opt/sultan/repo/sultan-server/deploy.sh /opt/sultan/deploy.sh && chmod 700 /opt/sultan/deploy.sh
+  - echo "JWT_SECRET=$(openssl rand -hex 32)" > /opt/sultan/.env && echo "DATA_DIR=/opt/sultan/data" >> /opt/sultan/.env && chmod 600 /opt/sultan/.env
+  - rsync -a /opt/sultan/repo/sultan-server/ /opt/sultan/app/ && chown -R sultan:sultan /opt/sultan/app /opt/sultan/data
+  - IP=$(curl -4 -s https://api.ipify.org) && printf '%s.sslip.io, api.lidersrc.com {\n  encode gzip\n  reverse_proxy 127.0.0.1:8787\n  header -Server\n}\n' "$(echo $IP | tr . -)" > /etc/caddy/Caddyfile
+  - systemctl daemon-reload
+  - systemctl enable --now sultan sultan-deploy.timer
+  - systemctl restart caddy

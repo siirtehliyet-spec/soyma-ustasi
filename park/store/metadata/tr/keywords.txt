@@ -1,0 +1,1 @@
+park,direksiyon,sınav,ehliyet,paralel park,araba,sürüş,motosiklet,A2,dubalar,sürücü kursu

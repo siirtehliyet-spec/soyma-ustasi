@@ -1,0 +1,3 @@
+{"appId":"com.hozancelepkolu.gridlockgetaway","appName":"Gridlock Getaway","webDir":"www",
+ "ios":{"contentInset":"never","scrollEnabled":false},
+ "plugins":{"SplashScreen":{"launchShowDuration":900,"backgroundColor":"#CFE8F7","showSpinner":false}}}

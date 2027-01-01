@@ -1,0 +1,29 @@
+PDF Ustası; belge tarama, PDF düzenleme ve dönüştürme araçlarını şık ve sade bir uygulamada toplar. Tüm işlemler cihazında yapılır, dosyaların hiçbir sunucuya gönderilmez.
+
+BELGE TARA
+• Kamerayla belgeyi çek; kağıt otomatik bulunur, kenarlar kırpılır, eğrilik düzeltilir
+• Döndür, kırp, net belge (siyah-beyaz), gri ve canlı renk filtreleri
+• Parlaklık ve kontrast ayarı, çok sayfalı tarama
+
+PDF DÜZENLE
+• PDF üzerine yazı ekle, parmağınla imza at
+• Tarih ve onay işareti koy, fosforlu kalemle vurgula
+• Yanlış yazının üstünü kapatıp yenisini yaz
+
+SAYFA İŞLEMLERİ
+• PDF birleştir
+• Sayfaları sırala, döndür, sil, seçilen sayfaları ayrı PDF yap
+• Sayfa numarası ve filigran ekle
+
+BOYUT VE FORMAT
+• PDF sıkıştır: düşük, orta, yüksek kalite ve "en fazla 2 MB" seçeneği (e-Devlet ve başvurular için)
+• Sayfa boyutu: A4, A5, A3, Letter; dikey veya yatay
+• Resimden PDF ve PDF'ten JPG
+
+HAZIR ŞABLONLAR
+Dilekçe, izin dilekçesi, özgeçmiş (CV), fiyat teklifi ve teslim tutanağı. Boşlukları doldur, imzanı ekle, PDF hazır.
+
+ŞIK TASARIM
+Apple tarzı sade arayüz; haftanın her günü otomatik değişen lüks renkler (istersen tek renkte sabitleyebilirsin). iPhone ve iPad desteği.
+
+Görüş ve önerilerin için: siirtehliyet@gmail.com

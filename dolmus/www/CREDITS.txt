@@ -1,0 +1,8 @@
+Dolmuş Ustası - kaynaklar
+Sketchfab, CC BY 4.0 (sadeleştirildi, birleştirildi, renkleri değiştirildi): https://creativecommons.org/licenses/by/4.0/
+- "Generic passenger car pack" - Comrade1280 - https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+- "Eric Rigged 001", "Claudia Rigged 002", "Nathan Animated 003" - Renderpeople - https://sketchfab.com/renderpeople
+Poly Haven, CC0: yol ve kaldırım dokuları
+Minibüsler, otomobiller, araç içleri ve radyo: kendi tasarımımız (Gemini görseli, Meshy ile 3B)
+Müzik, konuşma ve ses efektleri: ElevenLabs ile üretildi
+Yazı tipi: Barlow (SIL OFL). Motor: three.js (MIT)

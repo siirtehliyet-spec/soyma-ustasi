@@ -1,0 +1,23 @@
+const fs=require('fs');for(const x of ['','-wal','-shm'])fs.rmSync('/tmp/ht.db'+x,{force:true});
+Object.assign(process.env,{DB_PATH:'/tmp/ht.db',PUBLIC_DIR:'/home/claude/pil/web',ENV_FILE:'/yok',ADMIN_EMAILS:'admin@x.test'});
+const RD=Date;let T=RD.parse('2027-01-04T12:00:00+03:00');global.Date=class extends RD{constructor(...a){a.length?super(...a):super(T)}static now(){return T}};
+const _l=console.log;const {db,ACT,cron}=require('/home/claude/pil/server/server.js');const run=(s,...a)=>db.prepare(s).run(...a),all=(s,...a)=>db.prepare(s).all(...a);
+let x=0,k=0;const ok=(n,c)=>{c?k++:(x++,_l('KALDI',n))};
+const U=(id,name,login=1)=>run('INSERT INTO users(id,name,phone,email,login,created) VALUES(?,?,?,?,?,?)',id,name,'0530000000'+id.length,login?id+'@x.test':null,login,'2026-12-01T00:00:00Z');
+U('own','Sahip Bir');U('ali','Ali Ders');U('can','Can Gelmez');U('ece','Ece Yanar');U('naz','Naz Son');U('yok','Yok Uygulama',0);U('kap','Kapali Bildirim');
+run("INSERT INTO studios(id,name,owner_user,plan,status,created) VALUES('s','Stüdyo','own','pro','approved','2026-12-01')");run("INSERT INTO staff(studio,user,role) VALUES('s','own','owner')");
+const M=(u,left,end,total=8)=>run("INSERT INTO mem(id,user,studio,pack,packName,left,total,price,end,status,created) VALUES(?,?,'s','p','Reformer 8',?,?,1000,?,'active','2026-12-01T00:00:00Z')",'m_'+u,u,left,total,end);
+M('ali',5,'2027-03-01');M('can',6,'2027-03-01');M('ece',3,'2027-01-12');M('naz',1,'2027-03-01');M('yok',4,'2027-03-01');M('kap',5,'2027-03-01');run("UPDATE users SET noff='ders,hak,duyuru' WHERE id='kap'");for(const u of['ali','can','ece','naz','yok'])run('INSERT INTO pays(id,user,studio,amt,type,date) VALUES(?,?,?,1000,?,?)','p'+u,u,'s','Nakit','2026-12-01');
+const C=(id,d,t,n)=>run("INSERT INTO classes(id,studio,date,time,name,coach,cap,kind) VALUES(?,'s',?,?,?,'Ayşe',6,'reformer')",id,d,t,n),B=(c,u)=>run("INSERT INTO books(id,cls,user,status,created) VALUES(?,?,?,'ok','2027-01-01T00:00:00Z')",c+u,c,u);
+C('c1','2027-01-06','18:00','Reformer');B('c1','ali');B('c1','kap');C('c2','2027-01-08','08:00','Sabah');B('c2','ali');C('c3','2027-01-05','10:00','Ece dersi');B('c3','ece');
+C('c4','2027-01-09','10:00','On');B('c4','naz');const own=db.prepare("SELECT * FROM users WHERE id='own'").get();
+ACT.sendmsg(own,{studio:'s',aud:'ben',title:'Bakim',body:'Servisi ara',date:'2027-01-05',time:'14:30'});ACT.sendmsg(own,{studio:'s',aud:'gelmeyen',title:'Selam {ad}',body:'{hak} hakkin var, son gun {songun}',date:'2027-01-07',time:'11:00'});
+const LOG=[];let once=0;const N=()=>{const L=all('SELECT rowid,user,title,body FROM notifs WHERE rowid>? ORDER BY rowid',once);for(const n of L){once=n.rowid;LOG.push({t:new RD(T+3*36e5).toISOString().slice(5,16).replace('T',' '),...n})}};
+const bit=RD.parse('2027-01-16T12:00:00+03:00');for(;T<bit;T+=5*60e3){cron();N()}
+for(const l of LOG)_l(l.t,'|',l.user,'|',l.title,'|',l.body.slice(0,110));
+const f=(u,r)=>LOG.filter(l=>l.user===u&&r.test(l.title));
+ok('ali akşam 19 hatırlatma',f('ali',/Yarın dersin/).map(l=>l.t).join()==='01-05 19:00,01-07 19:00');ok('ali 2 saat kala',f('ali',/kaldı$/).filter(l=>/Ders/.test(l.title)).map(l=>l.t).join()==='01-06 15:55,01-08 07:00');
+ok('10:00 dersi 07:55te',f('naz',/Dersine/).map(l=>l.t).join()==='01-09 07:55');ok('son dersi olana özledik gitmez',f('naz',/özledik/).length===0);ok('ece 7 3 1 0',f('ece',/yan/).length===4);ok('can özledik tek',f('can',/özledik/).length===2||f('can',/özledik/).length===1);ok('naz son ders',f('naz',/Son dersin/).length===1);ok('kapatan almaz',LOG.filter(l=>l.user==='kap'&&!/Ödeme/.test(l.title)).length===0);ok('borç yine gelir',LOG.some(l=>l.user==='kap'&&/Ödeme/.test(l.title)));ok('uygulaması yoka gitmez (planlı)',!LOG.some(l=>l.user==='yok'&&/Selam/.test(l.title)));
+ok('bana hatırlat saatinde',f('own',/Bakim/).map(l=>l.t).join()==='01-05 14:30');ok('planlı metin dolu',f('can',/Selam Can/)[0]?.t==='01-07 11:00'&&/6 hakkin var, son gun 01.03/.test(f('can',/Selam/)[0].body));ok('gece bildirim yok',!LOG.some(l=>+l.t.slice(6,8)<7||+l.t.slice(6,8)>=22));
+ACT.saverem(own,{studio:'s',d1:0,h:0,hak:0,son:0,gel:0,borc:0});C('c9','2027-01-17','18:00','R');B('c9','ali');const n0=LOG.length;for(const s2=RD.parse('2027-01-20T12:00:00+03:00');T<s2;T+=5*60e3){cron();N()}ok('hepsi kapanınca hiç gitmez',LOG.length===n0);
+_l('gecti',k,'kaldi',x);process.exit();

@@ -1,0 +1,19 @@
+Blok Master to relaksująca łamigłówka z blokami w lśniącym, ciemno-złotym stylu.
+
+Przeciągaj bloki na planszę 8x8, wypełniaj wiersze lub kolumny i patrz, jak znikają. Czyść raz za razem, by budować kombo!
+
+JAK GRAĆ
+• Przeciągnij trzy bloki na planszę
+• Pełne wiersze i kolumny znikają
+• Czyść po kolei, by utrzymać kombo
+• Gra kończy się, gdy żaden blok się nie mieści
+
+FUNKCJE
+• Tryb klasyczny: pobij swój rekord
+• Przygoda: 100 poziomów z celami punktów, klejnotów i czyszczenia
+• Do 3 gwiazdek na poziom
+• 5 pięknych motywów klejnotów
+• Superkombo: co 5. kombo czyści całą planszę
+• Obejrzyj reklamę, by grać dalej (opcjonalnie)
+• Na iPhone i iPad
+• Graj offline

@@ -1,0 +1,3 @@
+{"appId":"com.hozancelepkolu.reefkeeper","appName":"Reef Keeper","webDir":"www",
+ "ios":{"contentInset":"never","scrollEnabled":false},
+ "plugins":{"SplashScreen":{"launchShowDuration":600,"backgroundColor":"#0F7FC4","showSpinner":false},"LocalNotifications":{"iconColor":"#0F7FC4"}}}

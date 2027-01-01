@@ -1,0 +1,21 @@
+K = 'a'
+D = [
+("Trafikte hoşgörü nedir?", "Başkalarının hatalarına karşı anlayışlı ve sabırlı olmaktır", ["Kurallara uymamaktır", "Herkesi uyarmaktır", "Hızlı gitmektir"], "Hoşgörü gerginliği azaltır."),
+("Trafikte 'öfke' duygusu sürücüyü nasıl etkiler?", "Risk almaya, saldırgan davranmaya ve hata yapmaya yöneltir", ["Daha dikkatli yapar", "Tepki süresini kısaltır", "Hiç etkilemez"], "Öfke karar verme yeteneğini bozar."),
+("Trafikte birbirine selam veren, teşekkür eden sürücüler neyi gösterir?", "Olumlu bir trafik kültürünü", ["Dikkatsizliği", "Kural ihlalini", "Sabırsızlığı"], "Nezaket trafiğe olumlu yansır."),
+("Sürücünün yolculuk öncesinde yolu ve hava durumunu öğrenmesi hangi davranışa örnektir?", "Sorumlu ve planlı sürücülüğe", ["Gereksiz zaman kaybına", "Kural ihlaline", "Bencilliğe"], "Planlama sürprizleri azaltır."),
+("Bir sürücünün yayaya yol verdiğini gördüğünüzde yanındaki şeritte ne yapmalısınız?", "Siz de yavaşlayıp durarak yayayı korumalısınız", ["Duran aracı sağdan sollamalısınız", "Korna çalmalısınız", "Hızlanmalısınız"], "Durmuş aracın gölgesinde yaya görünmeyebilir."),
+("Trafikte bir başkasının hatasını sosyal medyada teşhir etmek yerine doğru tutum hangisidir?", "Gerekiyorsa yetkili kurumlara bildirmek", ["Kişiyi takip edip hesap sormak", "Kişinin plakasını herkese yaymak", "Onunla yarışmak"], "Hukuki yollar kullanılmalıdır."),
+("Yaya geçidinde karşıya geçen yayanın teşekkür etmesine sürücünün karşılığı nasıl olmalıdır?", "Nazik bir şekilde karşılık vermek", ["Korna çalmak", "Görmezden gelmek", "Hızla geçmek"], "Karşılıklı saygı trafik kültürünü güçlendirir."),
+("Sürücünün çevresindeki insanlara 'model' olması ne anlama gelir?", "Davranışlarıyla başkalarına doğru örnek olması", ["Hızlı araç kullanması", "Lüks araç kullanması", "Sürekli korna çalması"], "İyi örnekler toplumda yayılır."),
+("Trafik kurallarını ihlal edenleri 'cesur', uyanları 'korkak' görmek hakkında hangisi doğrudur?", "Yanlış bir algıdır; kurala uymak sorumluluktur", ["Doğru bir değerlendirmedir", "Trafikte cesaret önemlidir", "Kurallar korkaklar içindir"], "Kurallara uymak bilinç göstergesidir."),
+("Yağmurlu havada otobüs durağında bekleyen insanları ıslatmamak için yapılması gereken nedir?", "Durak yakınında su birikintisinden yavaş geçmek", ["Hızlanmak", "Korna çalmak", "Şerit değiştirip hızla geçmek"], "Küçük bir nezaket insanların gününü kurtarır."),
+("Bir arkadaşınızın alkollü olduğu halde araç kullanmak istemesi durumunda ne yapmalısınız?", "Araç kullanmasını engellemeli, başka ulaşım yolu sağlamalısınız", ["Araç kullanmasına izin vermelisiniz", "Yanına binip yol göstermelisiniz", "Hızlı sürmemesini söylemek yeterlidir"], "Alkollü sürücüyü engellemek hayat kurtarır."),
+("Trafikte 'yarış' kışkırtmalarına karşı doğru tutum hangisidir?", "Kışkırtmayı görmezden gelip güvenli sürüşe devam etmek", ["Yarışı kabul etmek", "Karşılık vermek", "Korna ile tahrik etmek"], "Yarışmak yasak ve tehlikelidir."),
+("Sürücünün kendi aracını ve sürüş yeteneklerini abartması neye yol açabilir?", "Aşırı güven nedeniyle risk almaya", ["Daha güvenli sürüşe", "Kazaların azalmasına", "Kurallara daha çok uymaya"], "Aşırı özgüven kaza nedenidir."),
+("Trafikte iletişim eksikliğinin sonucu hangisi olabilir?", "Yanlış anlamalar ve kazalar", ["Daha akıcı trafik", "Daha az kaza", "Hiçbir sonuç"], "Sinyal ve işaretlerle niyet bildirilir."),
+("Kavşakta 'önce ben geçeyim' inadı neye yol açar?", "Kilitlenme ve kaza riskine", ["Trafiğin hızlanmasına", "Güvenliğe", "Nezakete"], "Geçiş hakkı kurallarına uyulmalıdır."),
+("Arkadaki araç çok yakın takip ederken ani fren yaparak onu 'cezalandırmak' hakkında hangisi doğrudur?", "Kazaya yol açabilecek tehlikeli bir davranıştır", ["Doğru bir uyarıdır", "Kurala uygundur", "Güvenliği artırır"], "Uygun yerde yol vermek daha güvenlidir."),
+("Trafikte saygının temelinde ne yatar?", "Her insanın hayatının ve haklarının değerli olduğu bilinci", ["Aracın büyüklüğü", "Sürücünün yaşı", "Hızlı gitmek"], "Saygı insan haklarına dayanır."),
+("Trafikte duyarlı bir vatandaşın tehlikeli bir durumu ilgili birime bildirmesi hangi değere örnektir?", "Toplumsal sorumluluk", ["Gereksiz müdahale", "İspiyonculuk", "Zaman kaybı"], "Duyarlılık toplum güvenliğine katkı sağlar."),
+]

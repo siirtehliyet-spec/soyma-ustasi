@@ -1,0 +1,3 @@
+{"appId":"com.hozancelepkolu.parcelrush","appName":"Parcel Rush","webDir":"www",
+ "ios":{"contentInset":"never","scrollEnabled":false},
+ "plugins":{"SplashScreen":{"launchShowDuration":900,"backgroundColor":"#14213A","showSpinner":false}}}

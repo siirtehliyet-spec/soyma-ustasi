@@ -1,0 +1,10 @@
+Forest Runner - kullanılan hazır içerikler
+Quaternius: iskelet ve animasyonlar, CC0
+Kenney: adım ve vuruş sesleri, CC0
+ElevenLabs: müzik ve ses efektleri (ücretli hesap)
+Meshy: kahraman ve yaratık modelleri (özel lisans)
+Yazı tipleri: Lilita One (Türkçe harf eklendi, adı OrmanYazi), Baloo 2 - SIL OFL 1.1
+Sketchfab, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), oyuna uyarlandı:
+ "Boar" anru97580 | "Animated Spider" Shadocks | "Bat" matisosanimation
+ "Animated Butterfly" Artistic_side (leorehman333)
+ "Trap_WoodenSpike reject the horse" meng5142 | "Dirty, broken cart" Teslov
