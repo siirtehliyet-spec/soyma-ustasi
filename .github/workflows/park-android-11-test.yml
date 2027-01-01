@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github }
       - uses: actions/download-artifact@v4
-        with: { name: park-ustasi-android, path: x, run-id: 53119923891, github-token: '${{ github.token }}' }
+        with: { name: park-ustasi-android, path: x, run-id: 53123549667, github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4
         with: { name: park-ustasi-android, path: eski, run-id: 51600824693, github-token: '${{ github.token }}' }
       - name: KVM

@@ -8,5 +8,4 @@ dene() { # ad, apk
   adb logcat -d | grep -iE "chromium|webgl|gralloc|angle|FATAL|ANR|Renderer|lowmemory" | tail -80 > dene/$1_kayit.txt
 }
 dene yeni "$(find x -name '*release*.apk' | head -1)"
-dene eski "$(find eski -name '*.apk' | head -1)"
 exit 0
