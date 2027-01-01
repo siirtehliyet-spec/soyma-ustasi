@@ -9,7 +9,7 @@ const adiff=(a,b)=>{let d=(a-b)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d};
 const rnd=(()=>{let s=1234567;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}})();
 const TOD=(()=>{try{return localStorage.getItem('pu3tod3')||'o'}catch(e){return 'a'}})();
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const SET={body:(b=>['hb','ng','kr','ls','p9'].includes(b)&&LS.get('pu3bodyv5','')?b:(LS.set('pu3bodyv5','1'),LS.set('pu3body','hb'),'hb'))(LS.get('pu3body','hb')),color:(LS.get('pu3colv4','')?LS.get('pu3color','#eceff1'):(LS.set('pu3colv4','1'),LS.set('pu3color','#eceff1'),'#eceff1')),sens:LS.get('pu3sens','n'),voice:LS.get('pu3voice','1'),ctl:LS.get('pu3ctl','wheel'),cam:LS.get('pu3cam','chase'),gfx:LS.get('pu3gfx',/Android/i.test(navigator.userAgent)?'m':'h'),snd:LS.get('pu3snd','1'),guide:LS.get('pu3guide','1')};
+const SET={body:(b=>['hb','ng','kr','ls','p9'].includes(b)&&LS.get('pu3bodyv5','')?b:(LS.set('pu3bodyv5','1'),LS.set('pu3body','hb'),'hb'))(LS.get('pu3body','hb')),color:(LS.get('pu3colv4','')?LS.get('pu3color','#eceff1'):(LS.set('pu3colv4','1'),LS.set('pu3color','#eceff1'),'#eceff1')),sens:LS.get('pu3sens','n'),voice:LS.get('pu3voice','1'),ctl:LS.get('pu3ctl','wheel'),cam:LS.get('pu3cam','chase'),gfx:'m',gfxs:LS.get('pu3gfxs','o'),snd:LS.get('pu3snd','1'),guide:LS.get('pu3guide','1')};
 const lbar=$('lbar'),lmsg=$('lmsg');
 const prog=(p,m)=>{lbar.style.width=(p*100|0)+'%';if(m)lmsg.textContent=m};
 
@@ -17,13 +17,35 @@ const prog=(p,m)=>{lbar.style.width=(p*100|0)+'%';if(m)lmsg.textContent=m};
 const canvas=$('gl');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;
-R.shadowMap.enabled=SET.gfx!=='l';R.shadowMap.type=THREE.PCFSoftShadowMap;
+/* ---- telefonu tanı, grafik seviyesini seç ---- */
+// l düşük, m orta, h yüksek. gfxs: kullanıcının seçimi ('o' = otomatik), gfx: o an uygulanan seviye
+function gpuSeviye(g,ram,cek,mobil){g=(g||'').toLowerCase();let m,s=null;
+ if(/swiftshader|llvmpipe|softpipe|basic render/.test(g))return 'l';
+ if(m=g.match(/adreno[^0-9]*(\d{3})/)){const n=+m[1];s=n<540?'l':n<600?'m':n<618?'l':n<650?'m':n<700?'h':n<725?'m':'h';if(n===642||n===643||n===644)s='m'}
+ else if(m=g.match(/mali-t(\d+)/))s='l';
+ else if(m=g.match(/mali-g(\d+)/)){const n=+m[1];s=n<68?(n===57?'m':'l'):n<77?'m':n<100?'h':n<700?'m':'h'}
+ else if(/immortalis/.test(g))s='h';
+ else if(m=g.match(/xclipse[^0-9]*(\d+)/))s=+m[1]>=900?'h':'m';
+ else if(/powervr|img |videocore|vivante|tegra/.test(g))s=/dxt|d-series|bxm-8-256/.test(g)?'m':'l';
+ else if(/apple/.test(g))s='h';
+ if(!s)s=mobil?(cek<=4?'l':'m'):'h';
+ if(mobil&&ram){if(ram<=3)s='l';else if(ram<=4&&s==='h')s='m'}
+ return s}
+const GPU=(()=>{try{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'')}catch(e){return ''}})();
+const OTO0=gpuSeviye(GPU,navigator.deviceMemory||0,navigator.hardwareConcurrency||8,/Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches);
+let PRK=1;
+function otoOku(){let o=null;try{o=JSON.parse(LS.get('pu3oto','null'))}catch(e){}if(o&&o.g===GPU&&/^[lmh]$/.test(o.s)&&o.p>=.6&&o.p<=1){PRK=o.p;return o.s}PRK=1;return OTO0}
+function otoYaz(){LS.set('pu3oto',JSON.stringify({g:GPU,s:SET.gfx,p:PRK}))}
+if(!/^[olmh]$/.test(SET.gfxs))SET.gfxs='o';SET.gfx=SET.gfxs==='o'?otoOku():SET.gfxs;
+// seviye değişince çözünürlük, efektler ve gölge oyunu yeniden açmadan güncellenir
+function grafikUygula(){resize();setupPost();resize();const g=SET.gfx!=='l';if(HAVA.gol!==undefined)HAVA.gol=g;if(sun&&!HAVA.on)sun.castShadow=g}
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(52,16/9,.25,1400);let SKYM=null;
 const mcam=new THREE.PerspectiveCamera(60,3,.3,1400);
 const mkMRT=()=>{const t=(R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget)?new THREE.WebGLMultisampleRenderTarget(512,200,{stencilBuffer:true}):new THREE.WebGLRenderTarget(512,200,{stencilBuffer:true});t.texture.encoding=THREE.sRGBEncoding;t.texture.wrapS=THREE.RepeatWrapping;t.texture.repeat.x=-1;t.texture.offset.x=1;t.texture.generateMipmaps=false;t.texture.minFilter=THREE.LinearFilter;return t};const mRT=mkMRT(),MRTS={};
 let mQuad;const mScene=new THREE.Scene(),oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);mScene.add(mQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mRT.texture,toneMapped:false,depthTest:false})));
-let PRK=1;function pr(){return PRK*Math.min(window.devicePixelRatio||1,SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?1.35:2):SET.gfx==='m'?1.25:1)}
+function pr(){return PRK*Math.min(window.devicePixelRatio||1,SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?1.35:2):SET.gfx==='m'?1.25:1)}
 let COMP=null,BLOOM=null,SSAO=null;const COARSE=matchMedia('(pointer:coarse)').matches;
 const FinalShader={uniforms:{tDiffuse:{value:null},vig:{value:.26},hiz:{value:0},gol:{value:new THREE.Vector3(1,1,1)},sat:{value:1.16},con:{value:1.07},warm:{value:TOD==='a'?new THREE.Vector3(1.07,.99,.9):TOD==='w'?new THREE.Vector3(.98,1,1.03):new THREE.Vector3(1.02,1.0,.97)}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1405,7 +1427,7 @@ const PREP={car:[['k','Emniyet kemeri','r','kemer'],['a','Aynalar','y','ayna'],[
 let sun,hemi,ghost,refM,ribbon,ribbonGeo;
 function initScene(){
  hemi=new THREE.HemisphereLight(TOD==='a'?'#ffd7b8':'#dceeff','#8a8272',TOD==='w'?.5:TOD==='a'?.4:.52);scene.add(hemi);
- sun=new THREE.DirectionalLight(TOD==='a'?'#ffb070':'#fff1dc',TOD==='a'?1.75:TOD==='w'?1.3:2.1);sun.position.set(40,60,20);sun.castShadow=SET.gfx!=='l';const sz=SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?2048:4096):SET.gfx==='m'?2048:1024;sun.shadow.mapSize.set(sz,sz);
+ sun=new THREE.DirectionalLight(TOD==='a'?'#ffb070':'#fff1dc',TOD==='a'?1.75:TOD==='w'?1.3:2.1);sun.position.set(40,60,20);sun.castShadow=SET.gfx!=='l';const sz=SET.gfx==='h'?(matchMedia('(pointer:coarse)').matches?2048:4096):matchMedia('(pointer:coarse)').matches?1024:2048;sun.shadow.mapSize.set(sz,sz);
  Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:200});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
  rebuildCar();carObj.moto=makeMoto();setTimeout(()=>loadMoto3D(carObj.moto),4200);scene.add(carObj.moto);carObj.moto.visible=false;carObj.hv={truck:makeTractor(),bus:makeBus(),tir:makeTractor(),trailer:makeTrailer()};for(const k in carObj.hv){scene.add(carObj.hv[k]);carObj.hv[k].visible=false}
  // hayalet hedef araç
@@ -1690,7 +1712,7 @@ seg('modeSeg','egitim',v=>{state.play=v;$('mnote').textContent=v==='egitim'?'Eğ
 $('setBtn').onclick=()=>show('set');$('setClose').onclick=()=>{show(state.mode==='menu'?'menu':'menu');if(state.mode!=='menu')toMenu()};
 seg('sCtl',SET.ctl,v=>{SET.ctl=v;LS.set('pu3ctl',v);setCtl()});seg('sCam',SET.cam,v=>{SET.cam=v;state.camMode=v;LS.set('pu3cam',v)});
 [['sSfxV','pu3sfxv','45'],['sVoxV','pu3voxv','100']].forEach(([id,k,d])=>{const el=$(id);if(!el)return;el.value=LS.get(k,d);const lab=$(id+'L');const upd=()=>{if(lab)lab.textContent=el.value+'%'};upd();el.addEventListener('input',()=>{LS.set(k,el.value);upd();applyVol()});el.addEventListener('change',()=>{if(id==='sSfxV')play('horn',.5);else speak('Hoca sesi açık')})});
-seg('sTod',TOD,v=>{LS.set('pu3tod3',v);toast('Yeni ışık için oyun yeniden yükleniyor…','i');setTimeout(()=>location.reload(),700)});seg('sGfx',SET.gfx,v=>{SET.gfx=v;LS.set('pu3gfx',v);resize();setupPost();toast('Gölge ayarı için sayfayı yenile','i')});seg('sSnd',SET.snd,v=>{SET.snd=v;AU.on=v==='1';LS.set('pu3snd',v);if(AU.master)AU.master.gain.value=AU.on?.5:0});if(window.DENEME&&$('sSes'))seg('sSes',String(SESN),v=>{LS.set('pu3ses',v);location.reload()});seg('sSens',SET.sens,v=>{SET.sens=v;LS.set('pu3sens',v)});seg('sGuide',SET.guide,v=>{SET.guide=v;LS.set('pu3guide',v)});seg('sVoice',SET.voice,v=>{SET.voice=v;LS.set('pu3voice',v);if(v==='1')speak('Hoca sesi açık')});
+seg('sTod',TOD,v=>{LS.set('pu3tod3',v);toast('Yeni ışık için oyun yeniden yükleniyor…','i');setTimeout(()=>location.reload(),700)});seg('sGfx',SET.gfxs,v=>{SET.gfxs=v;LS.set('pu3gfxs',v);PRK=1;PERF.t=0;PERF.ema=1/60;if(v==='o'){SET.gfx=OTO0;otoYaz();toast('Telefonuna göre '+GSAD[OTO0]+' kalite seçildi','i')}else SET.gfx=v;grafikUygula()});seg('sSnd',SET.snd,v=>{SET.snd=v;AU.on=v==='1';LS.set('pu3snd',v);if(AU.master)AU.master.gain.value=AU.on?.5:0});if(window.DENEME&&$('sSes'))seg('sSes',String(SESN),v=>{LS.set('pu3ses',v);location.reload()});seg('sSens',SET.sens,v=>{SET.sens=v;LS.set('pu3sens',v)});seg('sGuide',SET.guide,v=>{SET.guide=v;LS.set('pu3guide',v)});seg('sVoice',SET.voice,v=>{SET.voice=v;LS.set('pu3voice',v);if(v==='1')speak('Hoca sesi açık')});
 function setCtl(){const w=SET.ctl==='wheel';$('wheel').classList.toggle('on',w);$('bL').style.display=w?'none':'';$('bR').style.display=w?'none':''}
 
 /* =================== INSTAGRAM + REKLAM =================== */
@@ -1778,8 +1800,12 @@ let sqT=0;function audioTick(){if(!AU.eng||!AU.ctx)return;if(state.run&&V&&IN.br
 
 /* =================== DÖNGÜ =================== */
 let last=performance.now();
-const PERF={ema:1/60,t:0};function perfTick(rdt){if(state.mode!=='play'||document.hidden||rdt>.5)return;PERF.ema+=(rdt-PERF.ema)*.05;PERF.t+=rdt;if(PERF.t>4&&PERF.ema>1/34&&SET.gfx!=='l'){PERF.t=0;PERF.ema=1/60;if(PRK>.7){PRK=PRK>.82?.82:.7;resize();return}PRK=1;SET.gfx=SET.gfx==='h'?'m':'l';LS.set('pu3gfx',SET.gfx);setupPost();resize();toast('Akıcılık için grafik kalitesi düşürüldü','i')}}
-function loop(now){requestAnimationFrame(loop);if(state.run&&V&&state.mode==='play'&&!DEMO){const tr=state.trail||(state.trail=[]);const l=tr[tr.length-1];if(!l||Math.hypot(l[0]-V.x,l[1]-V.z)>.25)tr.push([V.x,V.z,V.gear==='R'?1:0]);kfKaydet()}perfTick((now-last)/1000);let dt=Math.min(.05,(now-last)/1000);last=now;
+const PERF={ema:1/60,t:0},GSAD={l:'düşük',m:'orta',h:'yüksek'};
+// otomatikte kasma sürerse önce çözünürlük, sonra seviye düşer ve sonraki açılış için saklanır; elle seçilen seviye değişmez, yalnız çözünürlük düşer
+function perfTick(rdt){if(state.mode!=='play'||document.hidden||rdt<=0||rdt>.5)return;PERF.ema+=(rdt-PERF.ema)*.05;PERF.t+=rdt;if(PERF.t<2.5||PERF.ema<1/38)return;const oto=SET.gfxs==='o',cok=PERF.ema>1/20;PERF.t=0;PERF.ema=1/60;
+ if(oto&&SET.gfx!=='l'&&(cok||PRK<=.7)){SET.gfx=SET.gfx==='h'?'m':'l';PRK=1;grafikUygula();otoYaz();toast('Akıcı oynaman için grafik '+GSAD[SET.gfx]+' yapıldı','i');return}
+ const alt=SET.gfx==='l'?.6:.7;if(PRK<=alt)return;PRK=PRK>.85?.85:PRK>.7?.7:.6;resize();if(oto)otoYaz()}
+function loop(now){requestAnimationFrame(loop);if(now-last<10&&now>=last)return;/* 120 Hz ekranda 60 kare: ısınma ve pil */if(state.run&&V&&state.mode==='play'&&!DEMO){const tr=state.trail||(state.trail=[]);const l=tr[tr.length-1];if(!l||Math.hypot(l[0]-V.x,l[1]-V.z)>.25)tr.push([V.x,V.z,V.gear==='R'?1:0]);kfKaydet()}perfTick((now-last)/1000);let dt=Math.min(.05,(now-last)/1000);last=now;
  if(DEMO&&V&&state.mode==='play'){demoTick(dt)}else if(state.run&&state.mode==='play'&&V){kbSteer(dt);const n=2;for(let i=0;i<n&&state.run;i++){state.t+=dt/n;levelTick(dt/n)}}
  else if(state.mode==='quiz'&&state.run)state.t+=dt;
  bayGor();parlat();if(!SAHM()&&SAHA&&state.mode!=='menu')sahaKapat();syncVeh(dt);updGuideVis();offTick(dt);camUpdate(dt);hudTick();audioTick();havaTick(dt);sahaTick(dt);huzTick();
