@@ -1,0 +1,9 @@
+01-01 10:13:52.788  3800  3800 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 10:13:52.804  3800  3800 I AndroidRuntime: Using default boot image
+01-01 10:13:52.804  3800  3800 I AndroidRuntime: Leaving lock profiling enabled
+01-01 10:13:53.096  3800  3800 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-01 10:13:53.706  3800  3800 I AndroidRuntime: VM exiting with result code 0.
+01-01 10:13:56.623  1467  3478 I Ads     : Parental control value is stale. Refreshing.
+01-01 10:13:56.625  1467  3478 W Ads     : Play store is not installed or the service for parental controls is not available.
+01-01 10:13:56.632  1467  3478 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+01-01 10:14:06.826  1467  3486 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)

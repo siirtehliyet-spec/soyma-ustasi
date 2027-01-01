@@ -1,0 +1,5 @@
+Performing Streamed Install
+Success
+    versionCode=42 minSdk=24 targetSdk=36
+    versionName=1.1.0
+pid: 3889
