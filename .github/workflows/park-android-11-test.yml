@@ -1,0 +1,33 @@
+# Park Ustasi 1.1 Android: imzali AAB uretir, sanal telefonda acar. Play'e yukleme yapmaz.
+name: Park Ustasi 1.1 uzun acilis testi
+on: { push: { branches: [park-android-11-test] } }
+permissions: { contents: write, actions: read }
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github }
+      - uses: actions/download-artifact@v4
+        with: { name: park-ustasi-android, path: x, run-id: 53119923891, github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: park-ustasi-android, path: eski, run-id: 51600824693, github-token: '${{ github.token }}' }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: sanal telefon
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash .github/park-dene2.sh
+      - name: cikti
+        if: always()
+        run: |
+          mkdir -p /tmp/c; cp dene/* /tmp/c/ 2>/dev/null || true
+          git config user.name ci; git config user.email ci@x; git checkout -q --orphan park-test-11-cikti; git rm -rfq --cached .; cp -r /tmp/c cikti; git add -f --sparse cikti; git commit -qm "aab 1.1 [skip ci]"; git push -qf origin park-test-11-cikti
